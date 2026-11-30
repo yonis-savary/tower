@@ -139,7 +139,7 @@ const discussExample = `
   <p>
     <code>ai.discuss</code> part quand tu cliques sur <em>Discuter</em>, sur un ticket Jira ou une tâche liée à un ticket.
     Le ticket est relu dans Jira à ce moment-là ; la description et les 20 derniers commentaires sont en texte wiki Jira.
-    Le handler de base ouvre une session Claude Code avec ce contenu.
+    Un handler qui l'écoute peut par exemple ouvrir une session Claude Code avec ce contenu.
   </p>
   <CodeBlock :code="discussExample" language="json" filename="ai.discuss" />
 

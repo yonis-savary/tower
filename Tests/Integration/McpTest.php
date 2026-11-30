@@ -206,6 +206,19 @@ class McpTest extends CubeTestCase
         $this->assertTrue($tools['list_tasks']['annotations']['readOnlyHint']);
     }
 
+    public function testAnAgentReadsTheGuidelinesAsText()
+    {
+        $this->register();
+        $token = $this->createToken('read')['value'];
+        $this->logOut();
+
+        $result = $this->callTool($token, 'get_agent_kit_file', ['name' => 'tower_guidelines']);
+
+        $this->assertFalse($result['isError'] ?? false);
+        $this->assertSame('text', $result['content'][0]['type']);
+        $this->assertStringStartsWith('# Tower', $result['content'][0]['text']);
+    }
+
     public function testACallActsAsTheUserOnTheWorkspaceOfTheToken()
     {
         $this->register();

@@ -1,4 +1,5 @@
 """Tower connector : python3 tower-connector.pyz [config.json] [--handler "<command>" | --handler-file handlers.json] [--no-color]
+                     python3 tower-connector.pyz [config.json] --once [--event "<pattern>"] [--timeout <seconds>]
 
 Each event Tower sends is given to the handler : the message as JSON on its standard input,
 TOWER_EVENT, TOWER_EVENT_ID, TOWER_DELIVERY and TOWER_WORKSPACE in its environment. Its exit code
@@ -11,6 +12,10 @@ answer sent to Tower and the next events to trigger :
 A command starting with a .py or .pyz file runs with the Python of the connector.
 They are read, by priority, from --handler (one command for every event), --handler-file, or the
 "handlers" section of the configuration.
+
+--once waits for a single event instead, matching --event if given : it writes the whole message as
+JSON on its standard output, acknowledges it, and stops. Without an event before --timeout, it
+stops with the exit code 124. Everything else goes to the error output, and no handler runs.
 """
 
 import argparse
@@ -51,6 +56,8 @@ MAX_SHOWN_PAYLOAD = 100
 PYTHON_SCRIPTS = (".py", ".pyz")
 # Answers waiting for the connection to come back : the oldest are dropped beyond
 MAX_PENDING_ANSWERS = 1000
+# The exit code of the `timeout` command, which a script waiting for an event already knows
+ONCE_TIMEOUT_EXIT = 124
 
 
 class InjectedOption(Exception):
@@ -70,10 +77,17 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--handler-timeout", type=float, default=60, metavar="SECONDS", help="stop a handler running longer (default: 60)")
     parser.add_argument("--max-jobs", type=int, default=4, metavar="COUNT", help="handlers running at the same time (default: 4)")
     parser.add_argument("--no-color", action="store_true", help="plain output, for system logs")
+    handlers.add_argument("--once", action="store_true", help="wait for one event, write it as JSON on the standard output and stop, without running any handler")
+    parser.add_argument("--event", metavar="PATTERN", help='with --once : the event to wait for, a pattern as in the configuration ("probe.*"), any event otherwise')
+    parser.add_argument("--timeout", type=float, metavar="SECONDS", help=f"with --once : stop with the exit code {ONCE_TIMEOUT_EXIT} when no event came in time")
     arguments = parser.parse_args()
 
     if arguments.handler_timeout <= 0 or arguments.max_jobs < 1:
         parser.error("--handler-timeout and --max-jobs must be positive")
+    if not arguments.once and (arguments.event is not None or arguments.timeout is not None):
+        parser.error("--event and --timeout only go with --once")
+    if arguments.timeout is not None and arguments.timeout <= 0:
+        parser.error("--timeout must be positive")
     if arguments.handler is not None and not split_command(arguments.handler):
         parser.error("--handler is empty")
 
@@ -112,8 +126,9 @@ class Console:
     DIM = "\033[2m"
     RESET = "\033[0m"
 
-    def __init__(self, color: bool) -> None:
+    def __init__(self, color: bool, stream: typing.TextIO = sys.stdout) -> None:
         self.color = color
+        self.stream = stream
         if color and os.name == "nt":
             os.system("")  # Turns on the ANSI sequences of the Windows console
 
@@ -123,13 +138,13 @@ class Console:
     def incoming(self, text: str, detail: str = "") -> None:
         arrow = self.paint("->", self.BLUE, self.BOLD)
         detail = shorten(detail)
-        print(f"{arrow} {text}" + (f" {self.paint(detail, self.DIM)}" if detail else ""), flush=True)
+        print(f"{arrow} {text}" + (f" {self.paint(detail, self.DIM)}" if detail else ""), file=self.stream, flush=True)
 
     def outgoing(self, text: str, exit_code: int | None = None, output: str = "") -> None:
         arrow = self.paint("<-", self.ORANGE, self.BOLD)
         suffix = "" if exit_code is None else f" {self.paint(f'exit {exit_code}', self.BOLD)}"
         details = "".join(f"\n   {self.paint(line, self.DIM)}" for line in output.strip("\n").splitlines())
-        print(f"{arrow} {text}{suffix}{details}\n", flush=True)
+        print(f"{arrow} {text}{suffix}{details}\n", file=self.stream, flush=True)
 
     def event(self, message: dict) -> str:
         return f"{self.paint(str(message.get('event')), self.BOLD)} {self.paint('#' + str(message.get('delivery')), self.DIM)}"
@@ -423,10 +438,12 @@ class Handler:
 
 
 class Connector:
-    def __init__(self, source: SingleCommand | HandlerFile | None, timeout: float, max_jobs: int, console: Console) -> None:
+    def __init__(self, source: SingleCommand | HandlerFile | None, timeout: float, max_jobs: int, console: Console, once: str | None = None) -> None:
         self.console = console
         self.outbox = Outbox()
         self.handler = Handler(source, timeout, max_jobs, self.outbox, console) if source else None
+        self.once = once
+        self.caught: asyncio.Future[dict] = asyncio.get_running_loop().create_future()
         # Running handlers outlive a connection : their answer waits in the outbox
         self.jobs: set[asyncio.Task] = set()
 
@@ -437,7 +454,7 @@ class Connector:
         match message.get("type"):
             case "connection":
                 self.console.incoming(f"Connected to Tower, connection {message['uuid']}")
-                print(flush=True)
+                print(file=self.console.stream, flush=True)
             case "disconnect":
                 raise Fatal(f"disconnected by Tower: {message.get('reason', 'unknown')}")
             case "event":
@@ -447,7 +464,10 @@ class Connector:
 
     def receive(self, message: dict) -> None:
         self.console.incoming(self.console.event(message), json.dumps(message.get("payload"), ensure_ascii=False))
-        job = self.handler.run(message) if self.handler else self.acknowledge(message)
+        if self.once is not None:
+            job = self.catch(message)
+        else:
+            job = self.handler.run(message) if self.handler else self.acknowledge(message)
 
         task = asyncio.create_task(job)
         self.jobs.add(task)
@@ -456,6 +476,12 @@ class Connector:
     async def acknowledge(self, message: dict) -> None:
         await self.outbox.send({"type": "response", "delivery": message.get("delivery"), "status": "received"})
         self.console.outgoing(f"{self.console.event(message)} received")
+
+    async def catch(self, message: dict) -> None:
+        """--once : every event is acknowledged, the first one matching ends the wait."""
+        await self.acknowledge(message)
+        if not self.caught.done() and fnmatch.fnmatchcase(str(message.get("event", "")), self.once):
+            self.caught.set_result(message)
 
 
 def read_device_type() -> str:
@@ -529,8 +555,36 @@ async def run(connector: Connector, config: dict) -> None:
         backoff = min(backoff * 2, MAX_BACKOFF_SECONDS)
 
 
+async def wait_once(connector: Connector, config: dict, timeout: float | None) -> int:
+    connection = asyncio.create_task(run(connector, config))
+    done, _ = await asyncio.wait({connection, connector.caught}, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+    connection.cancel()
+
+    if connection in done:
+        connection.result()
+    if connector.caught in done:
+        print(json.dumps(connector.caught.result(), ensure_ascii=False), flush=True)
+        return 0
+
+    print(f"no event within {timeout:g}s", file=sys.stderr, flush=True)
+    return ONCE_TIMEOUT_EXIT
+
+
+async def start(arguments: argparse.Namespace, config: dict, handler: SingleCommand | HandlerFile | None) -> int:
+    if arguments.once:
+        # The standard output only carries the event : a script reads it as is
+        console = Console(not arguments.no_color and sys.stderr.isatty() and "NO_COLOR" not in os.environ, sys.stderr)
+        return await wait_once(Connector(None, arguments.handler_timeout, arguments.max_jobs, console, arguments.event or "*"), config, arguments.timeout)
+
+    console = Console(not arguments.no_color and sys.stdout.isatty() and "NO_COLOR" not in os.environ)
+    await run(Connector(handler, arguments.handler_timeout, arguments.max_jobs, console), config)
+    return 0
+
+
 def handler_source(arguments: argparse.Namespace, config: dict) -> SingleCommand | HandlerFile | None:
-    """--handler, then --handler-file, then the "handlers" of the configuration."""
+    """--handler, then --handler-file, then the "handlers" of the configuration. None with --once, which runs none."""
+    if arguments.once:
+        return None
     if arguments.handler:
         return SingleCommand(split_command(arguments.handler))
 
@@ -560,8 +614,7 @@ def main() -> int:
             raise Fatal(f"missing in configuration: {', '.join(missing)}")
 
         handler = handler_source(arguments, config)
-        console = Console(not arguments.no_color and sys.stdout.isatty() and "NO_COLOR" not in os.environ)
-        asyncio.run(run(Connector(handler, arguments.handler_timeout, arguments.max_jobs, console), config))
+        return asyncio.run(start(arguments, config, handler))
     except Fatal as error:
         print(error, file=sys.stderr)
         return 1

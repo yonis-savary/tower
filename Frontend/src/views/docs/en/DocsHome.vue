@@ -15,14 +15,14 @@ defineEmits<{ open: [page: DocPage] }>()
     itself: no port needs to be opened on the device.
   </p>
   <p>
-    When an event arrives, the connector runs a <strong>handler</strong>, a command of your choice. The basic handler
-    shipped with Tower, for instance, opens a Claude Code discussion about a Jira ticket.
+    When an event arrives, the connector runs a <strong>handler</strong>, a command of your choice: a notification, a
+    script, or a handler an agent writes for you on the fly.
   </p>
 
   <h3>Getting started</h3>
   <ol>
     <li>Open the <strong>Devices</strong> page, <em>Connect a device</em> tab.</li>
-    <li>Download the connector, and the basic handler if you want Claude discussions.</li>
+    <li>Download the connector.</li>
     <li>Create a configuration: it gives the file that identifies the device to Tower.</li>
     <li>Run the connector with this file, by hand or <a href="#" @click.prevent="$emit('open', 'linux-service')">as a service</a>.</li>
   </ol>

@@ -11,11 +11,11 @@ After=graphical-session.target network-online.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json --handler %h/tower/tower-handler.pyz
+ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json
 # Crash or kill: restarted. Disconnected from Tower or configuration refused (code 1): it stays stopped
 Restart=on-abnormal
 RestartSec=5
-# A service does not read your .bashrc: claude must be in this PATH
+# A service does not read your .bashrc: the commands of your handlers must be in this PATH
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=NO_COLOR=1
 
@@ -25,7 +25,7 @@ WantedBy=graphical-session.target
 
 const install = `
 mkdir -p ~/tower && chmod 700 ~/tower
-mv ~/Downloads/tower-connector.pyz ~/Downloads/tower-handler.pyz ~/tower/
+mv ~/Downloads/tower-connector.pyz ~/tower/
 mv ~/Downloads/tower-config.json ~/tower/config.json && chmod 600 ~/tower/config.json
 `
 
@@ -54,8 +54,8 @@ const restart = 'systemctl --user start tower-connector'
       with code <code>1</code>, and the service leaves it stopped. Otherwise, the <em>Disconnect</em> button would be useless.
     </li>
     <li>
-      It is a <strong>user</strong> service, not a system one: it runs in your graphical session, which lets the basic
-      handler open its terminal windows.
+      It is a <strong>user</strong> service, not a system one: it runs in your graphical session, which lets your handlers
+      open windows (notifications, terminals).
     </li>
   </ul>
 

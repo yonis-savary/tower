@@ -19,7 +19,7 @@ const config = `
     "task.status_changed": "notify-send Tower \\"{payload.title}: {payload.to}\\"",
     "pr.pipeline.failed": "notify-send \\"Pipeline failed\\" \\"{payload.title}\\"",
     "deploy.*": ["git -C ~/projects/api pull", "make -C ~/projects/api deploy"],
-    "ai.discuss": "~/tower/tower-handler.pyz --cwd ~/projects"
+    "ai.discuss": "python3 ~/tower/discuss.py"
   }
 }
 `
@@ -89,8 +89,16 @@ const chained = `
       <tr><td><code>--handler-timeout &lt;s&gt;</code></td><td>stops a command running longer (60 by default)</td></tr>
       <tr><td><code>--max-jobs &lt;n&gt;</code></td><td>events handled at the same time (4 by default)</td></tr>
       <tr><td><code>--no-color</code></td><td>plain output, for system logs (also with <code>NO_COLOR</code>)</td></tr>
+      <tr><td><code>--once</code></td><td>waits for a single event instead of running handlers: writes it as one JSON line on the standard output, acknowledges it and exits (code <code>0</code>). Everything else goes to the error output</td></tr>
+      <tr><td><code>--event &lt;pattern&gt;</code></td><td>with <code>--once</code>: the event to wait for, a pattern as in the subscriptions (<code>probe.*</code>); any event without it</td></tr>
+      <tr><td><code>--timeout &lt;s&gt;</code></td><td>with <code>--once</code>: exits with code <code>124</code> when nothing came in time</td></tr>
     </tbody>
   </table>
+  <p>
+    <code>--once</code> is for a script or an agent that reacts to the next event and then takes over again (see
+    <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>). An event sent while it is not running is
+    lost for it: the history keeps it.
+  </p>
   <p>
     To start it with each session or at boot, see
     <a href="#" @click.prevent="$emit('open', 'linux-service')">Linux service</a> and

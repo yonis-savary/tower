@@ -77,8 +77,8 @@ machinectl shell me@
     </li>
     <li>
       There is no graphical session: the service depends on <code>default.target</code>, not on
-      <code>graphical-session.target</code>. The basic handler, which opens terminal windows, is of no use here: give the
-      connector your own handlers.
+      <code>graphical-session.target</code>. A handler opening windows (notifications, terminals) is of no use
+      here.
     </li>
     <li>
       The connector runs as your user, never as root: its handlers have your rights, and nothing more. For an action that

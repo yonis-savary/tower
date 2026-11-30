@@ -44,6 +44,8 @@ Everything below is scoped to a **workspace**: separate *work* from *home*, each
   computer
 - **Webhooks** for external services
 - **AI agents** connected through **MCP**: Claude Code, Claude Desktop or any MCP client reads and acts on a workspace
+- **Agent Skills**: guidelines and skills to download from the Help, which prepare an agent to work with Tower and
+  its beacons
 - A **history** of everything, with what each device answered, and a **search** across the whole workspace
 - Members, sections and a color per workspace
 - Light and dark themes, English and French
@@ -61,14 +63,10 @@ says which events it listens to and which command to run for each:
 }
 ```
 
-```sh
-python3 tower-connector.pyz config.json --handler tower-handler.pyz
-```
-
 Commands run without a shell, with the event as JSON on their standard input, and their result comes back to the
 history. The handlers can be built in a form in Tower, which writes them into the downloaded configuration, also
 available as a single-use `curl` link. Tower only triggers what a device agreed to run: it never sends a command to
-execute. The optional **basic handler** opens a Claude Code session on a Jira ticket. To run the connector as a service,
+execute. To run the connector as a service,
 see *Help / API → Linux service* in the app.
 
 ## AI agents (MCP)

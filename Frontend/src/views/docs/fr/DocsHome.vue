@@ -15,14 +15,14 @@ defineEmits<{ open: [page: DocPage] }>()
     lui-même la connexion vers Tower : aucun port n'est à ouvrir côté appareil.
   </p>
   <p>
-    Quand un événement arrive, le connecteur lance un <strong>handler</strong>, une commande de ton choix. Le handler de base
-    fourni par Tower ouvre par exemple une discussion Claude Code sur un ticket Jira.
+    Quand un événement arrive, le connecteur lance un <strong>handler</strong>, une commande de ton choix : une
+    notification, un script, ou un handler qu'un agent t'écrit à la volée.
   </p>
 
   <h3>Pour commencer</h3>
   <ol>
     <li>Ouvre la page <strong>Appareils</strong>, onglet <em>Connecter un appareil</em>.</li>
-    <li>Télécharge le connecteur, et le handler de base si tu veux les discussions Claude.</li>
+    <li>Télécharge le connecteur.</li>
     <li>Crée une configuration : elle donne le fichier qui identifie l'appareil auprès de Tower.</li>
     <li>Lance le connecteur avec ce fichier, à la main ou <a href="#" @click.prevent="$emit('open', 'linux-service')">en service</a>.</li>
   </ol>

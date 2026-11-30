@@ -11,11 +11,11 @@ After=graphical-session.target network-online.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json --handler %h/tower/tower-handler.pyz
+ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json
 # Plantage ou kill : relancé. Déconnexion depuis Tower ou configuration refusée (code 1) : il reste arrêté
 Restart=on-abnormal
 RestartSec=5
-# Un service ne lit pas ton .bashrc : claude doit être dans ce PATH
+# Un service ne lit pas ton .bashrc : les commandes de tes handlers doivent être dans ce PATH
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=NO_COLOR=1
 
@@ -25,7 +25,7 @@ WantedBy=graphical-session.target
 
 const install = `
 mkdir -p ~/tower && chmod 700 ~/tower
-mv ~/Téléchargements/tower-connector.pyz ~/Téléchargements/tower-handler.pyz ~/tower/
+mv ~/Téléchargements/tower-connector.pyz ~/tower/
 mv ~/Téléchargements/tower-config.json ~/tower/config.json && chmod 600 ~/tower/config.json
 `
 
@@ -57,7 +57,7 @@ const restart = 'systemctl --user start tower-connector'
     </li>
     <li>
       C'est un service <strong>utilisateur</strong>, pas un service système : il tourne dans ta session graphique, ce qui
-      permet au handler de base d'ouvrir ses fenêtres de terminal.
+      permet à tes handlers d'ouvrir des fenêtres (notification, terminal).
     </li>
   </ul>
 

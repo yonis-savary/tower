@@ -77,8 +77,8 @@ machinectl shell moi@
     </li>
     <li>
       Il n'y a pas de session graphique : le service dépend de <code>default.target</code>, pas de
-      <code>graphical-session.target</code>. Le handler de base, qui ouvre des fenêtres de terminal, ne sert à rien ici :
-      donne au connecteur tes propres handlers.
+      <code>graphical-session.target</code>. Un handler qui ouvre des fenêtres (notification, terminal) ne sert à rien
+      ici.
     </li>
     <li>
       Le connecteur tourne sous ton utilisateur, jamais en root : ses handlers ont tes droits, et rien de plus. Pour une

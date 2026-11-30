@@ -1083,56 +1083,6 @@
                 }
             }
         },
-        "\/api\/connector\/handler": {
-            "get": {
-                "summary": "Download basic handler",
-                "description": "The basic handler of Tower events, run by the connector : ai.discuss opens a Claude Code discussion about a Jira issue",
-                "operationId": "downloadHandler",
-                "responses": {
-                    "401": {
-                        "description": "No active session",
-                        "content": {
-                            "application\/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "200": {
-                        "description": "tower-handler.pyz",
-                        "content": {
-                            "application\/octet-stream": {
-                                "schema": {
-                                    "type": "string",
-                                    "format": "binary"
-                                }
-                            }
-                        }
-                    },
-                    "503": {
-                        "description": "The handler was not built into this image",
-                        "content": {
-                            "application\/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "\/api\/config-links\/{token}": {
             "get": {
                 "summary": "Download from link",
@@ -2261,6 +2211,137 @@
                 }
             }
         },
+        "\/api\/agent-kit": {
+            "get": {
+                "summary": "List agent kit",
+                "description": "The guidelines and skills that prepare an agent to work with Tower : how Tower, its events and its connectors work, and how to use a beacon. Read one with getAgentKitFile",
+                "operationId": "listAgentKit",
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The files of the kit, guidelines first",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "kind": {
+                                                "type": "string"
+                                            },
+                                            "path": {
+                                                "type": "string"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/agent-kit\/files\/{name}": {
+            "get": {
+                "summary": "Get agent kit file",
+                "description": "One guideline or skill of the agent kit, in Markdown, by its name (tower_guidelines, tower-beacons\u2026)",
+                "operationId": "getAgentKitFile",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The file",
+                        "content": {
+                            "text\/markdown": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such file in the kit",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/agent-kit\/archive": {
+            "get": {
+                "summary": "Download agent kit",
+                "description": "Every guideline and skill of the agent kit in a zip, laid out as an agent reads them, with the connector when it is built into this image. Needs no session, so that a terminal command installs or updates the kit",
+                "operationId": "downloadAgentKit",
+                "responses": {
+                    "200": {
+                        "description": "tower-agent-kit.zip",
+                        "content": {
+                            "application\/zip": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "\/api\/tokens": {
             "get": {
                 "summary": "List API tokens",
@@ -2974,6 +3055,528 @@
                     },
                     "204": {
                         "description": "The password is changed"
+                    }
+                }
+            }
+        },
+        "\/api\/beacons": {
+            "get": {
+                "summary": "List beacons",
+                "description": "The beacons of the current workspace, newest first, active or expired : their webhooks, their expiry, the number of events they received, and `history`, the line to give as `parent` to listHistory to read those events",
+                "operationId": "listBeacons",
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The beacons",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "active": {
+                                                "type": "boolean"
+                                            },
+                                            "history": {
+                                                "type": "integer"
+                                            },
+                                            "events": {
+                                                "type": "integer"
+                                            },
+                                            "webhooks": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "path": {
+                                                            "type": "string"
+                                                        },
+                                                        "events": {
+                                                            "type": "array"
+                                                        },
+                                                        "last_called_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ],
+                                                            "format": "date-time"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "path",
+                                                        "events",
+                                                        "last_called_at"
+                                                    ]
+                                                }
+                                            },
+                                            "created_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "expires_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "expired_at": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "format": "date-time"
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "active",
+                                            "history",
+                                            "events",
+                                            "webhooks",
+                                            "created_at",
+                                            "expires_at",
+                                            "expired_at"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "id": 574,
+                                        "name": "consectetur est vitae",
+                                        "active": false,
+                                        "history": 319,
+                                        "events": 0,
+                                        "webhooks": [
+                                            {
+                                                "id": 591,
+                                                "name": "saepe quis ratione",
+                                                "path": "\/api\/hooks\/animi ea cum",
+                                                "events": [],
+                                                "last_called_at": "2008-08-04T14:29:43+00:00"
+                                            }
+                                        ],
+                                        "created_at": "2027-01-17T19:27:35+00:00",
+                                        "expires_at": "2029-12-29T20:59:16+00:00",
+                                        "expired_at": "2015-08-25T12:54:03+00:00"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create beacon",
+                "description": "Opens a beacon for 1 to 168 hours, to react to an outside application (a probe in an app calling Tower). It gets its own webhooks (1 to 5, name and event types) and its own connector configuration, which receives the events of the beacon only, whatever it listens to, and never the events of the workspace. The answer is the only one giving the secrets : each webhook is called with POST on the address of Tower followed by its `path`, with its secret in the `X-Tower-Secret` header and a JSON object as body ; `config` is the `config.json` of the connector (`python3 tower-connector.pyz config.json --handler \"<command>\"`), whose handlers stay on the device. A workspace has 5 active beacons at most. When the beacon expires, its webhooks answer 410 and its connectors are disconnected",
+                "operationId": "createBeacon",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "hours": {
+                                        "type": "integer"
+                                    },
+                                    "webhooks": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "events": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "name",
+                                                "events"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "hours",
+                                    "webhooks"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request does not follow its rules, errors are keyed by field",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/ValidationErrors"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "The beacon, the secrets of its webhooks and its connector configuration",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "beacon": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "active": {
+                                                    "type": "boolean"
+                                                },
+                                                "history": {
+                                                    "type": "integer"
+                                                },
+                                                "events": {
+                                                    "type": "integer"
+                                                },
+                                                "webhooks": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "path": {
+                                                                "type": "string"
+                                                            },
+                                                            "events": {
+                                                                "type": "array"
+                                                            },
+                                                            "last_called_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ],
+                                                                "format": "date-time"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "path",
+                                                            "events",
+                                                            "last_called_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "expires_at": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "expired_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "active",
+                                                "history",
+                                                "events",
+                                                "webhooks",
+                                                "created_at",
+                                                "expires_at",
+                                                "expired_at"
+                                            ]
+                                        },
+                                        "webhooks": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "path": {
+                                                        "type": "string"
+                                                    },
+                                                    "secret": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "config": {
+                                            "type": "object",
+                                            "properties": {
+                                                "tower_url": {
+                                                    "type": "string"
+                                                },
+                                                "client_id": {
+                                                    "type": "string"
+                                                },
+                                                "secret": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Expire a beacon before opening another one",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/beacons\/{beacon}\/expire": {
+            "post": {
+                "summary": "Expire beacon",
+                "description": "Ends a beacon before its expiry, once it is no longer needed : its webhooks answer 410 and its connectors are disconnected. An expired beacon does not open again",
+                "operationId": "expireBeacon",
+                "parameters": [
+                    {
+                        "name": "beacon",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The expired beacon",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "active": {
+                                            "type": "boolean"
+                                        },
+                                        "history": {
+                                            "type": "integer"
+                                        },
+                                        "events": {
+                                            "type": "integer"
+                                        },
+                                        "webhooks": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "path": {
+                                                        "type": "string"
+                                                    },
+                                                    "events": {
+                                                        "type": "array"
+                                                    },
+                                                    "last_called_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "format": "date-time"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "path",
+                                                    "events",
+                                                    "last_called_at"
+                                                ]
+                                            }
+                                        },
+                                        "created_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "expires_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "expired_at": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "active",
+                                        "history",
+                                        "events",
+                                        "webhooks",
+                                        "created_at",
+                                        "expires_at",
+                                        "expired_at"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 574,
+                                    "name": "consectetur est vitae",
+                                    "active": false,
+                                    "history": 319,
+                                    "events": 0,
+                                    "webhooks": [
+                                        {
+                                            "id": 591,
+                                            "name": "saepe quis ratione",
+                                            "path": "\/api\/hooks\/animi ea cum",
+                                            "events": [],
+                                            "last_called_at": "2008-08-04T14:29:43+00:00"
+                                        }
+                                    ],
+                                    "created_at": "2027-01-17T19:27:35+00:00",
+                                    "expires_at": "2029-12-29T20:59:16+00:00",
+                                    "expired_at": "2015-08-25T12:54:03+00:00"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such beacon in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The beacon reached its expiry, or was expired before",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -4680,11 +5283,19 @@
         "\/api\/history": {
             "get": {
                 "summary": "List history",
-                "description": "The history of the current workspace, newest first, by pages of 50 lines",
+                "description": "The history of the current workspace, newest first, by pages of 50 lines. A line with `children` has lines listed under it (the events of a beacon under its creation) : give its id as `parent` to read them",
                 "operationId": "listHistory",
                 "parameters": [
                     {
                         "name": "before",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "parent",
                         "in": "query",
                         "required": false,
                         "schema": {
@@ -4736,6 +5347,10 @@
                                             "origin": {
                                                 "type": "string"
                                             },
+                                            "parent": {},
+                                            "children": {
+                                                "type": "integer"
+                                            },
                                             "details": {
                                                 "type": "string"
                                             },
@@ -4748,6 +5363,8 @@
                                             "id",
                                             "type",
                                             "origin",
+                                            "parent",
+                                            "children",
                                             "details",
                                             "created_at"
                                         ]
@@ -4758,6 +5375,8 @@
                                         "id": 103,
                                         "type": "corporis ut et",
                                         "origin": "eius molestiae nemo",
+                                        "parent": null,
+                                        "children": 0,
                                         "details": "explicabo dolores ipsam",
                                         "created_at": "2028-04-10T23:14:09+00:00"
                                     }

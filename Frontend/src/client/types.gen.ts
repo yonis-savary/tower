@@ -445,39 +445,6 @@ export type DownloadConnectorResponses = {
 
 export type DownloadConnectorResponse = DownloadConnectorResponses[keyof DownloadConnectorResponses];
 
-export type DownloadHandlerData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/connector/handler';
-};
-
-export type DownloadHandlerErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The handler was not built into this image
-     */
-    503: {
-        error?: string;
-    };
-};
-
-export type DownloadHandlerError = DownloadHandlerErrors[keyof DownloadHandlerErrors];
-
-export type DownloadHandlerResponses = {
-    /**
-     * tower-handler.pyz
-     */
-    200: Blob | File;
-};
-
-export type DownloadHandlerResponse = DownloadHandlerResponses[keyof DownloadHandlerResponses];
-
 export type DownloadFromConfigLinkData = {
     body?: never;
     path: {
@@ -824,6 +791,89 @@ export type ListAgendaSchedulesResponses = {
 };
 
 export type ListAgendaSchedulesResponse = ListAgendaSchedulesResponses[keyof ListAgendaSchedulesResponses];
+
+export type ListAgentKitData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/agent-kit';
+};
+
+export type ListAgentKitErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type ListAgentKitError = ListAgentKitErrors[keyof ListAgentKitErrors];
+
+export type ListAgentKitResponses = {
+    /**
+     * The files of the kit, guidelines first
+     */
+    200: Array<{
+        name?: string;
+        kind?: string;
+        path?: string;
+        description?: string;
+    }>;
+};
+
+export type ListAgentKitResponse = ListAgentKitResponses[keyof ListAgentKitResponses];
+
+export type GetAgentKitFileData = {
+    body?: never;
+    path: {
+        name: string;
+    };
+    query?: never;
+    url: '/api/agent-kit/files/{name}';
+};
+
+export type GetAgentKitFileErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such file in the kit
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetAgentKitFileError = GetAgentKitFileErrors[keyof GetAgentKitFileErrors];
+
+export type GetAgentKitFileResponses = {
+    /**
+     * The file
+     */
+    200: Blob | File;
+};
+
+export type GetAgentKitFileResponse = GetAgentKitFileResponses[keyof GetAgentKitFileResponses];
+
+export type DownloadAgentKitData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/agent-kit/archive';
+};
+
+export type DownloadAgentKitResponses = {
+    /**
+     * tower-agent-kit.zip
+     */
+    200: Blob | File;
+};
+
+export type DownloadAgentKitResponse = DownloadAgentKitResponses[keyof DownloadAgentKitResponses];
 
 export type ListApiTokensData = {
     body?: never;
@@ -1175,6 +1225,179 @@ export type ChangePasswordResponses = {
 };
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
+
+export type ListBeaconsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/beacons';
+};
+
+export type ListBeaconsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type ListBeaconsError = ListBeaconsErrors[keyof ListBeaconsErrors];
+
+export type ListBeaconsResponses = {
+    /**
+     * The beacons
+     */
+    200: Array<{
+        id: number;
+        name: string;
+        active: boolean;
+        history: number;
+        events: number;
+        webhooks: Array<{
+            id: number;
+            name: string;
+            path: string;
+            events: Array<unknown>;
+            last_called_at: string | null;
+        }>;
+        created_at: string;
+        expires_at: string;
+        expired_at: string | null;
+    }>;
+};
+
+export type ListBeaconsResponse = ListBeaconsResponses[keyof ListBeaconsResponses];
+
+export type CreateBeaconData = {
+    body: {
+        name: string;
+        hours: number;
+        webhooks: Array<{
+            name: string;
+            events: Array<string>;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/beacons';
+};
+
+export type CreateBeaconErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * Expire a beacon before opening another one
+     */
+    409: {
+        error?: string;
+    };
+    /**
+     * The request does not follow its rules, errors are keyed by field
+     */
+    422: ValidationErrors;
+};
+
+export type CreateBeaconError = CreateBeaconErrors[keyof CreateBeaconErrors];
+
+export type CreateBeaconResponses = {
+    /**
+     * The beacon, the secrets of its webhooks and its connector configuration
+     */
+    201: {
+        beacon?: {
+            id: number;
+            name: string;
+            active: boolean;
+            history: number;
+            events: number;
+            webhooks: Array<{
+                id: number;
+                name: string;
+                path: string;
+                events: Array<unknown>;
+                last_called_at: string | null;
+            }>;
+            created_at: string;
+            expires_at: string;
+            expired_at: string | null;
+        };
+        webhooks?: Array<{
+            id?: number;
+            name?: string;
+            path?: string;
+            secret?: string;
+        }>;
+        config?: {
+            tower_url?: string;
+            client_id?: string;
+            secret?: string;
+        };
+    };
+};
+
+export type CreateBeaconResponse = CreateBeaconResponses[keyof CreateBeaconResponses];
+
+export type ExpireBeaconData = {
+    body?: never;
+    path: {
+        beacon: number;
+    };
+    query?: never;
+    url: '/api/beacons/{beacon}/expire';
+};
+
+export type ExpireBeaconErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such beacon in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The beacon reached its expiry, or was expired before
+     */
+    409: {
+        error?: string;
+    };
+};
+
+export type ExpireBeaconError = ExpireBeaconErrors[keyof ExpireBeaconErrors];
+
+export type ExpireBeaconResponses = {
+    /**
+     * The expired beacon
+     */
+    200: {
+        id: number;
+        name: string;
+        active: boolean;
+        history: number;
+        events: number;
+        webhooks: Array<{
+            id: number;
+            name: string;
+            path: string;
+            events: Array<unknown>;
+            last_called_at: string | null;
+        }>;
+        created_at: string;
+        expires_at: string;
+        expired_at: string | null;
+    };
+};
+
+export type ExpireBeaconResponse = ExpireBeaconResponses[keyof ExpireBeaconResponses];
 
 export type DisconnectDeviceData = {
     body?: never;
@@ -1893,6 +2116,7 @@ export type ListHistoryData = {
     path?: never;
     query?: {
         before?: number;
+        parent?: number;
     };
     url: '/api/history';
 };
@@ -1920,6 +2144,8 @@ export type ListHistoryResponses = {
         id: number;
         type: string;
         origin: string;
+        parent: unknown;
+        children: number;
         details: string;
         created_at: string;
     }>;

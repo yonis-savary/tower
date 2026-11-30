@@ -138,8 +138,8 @@ const discussExample = `
   <h3>AI discussion</h3>
   <p>
     <code>ai.discuss</code> is sent when you click <em>Discuss</em>, on a Jira issue or on a task linked to an issue. The
-    issue is read from Jira at that moment; the description and the last 20 comments are in Jira wiki text. The basic
-    handler opens a Claude Code session with this content.
+    issue is read from Jira at that moment; the description and the last 20 comments are in Jira wiki text. A handler
+    listening to it can, for instance, open a Claude Code session with this content.
   </p>
   <CodeBlock :code="discussExample" language="json" filename="ai.discuss" />
 

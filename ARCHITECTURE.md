@@ -523,6 +523,25 @@ sans session.
 
 Une adresse inconnue répond 404 et n'est pas tracée.
 
+### Kit agent
+
+Des guidelines et des skills qui préparent un agent à travailler avec Tower, dans le dossier
+`Agents/` du dépôt : `tower_*.md` pour les guidelines (à charger en permanence, depuis un
+`CLAUDE.md`), `skills/tower-*/SKILL.md` pour les skills (le nom d'un skill n'accepte que
+minuscules, chiffres et tirets, d'où `tower-` et non `tower_`). Ajouter un fichier qui suit ces
+noms suffit : `AgentKitService` les découvre.
+
+- `tower_guidelines.md` : Tower, l'accès MCP, les événements, et le fonctionnement complet d'un
+  connecteur (configuration, connexion et protocole, handlers, `--once`), pour qu'un agent écrive
+  lui-même les handlers dont l'utilisateur a besoin.
+- `tower-beacons` : ouvrir un beacon, poser la sonde, écouter, lire l'historique, expirer.
+- Aide → **Agent Skills** : chaque fichier, et le zip `tower-agent-kit.zip` (`GET /api/agent-kit/archive`),
+  qui ajoute `tower-connector.pyz` quand il est construit dans l'image. Le zip est la seule route
+  du kit **sans session** : il ne contient aucun secret, et le bouton *Commande* donne une ligne
+  `curl` + `unzip` qui installe ou met à jour le kit (guidelines et skills `tower` dans
+  `~/.claude`, connecteur dans `~/tower`), à relancer telle quelle.
+- En MCP : `list_agent_kit` et `get_agent_kit_file` (Markdown, rendu comme texte à l'agent).
+
 ### Planifications
 
 Une planification lance un événement (type et payload, comme une quick-action) à heure fixe.
@@ -740,7 +759,7 @@ Pour chaque commande :
 
 - elle est découpée comme le ferait un shell, mais exécutée sans shell ; `~` est développé ;
 - si elle commence par un fichier `.py` ou `.pyz`, elle est lancée avec le Python du
-  connecteur : `--handler ~/tower/tower-handler.pyz` suffit ;
+  connecteur : `--handler ~/tower/mon-handler.py` suffit ;
 - le message complet arrive en JSON sur son entrée standard ; `TOWER_EVENT`, `TOWER_EVENT_ID`,
   `TOWER_DELIVERY` et `TOWER_WORKSPACE` sont dans son environnement ;
 - `--handler-timeout` (60 s par défaut) l'arrête si elle dure trop.
@@ -776,43 +795,34 @@ comme elle part vers Tower.
 `--no-color` retire les couleurs pour les journaux système ; elles sont aussi retirées quand
 la sortie n'est pas un terminal ou que `NO_COLOR` est défini.
 
-### Handler de base
+### Écoute ponctuelle
 
-Tower fournit un handler prêt à l'emploi, `tower-handler.pyz` (source dans `Handler/src`),
-construit dans l'image et téléchargeable depuis la page des appareils. Il n'utilise que la
-bibliothèque standard et se branche comme n'importe quel handler :
+`--once` attend **un seul** événement au lieu de lancer des handlers, pour un script ou un agent
+qui veut réagir à la prochaine occurrence et reprendre la main :
 
 ```sh
-python3 tower-connector.pyz config.json --handler ~/tower/tower-handler.pyz
+python3 tower-connector.pyz config.json --once [--event "probe.*"] [--timeout 600]
 ```
 
-ou, dans la configuration : `"handlers": { "ai.discuss": "~/tower/tower-handler.pyz" }`.
+- Le connecteur se connecte, accuse réception (`received`) de chaque événement reçu, et s'arrête
+  au premier qui correspond à `--event` (motif `fnmatch`, comme les abonnements ; n'importe
+  lequel sans `--event`). Il écrit alors **le message complet en JSON, sur une ligne, sur sa
+  sortie standard**, et sort avec le code `0`.
+- Sans événement avant `--timeout` secondes, il sort avec le code `124` (celui de la commande
+  `timeout`). Sans `--timeout`, il attend indéfiniment.
+- Aucun handler ne tourne : `--once` exclut `--handler` et `--handler-file`, et ignore la section
+  `handlers` de la configuration. Tout le reste (connexion, événements écartés, reconnexions)
+  part sur la sortie d'erreur : la sortie standard ne porte que l'événement.
+- Un événement envoyé pendant que le connecteur ne tourne pas est perdu, comme pour tout
+  appareil hors ligne. Entre deux écoutes, l'historique rattrape ce qui a été manqué
+  (`list_history`, avec `parent` pour un beacon).
+- Lancé en tâche de fond par un agent (Claude Code), la fin du processus réveille l'agent avec
+  l'événement : c'est le moyen de brancher un beacon de bout en bout. Pour une écoute continue,
+  le connecteur sans handler, suivi ligne à ligne (outil `Monitor`), fait la même chose sans
+  s'arrêter.
 
-Options : `--cwd <dossier>`, le dossier où démarre Claude (le dossier personnel par défaut), et
-`--terminal "<commande>"`, le terminal à ouvrir (sinon `$TERMINAL`, puis le premier trouvé
-parmi wezterm, kitty, konsole, gnome-terminal, alacritty, foot, xfce4-terminal, xterm ; Terminal
-sur macOS, une nouvelle console sur Windows).
-
-**`ai.discuss`** (bouton Discuter d'un ticket Jira) ouvre une fenêtre de terminal qui lance
-Claude Code sur le ticket, puis rend la main au connecteur.
-
-- L'identifiant de session est dérivé du workspace et de la clé du ticket (UUID v5) : le premier
-  clic crée la session (`--session-id`), les suivants la reprennent (`--resume`). Une session
-  existe dès que Claude Code a écrit son fichier `~/.claude/projects/*/<id>.jsonl`.
-- Le ticket, relu dans Jira au moment du clic, est donné en **prompt système**
-  (`--append-system-prompt`), à la création comme à chaque reprise : Claude a le contexte à
-  jour, sans message d'instruction. Il est limité à 100 000 caractères, en retirant d'abord les
-  plus anciens commentaires (Linux refuse un argument de plus de 128 Kio).
-- Claude démarre toujours dans le même dossier, car une session ne se reprend que là où elle a
-  été créée. Le prompt lui donne le nom du projet Jira ; il cherche lui-même le dépôt.
-- Le contenu du ticket passe par un fichier (`~/.tower/discussions/<workspace>-<clé>.md`, lisible
-  par l'utilisateur seul), jamais par la commande donnée au terminal : seuls des valeurs sûres
-  (clé validée, numéro de workspace, dossier) y figurent.
-- La fenêtre est lancée détachée, sans les tubes du connecteur, qui attend leur fermeture pour
-  répondre. Sous Linux, il faut une session graphique (`DISPLAY` ou `WAYLAND_DISPLAY`) : un
-  connecteur lancé en service sans affichage répond `failed` avec l'explication.
-
-Les autres événements sont ignorés, avec une réponse `succeeded`.
+Il n'y a plus de handler fourni par Tower : chacun écrit les siens, ou les fait écrire par un
+agent à partir des guidelines (§ Kit agent).
 
 ## 3. Intégrations
 
@@ -1214,9 +1224,6 @@ Second onglet de la page des appareils :
 - trois boutons :
   - **Télécharger le connecteur** : `tower-connector.pyz`, à lancer avec un fichier de
     configuration ;
-  - **Télécharger le handler de base** : `tower-handler.pyz` (voir § Handler de base). Une
-    modale s'ouvre ensuite avec la commande pour le passer au connecteur et un exemple de
-    section `handlers` ;
   - **Créer une configuration** : une sous-modale, avec un nom et des abonnements. Le secret
     n'est affiché qu'une fois ; la sous-modale ne se ferme pas tant que l'utilisateur ne l'a pas
     confirmé, et propose le fichier de configuration ou le **client préconfiguré**

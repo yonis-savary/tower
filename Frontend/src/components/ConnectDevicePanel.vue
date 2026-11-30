@@ -5,7 +5,6 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import {
   downloadConnector,
-  downloadHandler,
   listAccessKeys,
   revokeAccessKey,
   type CreateAccessKeyResponse,
@@ -16,7 +15,6 @@ import ConfigCreateDialog from './ConfigCreateDialog.vue'
 import ConfigDetail from './ConfigDetail.vue'
 import ConfigSecretDialog from './ConfigSecretDialog.vue'
 import EmptyState from './EmptyState.vue'
-import HandlerDialog from './HandlerDialog.vue'
 
 type AccessKey = ListAccessKeysResponse[number]
 
@@ -24,10 +22,9 @@ const { t, d } = useI18n()
 
 const keys = ref<ListAccessKeysResponse>([])
 const selectedId = ref<number | null>(null)
-const downloading = ref<'connector' | 'handler' | null>(null)
+const downloading = ref<'connector' | null>(null)
 const createVisible = ref(false)
 const duplicated = ref<AccessKey | null>(null)
-const handlerVisible = ref(false)
 const error = ref<string | null>(null)
 // The configuration with its new secret, shown once
 const rotated = ref<CreateAccessKeyResponse | null>(null)
@@ -49,21 +46,6 @@ async function downloadClient() {
 
   if (data instanceof Blob) saveFile(data, 'tower-connector.pyz')
   else error.value = t('download.connectorError')
-}
-
-async function downloadBasicHandler() {
-  downloading.value = 'handler'
-  error.value = null
-  const { data } = await downloadHandler({ parseAs: 'blob' })
-  downloading.value = null
-
-  if (!(data instanceof Blob)) {
-    error.value = t('download.handlerError')
-    return
-  }
-
-  saveFile(data, 'tower-handler.pyz')
-  handlerVisible.value = true
 }
 
 function openCreate(source: AccessKey | null) {
@@ -91,7 +73,6 @@ async function revoke(key: AccessKey) {
 
   <div class="connect-actions">
     <Button :label="t('nav.downloadClient')" icon="pi pi-download" severity="secondary" outlined :loading="downloading === 'connector'" @click="downloadClient" />
-    <Button :label="t('nav.downloadHandler')" icon="pi pi-comments" severity="secondary" outlined :loading="downloading === 'handler'" @click="downloadBasicHandler" />
     <Button :label="t('download.createTab')" icon="pi pi-plus" @click="openCreate(null)" />
   </div>
 
@@ -117,7 +98,6 @@ async function revoke(key: AccessKey) {
   <EmptyState v-else icon="pi pi-key" :title="t('download.emptyTitle')" :hint="t('download.emptyHint')" compact />
 
   <ConfigCreateDialog v-model:visible="createVisible" :source="duplicated" @created="loadKeys" />
-  <HandlerDialog v-model:visible="handlerVisible" />
   <ConfigSecretDialog v-model="rotated" />
 </template>
 
