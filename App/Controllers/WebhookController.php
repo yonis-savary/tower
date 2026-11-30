@@ -35,6 +35,8 @@ class WebhookController extends Controller
         WebhookService::CALL_UNAUTHORIZED => [StatusCode::UNAUTHORIZED, 'Invalid secret or signature'],
         WebhookService::CALL_DISABLED => [StatusCode::FORBIDDEN, 'Webhook disabled'],
         WebhookService::CALL_INVALID => [StatusCode::UNPROCESSABLE_CONTENT, 'The body must be empty or a JSON object of 32 KiB at most'],
+        WebhookService::CALL_EXPIRED => [StatusCode::GONE, 'Beacon expired'],
+        WebhookService::CALL_THROTTLED => [StatusCode::TOO_MANY_REQUESTS, 'Too many calls : 60 a minute at most'],
     ];
 
     public function __construct(

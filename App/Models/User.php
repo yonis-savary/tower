@@ -19,6 +19,7 @@ use Cube\Utils\Attributes\Generated;
  * @property AgendaItem[] $agendaItems
  * @property AgendaItemParticipant[] $agendaItemParticipants
  * @property ApiToken[] $apiTokens
+ * @property Beacon[] $beacons
  * @property DocImage[] $docImages
  * @property DocPage[] $docPages
  * @property DocPage[] $_docPages
@@ -84,6 +85,12 @@ class User extends Model
     }
 
     #[Generated]
+    public function beacons(): HasMany
+    {
+        return $this->hasMany('beacons', Beacon::class, 'created_by', 'id');
+    }
+
+    #[Generated]
     public function docImages(): HasMany
     {
         return $this->hasMany('docImages', DocImage::class, 'user', 'id');
@@ -145,6 +152,7 @@ class User extends Model
             "agendaItems",
             "agendaItemParticipants",
             "apiTokens",
+            "beacons",
             "docImages",
             "docPages",
             "_docPages",

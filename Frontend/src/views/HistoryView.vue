@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
@@ -33,12 +33,15 @@ const error = ref<string | null>(null)
 const openLine = ref<number | null>(null)
 const deliveries = ref<ListEventDeliveriesResponse | null>(null)
 
+// The lines grouped under another one (the events of a beacon), through ?parent=<id>
+const parent = computed(() => Number(route.query.parent) || undefined)
+
 async function load(reset: boolean) {
   loading.value = true
   error.value = null
 
   const before = reset ? undefined : lines.value.at(-1)?.id
-  const { data } = await listHistory({ query: { before } })
+  const { data } = await listHistory({ query: { before, parent: parent.value } })
   loading.value = false
 
   if (!data) {
@@ -62,6 +65,11 @@ watch(
   },
   { immediate: true },
 )
+
+watch(parent, () => {
+  openLine.value = null
+  void load(true)
+})
 
 // Opened again while already on this screen, by a click on a notification
 watch(
@@ -119,7 +127,8 @@ async function toggle(line: Line) {
 </script>
 
 <template>
-  <h1 class="page-title">{{ t('history.title') }}</h1>
+  <h1 class="page-title">{{ t(parent ? 'history.childrenTitle' : 'history.title') }}</h1>
+  <Button v-if="parent" class="back" :label="t('history.backToHistory')" icon="pi pi-arrow-left" text size="small" @click="router.push({ query: {} })" />
 
   <EmptyState v-if="!lines.length && !loading && !error" icon="pi pi-history" :title="t('history.emptyTitle')" :hint="t('history.emptyHint')" />
 
@@ -145,7 +154,17 @@ async function toggle(line: Line) {
               <td class="line-date"><time :datetime="line.created_at">{{ d(new Date(line.created_at), 'short') }}</time></td>
               <td class="line-toggle">
                 <Button
-                  v-if="isSent(line.type)"
+                  v-if="line.children"
+                  :label="t('history.children', { count: line.children }, line.children)"
+                  icon="pi pi-list"
+                  severity="secondary"
+                  text
+                  size="small"
+                  :title="t('history.childrenToggle')"
+                  @click="router.push({ query: { parent: line.id } })"
+                />
+                <Button
+                  v-else-if="isSent(line.type)"
                   :icon="openLine === line.id ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                   severity="secondary"
                   text
@@ -209,6 +228,10 @@ async function toggle(line: Line) {
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-content-border-radius);
+}
+
+.back {
+  margin: -0.5rem 0 0.75rem;
 }
 
 .panel-error {

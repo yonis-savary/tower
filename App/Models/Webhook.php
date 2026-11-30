@@ -20,7 +20,9 @@ use Cube\Utils\Attributes\Generated;
  * @property \DateTimeImmutable $created_at
  * @property \DateTimeImmutable $last_called_at
  * @property bool $secured
+ * @property int $beacon
  * @property Workspace $_workspace
+ * @property Beacon $_beacon
  * @property WebhookCall[] $calls
  */
 class Webhook extends Model
@@ -54,7 +56,8 @@ class Webhook extends Model
             'enabled' => (new ModelField('enabled'))->type('BOOLEAN')->notNull()->hasDefault(false),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'last_called_at' => (new ModelField('last_called_at'))->type('DATETIME')->nullable()->default(NULL),
-            'secured' => (new ModelField('secured'))->type('BOOLEAN')->notNull()->default(NULL)
+            'secured' => (new ModelField('secured'))->type('BOOLEAN')->notNull()->default(NULL),
+            'beacon' => (new ModelField('beacon'))->type('INTEGER')->nullable()->default(NULL)->references(Beacon::class,'id')
         ];
     }
 
@@ -62,6 +65,12 @@ class Webhook extends Model
     public function _workspace(): HasOne
     {
         return $this->hasOne('_workspace', 'workspace', Workspace::class, 'id');
+    }
+
+    #[Generated]
+    public function _beacon(): HasOne
+    {
+        return $this->hasOne('_beacon', 'beacon', Beacon::class, 'id');
     }
 
     #[Generated]
@@ -76,6 +85,7 @@ class Webhook extends Model
         return [
             "calls",
             "_workspace",
+            "_beacon",
         ];
     }
 

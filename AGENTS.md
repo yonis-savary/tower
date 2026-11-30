@@ -22,7 +22,8 @@ can do with it :
   agent does not have to read the whole table. A file answers with its own content type and a size limit :
   an image reaches the agent as an image.
 - **Never expose** secrets and access management (keys, webhook secrets, integration credentials,
-  members, API tokens), nor deletions.
+  members, API tokens), nor deletions. The one exception is `create_beacon` : the secrets it answers
+  are made for the beacon, reach only its own events, and die with it (`ARCHITECTURE.md` § Beacons).
 - Add the tool to the table of `Frontend/src/views/docs/{fr,en}/DocsAgents.vue`, and a case to
   `Tests/Integration/McpTest.php` when the call is not a plain JSON route.
 - A new source of activity also has its place in the history origins and the home circuit

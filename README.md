@@ -44,6 +44,8 @@ Everything below is scoped to a **workspace**: separate *work* from *home*, each
   computer
 - **Webhooks** for external services
 - **AI agents** connected through **MCP**: Claude Code, Claude Desktop or any MCP client reads and acts on a workspace
+- **Beacons**: an agent opens a temporary webhook and connector of its own, for 1 hour to 7 days, to react on your
+  computer to an outside application calling Tower
 - **Agent Skills**: guidelines and skills to download from the Help, which prepare an agent to work with Tower and
   its beacons
 - A **history** of everything, with what each device answered, and a **search** across the whole workspace
@@ -73,11 +75,12 @@ see *Help / API → Linux service* in the app.
 
 Tower is also an **MCP server**, at `/mcp`. An agent connects with a **personal token**, created in **Settings → AI
 agents** and bound to one workspace: it reads the tasks, sprints, Jira issues, merge requests, documentation and
-history, and with a write token creates or moves tasks, changes the status of an issue or sends events to your devices.
+history, and with a write token creates or moves tasks, changes the status of an issue, sends events to your devices or
+opens a **beacon**.
 
 Each workspace chooses what agents may do in it (blocked, read, or read and write), whatever their token, and every
 call shows in the history under the name of its token. Secrets, access management and deletions are never exposed to
-agents. The setup commands for Claude Code and Claude Desktop are in *Help / API → AI agents (MCP)* in the app.
+agents, except the secrets a beacon is created with, which only reach that beacon. The setup commands for Claude Code and Claude Desktop are in *Help / API → AI agents (MCP)* in the app.
 
 ## Getting started
 

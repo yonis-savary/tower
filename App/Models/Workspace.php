@@ -22,6 +22,7 @@ use Cube\Utils\Attributes\Generated;
  * @property AccessKey[] $accessKeies
  * @property AgendaItem[] $agendaItems
  * @property ApiToken[] $apiTokens
+ * @property Beacon[] $beacons
  * @property DocImage[] $docImages
  * @property DocPage[] $docPages
  * @property History[] $histories
@@ -93,6 +94,12 @@ class Workspace extends Model
     public function apiTokens(): HasMany
     {
         return $this->hasMany('apiTokens', ApiToken::class, 'workspace', 'id');
+    }
+
+    #[Generated]
+    public function beacons(): HasMany
+    {
+        return $this->hasMany('beacons', Beacon::class, 'workspace', 'id');
     }
 
     #[Generated]
@@ -192,6 +199,7 @@ class Workspace extends Model
             "accessKeies",
             "agendaItems",
             "apiTokens",
+            "beacons",
             "docImages",
             "docPages",
             "histories",

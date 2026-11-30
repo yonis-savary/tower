@@ -70,6 +70,8 @@ export const useDeviceSocketStore = defineStore('deviceSocket', () => {
 
       const message = JSON.parse(frame)
       if (SIGNALS.includes(message.type)) {
+        // A line listed under another one (the events of a beacon) stays out of the screens of the workspace
+        if (message.type === 'history.created' && message.parent) return
         listeners.forEach((listener) => listener(message))
         return
       }

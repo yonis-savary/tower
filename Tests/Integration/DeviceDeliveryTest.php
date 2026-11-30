@@ -7,6 +7,7 @@ use App\Domain\AccessKey\AccessKeyService;
 use App\Domain\AccessKey\Connector\ConnectorConfiguration;
 use App\Domain\History\HistoryService;
 use App\Models\AccessKey;
+use App\Models\Beacon;
 use App\Models\EventDelivery;
 use App\Models\History;
 use App\Models\Workspace;
@@ -62,9 +63,9 @@ class DeviceDeliveryTest extends CubeTestCase
         return $this->get('/api/workspaces/current')->assertOk()->json()['id'];
     }
 
-    private function connect(int $workspace, array $listen): object
+    private function connect(int $workspace, array $listen, ?int $beacon = null): object
     {
-        [$key, $secret] = $this->keys->create($workspace, null, 'Key '.count($this->connections), $listen);
+        [$key, $secret] = $this->keys->create($workspace, null, 'Key '.count($this->connections), $listen, beacon: $beacon);
 
         $connection = new class implements ConnectionInterface {
             public int $resourceId;
@@ -97,12 +98,24 @@ class DeviceDeliveryTest extends CubeTestCase
         return array_values(array_filter($connection->sent, fn (array $message) => 'event' === $message['type']));
     }
 
-    private function send(int $workspace, string $event): int
+    private function send(int $workspace, string $event, ?Beacon $beacon = null): int
     {
-        $line = $this->history->log($workspace, $event, ['a' => 1]);
-        $this->channel->dispatch('/devices', ['type' => 'event', 'workspace' => $workspace, 'id' => $line->id, 'event' => $event, 'payload' => '{"a":1}']);
+        $line = $this->history->log($workspace, $event, ['a' => 1], parent: $beacon?->history);
+        $this->channel->dispatch('/devices', ['type' => 'event', 'workspace' => $workspace, 'id' => $line->id, 'event' => $event, 'payload' => '{"a":1}', 'beacon' => $beacon?->id]);
 
         return $line->id;
+    }
+
+    private function beacon(int $workspace): Beacon
+    {
+        $line = $this->history->log($workspace, 'beacon.created');
+
+        return Beacon::factory()->create([
+            'workspace' => $workspace,
+            'history' => $line->id,
+            'expires_at' => date('Y-m-d H:i:s', strtotime('+1 hour')),
+            'expired_at' => null,
+        ]);
     }
 
     private function answer(object $connection, array $data): void
@@ -124,6 +137,39 @@ class DeviceDeliveryTest extends CubeTestCase
         $this->assertSame(['deploy.end'], array_column($this->events($deploys), 'event'));
         $this->assertSame([], $this->events($deaf));
         $this->assertSame(2, EventDelivery::select()->count());
+    }
+
+    public function testTheEventsOfABeaconOnlyReachItsConfiguration()
+    {
+        $workspace = $this->workspace();
+        $beacon = $this->beacon($workspace);
+        $everything = $this->connect($workspace, ['*']);
+        $listening = $this->connect($workspace, ['probe.*'], $beacon->id);
+        $otherBeacon = $this->connect($workspace, ['*'], $this->beacon($workspace)->id);
+
+        $this->send($workspace, 'probe.hit', $beacon);
+        $this->send($workspace, 'probe.workspace');
+
+        $this->assertSame(['probe.workspace'], array_column($this->events($everything), 'event'));
+        $this->assertSame(['probe.hit'], array_column($this->events($listening), 'event'));
+        $this->assertSame([], $this->events($otherBeacon));
+    }
+
+    public function testNextEventsOfABeaconStayInItUntilItExpires()
+    {
+        $workspace = $this->workspace();
+        $beacon = $this->beacon($workspace);
+        $device = $this->connect($workspace, ['*'], $beacon->id);
+        $this->send($workspace, 'probe.hit', $beacon);
+        $this->send($workspace, 'probe.hit', $beacon);
+        [$first, $second] = array_column($this->events($device), 'delivery');
+
+        $this->answer($device, ['type' => 'response', 'delivery' => $first, 'status' => 'succeeded', 'next' => [['type' => 'probe.handled']]]);
+        $this->assertSame([$beacon->history], array_map(fn (History $line) => $line->parent, $this->chainedLines()));
+
+        Beacon::update()->set('expired_at', date('Y-m-d H:i:s'))->where('id', $beacon->id)->fetch();
+        $this->answer($device, ['type' => 'response', 'delivery' => $second, 'status' => 'succeeded', 'next' => [['type' => 'probe.handled']]]);
+        $this->assertCount(1, $this->chainedLines());
     }
 
     public function testARevokedOrRotatedKeyReceivesNothingEvenIfItsConnectionStayedOpen()

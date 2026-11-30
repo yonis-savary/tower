@@ -42,8 +42,9 @@ class HistoryService
      * @param string               $type What happened, translated by the frontend (`device.connected`, `key.revoked`...)
      * @param array<string,mixed> $details Values shown with the line
      * @param array<string,scalar|null> $signal  Sent with the `history.created` signal, for the browsers drawing the flow of events
+     * @param ?int $parent The line this one is listed under, out of the history of the workspace
      */
-    public function log(int $workspace, string $type, array $details = [], string $origin = self::ORIGIN_USER, ?int $user = null, ?int $task = null, array $signal = []): History
+    public function log(int $workspace, string $type, array $details = [], string $origin = self::ORIGIN_USER, ?int $user = null, ?int $task = null, array $signal = [], ?int $parent = null): History
     {
         // A user acting through an API token is logged with the origin and the name of that token
         $actor = HistoryActor::getInstance();
@@ -58,11 +59,12 @@ class HistoryService
             'origin' => $origin,
             'user' => $user,
             'task' => $task,
+            'parent' => $parent,
             'details' => $this->encode($details),
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();
 
-        $this->signals->send($workspace, WorkspaceSignals::HISTORY_CREATED, ['history_type' => $type, 'history' => $line->id, 'origin' => $origin, ...$signal]);
+        $this->signals->send($workspace, WorkspaceSignals::HISTORY_CREATED, ['history_type' => $type, 'history' => $line->id, 'origin' => $origin, ...(null === $parent ? [] : ['parent' => $parent]), ...$signal]);
 
         return $line;
     }
@@ -119,9 +121,15 @@ class HistoryService
             $this->signals->send($line->workspace, WorkspaceSignals::DELIVERY_UPDATED, ['history' => $delivery->history, 'device' => $delivery->connection_uuid, 'status' => $delivery->status]);
     }
 
-    public function page(int $workspace, ?int $before = null): Bunch
+    /**
+     * @param ?int $parent The lines listed under this one, else the lines of the workspace
+     *
+     * @return Bunch<int,History>
+     */
+    public function page(int $workspace, ?int $before = null, ?int $parent = null): Bunch
     {
         $query = History::select()->where('workspace', $workspace);
+        null === $parent ? $query->whereRaw('parent IS NULL') : $query->where('parent', $parent);
         if (null !== $before)
             $query->where('id', $before, '<');
 
@@ -139,6 +147,7 @@ class HistoryService
     {
         return History::select(['eventDeliveries'])
             ->where('workspace', $workspace)
+            ->whereRaw('history.parent IS NULL')
             ->whereGroup(fn ($query) => $query
                 ->where('type', EventService::HISTORY_TYPE)
                 ->or()->where('type', 'pr.%', 'LIKE')
@@ -163,12 +172,32 @@ class HistoryService
             ->toBunch();
     }
 
+    /**
+     * @param ?string $type Only the children of this type
+     */
+    public function countChildren(int $line, ?string $type = null): int
+    {
+        $query = History::select()->where('parent', $line);
+        if (null !== $type)
+            $query->where('type', $type);
+
+        return $query->count();
+    }
+
+    /**
+     * A line goes with its parent, even when younger.
+     */
     public function purgeExpired(HistoryConfiguration $configuration): void
     {
         $limit = date('Y-m-d H:i:s', strtotime("-{$configuration->retentionDays} days"));
         $database = Database::getInstance();
 
-        $database->exec('DELETE FROM event_delivery WHERE history IN (SELECT id FROM history WHERE created_at < {})', [$limit]);
+        $database->exec(
+            'DELETE FROM event_delivery WHERE history IN (SELECT id FROM history WHERE created_at < {} OR parent IN (SELECT id FROM history AS expired WHERE expired.created_at < {}))',
+            [$limit, $limit]
+        );
+        // MySQL refuses a sub-query on the table it deletes from, unless wrapped in a derived table
+        $database->exec('DELETE FROM history WHERE parent IN (SELECT id FROM (SELECT id FROM history WHERE created_at < {}) AS expired)', [$limit]);
         $database->exec('DELETE FROM history WHERE created_at < {}', [$limit]);
         $database->exec('DELETE FROM webhook_call WHERE created_at < {}', [$limit]);
     }

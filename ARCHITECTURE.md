@@ -343,6 +343,14 @@ Toute action notable écrit une ligne dans la table `history` : `workspace`, `ty
 y en a un, la tâche concernée s'il y en a une, et des `details` en JSON. Les lignes sont
 écrites par `HistoryService::log()`.
 
+**Lignes regroupées.** Une ligne peut en regrouper d'autres (`history.parent`) : le mécanisme est
+générique, les beacons en sont le premier usage (§ Beacons). L'historique du workspace, les
+événements récents et les suggestions de types ne listent que les lignes sans parent ; une ligne
+parente indique son nombre d'enfants (`children`), qui se lisent avec `GET /api/history?parent=<id>`
+(écran Historique, `?parent=<id>`). Le signal `history.created` d'une ligne enfant porte son
+`parent`, et le front l'ignore : rien ne bouge à l'accueil ni dans le circuit. Une ligne part avec
+son parent à la purge, même plus jeune.
+
 | Type                          | Quand                                               |
 |-------------------------------|-----------------------------------------------------|
 | `task.created`, `task.updated` | création, changement de titre ou de description    |
@@ -364,6 +372,8 @@ y en a un, la tâche concernée s'il y en a une, et des `details` en JSON. Les l
 | `agenda.item.upcoming`        | rappel avant un élément (`title`, `item`, `minutes`), voir § Agenda |
 | `user.logged_in`, `user.login_failed` | connexion par mot de passe, réussie ou refusée (`email`), écrite dans chaque workspace du compte ; un refus n'a pas d'auteur, et un email inconnu n'écrit rien. Après 5 échecs sur un compte depuis une adresse, ou 50 depuis une adresse, la connexion répond 429 pendant 15 minutes sans rien écrire (`LoginThrottle`) |
 | `doc.page.created`, `doc.page.updated`, `doc.page.moved`, `doc.page.archived`, `doc.page.restored`, `doc.page.deleted` | pages de la documentation (`title`, `page`, `version` ; `sub_pages` pour un archivage, un désarchivage ou une suppression) |
+| `beacon.created`              | ouverture d'un beacon (`name`, `expires_at`) : la ligne parente de ses événements |
+| `beacon.expired`              | expiration d'un beacon (`name`, `manual`), ligne enfant du beacon |
 
 Les lignes `task.*`, `sprint.*` et `event.triggered` sont aussi envoyées aux appareils
 connectés comme des événements du même type (voir § Événements), comme les lignes `pr.*`,
@@ -520,8 +530,52 @@ sans session.
 | `unauthorized` | 401     | secret ou signature absent ou faux                |
 | `disabled`     | 403     | webhook désactivé (vérifié après l'authentification) |
 | `invalid`      | 422     | corps qui n'est pas un objet JSON, ou trop gros   |
+| `expired`      | 410     | webhook d'un beacon expiré (voir § Beacons)       |
+| `throttled`    | 429     | webhook d'un beacon appelé plus de 60 fois par minute |
 
 Une adresse inconnue répond 404 et n'est pas tracée.
+
+### Beacons
+
+Un beacon est un espace d'écoute temporaire qu'un agent ouvre pour réagir à une application
+extérieure : une sonde posée dans une application Laravel appelle Tower pendant une session de
+debug, et Claude écoute sur le poste du développeur.
+
+```
+application ──POST──▶ webhook du beacon ──▶ événement du beacon ──▶ configuration du beacon ──▶ connecteur local
+                                                   ▲                                                   │
+                                                   └──────────────── next (dans le beacon) ◀───────────┘
+```
+
+- **Création par l'agent** (`create_beacon`, en écriture) : un nom, une durée de **1 à 168 heures**,
+  et 1 à 5 webhooks (nom et types d'événements, comme un webhook du workspace). Tower crée ses
+  webhooks (`webhook.beacon`) et **sa propre configuration** (`access_key.beacon`, écoute `*`, sans
+  handler), et rend une seule fois le chemin et le secret de chaque webhook, et le `config.json`
+  du connecteur. C'est la seule route MCP qui rend des secrets : ils sont créés pour le beacon, ne
+  donnent accès qu'à son périmètre et expirent avec lui. Au plus **5 beacons actifs** par workspace.
+- **Périmètre fermé.** L'annonce d'un événement porte son beacon (`EventAnnouncer::announce`) :
+  `DevicesChannel::deliverEvent` ne le livre qu'aux configurations de ce beacon, et un événement
+  du workspace qu'aux configurations sans beacon. Les motifs d'écoute s'appliquent ensuite. Les
+  événements d'un beacon ne partent pas en notification push.
+- **Handlers locaux.** Le handler est écrit sur le poste, dans la configuration téléchargée :
+  Tower n'envoie toujours aucune commande à un appareil (§ Décisions).
+- **`next`** : un événement renvoyé par une configuration de beacon reste dans le beacon (même
+  parent, même périmètre), et n'est plus déclenché une fois le beacon expiré.
+- **Historique** : `beacon.created` est la ligne parente, chaque événement et l'expiration en
+  sont les enfants (§ Historique, lignes regroupées).
+- **Expiration** à l'échéance (tâche chaque minute, `App/Schedules/beacons.php`), ou avant, à la
+  main (`expire_beacon`, ou Paramètres → Beacons). La configuration est révoquée et ses connecteurs
+  déconnectés ; les webhooks répondent `410` (statut `expired`) dès l'échéance, sans attendre la
+  tâche. Un beacon ne se prolonge pas et ne se rouvre pas.
+- **Débit** : 60 appels par minute et par webhook de beacon, au-delà `429` (statut `throttled`,
+  `WebhookThrottle`).
+- Ses webhooks et sa configuration n'apparaissent ni dans l'écran Webhooks ni dans les
+  configurations, et leurs routes de gestion répondent 404. Son connecteur connecté apparaît
+  parmi les appareils, sous le nom « Beacon <nom> ».
+- **Purge** avec l'historique : un beacon créé il y a plus de 31 jours est supprimé avec ses
+  lignes, ses webhooks et sa configuration.
+- **Front** : Paramètres → Beacons liste les beacons (échéance, état, nombre d'événements, lien
+  vers leur historique) et en expire un. Rien ne s'y crée.
 
 ### Kit agent
 
@@ -1221,7 +1275,7 @@ Les signaux du workspace portent ce qu'il faut pour cela : `history.created` (`h
 
 Second onglet de la page des appareils :
 
-- trois boutons :
+- deux boutons :
   - **Télécharger le connecteur** : `tower-connector.pyz`, à lancer avec un fichier de
     configuration ;
   - **Créer une configuration** : une sous-modale, avec un nom et des abonnements. Le secret
@@ -1248,11 +1302,12 @@ Conventions Cube : tables au singulier (le modèle généré porte le nom de la 
 | `sprint`          | `workspace`, `name`, `state`, `opened_at`, `closed_at`, `created_at`      |
 | `sprint_link`     | `sprint`, `label`, `url`, `created_at`                                    |
 | `sprint_doc_page` | `sprint`, `page` (unique ensemble), `created_at`                          |
-| `history`         | `workspace`, `type`, `origin`, `user`, `task`, `details`, `created_at`    |
+| `history`         | `workspace`, `type`, `origin`, `user`, `task`, `parent` (ligne qui la regroupe), `details`, `created_at` |
+| `beacon`          | `workspace`, `name`, `history` (sa ligne parente, sans clé étrangère : les deux purges tournent sans ordre), `created_by`, `expires_at`, `expired_at`, `created_at` |
 | `event_delivery`  | `history`, `access_key`, `connection_uuid`, `hostname`, `payload`, `status`, `exit_code`, `response`, `responded_at` |
-| `access_key`      | configurations : `workspace`, `created_by`, `name`, `client_id`, `secret_hash`, `listen`, `created_at`, `last_used_at`, `revoked_at` |
+| `access_key`      | configurations : `workspace`, `created_by`, `name`, `client_id`, `secret_hash`, `listen`, `beacon`, `created_at`, `last_used_at`, `revoked_at` |
 | `quick_action`    | `workspace`, `name`, `type`, `payload`, `created_at`                      |
-| `webhook`         | `workspace`, `name`, `uuid`, `secured`, `secret` (chiffré, nul si non sécurisé), `events` (JSON), `enabled`, `created_at`, `last_called_at` |
+| `webhook`         | `workspace`, `name`, `uuid`, `secured`, `secret` (chiffré, nul si non sécurisé), `events` (JSON), `enabled`, `beacon`, `created_at`, `last_called_at` |
 | `webhook_call`    | `webhook`, `status`, `ip`, `user_agent`, `payload`, `created_at`          |
 | `push_subscription` | `workspace`, `user`, `endpoint` (unique avec `workspace`), `p256dh`, `auth`, `content_encoding`, `user_agent`, `created_at`, `last_success_at` |
 | `notification_rule` | `workspace`, `user`, `name`, `listen` (JSON), `title` et `body` (modèles, nuls : texte par défaut), `enabled`, `created_at` |

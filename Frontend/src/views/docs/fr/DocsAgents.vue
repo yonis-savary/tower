@@ -91,8 +91,10 @@ const token = 'tower_…'
       <tr><td><code>transition_jira_issue</code>, <code>create_task_from_jira_issue</code></td><td>écriture : changer le statut dans Jira, créer une tâche liée</td></tr>
       <tr><td><code>list_pull_requests</code>, <code>get_pull_request</code></td><td>les merge requests suivies, ouvertes et récemment fermées, et l'une d'elles lue dans Bitbucket : sa description, ses fichiers et ses commentaires (fichier et ligne d'un commentaire en ligne, fil résolu ou non ; <code>unresolved</code> ne garde que les fils ouverts)</td></tr>
       <tr><td><code>search_repository_pull_requests</code>, <code>get_repository_pull_request</code>, <code>get_pull_request_diff</code></td><td>pour relire celles des autres : les merge requests d'un dépôt du workspace Bitbucket (filtre par branche source et par état), l'une d'elles par son numéro, et son diff en texte (256 Kio au plus, <code>path</code> le réduit à un fichier ou un dossier)</td></tr>
-      <tr><td><code>list_history</code>, <code>list_event_deliveries</code></td><td>l'historique du workspace, les appareils qu'un évènement a touchés</td></tr>
+      <tr><td><code>list_history</code>, <code>list_event_deliveries</code></td><td>l'historique du workspace, les appareils qu'un évènement a touchés ; une ligne avec des <code>children</code> regroupe d'autres lignes, lues avec <code>parent</code></td></tr>
       <tr><td><code>list_agent_kit</code>, <code>get_agent_kit_file</code></td><td>les guidelines et skills de Tower (voir <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>), lus en Markdown</td></tr>
+      <tr><td><code>list_beacons</code></td><td>les beacons du workspace, actifs ou expirés : leurs webhooks, leur échéance, le nombre d'évènements reçus et la ligne d'historique qui les regroupe</td></tr>
+      <tr><td><code>create_beacon</code>, <code>expire_beacon</code></td><td>écriture : ouvrir un beacon de 1 à 168 heures, avec ses webhooks et sa configuration de connecteur, qui ne reçoit que ses évènements ; l'expirer avant son échéance</td></tr>
       <tr><td><code>suggest_event_types</code>, <code>list_quick_actions</code>, <code>list_scheduled_events</code></td><td>les types d'évènements connus, les quick-actions, les planifications</td></tr>
       <tr><td><code>trigger_event</code>, <code>trigger_quick_action</code></td><td>écriture : lancer un évènement vers les appareils</td></tr>
       <tr><td><code>list_doc_pages</code>, <code>get_doc_page</code></td><td>les pages de la documentation sans leur contenu (filtrables : recherche, tag, archivées), puis une page en Markdown avec sa version</td></tr>
@@ -101,7 +103,9 @@ const token = 'tower_…'
     </tbody>
   </table>
   <p>
-    Rien ne touche aux secrets ni aux accès (configurations, webhooks, intégrations, membres) et rien ne supprime. Voir
+    Rien ne touche aux secrets ni aux accès (configurations, webhooks, intégrations, membres) et rien ne supprime, sauf
+    <code>create_beacon</code> : il rend les secrets des webhooks et de la configuration qu'il vient de créer pour le beacon,
+    qui n'ouvrent que son périmètre et expirent avec lui. Voir
     <a href="#" @click.prevent="$emit('open', 'events')">Évènements</a> pour ce que reçoivent les appareils.
   </p>
 

@@ -8,6 +8,7 @@ use App\Domain\Workspace\WorkspaceSignals;
 use App\Models\AgendaItem;
 use App\Models\ApiToken;
 use App\Models\DocPageVersion;
+use App\Models\Beacon;
 use App\Models\History;
 use App\Models\Task;
 use App\Models\User;
@@ -204,6 +205,27 @@ class McpTest extends CubeTestCase
         $this->assertNotContains('ordered', $move['inputSchema']['required']);
         $this->assertStringStartsWith('[write]', $move['description']);
         $this->assertTrue($tools['list_tasks']['annotations']['readOnlyHint']);
+    }
+
+    public function testAnAgentOpensABeaconAndGetsItsSecrets()
+    {
+        $this->register();
+        $this->setMcpAccess('write');
+        $token = $this->createToken()['value'];
+        $this->logOut();
+
+        $schema = array_column($this->mcp($token, 'tools/list')->json()['result']['tools'], null, 'name')['create_beacon']['inputSchema'];
+        $this->assertSame('array', $schema['properties']['webhooks']['type']);
+        $this->assertSame('object', $schema['properties']['webhooks']['items']['type']);
+
+        $result = $this->callTool($token, 'create_beacon', ['name' => 'Laravel probe', 'hours' => 2, 'webhooks' => [['name' => 'Probe', 'events' => ['probe.hit']]]]);
+        $this->assertFalse($result['isError'] ?? false);
+        $created = json_decode($result['content'][0]['text'], true);
+        $this->assertStringStartsWith('whsec_', $created['webhooks'][0]['secret']);
+        $this->assertStringStartsWith('twr_', $created['config']['client_id']);
+
+        $this->assertSame(User::findWhere(['email' => 'alice@example.com'])->id, Beacon::find($created['beacon']['id'])->created_by);
+        $this->assertSame('mcp', History::findWhere(['type' => 'beacon.created'])->origin);
     }
 
     public function testAnAgentReadsTheGuidelinesAsText()

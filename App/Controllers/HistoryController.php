@@ -5,7 +5,7 @@ namespace App\Controllers;
 use App\Domain\History\HistoryService;
 use App\Mcp\McpTool;
 use App\Middlewares\IsAuthenticated;
-use App\Requests\HistoryRequest;
+use App\Requests\ListHistoryRequest;
 use App\Resources\EventDeliveryResource;
 use App\Resources\HistoryResource;
 use App\Resources\RecentEventResource;
@@ -39,12 +39,12 @@ class HistoryController extends Controller
         ]);
     }
 
-    #[Endpoint('List history', 'The history of the current workspace, newest first, by pages of 50 lines', 'listHistory')]
+    #[Endpoint('List history', 'The history of the current workspace, newest first, by pages of 50 lines. A line with `children` has lines listed under it (the events of a beacon under its creation) : give its id as `parent` to read them', 'listHistory')]
     #[ResourceResponse(HistoryResource::class, isArray: true, description: 'The lines older than `before`, or the latest ones')]
     #[McpTool('list_history')]
-    public function list(HistoryRequest $request): Response
+    public function list(ListHistoryRequest $request): Response
     {
-        return Response::json(HistoryResource::of($this->history->page(currentWorkspaceId(), $request->validated('before'))));
+        return Response::json(HistoryResource::of($this->history->page(currentWorkspaceId(), $request->validated('before'), $request->validated('parent'))));
     }
 
     #[Endpoint('List recent events', 'The last events sent to the devices of the current workspace, newest first, with how their deliveries went', 'listRecentEvents')]

@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Domain\Integrations\IntegrationService;
 use App\Models\AccessKey;
 use App\Models\ApiToken;
+use App\Models\Beacon;
 use App\Models\ConfigDownload;
 use App\Models\EventDelivery;
 use App\Models\History;
@@ -253,6 +254,11 @@ class WorkspaceTest extends CubeTestCase
         $history = History::factory()->create(['workspace' => $workspace, 'user' => $user, 'task' => $task->id]);
         $accessKey = AccessKey::factory()->create(['workspace' => $workspace]);
         $webhook = Webhook::factory()->create(['workspace' => $workspace]);
+        $beaconLine = History::factory()->create(['workspace' => $workspace, 'user' => $user, 'task' => null]);
+        $beacon = Beacon::factory()->create(['workspace' => $workspace, 'history' => $beaconLine->id, 'created_by' => $user]);
+        History::factory()->create(['workspace' => $workspace, 'parent' => $beaconLine->id, 'task' => null]);
+        Webhook::factory()->create(['workspace' => $workspace, 'beacon' => $beacon->id]);
+        AccessKey::factory()->create(['workspace' => $workspace, 'beacon' => $beacon->id]);
 
         return [
             Sprint::class => $sprint->id,
@@ -265,6 +271,7 @@ class WorkspaceTest extends CubeTestCase
             PullRequestApprovals::class => PullRequestApprovals::factory()->create(['pull_request' => $pullRequest->id])->id,
             Task::class => $task->id,
             History::class => $history->id,
+            Beacon::class => $beacon->id,
             EventDelivery::class => EventDelivery::factory()->create(['history' => $history->id, 'access_key' => $accessKey->id])->id,
             AccessKey::class => $accessKey->id,
             ConfigDownload::class => ConfigDownload::factory()->create(['access_key' => $accessKey->id])->id,

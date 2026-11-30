@@ -5,6 +5,8 @@ namespace App\Domain\Event;
 use App\Domain\AccessKey\Connector\ConnectorConfiguration;
 use App\Domain\Event\Types\EventTypeSource;
 use App\Domain\History\HistoryService;
+use App\Models\AccessKey;
+use App\Models\Beacon;
 use App\Models\EventDelivery;
 use App\Models\History;
 use App\Models\QuickAction;
@@ -35,13 +37,13 @@ class EventService
     }
 
     /**
-     * Same as an event launched by a user, but brought by a call to a webhook of the workspace.
+     * Same as an event launched by a user, but brought by a call to a webhook of the workspace, or of one of its beacons.
      */
-    public function triggerFromWebhook(int $workspace, int $webhook, string $webhookName, string $type, string $payload): History
+    public function triggerFromWebhook(int $workspace, int $webhook, string $webhookName, string $type, string $payload, ?Beacon $beacon = null): History
     {
-        $line = $this->history->log($workspace, self::HISTORY_TYPE, ['event' => $type, 'payload' => json_decode($payload), 'webhook' => $webhookName], HistoryService::ORIGIN_WEBHOOK, signal: ['event' => $type, 'source' => $webhook]);
+        $line = $this->history->log($workspace, self::HISTORY_TYPE, ['event' => $type, 'payload' => json_decode($payload), 'webhook' => $webhookName], HistoryService::ORIGIN_WEBHOOK, signal: ['event' => $type, 'source' => $webhook], parent: $beacon?->history);
 
-        $this->announcer->announce($workspace, $line->id, $type, $payload);
+        $this->announcer->announce($workspace, $line->id, $type, $payload, $beacon?->id);
 
         return $line;
     }
@@ -78,7 +80,8 @@ class EventService
     /**
      * The events a connector described in its final answer, as `next` : it only sends those of the
      * handlers that succeeded. A chain never goes on to the type of the event it answers ; longer
-     * loops are the business of whoever writes the handlers.
+     * loops are the business of whoever writes the handlers. The events answered by the configuration
+     * of a beacon stay in that beacon, and stop with it.
      *
      * @param list<array{type: string, payload?: array<string,mixed>}> $next
      */
@@ -91,6 +94,10 @@ class EventService
         if (!$found || !in_array($found->status, [HistoryService::DELIVERY_SUCCEEDED, HistoryService::DELIVERY_FAILED], true) || !$answered = History::find($found->history))
             return;
 
+        $beacon = $this->beaconOf($found);
+        if ($beacon?->isExpired())
+            return;
+
         $answeredType = $this->eventTypeOf($answered);
         foreach ($next as $event) {
             if ($event['type'] === $answeredType) {
@@ -98,18 +105,25 @@ class EventService
                 continue;
             }
 
-            $this->triggerFromDevice($answered, $found, $event['type'], json_encode((object) ($event['payload'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            $this->triggerFromDevice($answered, $found, $event['type'], json_encode((object) ($event['payload'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $beacon);
         }
     }
 
-    private function triggerFromDevice(History $answered, EventDelivery $delivery, string $type, string $payload): History
+    private function triggerFromDevice(History $answered, EventDelivery $delivery, string $type, string $payload, ?Beacon $beacon): History
     {
         $details = ['event' => $type, 'payload' => json_decode($payload), 'device' => $delivery->hostname, 'answering' => $answered->id];
-        $line = $this->history->log($answered->workspace, self::HISTORY_TYPE, $details, HistoryService::ORIGIN_DEVICE, signal: ['event' => $type, 'device' => $delivery->connection_uuid]);
+        $line = $this->history->log($answered->workspace, self::HISTORY_TYPE, $details, HistoryService::ORIGIN_DEVICE, signal: ['event' => $type, 'device' => $delivery->connection_uuid], parent: $beacon?->history);
 
-        $this->announcer->announce($answered->workspace, $line->id, $type, $payload);
+        $this->announcer->announce($answered->workspace, $line->id, $type, $payload, $beacon?->id);
 
         return $line;
+    }
+
+    private function beaconOf(EventDelivery $delivery): ?Beacon
+    {
+        $beacon = null === $delivery->access_key ? null : AccessKey::find($delivery->access_key)?->beacon;
+
+        return null === $beacon ? null : Beacon::find($beacon);
     }
 
     /**

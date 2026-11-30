@@ -88,8 +88,10 @@ const token = 'tower_…'
       <tr><td><code>transition_jira_issue</code>, <code>create_task_from_jira_issue</code></td><td>write: change the status in Jira, create a linked task</td></tr>
       <tr><td><code>list_pull_requests</code>, <code>get_pull_request</code></td><td>the followed merge requests, open and recently closed, and one of them read from Bitbucket: its description, files and comments (file and line of an inline comment, thread resolved or not; <code>unresolved</code> keeps the open threads only)</td></tr>
       <tr><td><code>search_repository_pull_requests</code>, <code>get_repository_pull_request</code>, <code>get_pull_request_diff</code></td><td>to review other people's: the merge requests of a repository of the Bitbucket workspace (filtered by source branch and state), one of them by its number, and its diff as text (256 KiB at most, <code>path</code> narrows it to a file or a directory)</td></tr>
-      <tr><td><code>list_history</code>, <code>list_event_deliveries</code></td><td>the workspace history, the devices an event reached</td></tr>
+      <tr><td><code>list_history</code>, <code>list_event_deliveries</code></td><td>the workspace history, the devices an event reached; a line with <code>children</code> groups other lines, read with <code>parent</code></td></tr>
       <tr><td><code>list_agent_kit</code>, <code>get_agent_kit_file</code></td><td>Tower's guidelines and skills (see <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>), read as Markdown</td></tr>
+      <tr><td><code>list_beacons</code></td><td>the beacons of the workspace, active or expired: their webhooks, their expiry, the number of events received and the history line grouping them</td></tr>
+      <tr><td><code>create_beacon</code>, <code>expire_beacon</code></td><td>write: open a beacon for 1 to 168 hours, with its webhooks and its connector configuration, which only receives its events; expire it before its time</td></tr>
       <tr><td><code>suggest_event_types</code>, <code>list_quick_actions</code>, <code>list_scheduled_events</code></td><td>the known event types, the quick actions, the schedules</td></tr>
       <tr><td><code>trigger_event</code>, <code>trigger_quick_action</code></td><td>write: send an event to the devices</td></tr>
       <tr><td><code>list_doc_pages</code>, <code>get_doc_page</code></td><td>the documentation pages without their content (filterable: search, tag, archived), then a page in Markdown with its version</td></tr>
@@ -98,7 +100,9 @@ const token = 'tower_…'
     </tbody>
   </table>
   <p>
-    Nothing touches secrets or access (configurations, webhooks, integrations, members) and nothing deletes. See
+    Nothing touches secrets or access (configurations, webhooks, integrations, members) and nothing deletes, except
+    <code>create_beacon</code>: it answers the secrets of the webhooks and configuration it just made for the beacon,
+    which only open its own scope and expire with it. See
     <a href="#" @click.prevent="$emit('open', 'events')">Events</a> for what the devices receive.
   </p>
 

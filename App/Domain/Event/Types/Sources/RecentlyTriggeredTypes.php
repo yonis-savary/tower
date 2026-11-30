@@ -20,6 +20,7 @@ class RecentlyTriggeredTypes implements EventTypeSource
         $lines = History::select()
             ->where('workspace', $workspace)
             ->where('type', EventService::HISTORY_TYPE)
+            ->whereRaw('parent IS NULL')
             ->order('id', 'DESC')
             ->limit(self::LINES)
             ->fetch();

@@ -4,6 +4,7 @@ namespace App\Domain\Webhook;
 
 use App\Domain\Event\EventService;
 use App\Domain\Workspace\WorkspaceSignals;
+use App\Models\Beacon;
 use App\Models\Webhook;
 use App\Models\WebhookCall;
 use Cube\Data\Bunch;
@@ -23,6 +24,8 @@ class WebhookService
     public const CALL_UNAUTHORIZED = 'unauthorized';
     public const CALL_DISABLED = 'disabled';
     public const CALL_INVALID = 'invalid';
+    public const CALL_EXPIRED = 'expired';
+    public const CALL_THROTTLED = 'throttled';
 
     public const MAX_EVENTS = 20;
     public const EVENT_PATTERN = '/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/';
@@ -34,15 +37,17 @@ class WebhookService
     public function __construct(
         protected EventService $events,
         protected WorkspaceSignals $signals,
+        protected WebhookThrottle $throttle,
     ) {}
 
     /**
-     * @return Bunch<int,Webhook> Oldest first
+     * @return Bunch<int,Webhook> Oldest first, without the webhooks of the beacons
      */
     public function listFor(int $workspace): Bunch
     {
         return Webhook::select()
             ->where('workspace', $workspace)
+            ->where('beacon', null)
             ->order('id', 'ASC')
             ->toBunch();
     }
@@ -51,7 +56,7 @@ class WebhookService
     {
         $webhook = Webhook::find($id);
 
-        return $webhook && $webhook->workspace === $workspace ? $webhook : null;
+        return $webhook && $webhook->workspace === $workspace && null === $webhook->beacon ? $webhook : null;
     }
 
     public function findByUuid(string $uuid): ?Webhook
@@ -65,7 +70,7 @@ class WebhookService
      *
      * @return array{0: Webhook, 1: ?string} The webhook and its secret, which the API never gives back afterwards
      */
-    public function create(int $workspace, string $name, array $events, bool $secured = true): array
+    public function create(int $workspace, string $name, array $events, bool $secured = true, ?int $beacon = null): array
     {
         $secret = $secured ? $this->newSecret() : null;
 
@@ -77,6 +82,7 @@ class WebhookService
             'events' => $this->encodeEvents($events),
             'enabled' => true,
             'secured' => $secured,
+            'beacon' => $beacon,
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();
 
@@ -131,7 +137,8 @@ class WebhookService
 
     /**
      * Checks a call, keeps a trace of it and, once accepted, triggers each event of the webhook
-     * with the body of the call as payload.
+     * with the body of the call as payload. The webhook of a beacon stops with it, and takes a
+     * limited number of calls a minute.
      */
     public function receive(Webhook $webhook, Request $request): WebhookCall
     {
@@ -139,6 +146,12 @@ class WebhookService
 
         if (!$this->isAuthenticated($webhook, $request, $body))
             return $this->trace($webhook, $request, self::CALL_UNAUTHORIZED);
+
+        $beacon = null === $webhook->beacon ? null : Beacon::find($webhook->beacon);
+        if ($beacon?->isExpired())
+            return $this->trace($webhook, $request, self::CALL_EXPIRED);
+        if ($beacon && !$this->throttle->allows($webhook))
+            return $this->trace($webhook, $request, self::CALL_THROTTLED);
 
         if (!$webhook->enabled)
             return $this->trace($webhook, $request, self::CALL_DISABLED, $body);
@@ -152,7 +165,7 @@ class WebhookService
         $webhook->save();
 
         foreach ($this->eventsOf($webhook) as $event)
-            $this->events->triggerFromWebhook($webhook->workspace, $webhook->id, $webhook->name, $event, $payload);
+            $this->events->triggerFromWebhook($webhook->workspace, $webhook->id, $webhook->name, $event, $payload, $beacon);
 
         return $call;
     }
@@ -179,6 +192,7 @@ class WebhookService
     {
         $webhooks = Webhook::select()
             ->where('workspace', $workspace)
+            ->where('beacon', null)
             ->toBunch()
             ->map(fn (Webhook $webhook) => $webhook->id);
 
@@ -242,8 +256,8 @@ class WebhookService
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();
 
-        // An accepted call signals through the events it triggers
-        if (self::CALL_ACCEPTED !== $status)
+        // An accepted call signals through the events it triggers, and the webhooks of a beacon are not shown
+        if (self::CALL_ACCEPTED !== $status && null === $webhook->beacon)
             $this->signals->send($webhook->workspace, WorkspaceSignals::WEBHOOK_REFUSED, ['webhook' => $webhook->id]);
 
         return $call;

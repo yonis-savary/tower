@@ -21,8 +21,10 @@ use Cube\Utils\Attributes\Generated;
  * @property string $listen
  * @property string $handlers
  * @property int $created_by
+ * @property int $beacon
  * @property Workspace $_workspace
  * @property User $_created_by
+ * @property Beacon $_beacon
  * @property ConfigDownload[] $configDownloads
  * @property EventDelivery[] $eventDeliveries
  */
@@ -58,7 +60,8 @@ class AccessKey extends Model
             'revoked_at' => (new ModelField('revoked_at'))->type('DATETIME')->nullable()->default(NULL),
             'listen' => (new ModelField('listen'))->type('STRING')->notNull()->default(NULL),
             'handlers' => (new ModelField('handlers'))->type('STRING')->nullable()->default(NULL),
-            'created_by' => (new ModelField('created_by'))->type('INTEGER')->nullable()->default(NULL)->references(User::class,'id')
+            'created_by' => (new ModelField('created_by'))->type('INTEGER')->nullable()->default(NULL)->references(User::class,'id'),
+            'beacon' => (new ModelField('beacon'))->type('INTEGER')->nullable()->default(NULL)->references(Beacon::class,'id')
         ];
     }
 
@@ -72,6 +75,12 @@ class AccessKey extends Model
     public function _created_by(): HasOne
     {
         return $this->hasOne('_created_by', 'created_by', User::class, 'id');
+    }
+
+    #[Generated]
+    public function _beacon(): HasOne
+    {
+        return $this->hasOne('_beacon', 'beacon', Beacon::class, 'id');
     }
 
     #[Generated]
@@ -94,6 +103,7 @@ class AccessKey extends Model
             "eventDeliveries",
             "_workspace",
             "_created_by",
+            "_beacon",
         ];
     }
 

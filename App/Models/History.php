@@ -18,9 +18,11 @@ use Cube\Utils\Attributes\Generated;
  * @property \DateTimeImmutable $created_at
  * @property int $user
  * @property int $task
+ * @property int $parent
  * @property Workspace $_workspace
  * @property User $_user
  * @property Task $_task
+ * @property History $_parent
  * @property EventDelivery[] $eventDeliveries
  */
 class History extends Model
@@ -52,7 +54,8 @@ class History extends Model
             'details' => (new ModelField('details'))->type('STRING')->notNull()->hasDefault(false),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'user' => (new ModelField('user'))->type('INTEGER')->nullable()->default(NULL)->references(User::class,'id'),
-            'task' => (new ModelField('task'))->type('INTEGER')->nullable()->default(NULL)->references(Task::class,'id')
+            'task' => (new ModelField('task'))->type('INTEGER')->nullable()->default(NULL)->references(Task::class,'id'),
+            'parent' => (new ModelField('parent'))->type('INTEGER')->nullable()->default(NULL)->references(History::class,'id')
         ];
     }
 
@@ -75,6 +78,12 @@ class History extends Model
     }
 
     #[Generated]
+    public function _parent(): HasOne
+    {
+        return $this->hasOne('_parent', 'parent', History::class, 'id');
+    }
+
+    #[Generated]
     public function eventDeliveries(): HasMany
     {
         return $this->hasMany('eventDeliveries', EventDelivery::class, 'history', 'id');
@@ -88,6 +97,7 @@ class History extends Model
             "_workspace",
             "_user",
             "_task",
+            "_parent",
         ];
     }
 

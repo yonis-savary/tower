@@ -19,10 +19,12 @@ class EventAnnouncer
     /**
      * @param int    $history Its line in the history
      * @param string $payload JSON object
+     * @param ?int   $beacon  Only its own configuration receives the event of a beacon, and nobody is notified
      */
-    public function announce(int $workspace, int $history, string $event, string $payload): void
+    public function announce(int $workspace, int $history, string $event, string $payload, ?int $beacon = null): void
     {
-        $this->devices->sendEvent($workspace, $history, $event, $payload);
-        $this->push->enqueue($workspace, $history, $event, $payload);
+        $this->devices->sendEvent($workspace, $history, $event, $payload, $beacon);
+        if (null === $beacon)
+            $this->push->enqueue($workspace, $history, $event, $payload);
     }
 }

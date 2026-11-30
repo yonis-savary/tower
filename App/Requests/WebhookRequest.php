@@ -5,10 +5,19 @@ namespace App\Requests;
 use App\Domain\Webhook\WebhookService;
 use Cube\Web\Http\Request;
 use Cube\Web\Http\Rules\Param;
+use Cube\Web\Http\Rules\Rule;
 
 class WebhookRequest extends Request
 {
     public function getRules(): array
+    {
+        return self::webhookRules();
+    }
+
+    /**
+     * @return array<string,Rule>
+     */
+    public static function webhookRules(): array
     {
         return [
             'name' => Param::string()->withValueCondition(

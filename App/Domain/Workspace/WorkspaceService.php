@@ -12,6 +12,7 @@ use App\Models\AgendaItem;
 use App\Models\AgendaItemException;
 use App\Models\AgendaItemParticipant;
 use App\Models\ApiToken;
+use App\Models\Beacon;
 use App\Models\ConfigDownload;
 use App\Models\DocImage;
 use App\Models\EventDelivery;
@@ -178,6 +179,8 @@ class WorkspaceService
         $failure = $this->database->transaction(function () use ($id) {
             // No foreign key cascades : children go before the rows they reference
             EventDelivery::delete()->whereIn('history', $this->idsOf(History::class, $id))->fetch();
+            // The lines reference each other : MySQL checks the key row by row, in no given order
+            History::update()->set('parent', null)->where('workspace', $id)->fetch();
             History::delete()->where('workspace', $id)->fetch();
             SprintLink::delete()->whereIn('sprint', $this->idsOf(Sprint::class, $id))->fetch();
             SprintDocPage::delete()->whereIn('sprint', $this->idsOf(Sprint::class, $id))->fetch();
@@ -195,6 +198,7 @@ class WorkspaceService
 
             foreach ([AccessKey::class, ApiToken::class, QuickAction::class, ScheduledEvent::class, NotificationRule::class, PushSubscription::class, DocImage::class, WorkspaceMember::class] as $model)
                 $model::delete()->where('workspace', $id)->fetch();
+            Beacon::delete()->where('workspace', $id)->fetch();
 
             Workspace::delete()->where('id', $id)->fetch();
         });

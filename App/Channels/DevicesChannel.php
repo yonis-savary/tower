@@ -148,14 +148,15 @@ class DevicesChannel extends Channel
      * @param int    $id      Its line in the history
      * @param string $payload JSON object
      */
-    public function sendEvent(int $workspace, int $id, string $event, string $payload): void
+    public function sendEvent(int $workspace, int $id, string $event, string $payload, ?int $beacon = null): void
     {
-        $this->emit(['type' => 'event', 'workspace' => $workspace, 'id' => $id, 'event' => $event, 'payload' => $payload]);
+        $this->emit(['type' => 'event', 'workspace' => $workspace, 'id' => $id, 'event' => $event, 'payload' => $payload, 'beacon' => $beacon]);
     }
 
     /**
-     * Only to the devices whose configuration listens to this event. The listened patterns are read
-     * at each event : a change made in the front applies without reconnecting.
+     * Only to the devices whose configuration listens to this event, and belongs to the same beacon
+     * as the event, or to none. The listened patterns are read at each event : a change made in the
+     * front applies without reconnecting.
      */
     private function deliverEvent(array $data): void
     {
@@ -178,7 +179,7 @@ class DevicesChannel extends Channel
             $key = $this->accessKeys[$connectionId];
             if (!isset($keysById[$key]) || !$this->isStillValid($keysById[$key], $connectionId))
                 continue;
-            if (!$this->keys->listens($listen[$key], $data['event']))
+            if ($keysById[$key]->beacon !== ($data['beacon'] ?? null) || !$this->keys->listens($listen[$key], $data['event']))
                 continue;
 
             $device = $connected->deviceOf($connectionId);

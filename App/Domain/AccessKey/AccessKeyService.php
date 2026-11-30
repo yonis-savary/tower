@@ -13,13 +13,14 @@ use Cube\Utils\Identifier;
 class AccessKeyService
 {
     /**
-     * @return Bunch<int,AccessKey> The usable keys of the workspace, newest first
+     * @return Bunch<int,AccessKey> The usable keys of the workspace, newest first, without the keys of the beacons
      */
     public function listFor(int $workspace): Bunch
     {
         return AccessKey::select()
             ->where('workspace', $workspace)
             ->where('revoked_at', null)
+            ->where('beacon', null)
             ->order('id', 'DESC')
             ->toBunch();
     }
@@ -35,7 +36,7 @@ class AccessKeyService
      * @param list<string> $listen   Patterns of the events sent to the devices using this key
      * @param list<array>  $handlers Handler rules, normalized by `HandlerRules::normalize()`
      */
-    public function create(int $workspace, ?int $createdBy, string $name, array $listen = self::LISTEN_EVERYTHING, array $handlers = []): array
+    public function create(int $workspace, ?int $createdBy, string $name, array $listen = self::LISTEN_EVERYTHING, array $handlers = [], ?int $beacon = null): array
     {
         $secret = $this->newSecret();
 
@@ -47,6 +48,7 @@ class AccessKeyService
             'secret_hash' => Identifier::hash256($secret),
             'listen' => $this->encodeListen($listen),
             'handlers' => HandlerRules::encode($handlers),
+            'beacon' => $beacon,
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();
 
@@ -57,7 +59,7 @@ class AccessKeyService
     {
         $key = AccessKey::find($id);
 
-        return $key && $key->workspace === $workspace && !$key->revoked_at ? $key : null;
+        return $key && $key->workspace === $workspace && !$key->revoked_at && null === $key->beacon ? $key : null;
     }
 
     /**
