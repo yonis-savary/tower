@@ -18,6 +18,7 @@ use Cube\Utils\Attributes\Generated;
  * @property \DateTimeImmutable $closed_at
  * @property \DateTimeImmutable $created_at
  * @property Workspace $_workspace
+ * @property SprintDocPage[] $docPages
  * @property SprintLink[] $links
  * @property Task[] $tasks
  */
@@ -60,6 +61,12 @@ class Sprint extends Model
     }
 
     #[Generated]
+    public function docPages(): HasMany
+    {
+        return $this->hasMany('docPages', SprintDocPage::class, 'sprint', 'id');
+    }
+
+    #[Generated]
     public function links(): HasMany
     {
         return $this->hasMany('links', SprintLink::class, 'sprint', 'id');
@@ -75,6 +82,7 @@ class Sprint extends Model
     public static function relations(): array
     {
         return [
+            "docPages",
             "links",
             "tasks",
             "_workspace",

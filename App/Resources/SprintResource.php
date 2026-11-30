@@ -30,6 +30,7 @@ class SprintResource extends ModelResource
             'opened_at' => $model->opened_at,
             'closed_at' => $model->closed_at,
             'links' => SprintLinkResource::of($model->loadMissing('links')->links),
+            'doc_pages' => SprintDocPageResource::of($model->loadMissing('docPages')->docPages),
         ];
     }
 }

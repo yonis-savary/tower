@@ -5,8 +5,10 @@ namespace App\Domain\Task;
 use App\Domain\Event\EventAnnouncer;
 use App\Domain\History\HistoryService;
 use App\Domain\Task\Notes\NoteTask;
+use App\Models\DocPage;
 use App\Models\History;
 use App\Models\Sprint;
+use App\Models\SprintDocPage;
 use App\Models\SprintLink;
 use App\Models\Task;
 use Cube\Data\Bunch;
@@ -335,6 +337,58 @@ class TaskService
         SprintLink::deleteId($link->id);
 
         $this->announceSprint($sprint, 'sprint.link_removed', $user, ['link' => $link->label ?? $link->url]);
+
+        return true;
+    }
+
+    public function findDocPageLink(int $workspace, int $id): ?SprintDocPage
+    {
+        $link = SprintDocPage::find($id);
+
+        return $link && $this->findSprint($workspace, $link->sprint) ? $link : null;
+    }
+
+    /**
+     * A page already linked to the sprint is answered as is.
+     *
+     * @return ?SprintDocPage null when the sprint is closed
+     */
+    public function addDocPage(Sprint $sprint, int $user, DocPage $page): ?SprintDocPage
+    {
+        if (self::SPRINT_CLOSED === $sprint->state)
+            return null;
+
+        $existing = SprintDocPage::select()
+            ->where('sprint', $sprint->id)
+            ->where('page', $page->id)
+            ->first();
+        if ($existing)
+            return $existing;
+
+        $link = (new SprintDocPage([
+            'sprint' => $sprint->id,
+            'page' => $page->id,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]))->save();
+
+        $this->announceSprint($sprint, 'sprint.doc_page_added', $user, ['page' => $page->title]);
+
+        return $link;
+    }
+
+    /**
+     * @return bool false when the sprint is closed
+     */
+    public function removeDocPage(SprintDocPage $link, int $user): bool
+    {
+        $sprint = Sprint::find($link->sprint);
+        if (self::SPRINT_CLOSED === $sprint->state)
+            return false;
+
+        $title = DocPage::find($link->page)->title;
+        SprintDocPage::deleteId($link->id);
+
+        $this->announceSprint($sprint, 'sprint.doc_page_removed', $user, ['page' => $title]);
 
         return true;
     }

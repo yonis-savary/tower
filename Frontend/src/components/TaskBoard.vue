@@ -116,7 +116,7 @@ async function close(sprint: Sprint) {
           <TaskCard v-for="task in item.cancelled" :key="task.id" :task="task" @open="emit('open', task)" />
         </section>
 
-        <SprintLinks class="board-links" :links="item.sprint.links" />
+        <SprintLinks class="board-links" :links="item.sprint.links" :doc-pages="item.sprint.doc_pages" />
       </template>
     </section>
   </div>

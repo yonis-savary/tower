@@ -59,6 +59,8 @@ export const HISTORY_ICONS: Record<string, string> = {
   'sprint.link_added': 'pi pi-link',
   'sprint.link_updated': 'pi pi-link',
   'sprint.link_removed': 'pi pi-link',
+  'sprint.doc_page_added': 'pi pi-book',
+  'sprint.doc_page_removed': 'pi pi-book',
   'doc.page.created': 'pi pi-file-plus',
   'doc.page.updated': 'pi pi-file-edit',
   'doc.page.moved': 'pi pi-arrow-right',
@@ -104,6 +106,7 @@ function describe({ t, te }: HistoryI18n, type: string, parsed: Details): string
   if (type.startsWith('jira.issue.')) return `${parsed.key} · ${parsed.summary}${integrationChange(type, parsed)}`
 
   if (type.startsWith('sprint.link_')) return `${parsed.name} · ${parsed.link}`
+  if (type.startsWith('sprint.doc_page_')) return `${parsed.name} · ${parsed.page}`
 
   if (type === 'doc.page.moved') return `${parsed.title} → ${parsed.parent ?? '∅'}`
   if (type.startsWith('doc.page.')) return parsed.sub_pages ? `${parsed.title} · ${t(parsed.sub_pages === 1 ? 'history.subPage' : 'history.subPages', { count: parsed.sub_pages })}` : parsed.title

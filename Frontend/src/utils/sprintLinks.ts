@@ -1,4 +1,8 @@
-import type { SprintLink } from '../stores/tasks'
+import type { SprintDocPage, SprintLink } from '../stores/tasks'
+
+export type SprintEntry =
+  | { kind: 'url'; key: string; label: string; link: SprintLink }
+  | { kind: 'doc'; key: string; label: string; docPage: SprintDocPage }
 
 export function hostOf(url: string): string {
   try {
@@ -12,8 +16,12 @@ export function linkLabel(link: SprintLink): string {
   return link.label || hostOf(link.url)
 }
 
-export function sortedLinks(links: SprintLink[]): SprintLink[] {
-  return [...links].sort((a, b) => linkLabel(a).localeCompare(linkLabel(b), undefined, { sensitivity: 'base', numeric: true }))
+export function sortedEntries(links: SprintLink[], docPages: SprintDocPage[]): SprintEntry[] {
+  const entries: SprintEntry[] = [
+    ...links.map((link) => ({ kind: 'url' as const, key: `url-${link.id}`, label: linkLabel(link), link })),
+    ...docPages.map((docPage) => ({ kind: 'doc' as const, key: `doc-${docPage.id}`, label: docPage.title, docPage })),
+  ]
+  return entries.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base', numeric: true }))
 }
 
 /** The same site always gets the same color : the icon stays recognizable without its favicon */

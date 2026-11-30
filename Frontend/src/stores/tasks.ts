@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import {
+  addSprintDocPage,
   addSprintLink,
   closeSprint,
   createSprint,
@@ -8,6 +9,7 @@ import {
   listTasks,
   moveTask,
   openSprint,
+  removeSprintDocPage,
   removeSprintLink,
   updateSprintLink,
   type ListSprintsResponse,
@@ -17,6 +19,7 @@ import {
 export type Task = Omit<ListTasksResponse[number], 'status'> & { status: TaskStatus }
 export type Sprint = ListSprintsResponse[number]
 export type SprintLink = Sprint['links'][number]
+export type SprintDocPage = Sprint['doc_pages'][number]
 export type SprintLinkContent = { url: string; label: string | null }
 export type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'finalizing' | 'done' | 'cancelled'
 
@@ -83,5 +86,17 @@ export const useTasksStore = defineStore('tasks', () => {
     return !!response?.ok
   }
 
-  return { tasks, sprints, failed, loaded, activeSprints, load, move, addSprint, open, close, addLink, updateLink, removeLink }
+  async function addDocPage(sprint: number, page: number): Promise<boolean> {
+    const { response } = await addSprintDocPage({ path: { sprint }, body: { page } })
+    await load()
+    return !!response?.ok
+  }
+
+  async function removeDocPage(link: number): Promise<boolean> {
+    const { response } = await removeSprintDocPage({ path: { link } })
+    await load()
+    return !!response?.ok
+  }
+
+  return { tasks, sprints, failed, loaded, activeSprints, load, move, addSprint, open, close, addLink, updateLink, removeLink, addDocPage, removeDocPage }
 })

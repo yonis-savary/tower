@@ -205,6 +205,12 @@ vérifiée puis épinglée, redirections revérifiées, 5 s, 1 Mio par page et 2
 un lien ne doit pas faire lire à Tower son propre réseau. Sans icône, le front affiche une
 pastille avec l'initiale, d'une couleur tirée du nom du site.
 
+**Pages de doc d'un sprint** (table `sprint_doc_page`) : une page de la documentation liée au
+sprint, mêlée aux liens par ordre alphabétique sous son titre courant. Au clic, elle s'ouvre dans
+une grande modale (`DocPageDialog`) : à gauche la page et ses sous-pages non archivées, à droite
+la page choisie en Markdown. Elle se lie et se retire comme un lien, tant que le sprint n'est pas
+clôturé ; supprimer la page la retire des sprints.
+
 ### Documentation
 
 Chaque workspace a sa documentation interne : des pages en Markdown (table `doc_page`), rangées
@@ -344,6 +350,7 @@ y en a un, la tâche concernée s'il y en a une, et des `details` en JSON. Les l
 | `task.sprint_changed`         | changement de sprint (noms, `null` pour le backlog) |
 | `sprint.created`, `sprint.opened`, `sprint.closed` |                                |
 | `sprint.link_added`, `sprint.link_updated`, `sprint.link_removed` | `link` : libellé, ou adresse |
+| `sprint.doc_page_added`, `sprint.doc_page_removed` | `page` : titre de la page de doc |
 | `event.triggered`             | événement lancé à la main, par une quick-action, un webhook ou une planification |
 | `pr.*`                        | changements vus par une intégration de forge (voir § Synchronisation et diff) |
 | `jira.issue.*`                | changements vus par l'intégration Jira, et transitions faites depuis Tower |
@@ -1233,6 +1240,7 @@ Conventions Cube : tables au singulier (le modèle généré porte le nom de la 
 | `task`            | voir § Tâches et sprints                                                  |
 | `sprint`          | `workspace`, `name`, `state`, `opened_at`, `closed_at`, `created_at`      |
 | `sprint_link`     | `sprint`, `label`, `url`, `created_at`                                    |
+| `sprint_doc_page` | `sprint`, `page` (unique ensemble), `created_at`                          |
 | `history`         | `workspace`, `type`, `origin`, `user`, `task`, `details`, `created_at`    |
 | `event_delivery`  | `history`, `access_key`, `connection_uuid`, `hostname`, `payload`, `status`, `exit_code`, `response`, `responded_at` |
 | `access_key`      | configurations : `workspace`, `created_by`, `name`, `client_id`, `secret_hash`, `listen`, `created_at`, `last_used_at`, `revoked_at` |

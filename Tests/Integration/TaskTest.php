@@ -250,6 +250,53 @@ class TaskTest extends CubeTestCase
         $this->get("/api/sprints/links/{$board['id']}/icon")->assertNotFound();
     }
 
+    public function testSprintDocPagesAreKeptWhileTheSprintIsOpen()
+    {
+        $this->register();
+        $sprint = $this->sprint();
+        $guide = $this->postJson('/api/docs/pages', ['title' => 'Guide'])->assertCreated()->json();
+        $setup = $this->postJson('/api/docs/pages', ['title' => 'Setup', 'parent' => $guide['id']])->assertCreated()->json();
+
+        $link = $this->postJson("/api/sprints/{$sprint['id']}/doc-pages", ['page' => $guide['id']])->assertCreated()->json();
+        $this->assertSame(['id' => $link['id'], 'page' => $guide['id'], 'title' => 'Guide'], $link);
+        $this->assertSame($link, $this->postJson("/api/sprints/{$sprint['id']}/doc-pages", ['page' => $guide['id']])->assertCreated()->json());
+        $this->postJson("/api/sprints/{$sprint['id']}/doc-pages", ['page' => 999])->assertUnprocessableContent();
+        $this->postJson('/api/sprints/999/doc-pages', ['page' => $guide['id']])->assertNotFound();
+
+        $this->postJson("/api/sprints/{$sprint['id']}/doc-pages", ['page' => $setup['id']])->assertCreated();
+        $this->putJson("/api/docs/pages/{$guide['id']}", ['title' => 'Team guide'])->assertOk();
+        $this->assertSame(['Team guide', 'Setup'], array_column($this->get('/api/sprints')->assertOk()->json()[0]['doc_pages'], 'title'));
+
+        $this->delete("/api/docs/pages/{$setup['id']}")->assertNoContent();
+        $this->assertSame(['Team guide'], array_column($this->get('/api/sprints')->assertOk()->json()[0]['doc_pages'], 'title'));
+
+        $this->postJson("/api/sprints/{$sprint['id']}/open", [])->assertOk();
+        $this->postJson("/api/sprints/{$sprint['id']}/close", [])->assertOk();
+        $this->postJson("/api/sprints/{$sprint['id']}/doc-pages", ['page' => $guide['id']])->assertConflict();
+        $this->delete("/api/sprints/doc-pages/{$link['id']}")->assertConflict();
+
+        $events = array_column($this->broadcast->emitted, 'event');
+        $this->assertSame(['sprint.doc_page_added', 'sprint.doc_page_added'], array_values(array_filter($events, fn ($event) => str_starts_with($event, 'sprint.doc_page'))));
+
+        $this->logOut();
+        $this->register('bob@example.com');
+        $this->delete("/api/sprints/doc-pages/{$link['id']}")->assertNotFound();
+    }
+
+    public function testRemovingASprintDocPageKeepsThePage()
+    {
+        $this->register();
+        $sprint = $this->sprint();
+        $guide = $this->postJson('/api/docs/pages', ['title' => 'Guide'])->assertCreated()->json();
+        $link = $this->postJson("/api/sprints/{$sprint['id']}/doc-pages", ['page' => $guide['id']])->assertCreated()->json();
+
+        $this->delete("/api/sprints/doc-pages/{$link['id']}")->assertNoContent();
+
+        $this->assertSame([], $this->get('/api/sprints')->assertOk()->json()[0]['doc_pages']);
+        $this->get("/api/docs/pages/{$guide['id']}")->assertOk();
+        $this->assertSame('Guide', json_decode(end($this->broadcast->emitted)['payload'], true)['page']);
+    }
+
     public function testNotesRoutesRequireAuthentication()
     {
         $this->postJson('/api/tasks/notes/preview', ['text' => 'Task'])->assertUnauthorized();

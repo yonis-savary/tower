@@ -22,6 +22,7 @@ use App\Models\PushSubscription;
 use App\Models\QuickAction;
 use App\Models\ScheduledEvent;
 use App\Models\Sprint;
+use App\Models\SprintDocPage;
 use App\Models\SprintLink;
 use App\Models\Task;
 use App\Models\User;
@@ -179,6 +180,7 @@ class WorkspaceService
             EventDelivery::delete()->whereIn('history', $this->idsOf(History::class, $id))->fetch();
             History::delete()->where('workspace', $id)->fetch();
             SprintLink::delete()->whereIn('sprint', $this->idsOf(Sprint::class, $id))->fetch();
+            SprintDocPage::delete()->whereIn('sprint', $this->idsOf(Sprint::class, $id))->fetch();
             Task::delete()->where('workspace', $id)->fetch();
             Sprint::delete()->where('workspace', $id)->fetch();
             foreach (Integration::select()->where('workspace', $id)->fetch() as $integration)

@@ -7,6 +7,7 @@ use App\Domain\History\HistoryConfiguration;
 use App\Domain\History\HistoryService;
 use App\Models\DocPage;
 use App\Models\DocPageVersion;
+use App\Models\SprintDocPage;
 use App\Models\Workspace;
 use Cube\Data\Bunch;
 use Cube\Data\Database\Database;
@@ -294,6 +295,7 @@ class DocumentationService
             ->whereIn('id', $pages)
             ->fetch();
         DocPageVersion::delete()->whereIn('page', $pages)->fetch();
+        SprintDocPage::delete()->whereIn('page', $pages)->fetch();
         DocPage::delete()->whereIn('id', $pages)->fetch();
     }
 

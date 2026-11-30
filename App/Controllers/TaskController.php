@@ -2,12 +2,14 @@
 
 namespace App\Controllers;
 
+use App\Domain\Documentation\DocumentationService;
 use App\Domain\Task\Notes\TaskNotesParser;
 use App\Domain\Task\TaskService;
 use App\Domain\Task\TaskTimelineService;
 use App\Favicons\FaviconService;
 use App\Mcp\McpTool;
 use App\Middlewares\IsAuthenticated;
+use App\Requests\AddSprintDocPageRequest;
 use App\Requests\CreateSprintRequest;
 use App\Requests\CreateTaskNotesRequest;
 use App\Requests\CreateTaskRequest;
@@ -16,6 +18,7 @@ use App\Requests\SaveSprintLinkRequest;
 use App\Requests\TaskContentRequest;
 use App\Requests\TaskNotesRequest;
 use App\Requests\TimelineRequest;
+use App\Resources\SprintDocPageResource;
 use App\Resources\SprintLinkResource;
 use App\Resources\SprintResource;
 use App\Resources\TaskHistoryResource;
@@ -42,6 +45,7 @@ class TaskController extends Controller
         protected FaviconService $favicons,
         protected TaskNotesParser $notesParser,
         protected TaskTimelineService $timeline,
+        protected DocumentationService $documentation,
     ) {}
 
     public function routes(Router $router): void
@@ -63,6 +67,8 @@ class TaskController extends Controller
             Route::put('/sprints/links/{int:link}', [self::class, 'updateSprintLink']),
             Route::delete('/sprints/links/{int:link}', [self::class, 'removeSprintLink']),
             Route::get('/sprints/links/{int:link}/icon', [self::class, 'sprintLinkIcon']),
+            Route::post('/sprints/{int:sprint}/doc-pages', [self::class, 'addSprintDocPage']),
+            Route::delete('/sprints/doc-pages/{int:link}', [self::class, 'removeSprintDocPage']),
         ]);
     }
 
@@ -176,7 +182,7 @@ class TaskController extends Controller
     }
 
     #[Endpoint('List sprints', 'The sprints of the current workspace, oldest first, with their links', 'listSprints')]
-    #[ResourceResponse(SprintResource::class, with: ['links'], isArray: true, description: 'The sprints')]
+    #[ResourceResponse(SprintResource::class, with: ['links', 'docPages._page'], isArray: true, description: 'The sprints')]
     #[McpTool('list_sprints')]
     public function listSprints(Request $request): Response
     {
@@ -184,7 +190,7 @@ class TaskController extends Controller
     }
 
     #[Endpoint('Create sprint', 'Plans a new sprint in the current workspace', 'createSprint')]
-    #[ResourceResponse(SprintResource::class, with: ['links'], responseCode: StatusCode::CREATED, description: 'The sprint')]
+    #[ResourceResponse(SprintResource::class, with: ['links', 'docPages._page'], responseCode: StatusCode::CREATED, description: 'The sprint')]
     public function createSprint(CreateSprintRequest $request): Response
     {
         $sprint = $this->tasks->createSprint(currentWorkspaceId(), $this->authentication->userId(), $request->validated('name'));
@@ -193,7 +199,7 @@ class TaskController extends Controller
     }
 
     #[Endpoint('Open sprint', 'Makes a sprint active, alongside the other active sprints of the current workspace', 'openSprint')]
-    #[ResourceResponse(SprintResource::class, with: ['links'], description: 'The sprint')]
+    #[ResourceResponse(SprintResource::class, with: ['links', 'docPages._page'], description: 'The sprint')]
     #[RawResponse(['error' => 'Sprint not found'], responseCode: StatusCode::NOT_FOUND, description: 'No such sprint in the current workspace')]
     public function openSprint(Request $request, int $sprint): Response
     {
@@ -207,7 +213,7 @@ class TaskController extends Controller
     }
 
     #[Endpoint('Close sprint', 'Marks an active sprint as finished. Its tasks stay where they are', 'closeSprint')]
-    #[ResourceResponse(SprintResource::class, with: ['links'], description: 'The sprint')]
+    #[ResourceResponse(SprintResource::class, with: ['links', 'docPages._page'], description: 'The sprint')]
     #[RawResponse(['error' => 'Sprint not found'], responseCode: StatusCode::NOT_FOUND, description: 'No such sprint in the current workspace')]
     #[RawResponse(['error' => 'This sprint is not active'], responseCode: StatusCode::CONFLICT, description: 'Only an active sprint can be closed')]
     public function closeSprint(Request $request, int $sprint): Response
@@ -283,6 +289,39 @@ class TaskController extends Controller
             // An SVG icon opened on its own must not run what it carries
             'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         ]);
+    }
+
+    #[Endpoint('Add sprint documentation page', 'Links a page of the documentation (an id from listDocPages) to a sprint that is not closed : the team opens it, with its sub-pages, from the sprint. A page already linked to the sprint is answered as is', 'addSprintDocPage')]
+    #[ResourceResponse(SprintDocPageResource::class, with: ['_page'], responseCode: StatusCode::CREATED, description: 'The link to the page')]
+    #[RawResponse(['error' => 'Sprint not found'], responseCode: StatusCode::NOT_FOUND, description: 'No such sprint in the current workspace')]
+    #[RawResponse(['error' => 'This sprint is closed'], responseCode: StatusCode::CONFLICT, description: 'The links of a closed sprint no longer change')]
+    #[RawResponse(['error' => 'Page not found'], responseCode: StatusCode::UNPROCESSABLE_CONTENT, description: 'No such page in the documentation of the current workspace')]
+    #[McpTool('add_sprint_doc_page', write: true)]
+    public function addSprintDocPage(AddSprintDocPageRequest $request, int $sprint): Response
+    {
+        $found = $this->tasks->findSprint(currentWorkspaceId(), $sprint);
+        if (!$found)
+            return $this->sprintNotFound();
+        $page = $this->documentation->findPage(currentWorkspaceId(), $request->validated('page'));
+        if (!$page)
+            return Response::json(['error' => 'Page not found'], StatusCode::UNPROCESSABLE_CONTENT);
+
+        $link = $this->tasks->addDocPage($found, $this->authentication->userId(), $page);
+
+        return $link ? Response::json(SprintDocPageResource::of($link), StatusCode::CREATED) : $this->sprintClosed();
+    }
+
+    #[Endpoint('Remove sprint documentation page', 'Unlinks a page of the documentation from a sprint that is not closed. The page itself stays', 'removeSprintDocPage')]
+    #[NoContentResponse('The page is unlinked')]
+    #[RawResponse(['error' => 'Link not found'], responseCode: StatusCode::NOT_FOUND, description: 'No such link in the current workspace')]
+    #[RawResponse(['error' => 'This sprint is closed'], responseCode: StatusCode::CONFLICT, description: 'The links of a closed sprint no longer change')]
+    public function removeSprintDocPage(Request $request, int $link): Response
+    {
+        $found = $this->tasks->findDocPageLink(currentWorkspaceId(), $link);
+        if (!$found)
+            return $this->linkNotFound();
+
+        return $this->tasks->removeDocPage($found, $this->authentication->userId()) ? Response::noContent() : $this->sprintClosed();
     }
 
     private function invalidMove(): Response

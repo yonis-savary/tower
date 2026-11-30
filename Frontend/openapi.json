@@ -10549,6 +10549,28 @@
                                                         "label"
                                                     ]
                                                 }
+                                            },
+                                            "doc_pages": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer"
+                                                        },
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "title": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "page",
+                                                        "title"
+                                                    ]
+                                                }
                                             }
                                         },
                                         "required": [
@@ -10557,7 +10579,8 @@
                                             "state",
                                             "opened_at",
                                             "closed_at",
-                                            "links"
+                                            "links",
+                                            "doc_pages"
                                         ]
                                     }
                                 },
@@ -10573,6 +10596,13 @@
                                                 "id": 198,
                                                 "url": "occaecati tempore repudiandae",
                                                 "label": "placeat incidunt tempora"
+                                            }
+                                        ],
+                                        "doc_pages": [
+                                            {
+                                                "id": 667,
+                                                "page": 629,
+                                                "title": "Accusamus accusantium voluptatum perspiciatis."
                                             }
                                         ]
                                     }
@@ -10684,6 +10714,28 @@
                                                     "label"
                                                 ]
                                             }
+                                        },
+                                        "doc_pages": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "page": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "page",
+                                                    "title"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -10692,7 +10744,8 @@
                                         "state",
                                         "opened_at",
                                         "closed_at",
-                                        "links"
+                                        "links",
+                                        "doc_pages"
                                     ]
                                 },
                                 "example": {
@@ -10706,6 +10759,13 @@
                                             "id": 198,
                                             "url": "occaecati tempore repudiandae",
                                             "label": "placeat incidunt tempora"
+                                        }
+                                    ],
+                                    "doc_pages": [
+                                        {
+                                            "id": 667,
+                                            "page": 629,
+                                            "title": "Accusamus accusantium voluptatum perspiciatis."
                                         }
                                     ]
                                 }
@@ -10800,6 +10860,28 @@
                                                     "label"
                                                 ]
                                             }
+                                        },
+                                        "doc_pages": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "page": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "page",
+                                                    "title"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -10808,7 +10890,8 @@
                                         "state",
                                         "opened_at",
                                         "closed_at",
-                                        "links"
+                                        "links",
+                                        "doc_pages"
                                     ]
                                 },
                                 "example": {
@@ -10822,6 +10905,13 @@
                                             "id": 198,
                                             "url": "occaecati tempore repudiandae",
                                             "label": "placeat incidunt tempora"
+                                        }
+                                    ],
+                                    "doc_pages": [
+                                        {
+                                            "id": 667,
+                                            "page": 629,
+                                            "title": "Accusamus accusantium voluptatum perspiciatis."
                                         }
                                     ]
                                 }
@@ -10931,6 +11021,28 @@
                                                     "label"
                                                 ]
                                             }
+                                        },
+                                        "doc_pages": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "page": {
+                                                        "type": "integer"
+                                                    },
+                                                    "title": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "page",
+                                                    "title"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -10939,7 +11051,8 @@
                                         "state",
                                         "opened_at",
                                         "closed_at",
-                                        "links"
+                                        "links",
+                                        "doc_pages"
                                     ]
                                 },
                                 "example": {
@@ -10953,6 +11066,13 @@
                                             "id": 198,
                                             "url": "occaecati tempore repudiandae",
                                             "label": "placeat incidunt tempora"
+                                        }
+                                    ],
+                                    "doc_pages": [
+                                        {
+                                            "id": 667,
+                                            "page": 629,
+                                            "title": "Accusamus accusantium voluptatum perspiciatis."
                                         }
                                     ]
                                 }
@@ -11366,6 +11486,201 @@
                                 }
                             }
                         }
+                    }
+                }
+            }
+        },
+        "\/api\/sprints\/{sprint}\/doc-pages": {
+            "post": {
+                "summary": "Add sprint documentation page",
+                "description": "Links a page of the documentation (an id from listDocPages) to a sprint that is not closed : the team opens it, with its sub-pages, from the sprint. A page already linked to the sprint is answered as is",
+                "operationId": "addSprintDocPage",
+                "parameters": [
+                    {
+                        "name": "sprint",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "page": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "page"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "No such page in the documentation of the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "The link to the page",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "page": {
+                                            "type": "integer"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "page",
+                                        "title"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 495,
+                                    "page": 709,
+                                    "title": "Ut ad consequuntur non."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such sprint in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The links of a closed sprint no longer change",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/sprints\/doc-pages\/{link}": {
+            "delete": {
+                "summary": "Remove sprint documentation page",
+                "description": "Unlinks a page of the documentation from a sprint that is not closed. The page itself stays",
+                "operationId": "removeSprintDocPage",
+                "parameters": [
+                    {
+                        "name": "link",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such link in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "The links of a closed sprint no longer change",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "204": {
+                        "description": "The page is unlinked"
                     }
                 }
             }

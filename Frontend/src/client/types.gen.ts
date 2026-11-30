@@ -4301,6 +4301,11 @@ export type ListSprintsResponses = {
             url: string;
             label: string | null;
         }>;
+        doc_pages: Array<{
+            id: number;
+            page: number;
+            title: string;
+        }>;
     }>;
 };
 
@@ -4344,6 +4349,11 @@ export type CreateSprintResponses = {
             id: number;
             url: string;
             label: string | null;
+        }>;
+        doc_pages: Array<{
+            id: number;
+            page: number;
+            title: string;
         }>;
     };
 };
@@ -4390,6 +4400,11 @@ export type OpenSprintResponses = {
             id: number;
             url: string;
             label: string | null;
+        }>;
+        doc_pages: Array<{
+            id: number;
+            page: number;
+            title: string;
         }>;
     };
 };
@@ -4442,6 +4457,11 @@ export type CloseSprintResponses = {
             id: number;
             url: string;
             label: string | null;
+        }>;
+        doc_pages: Array<{
+            id: number;
+            page: number;
+            title: string;
         }>;
     };
 };
@@ -4618,6 +4638,100 @@ export type GetSprintLinkIconErrors = {
 };
 
 export type GetSprintLinkIconError = GetSprintLinkIconErrors[keyof GetSprintLinkIconErrors];
+
+export type AddSprintDocPageData = {
+    body: {
+        page: number;
+    };
+    path: {
+        sprint: number;
+    };
+    query?: never;
+    url: '/api/sprints/{sprint}/doc-pages';
+};
+
+export type AddSprintDocPageErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such sprint in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The links of a closed sprint no longer change
+     */
+    409: {
+        error?: string;
+    };
+    /**
+     * No such page in the documentation of the current workspace
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type AddSprintDocPageError = AddSprintDocPageErrors[keyof AddSprintDocPageErrors];
+
+export type AddSprintDocPageResponses = {
+    /**
+     * The link to the page
+     */
+    201: {
+        id: number;
+        page: number;
+        title: string;
+    };
+};
+
+export type AddSprintDocPageResponse = AddSprintDocPageResponses[keyof AddSprintDocPageResponses];
+
+export type RemoveSprintDocPageData = {
+    body?: never;
+    path: {
+        link: number;
+    };
+    query?: never;
+    url: '/api/sprints/doc-pages/{link}';
+};
+
+export type RemoveSprintDocPageErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such link in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The links of a closed sprint no longer change
+     */
+    409: {
+        error?: string;
+    };
+};
+
+export type RemoveSprintDocPageError = RemoveSprintDocPageErrors[keyof RemoveSprintDocPageErrors];
+
+export type RemoveSprintDocPageResponses = {
+    /**
+     * The page is unlinked
+     */
+    204: void;
+};
+
+export type RemoveSprintDocPageResponse = RemoveSprintDocPageResponses[keyof RemoveSprintDocPageResponses];
 
 export type ListWebhooksData = {
     body?: never;

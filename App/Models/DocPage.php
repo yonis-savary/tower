@@ -27,6 +27,7 @@ use Cube\Utils\Attributes\Generated;
  * @property User $_created_by
  * @property User $_updated_by
  * @property DocPageVersion[] $versions
+ * @property SprintDocPage[] $sprints
  */
 class DocPage extends Model
 {
@@ -96,10 +97,17 @@ class DocPage extends Model
     }
 
     #[Generated]
+    public function sprints(): HasMany
+    {
+        return $this->hasMany('sprints', SprintDocPage::class, 'page', 'id');
+    }
+
+    #[Generated]
     public static function relations(): array
     {
         return [
             "versions",
+            "sprints",
             "_workspace",
             "_parent",
             "_created_by",
