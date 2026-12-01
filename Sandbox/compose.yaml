@@ -1,0 +1,70 @@
+# Isolation suite of the sandbox, on its own : docker compose -f Sandbox/compose.yaml run --rm tester
+name: sandbox-check
+
+services:
+  sandbox:
+    build:
+      context: ..
+      dockerfile: Sandbox/Dockerfile
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - systempaths=unconfined
+    cgroup: private
+    read_only: true
+    tmpfs:
+      - /srv/jobs
+      - /tmp
+    environment:
+      SANDBOX_TOKEN: check-token
+      SANDBOX_MAX_RUNS: 10
+      SANDBOX_TOWER_URL: http://fake-tower:8000
+    volumes:
+      - socket:/run/sandbox
+      - pairs:/srv/pairs
+    networks:
+      - egress
+      - tower-access
+
+  fake-tower:
+    image: python:3.13-slim-trixie
+    command: ["python3", "-u", "/tests/fake_tower.py"]
+    volumes:
+      - ./tests:/tests:ro
+    networks:
+      - tower-access
+
+  tower-db:
+    image: python:3.13-slim-trixie
+    command: ["python3", "-m", "http.server", "80"]
+    networks:
+      - tower
+
+  tester:
+    image: python:3.13-slim-trixie
+    profiles: ["test"]
+    command: ["python3", "-u", "/tests/check.py"]
+    network_mode: none
+    environment:
+      SANDBOX_TOKEN: check-token
+    volumes:
+      - socket:/run/sandbox
+      - ./tests:/tests:ro
+    depends_on:
+      - sandbox
+      - fake-tower
+      - tower-db
+
+volumes:
+  socket:
+  pairs:
+
+networks:
+  egress:
+  tower-access:
+    internal: true
+  tower:
+    internal: true
