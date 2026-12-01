@@ -18,7 +18,7 @@ use Cube\Utils\Attributes\Generated;
  * @property \DateTimeImmutable $created_at
  * @property \DateTimeImmutable $last_used_at
  * @property \DateTimeImmutable $revoked_at
- * @property string $listen
+ * @property mixed $listen
  * @property string $handlers
  * @property int $created_by
  * @property int $beacon
@@ -58,7 +58,7 @@ class AccessKey extends Model
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'last_used_at' => (new ModelField('last_used_at'))->type('DATETIME')->nullable()->default(NULL),
             'revoked_at' => (new ModelField('revoked_at'))->type('DATETIME')->nullable()->default(NULL),
-            'listen' => (new ModelField('listen'))->type('STRING')->notNull()->default(NULL),
+            'listen' => (new ModelField('listen'))->type('JSON')->notNull()->hasDefault(false),
             'handlers' => (new ModelField('handlers'))->type('STRING')->nullable()->default(NULL),
             'created_by' => (new ModelField('created_by'))->type('INTEGER')->nullable()->default(NULL)->references(User::class,'id'),
             'beacon' => (new ModelField('beacon'))->type('INTEGER')->nullable()->default(NULL)->references(Beacon::class,'id')

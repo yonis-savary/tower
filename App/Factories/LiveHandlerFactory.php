@@ -22,7 +22,7 @@ class LiveHandlerFactory extends ModelFactory
             'language' => 'python',
             'source' => "from tower import tower\nprint(tower.message['event'])\n",
             'config' => json_encode(['repository' => 'api'], JSON_THROW_ON_ERROR),
-            'listen' => json_encode(['pr.pipeline.*'], JSON_THROW_ON_ERROR),
+            'listen' => ['pr.pipeline.*'],
         ];
     }
 }

@@ -22,7 +22,7 @@ class LiveHandlerVersionFactory extends ModelFactory
             'language' => 'json',
             'source' => '{"deploy.*": "echo {payload.branch}"}',
             'config' => '{}',
-            'listen' => json_encode(['deploy.*'], JSON_THROW_ON_ERROR),
+            'listen' => ['deploy.*'],
             'origin' => 'user',
         ];
     }

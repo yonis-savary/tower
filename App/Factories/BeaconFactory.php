@@ -7,7 +7,7 @@ use Cube\Data\Models\ModelFactory;
 use Faker\Generator;
 
 /**
- * Valid JSON in receive_workspace : the OpenAPI document reads the shape of a beacon from one of these.
+ * A list of patterns in receive_workspace : the OpenAPI document reads the shape of a beacon from one of these.
  *
  * @extends ModelFactory<Beacon>
  */
@@ -21,7 +21,7 @@ class BeaconFactory extends ModelFactory
     protected function definition(Generator $faker): array
     {
         return [
-            'receive_workspace' => json_encode(['test.b'], JSON_THROW_ON_ERROR),
+            'receive_workspace' => ['test.b'],
             'emit_to_workspace' => false,
         ];
     }

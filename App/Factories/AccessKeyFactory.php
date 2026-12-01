@@ -21,6 +21,7 @@ class AccessKeyFactory extends ModelFactory
         return [
             // The factory would otherwise create a beacon, which takes the configuration out of the workspace
             'beacon' => null,
+            'listen' => ['*'],
         ];
     }
 }

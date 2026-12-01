@@ -21,6 +21,7 @@ class WebhookFactory extends ModelFactory
         return [
             // The factory would otherwise create a beacon, which takes the webhook out of the workspace
             'beacon' => null,
+            'events' => ['deploy.finished'],
         ];
     }
 }

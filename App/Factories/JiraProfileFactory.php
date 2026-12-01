@@ -24,8 +24,8 @@ class JiraProfileFactory extends ModelFactory
             'name' => 'Billing team',
             'board_name' => 'PLAT board',
             'jql' => 'component = Billing',
-            'columns' => json_encode([['name' => 'In Review', 'statuses' => ['10002', '10007']]], JSON_THROW_ON_ERROR),
-            'done_statuses' => json_encode(['10007'], JSON_THROW_ON_ERROR),
+            'columns' => [['name' => 'In Review', 'statuses' => ['10002', '10007']]],
+            'done_statuses' => ['10007'],
         ];
     }
 }

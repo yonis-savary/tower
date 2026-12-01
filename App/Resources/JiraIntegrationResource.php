@@ -23,7 +23,7 @@ class JiraIntegrationResource extends ModelResource
      */
     public function toArray(Model $model): array
     {
-        $settings = json_decode($model->settings, true) ?? [];
+        $settings = $model->settings;
 
         return [
             'site' => (string) ($settings['site'] ?? ''),

@@ -77,7 +77,7 @@ class BeaconService
             'history' => $line->id,
             'created_by' => $user,
             'expires_at' => $expiresAt,
-            'receive_workspace' => null === $receiveWorkspace ? null : json_encode($receiveWorkspace, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+            'receive_workspace' => $receiveWorkspace,
             'emit_to_workspace' => $emitToWorkspace,
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();

@@ -174,7 +174,7 @@ class DevicesChannel extends Channel
         $listen = [];
         foreach ($keys as $key) {
             $keysById[$key->id] = $key;
-            $listen[$key->id] = $this->keys->listenOf($key);
+            $listen[$key->id] = $key->listen;
         }
 
         $eventBeacon = $data['beacon'] ?? null;
@@ -218,7 +218,7 @@ class DevicesChannel extends Channel
         if (null === $key->beacon)
             return $this->keys->listens($listen, $event);
 
-        return $this->keys->listens(($beacons[$key->beacon] ?? null)?->receivedWorkspacePatterns() ?? [], $event);
+        return $this->keys->listens(($beacons[$key->beacon] ?? null)?->receive_workspace ?? [], $event);
     }
 
     public function getMessageRule(): ?Rule

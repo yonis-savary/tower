@@ -259,14 +259,14 @@ class JiraIssueSync
 
     private function storeAccount(Integration $integration, string $account): void
     {
-        $integration->settings = json_encode([...$this->integrations->settingsOf($integration), 'account' => $account], JSON_THROW_ON_ERROR);
+        $integration->settings = [...$integration->settings, 'account' => $account];
     }
 
     private function storeProfile(JiraProfile $profile, JiraProfileReading $reading): void
     {
         $profile->board_name = $reading->boardName;
-        $profile->columns = json_encode(array_map(fn (JiraColumn $column) => ['name' => $column->name, 'statuses' => $column->statusIds], $reading->columns), JSON_THROW_ON_ERROR);
-        $profile->done_statuses = json_encode($reading->doneStatuses, JSON_THROW_ON_ERROR);
+        $profile->columns = array_map(fn (JiraColumn $column) => ['name' => $column->name, 'statuses' => $column->statusIds], $reading->columns);
+        $profile->done_statuses = $reading->doneStatuses;
         $profile->synced_at = date('Y-m-d H:i:s');
         $profile->save();
     }

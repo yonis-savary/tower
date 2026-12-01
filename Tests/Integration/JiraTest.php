@@ -444,9 +444,9 @@ class JiraTest extends CubeTestCase
         $this->sync();
 
         $integration = $this->integration();
-        $settings = json_decode($integration->settings, true);
+        $settings = $integration->settings;
         unset($settings['account']);
-        $integration->settings = json_encode($settings);
+        $integration->settings = $settings;
         $integration->save();
         $row = $this->stored('PLAT-1');
         $row->assignee_id = null;

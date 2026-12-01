@@ -115,7 +115,7 @@ class DeviceDeliveryTest extends CubeTestCase
             'history' => $line->id,
             'expires_at' => date('Y-m-d H:i:s', strtotime('+1 hour')),
             'expired_at' => null,
-            'receive_workspace' => null === $receiveWorkspace ? null : json_encode($receiveWorkspace),
+            'receive_workspace' => $receiveWorkspace,
             'emit_to_workspace' => $emitToWorkspace,
         ]);
     }

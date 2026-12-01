@@ -72,16 +72,6 @@ class AccessKeyService
     }
 
     /**
-     * @return list<string>
-     */
-    public function listenOf(AccessKey $key): array
-    {
-        $listen = json_decode((string) $key->listen, true);
-
-        return is_array($listen) ? array_values(array_filter($listen, 'is_string')) : [];
-    }
-
-    /**
      * `*` matches any sequence of characters, dots included.
      *
      * @param list<string> $listen
@@ -96,9 +86,9 @@ class AccessKeyService
         return false;
     }
 
-    private function encodeListen(array $listen): string
+    private function encodeListen(array $listen): array
     {
-        return json_encode(array_values(array_unique($listen)), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        return array_values(array_unique($listen));
     }
 
     /**

@@ -15,7 +15,7 @@ use Cube\Utils\Attributes\Generated;
  * @property int $parent
  * @property string $title
  * @property string $content
- * @property string $tags
+ * @property mixed $tags
  * @property int $version
  * @property \DateTimeImmutable $archived_at
  * @property int $created_by
@@ -56,7 +56,7 @@ class DocPage extends Model
             'parent' => (new ModelField('parent'))->type('INTEGER')->nullable()->default(NULL)->references(DocPage::class,'id'),
             'title' => (new ModelField('title'))->type('STRING')->notNull()->hasDefault(false),
             'content' => (new ModelField('content'))->type('STRING')->notNull()->hasDefault(false),
-            'tags' => (new ModelField('tags'))->type('STRING')->notNull()->hasDefault(false),
+            'tags' => (new ModelField('tags'))->type('JSON')->notNull()->hasDefault(false),
             'version' => (new ModelField('version'))->type('INTEGER')->notNull()->hasDefault(false),
             'archived_at' => (new ModelField('archived_at'))->type('DATETIME')->nullable()->default(NULL),
             'created_by' => (new ModelField('created_by'))->type('INTEGER')->notNull()->hasDefault(false)->references(User::class,'id'),

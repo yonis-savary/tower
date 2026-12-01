@@ -14,7 +14,7 @@ use Cube\Utils\Attributes\Generated;
  * @property string $name
  * @property string $accent_color
  * @property int $author
- * @property string $sections
+ * @property mixed $sections
  * @property string $mcp_access
  * @property string $icon
  * @property int $agenda_reminder_minutes
@@ -66,7 +66,7 @@ class Workspace extends Model
             'name' => (new ModelField('name'))->type('STRING')->notNull()->hasDefault(false),
             'accent_color' => (new ModelField('accent_color'))->type('STRING')->nullable()->default(NULL),
             'author' => (new ModelField('author'))->type('INTEGER')->notNull()->hasDefault(false)->references(User::class,'id'),
-            'sections' => (new ModelField('sections'))->type('STRING')->nullable()->default(NULL),
+            'sections' => (new ModelField('sections'))->type('JSON')->nullable()->default(NULL),
             'mcp_access' => (new ModelField('mcp_access'))->type('STRING')->notNull()->default('read'),
             'icon' => (new ModelField('icon'))->type('STRING')->nullable()->default(NULL),
             'agenda_reminder_minutes' => (new ModelField('agenda_reminder_minutes'))->type('INTEGER')->nullable()->default(NULL)

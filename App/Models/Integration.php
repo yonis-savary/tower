@@ -13,7 +13,7 @@ use Cube\Utils\Attributes\Generated;
  * @property int $id
  * @property int $workspace
  * @property string $type
- * @property string $settings
+ * @property mixed $settings
  * @property string $credentials
  * @property \DateTimeImmutable $last_synced_at
  * @property string $last_error
@@ -48,7 +48,7 @@ class Integration extends Model
             'id' => (new ModelField('id'))->type('INTEGER')->autoIncrement()->notNull()->hasDefault(false),
             'workspace' => (new ModelField('workspace'))->type('INTEGER')->notNull()->hasDefault(false)->references(Workspace::class,'id'),
             'type' => (new ModelField('type'))->type('STRING')->notNull()->hasDefault(false),
-            'settings' => (new ModelField('settings'))->type('STRING')->notNull()->hasDefault(false),
+            'settings' => (new ModelField('settings'))->type('JSON')->notNull()->hasDefault(false),
             'credentials' => (new ModelField('credentials'))->type('STRING')->notNull()->hasDefault(false),
             'last_synced_at' => (new ModelField('last_synced_at'))->type('DATETIME')->nullable()->default(NULL),
             'last_error' => (new ModelField('last_error'))->type('STRING')->nullable()->default(NULL),

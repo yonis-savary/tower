@@ -40,7 +40,7 @@ class DocumentationService
             ->order('title', 'ASC')
             ->order('id', 'ASC')
             ->toBunch()
-            ->filter(fn (DocPage $page) => null === $tag || in_array($tag, self::tagsOf($page), true), keepValues: true);
+            ->filter(fn (DocPage $page) => null === $tag || in_array($tag, $page->tags, true), keepValues: true);
     }
 
     public function findPage(int $workspace, int $id): ?DocPage
@@ -64,7 +64,7 @@ class DocumentationService
             'parent' => $parent,
             'title' => $title,
             'content' => $content,
-            'tags' => $this->encodeTags($tags),
+            'tags' => $this->normalizeTags($tags),
             'version' => 1,
             'created_by' => $user,
             'updated_by' => $user,
@@ -92,8 +92,8 @@ class DocumentationService
         if ($parent !== $page->parent && null !== $parent && !$this->canBeParent($page, $parent))
             return DocumentationRefusal::invalidParent($parent);
 
-        $encodedTags = $this->encodeTags($tags);
-        $rewritten = $title !== $page->title || $content !== $page->content || $encodedTags !== $page->tags;
+        $tags = $this->normalizeTags($tags);
+        $rewritten = $title !== $page->title || $content !== $page->content || $tags !== $page->tags;
         $moved = $parent !== $page->parent;
         $archiving = $archived !== (null !== $page->archived_at);
         if (!$rewritten && !$moved && !$archiving)
@@ -102,7 +102,7 @@ class DocumentationService
         $previousTitle = $page->title;
         $page->title = $title;
         $page->content = $content;
-        $page->tags = $encodedTags;
+        $page->tags = $tags;
         $page->parent = $parent;
         if ($archiving)
             $page->archived_at = $archived ? date('Y-m-d H:i:s') : null;
@@ -170,7 +170,7 @@ class DocumentationService
         if (strlen($content) > self::MAX_CONTENT_BYTES)
             return DocumentationRefusal::contentTooLong(strlen($content));
 
-        return $this->updatePage($page, $user, $expectedVersion, $page->title, $content, self::tagsOf($page), $page->parent, null !== $page->archived_at);
+        return $this->updatePage($page, $user, $expectedVersion, $page->title, $content, $page->tags, $page->parent, null !== $page->archived_at);
     }
 
     /**
@@ -257,14 +257,6 @@ class DocumentationService
     }
 
     /**
-     * @return list<string>
-     */
-    public static function tagsOf(DocPage|DocPageVersion $page): array
-    {
-        return json_decode($page->tags, true);
-    }
-
-    /**
      * @return list<int> The page and every page below it
      */
     private function branchOf(DocPage $page): array
@@ -329,12 +321,15 @@ class DocumentationService
     /**
      * @param list<string> $tags
      */
-    private function encodeTags(array $tags): string
+    /**
+     * @return list<string>
+     */
+    private function normalizeTags(array $tags): array
     {
         $tags = array_values(array_unique(array_filter(array_map('trim', $tags), fn (string $tag) => '' !== $tag)));
         sort($tags);
 
-        return json_encode($tags, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        return $tags;
     }
 
     private function log(DocPage $page, string $type, int $user, array $details = []): void

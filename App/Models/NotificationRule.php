@@ -14,7 +14,7 @@ use Cube\Utils\Attributes\Generated;
  * @property int $workspace
  * @property int $user
  * @property string $name
- * @property string $listen
+ * @property mixed $listen
  * @property string $title
  * @property string $body
  * @property bool $enabled
@@ -48,7 +48,7 @@ class NotificationRule extends Model
             'workspace' => (new ModelField('workspace'))->type('INTEGER')->notNull()->hasDefault(false)->references(Workspace::class,'id'),
             'user' => (new ModelField('user'))->type('INTEGER')->notNull()->hasDefault(false)->references(User::class,'id'),
             'name' => (new ModelField('name'))->type('STRING')->notNull()->hasDefault(false),
-            'listen' => (new ModelField('listen'))->type('STRING')->notNull()->hasDefault(false),
+            'listen' => (new ModelField('listen'))->type('JSON')->notNull()->hasDefault(false),
             'title' => (new ModelField('title'))->type('STRING')->nullable()->default(NULL),
             'body' => (new ModelField('body'))->type('STRING')->nullable()->default(NULL),
             'enabled' => (new ModelField('enabled'))->type('BOOLEAN')->notNull()->hasDefault(false),

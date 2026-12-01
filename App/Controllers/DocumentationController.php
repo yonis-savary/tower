@@ -119,7 +119,7 @@ class DocumentationController extends Controller
             $values['version'] ?? null,
             $values['title'] ?? $found->title,
             $values['content'] ?? $found->content,
-            $values['tags'] ?? DocumentationService::tagsOf($found),
+            $values['tags'] ?? $found->tags,
             array_key_exists('parent', $values) ? $values['parent'] : $found->parent,
             $values['archived'] ?? null !== $found->archived_at,
         );

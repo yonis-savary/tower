@@ -92,7 +92,7 @@ class WorkspaceService
         $workspace->name = $name;
         $workspace->accent_color = null === $accentColor ? null : strtolower($accentColor);
         if (null !== $sections)
-            $workspace->sections = json_encode(array_values(array_intersect(self::SECTIONS, $sections)), JSON_THROW_ON_ERROR);
+            $workspace->sections = array_values(array_intersect(self::SECTIONS, $sections));
 
         return $workspace->save();
     }
@@ -215,7 +215,7 @@ class WorkspaceService
      */
     public static function sectionsOf(Workspace $workspace): array
     {
-        return null === $workspace->sections ? self::SECTIONS : json_decode($workspace->sections, true);
+        return $workspace->sections ?? self::SECTIONS;
     }
 
     /**

@@ -20,7 +20,7 @@ class WebhookTypes implements EventTypeSource
     {
         $types = [];
         foreach ($this->webhooks->listFor($workspace) as $webhook)
-            array_push($types, ...$this->webhooks->eventsOf($webhook));
+            array_push($types, ...$webhook->events);
 
         return $types;
     }

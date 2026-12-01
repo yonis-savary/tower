@@ -38,7 +38,7 @@ class LiveHandlerResource extends ModelResource
             'id' => $model->id,
             'name' => $model->name,
             'language' => $model->language,
-            'listen' => $this->handlers->decodeListen($model->listen),
+            'listen' => $model->listen,
             'enabled' => (bool) $model->enabled,
             'position' => $model->position,
             'version' => $model->version,

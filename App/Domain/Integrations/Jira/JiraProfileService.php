@@ -43,8 +43,8 @@ class JiraProfileService
             'name' => $name,
             'board' => $board,
             'jql' => $jql,
-            'columns' => '[]',
-            'done_statuses' => '[]',
+            'columns' => [],
+            'done_statuses' => [],
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();
     }
@@ -56,8 +56,8 @@ class JiraProfileService
             if ($profile->board !== $board || $profile->jql !== $jql) {
                 $this->forgetIssuesOf($profile);
                 $profile->board_name = null;
-                $profile->columns = '[]';
-                $profile->done_statuses = '[]';
+                $profile->columns = [];
+                $profile->done_statuses = [];
                 $profile->synced_at = null;
             }
 

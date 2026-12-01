@@ -21,7 +21,7 @@ class NotificationRuleFactory extends ModelFactory
     protected function definition(Generator $faker): array
     {
         return [
-            'listen' => json_encode(['task.*', 'pr.pipeline.failed'], JSON_THROW_ON_ERROR),
+            'listen' => ['task.*', 'pr.pipeline.failed'],
             'title' => 'Pipeline {payload.status}',
             'body' => '{payload.title} by {payload.author.name}',
         ];

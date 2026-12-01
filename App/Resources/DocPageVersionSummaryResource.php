@@ -2,7 +2,6 @@
 
 namespace App\Resources;
 
-use App\Domain\Documentation\DocumentationService;
 use App\Models\DocPageVersion;
 use Cube\Data\Models\Model;
 use Cube\Data\Models\ModelResource;
@@ -29,7 +28,7 @@ class DocPageVersionSummaryResource extends ModelResource
             'page' => $model->page,
             'version' => $model->version,
             'title' => $model->title,
-            'tags' => DocumentationService::tagsOf($model),
+            'tags' => $model->tags,
             'author' => $model->isLoaded('_user') ? $model->_user?->email : null,
             'token' => $model->token,
             'created_at' => $model->created_at,

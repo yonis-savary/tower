@@ -163,7 +163,7 @@ class PullRequestService
             return null;
 
         // Always inside the forge workspace of the integration
-        $fullName = $this->integrations->settingsOf($integration)['workspace'].'/'.$repository;
+        $fullName = $integration->settings['workspace'].'/'.$repository;
 
         return $read($this->provider($integration), $fullName);
     }

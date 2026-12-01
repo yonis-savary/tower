@@ -173,16 +173,6 @@ class PushService
         NotificationRule::deleteId($rule->id);
     }
 
-    /**
-     * @return list<string>
-     */
-    public function listenOf(NotificationRule $rule): array
-    {
-        $listen = json_decode((string) $rule->listen, true);
-
-        return is_array($listen) ? array_values(array_filter($listen, 'is_string')) : [];
-    }
-
     // Sending
 
     /**
@@ -223,7 +213,7 @@ class PushService
             ->fetch();
 
         foreach ($rules as $rule) {
-            if (!$this->keys->listens($this->listenOf($rule), $event) || !$this->canReceive($rule->user, $workspace))
+            if (!$this->keys->listens($rule->listen, $event) || !$this->canReceive($rule->user, $workspace))
                 continue;
 
             $message = [
@@ -401,7 +391,7 @@ class PushService
     private function fillRule(NotificationRule $rule, string $name, array $listen, ?string $title, ?string $body): NotificationRule
     {
         $rule->name = $name;
-        $rule->listen = json_encode(array_values(array_unique($listen)), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $rule->listen = array_values(array_unique($listen));
         $rule->title = $this->templateOrDefault($title);
         $rule->body = $this->templateOrDefault($body);
 

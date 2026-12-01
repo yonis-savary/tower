@@ -224,7 +224,7 @@ class JiraIssueService
             ->order('id', 'ASC')
             ->fetch();
         foreach ($profiles as $profile) {
-            $columns = json_decode((string) $profile->columns, true) ?: [];
+            $columns = $profile->columns;
             foreach ($columns as $index => $column) {
                 $category = match (true) {
                     count($columns) - 1 === $index => TimelineSpan::DONE,
@@ -234,7 +234,7 @@ class JiraIssueService
                 foreach ($column['statuses'] ?? [] as $id)
                     $categories[(string) $id] ??= $category;
             }
-            foreach (json_decode((string) $profile->done_statuses, true) ?: [] as $id)
+            foreach ($profile->done_statuses as $id)
                 $categories[(string) $id] = TimelineSpan::DONE;
         }
 

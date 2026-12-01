@@ -126,16 +126,6 @@ class WebhookService
     }
 
     /**
-     * @return list<string>
-     */
-    public function eventsOf(Webhook $webhook): array
-    {
-        $events = json_decode((string) $webhook->events, true);
-
-        return is_array($events) ? array_values(array_filter($events, 'is_string')) : [];
-    }
-
-    /**
      * Checks a call, keeps a trace of it and, once accepted, triggers each event of the webhook
      * with the body of the call as payload. The webhook of a beacon stops with it, and takes a
      * limited number of calls a minute.
@@ -164,7 +154,7 @@ class WebhookService
         $webhook->last_called_at = date('Y-m-d H:i:s');
         $webhook->save();
 
-        foreach ($this->eventsOf($webhook) as $event)
+        foreach ($webhook->events as $event)
             $this->events->triggerFromWebhook($webhook->workspace, $webhook->id, $webhook->name, $event, $payload, $beacon);
 
         return $call;
@@ -263,9 +253,9 @@ class WebhookService
         return $call;
     }
 
-    private function encodeEvents(array $events): string
+    private function encodeEvents(array $events): array
     {
-        return json_encode(array_values(array_unique($events)), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        return array_values(array_unique($events));
     }
 
     private function newSecret(): string

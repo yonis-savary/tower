@@ -29,7 +29,7 @@ class JiraProfileResource extends ModelResource
             'board' => $model->board,
             'board_name' => $model->board_name,
             'jql' => $model->jql,
-            'columns' => json_decode($model->columns, true),
+            'columns' => $model->columns,
         ];
     }
 }

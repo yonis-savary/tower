@@ -15,7 +15,7 @@ use Cube\Utils\Attributes\Generated;
  * @property string $name
  * @property string $uuid
  * @property string $secret
- * @property string $events
+ * @property mixed $events
  * @property bool $enabled
  * @property \DateTimeImmutable $created_at
  * @property \DateTimeImmutable $last_called_at
@@ -52,7 +52,7 @@ class Webhook extends Model
             'name' => (new ModelField('name'))->type('STRING')->notNull()->hasDefault(false),
             'uuid' => (new ModelField('uuid'))->type('STRING')->notNull()->hasDefault(false),
             'secret' => (new ModelField('secret'))->type('STRING')->nullable()->default(NULL),
-            'events' => (new ModelField('events'))->type('STRING')->notNull()->hasDefault(false),
+            'events' => (new ModelField('events'))->type('JSON')->notNull()->hasDefault(false),
             'enabled' => (new ModelField('enabled'))->type('BOOLEAN')->notNull()->hasDefault(false),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'last_called_at' => (new ModelField('last_called_at'))->type('DATETIME')->nullable()->default(NULL),

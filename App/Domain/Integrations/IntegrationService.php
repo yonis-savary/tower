@@ -40,7 +40,7 @@ class IntegrationService
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $settings = $existing ? $this->settingsOf($existing) : [];
+        $settings = $existing?->settings ?? [];
 
         // Another account or workspace : what is stored describes someone else, and the next run is a new reference
         if ($existing && ($settings['workspace'] !== $bitbucketWorkspace || $settings['email'] !== $email)) {
@@ -48,7 +48,7 @@ class IntegrationService
             $integration->last_synced_at = null;
         }
 
-        $integration->settings = json_encode(['workspace' => $bitbucketWorkspace, 'email' => $email], JSON_THROW_ON_ERROR);
+        $integration->settings = ['workspace' => $bitbucketWorkspace, 'email' => $email];
         if (null !== $token)
             $integration->credentials = encrypt($token);
 
@@ -73,7 +73,7 @@ class IntegrationService
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $settings = $existing ? $this->settingsOf($existing) : [];
+        $settings = $existing?->settings ?? [];
 
         // Another account or site : what is stored describes someone else, and the next run is a new reference
         if ($existing && ($settings['site'] !== $site || $settings['email'] !== $email)) {
@@ -83,7 +83,7 @@ class IntegrationService
             $settings = [];
         }
 
-        $integration->settings = json_encode([...$settings, 'site' => $site, 'email' => $email], JSON_THROW_ON_ERROR);
+        $integration->settings = [...$settings, 'site' => $site, 'email' => $email];
         if (null !== $token)
             $integration->credentials = encrypt($token);
 
@@ -138,26 +138,21 @@ class IntegrationService
         PullRequest::deleteWhere(['integration' => $integration->id]);
     }
 
-    public function settingsOf(Integration $integration): array
-    {
-        return json_decode($integration->settings, true) ?? [];
-    }
-
     public function jiraAccountOf(Integration $integration): ?string
     {
-        return $this->settingsOf($integration)['account'] ?? null;
+        return $integration->settings['account'] ?? null;
     }
 
     public function jiraProviderFor(Integration $integration): JiraProvider
     {
-        $settings = $this->settingsOf($integration);
+        $settings = $integration->settings;
 
         return new JiraProvider(new JiraClient($settings['site'], $settings['email'], decrypt($integration->credentials)));
     }
 
     public function providerFor(Integration $integration): PullRequestProvider
     {
-        $settings = $this->settingsOf($integration);
+        $settings = $integration->settings;
 
         return new BitbucketProvider(
             new BitbucketClient($settings['email'], decrypt($integration->credentials)),

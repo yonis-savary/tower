@@ -148,12 +148,12 @@ class LiveHandlerService
 
     public function contentOf(LiveHandler $handler): LiveHandlerContent
     {
-        return new LiveHandlerContent($handler->name, $handler->language, $handler->source, $this->decodeConfig($handler->config), $this->decodeListen($handler->listen));
+        return new LiveHandlerContent($handler->name, $handler->language, $handler->source, $this->decodeConfig($handler->config), $handler->listen);
     }
 
     public function contentOfVersion(LiveHandlerVersion $version): LiveHandlerContent
     {
-        return new LiveHandlerContent($version->name, $version->language, $version->source, $this->decodeConfig($version->config), $this->decodeListen($version->listen));
+        return new LiveHandlerContent($version->name, $version->language, $version->source, $this->decodeConfig($version->config), $version->listen);
     }
 
     /**
@@ -223,7 +223,7 @@ class LiveHandlerService
             ->order('id', 'ASC')
             ->toBunch();
 
-        return $enabledHandlers->filter(fn (LiveHandler $handler) => $this->keys->listens($this->decodeListen($handler->listen), $event));
+        return $enabledHandlers->filter(fn (LiveHandler $handler) => $this->keys->listens($handler->listen, $event));
     }
 
     /**
@@ -234,16 +234,6 @@ class LiveHandlerService
         $decoded = json_decode((string) $config, true);
 
         return is_array($decoded) ? $decoded : [];
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function decodeListen(?string $listen): array
-    {
-        $decoded = json_decode((string) $listen, true);
-
-        return is_array($decoded) ? array_values(array_filter($decoded, 'is_string')) : [];
     }
 
     public function purgeExpiredRuns(HistoryConfiguration $configuration): void
@@ -258,7 +248,7 @@ class LiveHandlerService
         $handler->language = $content->language;
         $handler->source = $content->source;
         $handler->config = $this->encode((object) $content->config);
-        $handler->listen = $this->encode(array_values(array_unique($content->listen)));
+        $handler->listen = array_values(array_unique($content->listen));
         $handler->updated_at = date('Y-m-d H:i:s');
 
         return $handler;

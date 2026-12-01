@@ -15,7 +15,7 @@ use Cube\Utils\Attributes\Generated;
  * @property int $version
  * @property string $title
  * @property string $content
- * @property string $tags
+ * @property mixed $tags
  * @property int $user
  * @property string $token
  * @property \DateTimeImmutable $created_at
@@ -49,7 +49,7 @@ class DocPageVersion extends Model
             'version' => (new ModelField('version'))->type('INTEGER')->notNull()->hasDefault(false),
             'title' => (new ModelField('title'))->type('STRING')->notNull()->hasDefault(false),
             'content' => (new ModelField('content'))->type('STRING')->notNull()->hasDefault(false),
-            'tags' => (new ModelField('tags'))->type('STRING')->notNull()->hasDefault(false),
+            'tags' => (new ModelField('tags'))->type('JSON')->notNull()->hasDefault(false),
             'user' => (new ModelField('user'))->type('INTEGER')->notNull()->hasDefault(false)->references(User::class,'id'),
             'token' => (new ModelField('token'))->type('STRING')->nullable()->default(NULL),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false)

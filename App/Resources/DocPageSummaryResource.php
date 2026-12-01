@@ -2,7 +2,6 @@
 
 namespace App\Resources;
 
-use App\Domain\Documentation\DocumentationService;
 use App\Models\DocPage;
 use Cube\Data\Models\Model;
 use Cube\Data\Models\ModelResource;
@@ -28,7 +27,7 @@ class DocPageSummaryResource extends ModelResource
             'id' => $model->id,
             'parent' => $model->parent,
             'title' => $model->title,
-            'tags' => DocumentationService::tagsOf($model),
+            'tags' => $model->tags,
             'version' => $model->version,
             'created_by' => $model->created_by,
             'archived_at' => $model->archived_at,

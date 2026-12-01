@@ -20,7 +20,7 @@ class WorkspaceFactory extends ModelFactory
     protected function definition(Generator $faker): array
     {
         return [
-            'sections' => json_encode($faker->randomElements(WorkspaceService::SECTIONS, null), JSON_THROW_ON_ERROR),
+            'sections' => $faker->randomElements(WorkspaceService::SECTIONS, null),
             'accent_color' => $faker->hexColor(),
         ];
     }

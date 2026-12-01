@@ -21,7 +21,7 @@ class DocPageVersionFactory extends ModelFactory
         return [
             'title' => $faker->sentence(3),
             'content' => "# {$faker->sentence(3)}\n\n{$faker->paragraph()}",
-            'tags' => json_encode($faker->words(2), JSON_THROW_ON_ERROR),
+            'tags' => $faker->words(2),
         ];
     }
 }

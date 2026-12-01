@@ -17,7 +17,7 @@ use Cube\Utils\Attributes\Generated;
  * @property string $language
  * @property string $source
  * @property string $config
- * @property string $listen
+ * @property mixed $listen
  * @property int $user
  * @property string $origin
  * @property \DateTimeImmutable $created_at
@@ -53,7 +53,7 @@ class LiveHandlerVersion extends Model
             'language' => (new ModelField('language'))->type('STRING')->notNull()->hasDefault(false),
             'source' => (new ModelField('source'))->type('STRING')->notNull()->hasDefault(false),
             'config' => (new ModelField('config'))->type('STRING')->notNull()->hasDefault(false),
-            'listen' => (new ModelField('listen'))->type('STRING')->notNull()->hasDefault(false),
+            'listen' => (new ModelField('listen'))->type('JSON')->notNull()->hasDefault(false),
             'user' => (new ModelField('user'))->type('INTEGER')->notNull()->hasDefault(false)->references(User::class,'id'),
             'origin' => (new ModelField('origin'))->type('STRING')->notNull()->hasDefault(false),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false)

@@ -18,7 +18,7 @@ use Cube\Utils\Attributes\Generated;
  * @property \DateTimeImmutable $expires_at
  * @property \DateTimeImmutable $expired_at
  * @property \DateTimeImmutable $created_at
- * @property string $receive_workspace
+ * @property mixed $receive_workspace
  * @property bool $emit_to_workspace
  * @property Workspace $_workspace
  * @property User $_created_by
@@ -55,7 +55,7 @@ class Beacon extends Model
             'expires_at' => (new ModelField('expires_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'expired_at' => (new ModelField('expired_at'))->type('DATETIME')->nullable()->default(NULL),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
-            'receive_workspace' => (new ModelField('receive_workspace'))->type('STRING')->nullable()->default(NULL),
+            'receive_workspace' => (new ModelField('receive_workspace'))->type('JSON')->nullable()->default(NULL),
             'emit_to_workspace' => (new ModelField('emit_to_workspace'))->type('BOOLEAN')->notNull()->default(false)
         ];
     }
@@ -98,15 +98,5 @@ class Beacon extends Model
     public function isExpired(): bool
     {
         return null !== $this->expired_at || $this->expires_at <= new \DateTimeImmutable();
-    }
-
-    /**
-     * @return list<string> Empty for a beacon closed to the events of the workspace
-     */
-    public function receivedWorkspacePatterns(): array
-    {
-        $patterns = json_decode((string) $this->receive_workspace, true);
-
-        return is_array($patterns) ? array_values(array_filter($patterns, 'is_string')) : [];
     }
 }

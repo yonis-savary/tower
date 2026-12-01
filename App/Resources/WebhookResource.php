@@ -29,7 +29,7 @@ class WebhookResource extends ModelResource
             'id' => $model->id,
             'name' => $model->name,
             'uuid' => $model->uuid,
-            'events' => array_values(array_filter((array) (json_decode((string) $model->events, true) ?? []), 'is_string')),
+            'events' => $model->events,
             'enabled' => (bool) $model->enabled,
             // false : no secret, the address alone triggers it
             'secured' => (bool) $model->secured,

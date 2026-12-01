@@ -2,7 +2,6 @@
 
 namespace App\Resources;
 
-use App\Domain\Notification\PushService;
 use App\Models\NotificationRule;
 use Cube\Data\Models\Model;
 use Cube\Data\Models\ModelResource;
@@ -14,10 +13,6 @@ use Cube\Data\OpenAPI\Attributes\Nullable;
 #[Nullable(['title', 'body'])]
 class NotificationRuleResource extends ModelResource
 {
-    public function __construct(
-        protected PushService $push,
-    ) {}
-
     public static function getModelClass(): string
     {
         return NotificationRule::class;
@@ -31,7 +26,7 @@ class NotificationRuleResource extends ModelResource
         return [
             'id' => $model->id,
             'name' => $model->name,
-            'listen' => $this->push->listenOf($model),
+            'listen' => $model->listen,
             'title' => $model->title,
             'body' => $model->body,
             'enabled' => (bool) $model->enabled,

@@ -2,7 +2,6 @@
 
 namespace App\Resources;
 
-use App\Domain\Webhook\WebhookService;
 use App\Models\Webhook;
 use Cube\Data\Models\Model;
 use Cube\Data\Models\ModelResource;
@@ -14,10 +13,6 @@ use Cube\Data\OpenAPI\Attributes\Nullable;
 #[Nullable(['last_called_at'])]
 class BeaconWebhookResource extends ModelResource
 {
-    public function __construct(
-        protected WebhookService $webhooks,
-    ) {}
-
     public static function getModelClass(): string
     {
         return Webhook::class;
@@ -32,7 +27,7 @@ class BeaconWebhookResource extends ModelResource
             'id' => $model->id,
             'name' => $model->name,
             'path' => '/api/hooks/'.$model->uuid,
-            'events' => $this->webhooks->eventsOf($model),
+            'events' => $model->events,
             'last_called_at' => $model->last_called_at,
         ];
     }

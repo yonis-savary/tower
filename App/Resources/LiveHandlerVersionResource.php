@@ -30,7 +30,7 @@ class LiveHandlerVersionResource extends ModelResource
             'version' => $model->version,
             'name' => $model->name,
             'language' => $model->language,
-            'listen' => $this->handlers->decodeListen($model->listen),
+            'listen' => $model->listen,
             'origin' => $model->origin,
             'created_at' => $model->created_at,
         ];

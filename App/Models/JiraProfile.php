@@ -17,8 +17,8 @@ use Cube\Utils\Attributes\Generated;
  * @property int $board
  * @property string $board_name
  * @property string $jql
- * @property string $columns
- * @property string $done_statuses
+ * @property mixed $columns
+ * @property mixed $done_statuses
  * @property \DateTimeImmutable $synced_at
  * @property \DateTimeImmutable $created_at
  * @property Workspace $_workspace
@@ -54,8 +54,8 @@ class JiraProfile extends Model
             'board' => (new ModelField('board'))->type('INTEGER')->notNull()->hasDefault(false),
             'board_name' => (new ModelField('board_name'))->type('STRING')->nullable()->default(NULL),
             'jql' => (new ModelField('jql'))->type('STRING')->nullable()->default(NULL),
-            'columns' => (new ModelField('columns'))->type('STRING')->notNull()->hasDefault(false),
-            'done_statuses' => (new ModelField('done_statuses'))->type('STRING')->notNull()->hasDefault(false),
+            'columns' => (new ModelField('columns'))->type('JSON')->notNull()->hasDefault(false),
+            'done_statuses' => (new ModelField('done_statuses'))->type('JSON')->notNull()->hasDefault(false),
             'synced_at' => (new ModelField('synced_at'))->type('DATETIME')->nullable()->default(NULL),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false)
         ];

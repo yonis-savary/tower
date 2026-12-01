@@ -35,7 +35,7 @@ class BeaconResource extends ModelResource
             'history' => $model->history,
             'events' => $this->beacons->countEvents($model),
             'webhooks' => BeaconWebhookResource::of($model->loadMissing('webhooks')->webhooks),
-            'receive_workspace' => null === $model->receive_workspace ? null : $model->receivedWorkspacePatterns(),
+            'receive_workspace' => $model->receive_workspace,
             'emit_to_workspace' => (bool) $model->emit_to_workspace,
             'created_at' => $model->created_at,
             'expires_at' => $model->expires_at,
