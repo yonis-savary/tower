@@ -177,8 +177,9 @@ async function discuss() {
 
 <style>
 /* The tooltip is appended to the body, out of reach of the scoped styles */
-.task-description-tooltip {
-  max-width: min(28rem, calc(100vw - 2rem));
+.p-tooltip.task-description-tooltip {
+  width: max-content;
+  max-width: min(48rem, calc(100vw - 2rem));
 }
 
 .task-description-tooltip .p-tooltip-text {
