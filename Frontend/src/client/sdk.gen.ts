@@ -441,7 +441,7 @@ export const triggerEvent = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Suggest event types
  *
- * The event types already used in the current workspace, by source : quick actions, webhooks, schedules and recently triggered events
+ * The event types already used in the current workspace, by source : quick actions (`quick_action`), webhooks (`webhook`), schedules (`schedule`), the next events of the handlers of the device configurations (`device_handler`) and of the HandlerJSON live handlers (`live_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed
  */
 export const suggestEventTypes = <ThrowOnError extends boolean = false>(options?: Options<SuggestEventTypesData, ThrowOnError>): RequestResult<SuggestEventTypesResponses, SuggestEventTypesErrors, ThrowOnError> => (options?.client ?? client).get<SuggestEventTypesResponses, SuggestEventTypesErrors, ThrowOnError>({ url: '/api/events/suggestions', ...options });
 

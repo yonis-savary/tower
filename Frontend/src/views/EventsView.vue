@@ -17,6 +17,7 @@ import {
 } from '../client'
 import EventFields from '../components/EventFields.vue'
 import EmptyState from '../components/EmptyState.vue'
+import EventCatalog from '../components/EventCatalog.vue'
 import { useWorkspaceStore } from '../stores/workspace'
 
 type QuickAction = ListQuickActionsResponse[number]
@@ -161,6 +162,8 @@ async function save() {
       <EmptyState v-else icon="pi pi-bolt" :title="t('events.noQuickActionTitle')" :hint="t('events.noQuickActionHint')" compact />
     </section>
   </div>
+
+  <EventCatalog />
 
   <Dialog
     v-model:visible="dialogVisible"

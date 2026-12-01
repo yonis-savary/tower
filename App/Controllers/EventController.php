@@ -52,7 +52,7 @@ class EventController extends Controller
         return Response::noContent();
     }
 
-    #[Endpoint('Suggest event types', 'The event types already used in the current workspace, by source : quick actions, webhooks, schedules and recently triggered events', 'suggestEventTypes')]
+    #[Endpoint('Suggest event types', 'The event types already used in the current workspace, by source : quick actions (`quick_action`), webhooks (`webhook`), schedules (`schedule`), the next events of the handlers of the device configurations (`device_handler`) and of the HandlerJSON live handlers (`live_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed', 'suggestEventTypes')]
     #[RawResponse([['source' => 'quick_action', 'types' => ['deploy.start', 'notify.phone']], ['source' => 'history', 'types' => ['deploy.start']]], description: 'One entry per source that has types, each type once per source, sorted')]
     #[McpTool('suggest_event_types')]
     public function suggestions(Request $request): Response

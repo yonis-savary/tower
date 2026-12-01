@@ -5009,7 +5009,7 @@
         "\/api\/events\/suggestions": {
             "get": {
                 "summary": "Suggest event types",
-                "description": "The event types already used in the current workspace, by source : quick actions, webhooks, schedules and recently triggered events",
+                "description": "The event types already used in the current workspace, by source : quick actions (`quick_action`), webhooks (`webhook`), schedules (`schedule`), the next events of the handlers of the device configurations (`device_handler`) and of the HandlerJSON live handlers (`live_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed",
                 "operationId": "suggestEventTypes",
                 "responses": {
                     "401": {
@@ -9437,17 +9437,17 @@
                                     ]
                                 },
                                 "example": {
-                                    "id": 307,
-                                    "version": 185,
-                                    "history": 24,
+                                    "id": 745,
+                                    "version": 741,
+                                    "history": 676,
                                     "event": "pr.pipeline.failed",
                                     "manual": true,
                                     "status": "succeeded",
-                                    "exit_code": 696,
-                                    "duration_ms": 577,
+                                    "exit_code": 324,
+                                    "duration_ms": 619,
                                     "output_preview": "Pipeline relaunched",
                                     "errors_preview": "",
-                                    "created_at": "2016-01-21T16:43:12+00:00",
+                                    "created_at": "2026-11-30T00:01:33+00:00",
                                     "output": "Pipeline relaunched",
                                     "errors": "",
                                     "next": [

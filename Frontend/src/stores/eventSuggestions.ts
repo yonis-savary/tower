@@ -2,10 +2,10 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { suggestEventTypes } from '../client'
 
-export type SuggestionSource = 'quick_action' | 'webhook' | 'schedule' | 'history'
+export type SuggestionSource = 'quick_action' | 'webhook' | 'schedule' | 'device_handler' | 'live_handler' | 'history'
 
 /** The order of the groups under an event field, after the events of Tower */
-export const SUGGESTION_SOURCES: SuggestionSource[] = ['quick_action', 'webhook', 'schedule', 'history']
+export const SUGGESTION_SOURCES: SuggestionSource[] = ['quick_action', 'webhook', 'schedule', 'device_handler', 'live_handler', 'history']
 
 /**
  * The event types already used in the current workspace, by source. Loaded again by each event

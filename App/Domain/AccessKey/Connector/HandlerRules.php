@@ -89,6 +89,12 @@ class HandlerRules
         return strlen($type) <= 100 && 1 === preg_match(self::EVENT_TYPE, (string) preg_replace(self::PLACEHOLDER, 'x', $type));
     }
 
+    // A type built from a placeholder is only known once the event arrives
+    public static function isLiteralType(string $type): bool
+    {
+        return 0 === preg_match(self::PLACEHOLDER, $type);
+    }
+
     /**
      * @param list<array<string,mixed>> $rules As validated by `rule()`
      *

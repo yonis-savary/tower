@@ -91,6 +91,15 @@ class EventTest extends CubeTestCase
             'webhook' => ['backup.run', 'deploy.start'],
         ], $suggestions);
 
+        $handlers = [['pattern' => 'deploy.*', 'run' => ['make deploy'], 'next' => [['type' => 'deploy.done'], ['type' => '{event}.handled']]]];
+        $this->postJson('/api/access-keys', ['name' => 'Laptop', 'handlers' => $handlers])->assertCreated();
+        $this->postJson('/api/live-handlers', ['name' => 'Report', 'language' => 'json', 'listen' => ['*'], 'source' => '{"deploy.*": {"run": "true", "next": [{"type": "report.ready"}, {"type": "{event}.seen"}]}}'])->assertCreated();
+        $this->postJson('/api/live-handlers', ['name' => 'Script', 'language' => 'python', 'listen' => ['*'], 'source' => 'print(1)'])->assertCreated();
+
+        $suggestions = array_column($this->get('/api/events/suggestions')->assertOk()->json(), 'types', 'source');
+        $this->assertSame(['deploy.done'], $suggestions['device_handler'], 'a type built from a placeholder is not known yet');
+        $this->assertSame(['report.ready'], $suggestions['live_handler']);
+
         $this->logOut();
         $this->register('bob@example.com');
         $this->assertSame([], $this->get('/api/events/suggestions')->assertOk()->json());

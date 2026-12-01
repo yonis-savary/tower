@@ -33,6 +33,28 @@ class HandlerJson
         return null;
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function nextTypesOf(string $source): array
+    {
+        $handlers = json_decode($source);
+        if (!$handlers instanceof \stdClass)
+            return [];
+
+        $types = [];
+        foreach (get_object_vars($handlers) as $handler) {
+            $next = $handler instanceof \stdClass ? ($handler->next ?? []) : [];
+            foreach ($next instanceof \stdClass ? [$next] : (array) $next as $event) {
+                $type = $event->type ?? null;
+                if (is_string($type) && HandlerRules::isLiteralType($type))
+                    $types[] = $type;
+            }
+        }
+
+        return $types;
+    }
+
     private static function handlerError(string $pattern, mixed $handler): ?string
     {
         $handler = $handler instanceof \stdClass ? $handler : (object) ['run' => $handler];

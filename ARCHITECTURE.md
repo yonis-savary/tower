@@ -487,13 +487,17 @@ liste, seul le mot sous le curseur est complété, et les types déjà présents
 - Les événements de Tower viennent du front : les types de l'historique envoyés aux appareils,
   plus `ai.discuss`, sans ceux d'une section absente du workspace.
 - Ceux du workspace viennent de `GET /api/events/suggestions`, par source : quick-actions,
-  webhooks, planifications, et les 200 dernières lignes `event.triggered`. Chaque source est une
+  webhooks, planifications, `next` des handlers des configurations et des live handlers HandlerJSON
+  (sauf un type construit avec une variable, connu seulement à l'arrivée), et les 200 dernières lignes `event.triggered`. Chaque source est une
   classe qui implémente `EventTypeSource`, trouvée par découverte : ajouter une source, c'est
   ajouter un fichier.
 - Les champs de motifs proposent aussi `*` et chaque préfixe des types connus (`pr.*`,
   `pr.pipeline.*`).
 - Un type présent dans plusieurs groupes n'apparaît que dans le premier : motifs, Tower,
-  quick-actions, webhooks, planifications, lancés récemment.
+  quick-actions, webhooks, planifications, handlers des appareils, live handlers, lancés récemment.
+- **Catalogue** (écran Événements) : les mêmes types réunis, par ordre alphabétique, chacun avec
+  sa signification quand Tower l'envoie et les sources qui le déclarent, filtrables. Une case, cochée
+  par défaut, masque ceux que seul Tower envoie.
 
 ### Webhooks
 
