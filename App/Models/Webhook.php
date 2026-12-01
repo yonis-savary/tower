@@ -56,7 +56,7 @@ class Webhook extends Model
             'enabled' => (new ModelField('enabled'))->type('BOOLEAN')->notNull()->hasDefault(false),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'last_called_at' => (new ModelField('last_called_at'))->type('DATETIME')->nullable()->default(NULL),
-            'secured' => (new ModelField('secured'))->type('BOOLEAN')->notNull()->default(NULL),
+            'secured' => (new ModelField('secured'))->type('BOOLEAN')->notNull()->default(true),
             'beacon' => (new ModelField('beacon'))->type('INTEGER')->nullable()->default(NULL)->references(Beacon::class,'id')
         ];
     }

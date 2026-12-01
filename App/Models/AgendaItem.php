@@ -66,7 +66,7 @@ class AgendaItem extends Model
             'updated_at' => (new ModelField('updated_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'color' => (new ModelField('color'))->type('STRING')->nullable()->default(NULL),
             'recurrence' => (new ModelField('recurrence'))->type('STRING')->nullable()->default(NULL),
-            'recurrence_interval' => (new ModelField('recurrence_interval'))->type('INTEGER')->notNull()->default(NULL),
+            'recurrence_interval' => (new ModelField('recurrence_interval'))->type('INTEGER')->notNull()->default(1),
             'recurrence_weekdays' => (new ModelField('recurrence_weekdays'))->type('STRING')->nullable()->default(NULL),
             'recurrence_until' => (new ModelField('recurrence_until'))->type('DATE')->nullable()->default(NULL)
         ];
@@ -118,5 +118,4 @@ class AgendaItem extends Model
         $this->data = clone $this->data;
         $this->original = clone $this->original;
     }
-
 }

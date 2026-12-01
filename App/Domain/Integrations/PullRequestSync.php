@@ -37,12 +37,7 @@ class PullRequestSync
             // Everything is read first : a failing forge must leave the stored state untouched
             $changes = $this->read($integration, $this->provider($integration));
 
-            $lines = [];
-            $failure = Database::getInstance()->transaction(function () use ($integration, $changes, &$lines) {
-                $lines = $this->apply($integration, $changes);
-            });
-            if ($failure)
-                throw $failure;
+            $lines = Database::getInstance()->transaction(fn () => $this->apply($integration, $changes));
 
             $this->events->announce($lines);
 

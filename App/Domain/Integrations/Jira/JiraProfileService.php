@@ -49,12 +49,9 @@ class JiraProfileService
         ]))->save();
     }
 
-    /**
-     * Opens its own transaction : Cube cannot nest them, never call it inside one.
-     */
     public function update(JiraProfile $profile, ?string $name, int $board, ?string $jql): JiraProfile
     {
-        $failure = $this->database->transaction(function () use ($profile, $name, $board, $jql) {
+        $this->database->transaction(function () use ($profile, $name, $board, $jql) {
             // Another board or filter is read again from a new reference, as a new profile would be
             if ($profile->board !== $board || $profile->jql !== $jql) {
                 $this->forgetIssuesOf($profile);
@@ -70,24 +67,15 @@ class JiraProfileService
             $profile->save();
         });
 
-        if ($failure)
-            throw $failure;
-
         return $profile;
     }
 
-    /**
-     * Opens its own transaction : Cube cannot nest them, never call it inside one.
-     */
     public function delete(JiraProfile $profile): void
     {
-        $failure = $this->database->transaction(function () use ($profile) {
+        $this->database->transaction(function () use ($profile) {
             $this->forgetIssuesOf($profile);
             JiraProfile::deleteId($profile->id);
         });
-
-        if ($failure)
-            throw $failure;
     }
 
     /**

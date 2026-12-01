@@ -25,8 +25,6 @@ class AgendaService
 
     private const WITH = ['participants._user', 'exceptions'];
 
-    private bool $inTransaction = false;
-
     public function __construct(
         protected Database $database,
         protected HistoryService $history,
@@ -191,7 +189,7 @@ class AgendaService
     // The occurrence becomes an item of its own, which happens once
     private function detach(AgendaItem $item, int $user, AgendaItemData $data, string $day): AgendaItem
     {
-        return $this->transaction(function () use ($item, $user, $data, $day) {
+        return $this->database->transaction(function () use ($item, $user, $data, $day) {
             AgendaItemException::fromArray(['item' => $item->id, 'occurs_on' => $day])->save();
 
             return $this->insert($item->workspace, $user, $data->withRecurrence(null), $item->created_by);
@@ -201,7 +199,7 @@ class AgendaService
     // The item stops the day before the occurrence, a new item starts with it
     private function split(AgendaItem $item, int $user, AgendaItemData $data, string $day): AgendaItem
     {
-        return $this->transaction(function () use ($item, $user, $data, $day) {
+        return $this->database->transaction(function () use ($item, $user, $data, $day) {
             $item->recurrence_until = self::dayBefore($day);
             $item->updated_at = date('Y-m-d H:i:s');
             $item->save();
@@ -228,7 +226,7 @@ class AgendaService
 
         $moved = $this->keepRule($item, $data, $day)->withDates($first->format('Y-m-d H:i:s'), $end->format('Y-m-d H:i:s'));
 
-        return $this->transaction(function () use ($item, $moved, $days) {
+        return $this->database->transaction(function () use ($item, $moved, $days) {
             $this->moveExceptions($item, $item, null, $days);
 
             return $this->save($item, $moved);
@@ -278,7 +276,7 @@ class AgendaService
             $scope = self::SCOPE_SERIES;
 
         if (null === $occurrence || self::SCOPE_SERIES === $scope) {
-            $this->transaction(function () use ($item) {
+            $this->database->transaction(function () use ($item) {
                 AgendaItemParticipant::delete()->where('item', $item->id)->fetch();
                 AgendaItemException::delete()->where('item', $item->id)->fetch();
                 AgendaItem::deleteId($item->id);
@@ -374,7 +372,7 @@ class AgendaService
 
     private function save(AgendaItem $item, AgendaItemData $data): AgendaItem
     {
-        $this->transaction(function () use ($item, $data) {
+        $this->database->transaction(function () use ($item, $data) {
             $item->title = $data->title;
             $item->description = $data->description;
             $item->starts_at = $data->startsAt;
@@ -399,35 +397,6 @@ class AgendaService
         });
 
         return AgendaItem::findWhere(['id' => $item->id], self::WITH);
-    }
-
-    /**
-     * @template T
-     *
-     * @param \Closure(): T $callback
-     *
-     * @return T
-     */
-    private function transaction(\Closure $callback): mixed
-    {
-        // The database knows a single level : an inner call joins the outer transaction
-        if ($this->inTransaction)
-            return $callback();
-
-        $this->inTransaction = true;
-        $result = null;
-        try {
-            $failure = $this->database->transaction(function () use ($callback, &$result) {
-                $result = $callback();
-            });
-        } finally {
-            $this->inTransaction = false;
-        }
-
-        if ($failure)
-            throw $failure;
-
-        return $result;
     }
 
     /**

@@ -85,9 +85,9 @@ class TaskService
         if (!$this->acceptsTasks($workspace, $sprint))
             return null;
 
-        $tasks = [];
-        $announcements = [];
-        $failure = Database::getInstance()->transaction(function () use ($workspace, $user, $notes, $sprint, &$tasks, &$announcements) {
+        [$tasks, $announcements] = Database::getInstance()->transaction(function () use ($workspace, $user, $notes, $sprint) {
+            $tasks = [];
+            $announcements = [];
             $now = date('Y-m-d H:i:s');
             $position = $this->nextPosition($workspace, $sprint);
 
@@ -106,10 +106,9 @@ class TaskService
                 $tasks[] = $task;
                 $announcements[] = $this->log($task, 'task.created', $user, announce: false);
             }
-        });
 
-        if ($failure)
-            throw $failure;
+            return [$tasks, $announcements];
+        });
 
         // Only once committed : the websocket server writes the deliveries against these history lines
         foreach ($announcements as [$line, $payload])
@@ -160,8 +159,8 @@ class TaskService
                 return null;
         }
 
-        $announcements = [];
-        $failure = Database::getInstance()->transaction(function () use ($task, $user, $sprint, $status, $ordered, $neighbours, $sprintChanged, &$announcements) {
+        $announcements = Database::getInstance()->transaction(function () use ($task, $user, $sprint, $status, $ordered, $neighbours, $sprintChanged) {
+            $announcements = [];
             $previousStatus = $task->status;
             $previousSprint = $task->sprint;
             $statusChanged = $previousStatus !== $status;
@@ -193,10 +192,9 @@ class TaskService
                 $announcements[] = $this->log($task, 'task.status_changed', $user, ['from' => $previousStatus, 'to' => $status], announce: false);
             if ($sprintChanged)
                 $announcements[] = $this->log($task, 'task.sprint_changed', $user, ['from' => $this->sprintName($previousSprint), 'to' => $this->sprintName($sprint)], announce: false);
-        });
 
-        if ($failure)
-            throw $failure;
+            return $announcements;
+        });
 
         // Only once committed : the websocket server writes the deliveries against these history lines
         foreach ($announcements as [$line, $payload])

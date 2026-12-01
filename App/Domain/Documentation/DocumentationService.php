@@ -186,9 +186,7 @@ class DocumentationService
         $protected = $this->protectedFrom($branch, $page->workspace, $user);
         if ($protected)
             return DocumentationRefusal::cannotDeleteSubPages($page->id, $protected);
-        $failure = Database::getInstance()->transaction(fn () => $this->deletePages($branch));
-        if ($failure)
-            throw $failure;
+        Database::getInstance()->transaction(fn () => $this->deletePages($branch));
 
         $this->history->log($page->workspace, 'doc.page.deleted', ['title' => $page->title, 'page' => $page->id, 'sub_pages' => count($branch) - 1], user: $user);
 

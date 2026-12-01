@@ -67,7 +67,7 @@ class Workspace extends Model
             'accent_color' => (new ModelField('accent_color'))->type('STRING')->nullable()->default(NULL),
             'author' => (new ModelField('author'))->type('INTEGER')->notNull()->hasDefault(false)->references(User::class,'id'),
             'sections' => (new ModelField('sections'))->type('STRING')->nullable()->default(NULL),
-            'mcp_access' => (new ModelField('mcp_access'))->type('STRING')->notNull()->default(NULL),
+            'mcp_access' => (new ModelField('mcp_access'))->type('STRING')->notNull()->default('read'),
             'icon' => (new ModelField('icon'))->type('STRING')->nullable()->default(NULL),
             'agenda_reminder_minutes' => (new ModelField('agenda_reminder_minutes'))->type('INTEGER')->nullable()->default(NULL)
         ];

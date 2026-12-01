@@ -56,7 +56,7 @@ class Beacon extends Model
             'expired_at' => (new ModelField('expired_at'))->type('DATETIME')->nullable()->default(NULL),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'receive_workspace' => (new ModelField('receive_workspace'))->type('STRING')->nullable()->default(NULL),
-            'emit_to_workspace' => (new ModelField('emit_to_workspace'))->type('BOOLEAN')->notNull()->default(NULL)
+            'emit_to_workspace' => (new ModelField('emit_to_workspace'))->type('BOOLEAN')->notNull()->default(false)
         ];
     }
 

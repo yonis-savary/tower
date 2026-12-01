@@ -62,8 +62,6 @@ class WorkspaceService
     /**
      * Create a default workspace for a user who is not the author of any.
      * Being a member of someone else's workspace does not count.
-     *
-     * Opens its own transaction : Cube cannot nest them, never call it inside one.
      */
     public function createDefault(User $user): void
     {
@@ -73,21 +71,14 @@ class WorkspaceService
         $this->create($user->id, 'Mon workspace');
     }
 
-    /**
-     * Opens its own transaction : Cube cannot nest them, never call it inside one.
-     */
     public function create(int $userId, string $name): Workspace
     {
-        $workspace = null;
-        $failure = $this->database->transaction(function () use ($userId, $name, &$workspace) {
+        return $this->database->transaction(function () use ($userId, $name) {
             $workspace = Workspace::fromArray(['name' => $name, 'author' => $userId])->save();
             WorkspaceMember::fromArray(['workspace' => $workspace->id, 'user' => $userId])->save();
+
+            return $workspace;
         });
-
-        if ($failure)
-            throw $failure;
-
-        return $workspace;
     }
 
     /**
@@ -172,14 +163,11 @@ class WorkspaceService
         return $this->memberships($userId)->count() <= 1;
     }
 
-    /**
-     * Opens its own transaction : Cube cannot nest them, never call it inside one.
-     */
     public function delete(Workspace $workspace): void
     {
         $id = $workspace->id;
         $imageFiles = $this->docImages->filesOf($id);
-        $failure = $this->database->transaction(function () use ($id) {
+        $this->database->transaction(function () use ($id) {
             // No foreign key cascades : children go before the rows they reference
             EventDelivery::delete()->whereIn('history', $this->idsOf(History::class, $id))->fetch();
             // The lines reference each other : MySQL checks the key row by row, in no given order
@@ -206,9 +194,6 @@ class WorkspaceService
 
             Workspace::delete()->where('id', $id)->fetch();
         });
-
-        if ($failure)
-            throw $failure;
 
         // Once the rows are gone : a failed deletion keeps its files
         $this->icons->deleteFile($workspace);
