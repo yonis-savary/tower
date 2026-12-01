@@ -1178,6 +1178,10 @@ export default {
       unknown: 'Type inconnu',
     },
   },
+  degradedMode: {
+    label: 'Mode dégradé',
+    explanation: "Le dernier déploiement ne répondait plus (erreur {failing}) : Tower est revenu tout seul à sa version précédente le {since}. Les nouveautés de ce déploiement sont absentes, le reste fonctionne. Un administrateur doit corriger la cause puis redéployer.",
+  },
   nav: {
     mergeRequestsShort: 'MR',
     more: 'Plus',

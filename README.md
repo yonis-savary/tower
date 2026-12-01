@@ -133,7 +133,18 @@ In production:
 - give the proxy's address to `TOWER_WEBSOCKET_URL` (`wss://tower.example.com`) and list your public address in
   `WEBSOCKET_ALLOWED_ORIGINS`.
 
-Later updates are a single `make deploy`.
+Later updates are a single `make deploy`. For 5 minutes after it, `Docker/release.sh` checks `/api/health` in the
+background, and after 3 failed checks in a row repairs what it can:
+
+- a `502`: it restarts nginx;
+- still failing, or a `500`: it empties the caches (`Storage/cube/configuration`, `Storage/Cache`) and restarts the PHP
+  services;
+- still failing: it brings the previous release back (the image `deploy` kept as `<project>-php:previous`, without
+  rebuilding), writes `Storage/release-degraded.json`, and the application shows a "degraded mode" notice in its
+  navigation bar. The database is not rolled back: the previous release runs on the migrated schema. Fix the cause,
+  then run `make deploy` again, which removes that file.
+
+Its log is in `Storage/Logs/release.log`.
 
 ## Development
 

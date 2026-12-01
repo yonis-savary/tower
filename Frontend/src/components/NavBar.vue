@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import Badge from 'primevue/badge'
 import Button from 'primevue/button'
 import AppIcon from './AppIcon.vue'
+import DegradedModeNotice from './DegradedModeNotice.vue'
 import WorkspaceIcon from './WorkspaceIcon.vue'
 import WorkspaceMenu from './WorkspaceMenu.vue'
 import { useAuthStore } from '../stores/auth'
@@ -87,6 +88,8 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
         </li>
       </ul>
     </div>
+
+    <DegradedModeNotice />
 
     <div class="navbar-user">
       <span class="navbar-text navbar-email" :title="auth.user?.email">{{ auth.user?.email }}</span>

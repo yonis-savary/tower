@@ -38,14 +38,19 @@ down:
 # The previous release answers during the build and the migrations : keep migrations compatible with it
 # The PHP services only stop for the cache tasks, so that no old process writes its caches back. nginx
 # and mysql keep running
+# Docker/release.sh then watches the release for 5 minutes, in the background so that the session can
+# end : it repairs or rolls back a release that stops answering, see its log in Storage/Logs/release.log
 deploy: Storage
 	git pull
+	./Docker/release.sh keep
 	$(MAKE) build
 	$(DO) migrate:migrate
 	$(PROD) stop php-fpm scheduler websocket push live-handlers
 	$(DO) cube:dispatch --event PostDeployment
 	$(DO) configuration:cache
 	$(PROD) up -d
+	mkdir -p Storage/Logs
+	setsid nohup ./Docker/release.sh watch >> Storage/Logs/release.log 2>&1 < /dev/null &
 
 # In the running php-fpm container, else in a one-off one (first install, stopped stack)
 exec:

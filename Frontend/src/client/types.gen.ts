@@ -34,7 +34,7 @@ export type ListAccessKeysResponses = {
         id: number;
         name: string;
         client_id: string;
-        listen: Array<unknown>;
+        listen: Array<string>;
         last_used_at: string | null;
         handlers: Array<unknown>;
     }>;
@@ -95,7 +95,7 @@ export type CreateAccessKeyResponses = {
             id: number;
             name: string;
             client_id: string;
-            listen: Array<unknown>;
+            listen: Array<string>;
             last_used_at: string | null;
             handlers: Array<unknown>;
         };
@@ -184,7 +184,7 @@ export type UpdateAccessKeyListenResponses = {
         id: number;
         name: string;
         client_id: string;
-        listen: Array<unknown>;
+        listen: Array<string>;
         last_used_at: string | null;
         handlers: Array<unknown>;
     };
@@ -251,7 +251,7 @@ export type UpdateAccessKeyHandlersResponses = {
             id: number;
             name: string;
             client_id: string;
-            listen: Array<unknown>;
+            listen: Array<string>;
             last_used_at: string | null;
             handlers: Array<unknown>;
         };
@@ -300,7 +300,7 @@ export type RotateAccessKeySecretResponses = {
             id: number;
             name: string;
             client_id: string;
-            listen: Array<unknown>;
+            listen: Array<string>;
             last_used_at: string | null;
             handlers: Array<unknown>;
         };
@@ -1258,7 +1258,7 @@ export type ListBeaconsResponses = {
             id: number;
             name: string;
             path: string;
-            events: Array<unknown>;
+            events: Array<string>;
             last_called_at: string | null;
         }>;
         receive_workspace: Array<string> | null;
@@ -1323,7 +1323,7 @@ export type CreateBeaconResponses = {
                 id: number;
                 name: string;
                 path: string;
-                events: Array<unknown>;
+                events: Array<string>;
                 last_called_at: string | null;
             }>;
             receive_workspace: Array<string> | null;
@@ -1394,7 +1394,7 @@ export type ExpireBeaconResponses = {
             id: number;
             name: string;
             path: string;
-            events: Array<unknown>;
+            events: Array<string>;
             last_called_at: string | null;
         }>;
         receive_workspace: Array<string> | null;
@@ -2118,6 +2118,49 @@ export type TriggerQuickActionResponses = {
 };
 
 export type TriggerQuickActionResponse = TriggerQuickActionResponses[keyof TriggerQuickActionResponses];
+
+export type HealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/health';
+};
+
+export type HealthResponses = {
+    200: {
+        status?: string;
+    };
+};
+
+export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type GetReleaseData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/release';
+};
+
+export type GetReleaseErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type GetReleaseError = GetReleaseErrors[keyof GetReleaseErrors];
+
+export type GetReleaseResponses = {
+    200: {
+        degraded?: boolean;
+        since?: string;
+        failing?: string;
+    };
+};
+
+export type GetReleaseResponse = GetReleaseResponses[keyof GetReleaseResponses];
 
 export type ListHistoryData = {
     body?: never;
@@ -5611,7 +5654,7 @@ export type ListWebhooksResponses = {
         id: number;
         name: string;
         uuid: string;
-        events: Array<unknown>;
+        events: Array<string>;
         enabled: boolean;
         secured: boolean;
         created_at: string;
@@ -5656,7 +5699,7 @@ export type CreateWebhookResponses = {
             id: number;
             name: string;
             uuid: string;
-            events: Array<unknown>;
+            events: Array<string>;
             enabled: boolean;
             secured: boolean;
             created_at: string;
@@ -5778,7 +5821,7 @@ export type UpdateWebhookResponses = {
         id: number;
         name: string;
         uuid: string;
-        events: Array<unknown>;
+        events: Array<string>;
         enabled: boolean;
         secured: boolean;
         created_at: string;

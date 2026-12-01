@@ -1180,6 +1180,10 @@ export default {
       unknown: 'Unknown type',
     },
   },
+  degradedMode: {
+    label: 'Degraded mode',
+    explanation: "The last deployment stopped answering (error {failing}): Tower went back to its previous version on its own on {since}. What that deployment brought is missing, the rest works. An administrator has to fix the cause, then deploy again.",
+  },
   nav: {
     mergeRequestsShort: 'MRs',
     more: 'More',
