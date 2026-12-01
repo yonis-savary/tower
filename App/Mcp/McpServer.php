@@ -9,13 +9,11 @@ use App\Security\ApiTokenService;
 use Cube\Web\Http\Request;
 use Cube\Web\Http\Response;
 use GuzzleHttp\Psr7\HttpFactory;
-use GuzzleHttp\Psr7\ServerRequest;
 use Mcp\Schema\Tool;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Builder;
 use Mcp\Server\Server;
 use Mcp\Server\Transport\StreamableHttpTransport;
-use Psr\Http\Message\ResponseInterface;
 
 class McpServer
 {
@@ -43,9 +41,9 @@ class McpServer
 
         // No CORS nor DNS rebinding middleware : only a bearer token authenticates, never a cookie a
         // page could make the browser send
-        $transport = new StreamableHttpTransport($this->toPsrRequest($request), $factory, $factory, $this->logger, middleware: []);
+        $transport = new StreamableHttpTransport($request->toPsrRequest(), $factory, $factory, $this->logger, middleware: []);
 
-        return $this->fromPsrResponse($this->buildFor($token)->run($transport));
+        return Response::fromPsrResponse($this->buildFor($token)->run($transport));
     }
 
     private function buildFor(ApiToken $token): Server
@@ -75,17 +73,5 @@ class McpServer
         );
 
         $builder->add($definition, new RouteToolHandler($tool, $token, $this->identity, $this->signals));
-    }
-
-    private function toPsrRequest(Request $request): ServerRequest
-    {
-        return new ServerRequest($request->getMethod(), $request->getPath(), $request->getHeaders(), $request->getBody());
-    }
-
-    private function fromPsrResponse(ResponseInterface $response): Response
-    {
-        $headers = array_map(fn (array $values) => implode(', ', $values), $response->getHeaders());
-
-        return new Response($response->getStatusCode(), (string) $response->getBody(), $headers);
     }
 }
