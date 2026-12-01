@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Tag from 'primevue/tag'
+import Tooltip from 'primevue/tooltip'
 import { useToast } from 'primevue/usetoast'
 import PullRequestButton from './PullRequestButton.vue'
 import { useJiraStore } from '../stores/jira'
@@ -13,6 +14,8 @@ defineEmits<{ open: [] }>()
 const { t } = useI18n()
 const toast = useToast()
 const jira = useJiraStore()
+
+const vTooltip = Tooltip
 
 const discussing = ref(false)
 
@@ -35,6 +38,14 @@ async function discuss() {
   <div class="task-card" role="button" tabindex="0" @click="$emit('open')" @keydown.enter="$emit('open')">
     <div class="task-card-main">
       <span class="task-card-title">{{ task.title }}</span>
+      <i
+        v-if="task.description.trim()"
+        v-tooltip.top="{ value: task.description, class: 'task-description-tooltip' }"
+        class="pi pi-info-circle task-card-description"
+        tabindex="0"
+        :aria-label="t('tasks.descriptionLabel')"
+        @keydown.enter.stop
+      />
       <Tag v-if="showStatus" :value="t(`tasks.status.${task.status}`)" severity="secondary" />
     </div>
     <small v-if="sprintName" class="task-card-sprint">{{ sprintName }}</small>
@@ -143,8 +154,15 @@ async function discuss() {
 }
 
 .task-card-title {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.task-card-description {
+  margin-top: 0.2rem;
+  color: var(--p-text-muted-color);
+  cursor: help;
 }
 
 
@@ -154,5 +172,19 @@ async function discuss() {
     user-select: none;
     -webkit-touch-callout: none;
   }
+}
+</style>
+
+<style>
+/* The tooltip is appended to the body, out of reach of the scoped styles */
+.task-description-tooltip {
+  max-width: min(28rem, calc(100vw - 2rem));
+}
+
+.task-description-tooltip .p-tooltip-text {
+  max-height: 50vh;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 </style>
