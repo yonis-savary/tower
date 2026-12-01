@@ -4,7 +4,6 @@ namespace App\Domain\AccessKey\Connector;
 
 use App\Models\AccessKey;
 use App\Models\ConfigDownload;
-use Cube\Data\Database\Database;
 use Cube\Utils\Identifier;
 
 use function Cube\decrypt;
@@ -57,21 +56,30 @@ class ConfigDownloadService
             return null;
 
         $now = date('Y-m-d H:i:s');
-        $claimed = Database::getInstance()->exec(
-            'UPDATE config_download SET used_at = {} WHERE id = {} AND used_at IS NULL AND expires_at > {}',
-            [$now, $link->id, $now]
-        );
+        $claimed = ConfigDownload::update()
+            ->set('used_at', $now)
+            ->where('id', $link->id)
+            ->where('used_at', null)
+            ->where('expires_at', $now, '>')
+            ->fetch();
         if (1 !== $claimed)
             return null;
 
         // The secret is not kept once served
-        Database::getInstance()->exec("UPDATE config_download SET payload = '' WHERE id = {}", [$link->id]);
+        ConfigDownload::update()
+            ->set('payload', '')
+            ->where('id', $link->id)
+            ->fetch();
 
         return ['format' => $link->format, 'config' => json_decode(decrypt($link->payload), true, flags: JSON_THROW_ON_ERROR)];
     }
 
     public function purgeExpired(): void
     {
-        Database::getInstance()->exec('DELETE FROM config_download WHERE expires_at < {} OR used_at IS NOT NULL', [date('Y-m-d H:i:s')]);
+        ConfigDownload::delete()
+            ->where('expires_at', date('Y-m-d H:i:s'), '<')
+            ->or()
+            ->where('used_at', null, '<>')
+            ->fetch();
     }
 }

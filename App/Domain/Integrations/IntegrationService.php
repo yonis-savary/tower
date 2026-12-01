@@ -12,7 +12,7 @@ use App\Models\JiraIssueProfile;
 use App\Models\JiraProfile;
 use App\Models\PullRequest;
 use App\Models\PullRequestApprovals;
-use Cube\Data\Database\Database;
+use App\Models\Task;
 use Cube\Data\Database\Query;
 
 use function Cube\decrypt;
@@ -113,14 +113,28 @@ class IntegrationService
         JiraIssueProfile::delete()
             ->whereIn('jira_profile', $profiles)
             ->fetch();
-        Database::getInstance()->exec('UPDATE task SET jira_issue = NULL WHERE jira_issue IN (SELECT id FROM jira_issue WHERE integration = {})', [$integration->id]);
-        Database::getInstance()->exec('UPDATE jira_issue SET parent = NULL WHERE integration = {}', [$integration->id]);
+        $issues = Query::select('jira_issue')
+            ->selectField('id', 'jira_issue')
+            ->where('integration', $integration->id, table: 'jira_issue');
+        Task::update()
+            ->set('jira_issue', null)
+            ->whereIn('jira_issue', $issues)
+            ->fetch();
+        JiraIssue::update()
+            ->set('parent', null)
+            ->where('integration', $integration->id)
+            ->fetch();
         JiraIssue::deleteWhere(['integration' => $integration->id]);
     }
 
     private function forgetPullRequests(Integration $integration): void
     {
-        Database::getInstance()->exec('DELETE FROM pull_request_approvals WHERE pull_request IN (SELECT id FROM pull_request WHERE integration = {})', [$integration->id]);
+        $pullRequests = Query::select('pull_request')
+            ->selectField('id', 'pull_request')
+            ->where('integration', $integration->id, table: 'pull_request');
+        PullRequestApprovals::delete()
+            ->whereIn('pull_request', $pullRequests)
+            ->fetch();
         PullRequest::deleteWhere(['integration' => $integration->id]);
     }
 
@@ -157,11 +171,16 @@ class IntegrationService
     public function purgeClosedPullRequests(IntegrationConfiguration $configuration): void
     {
         $limit = date('Y-m-d H:i:s', strtotime("-{$configuration->closedPullRequestRetentionDays} days"));
-        $expired = 'SELECT id FROM pull_request WHERE state <> {} AND synced_at < {}';
-        $values = [PullRequestData::STATE_OPEN, $limit];
-        $database = Database::getInstance();
-
-        $database->exec("DELETE FROM pull_request_approvals WHERE pull_request IN ({$expired})", $values);
-        $database->exec('DELETE FROM pull_request WHERE state <> {} AND synced_at < {}', $values);
+        $expired = Query::select('pull_request')
+            ->selectField('id', 'pull_request')
+            ->where('state', PullRequestData::STATE_OPEN, '<>', 'pull_request')
+            ->where('synced_at', $limit, '<', 'pull_request');
+        PullRequestApprovals::delete()
+            ->whereIn('pull_request', $expired)
+            ->fetch();
+        PullRequest::delete()
+            ->where('state', PullRequestData::STATE_OPEN, '<>')
+            ->where('synced_at', $limit, '<')
+            ->fetch();
     }
 }

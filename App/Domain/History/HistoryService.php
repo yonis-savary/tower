@@ -6,8 +6,9 @@ use App\Domain\Event\EventService;
 use App\Domain\Workspace\WorkspaceSignals;
 use App\Models\EventDelivery;
 use App\Models\History;
+use App\Models\WebhookCall;
 use Cube\Data\Bunch;
-use Cube\Data\Database\Database;
+use Cube\Data\Database\Query;
 
 class HistoryService
 {
@@ -191,16 +192,26 @@ class HistoryService
     public function purgeExpired(HistoryConfiguration $configuration): void
     {
         $limit = date('Y-m-d H:i:s', strtotime("-{$configuration->retentionDays} days"));
-        $database = Database::getInstance();
+        $expiredOrTheirChildren = $this->expiredLines($limit)
+            ->or()
+            ->whereIn('parent', $this->expiredLines($limit), 'history');
+        EventDelivery::delete()
+            ->whereIn('history', $expiredOrTheirChildren)
+            ->fetch();
 
-        $database->exec(
-            'DELETE FROM event_delivery WHERE history IN (SELECT id FROM history WHERE created_at < {} OR parent IN (SELECT id FROM history AS expired WHERE expired.created_at < {}))',
-            [$limit, $limit]
-        );
-        // MySQL refuses a sub-query on the table it deletes from, unless wrapped in a derived table
-        $database->exec('DELETE FROM history WHERE parent IN (SELECT id FROM (SELECT id FROM history WHERE created_at < {}) AS expired)', [$limit]);
-        $database->exec('DELETE FROM history WHERE created_at < {}', [$limit]);
-        $database->exec('DELETE FROM webhook_call WHERE created_at < {}', [$limit]);
+        $expired = $this->expiredLines($limit);
+        History::delete()
+            ->whereIn('parent', $expired)
+            ->fetch();
+        History::delete()->where('created_at', $limit, '<')->fetch();
+        WebhookCall::delete()->where('created_at', $limit, '<')->fetch();
+    }
+
+    private function expiredLines(string $limit): Query
+    {
+        return Query::select('history')
+            ->selectField('id', 'history')
+            ->where('created_at', $limit, '<', 'history');
     }
 
     private function encode(array $details): string
