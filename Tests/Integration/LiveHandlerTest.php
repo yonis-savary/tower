@@ -4,9 +4,11 @@ namespace Tests\Integration;
 
 use App\Domain\Event\EventService;
 use App\Domain\History\HistoryService;
+use App\Domain\LiveHandler\LiveHandlerRunner;
 use App\Models\ApiToken;
 use App\Models\History;
 use App\Models\LiveHandler;
+use App\Models\LiveHandlerRun;
 use App\Models\Workspace;
 use App\Queues\LiveHandlerQueue;
 use App\Sandbox\SandboxClient;
@@ -314,6 +316,40 @@ class LiveHandlerTest extends CubeTestCase
 
         $this->sandboxAnswers[] = Response::json(['status' => 'timeout', 'exit_code' => 137, 'stdout' => '', 'stderr' => '', 'truncated' => false, 'duration_ms' => 60000, 'next' => []]);
         $this->assertSame('timeout', $this->postJson("/api/live-handlers/{$handler['id']}/runs", ['type' => 'task.created'])->assertCreated()->json()['status']);
+    }
+
+    public function testABusySandboxRetriesOnlyTheHandlersThatDidNotRun()
+    {
+        $this->register();
+        $this->createHandler(['name' => 'First']);
+        $this->createHandler(['name' => 'Second']);
+        $this->sandboxAnswers[] = $this->succeeded();
+        $this->sandboxAnswers[] = Response::json(['error' => 'pair "u1-w1" already has a run in progress'], 429);
+
+        $this->trigger('pr.opened');
+        $queue = inject(LiveHandlerQueue::class);
+        $queue->processNext();
+        $this->assertFalse($queue->processNext(), 'the retry waits without holding the worker');
+
+        usleep(LiveHandlerQueue::BUSY_RETRY_SECONDS * 1_000_000 + 100_000);
+        $this->processQueue();
+
+        $this->assertSame(['First', 'Second', 'Second'], array_map(fn (array $call) => $call['event']['handler']['name'], $this->sandboxCalls));
+        $this->assertSame(['succeeded', 'succeeded'], array_map(fn (LiveHandlerRun $run) => $run->status, LiveHandlerRun::select()->order('id', 'ASC')->fetch()));
+    }
+
+    public function testTheLastAttemptRecordsTheSandboxAsUnavailable()
+    {
+        $this->register();
+        $this->createHandler();
+        $this->trigger('pr.opened');
+        inject(LiveHandlerQueue::class)->flush();
+        $line = History::findWhere(['type' => EventService::HISTORY_TYPE]);
+        $this->sandboxAnswers[] = Response::json(['error' => 'every slot is taken'], 503);
+
+        inject(LiveHandlerRunner::class)->deliver($line->workspace, $line->id, 'pr.opened', '{}', giveUpWhenBusy: true);
+
+        $this->assertSame('unavailable', LiveHandlerRun::findWhere(['history' => $line->id])->status);
     }
 
     public function testNothingRunsWithoutSandbox()

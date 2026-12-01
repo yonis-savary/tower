@@ -638,7 +638,10 @@ d'appareil ni de connecteur à garder allumé. Onglet Automatisations → Live H
   `live_handler` dans l'historique, avec `handler` et `answering`.
 - **Les événements d'un beacon** ne lancent aucun live handler, sauf s'il émet vers le workspace.
 - **File.** Un seul worker (`live-handlers`, `LiveHandlerQueue`) lance les runs l'un après l'autre ; un
-  membre occupé (run à la main en cours) est attendu 30 secondes, puis le run est `unavailable`.
+  membre occupé (run à la main en cours) ou une sandbox pleine remet l'événement dans la file une
+  seconde plus tard, sans bloquer le worker (`RetryLater` de Cube) : la nouvelle livraison saute les
+  handlers qui ont déjà un run pour cette ligne d'historique. Après 30 tentatives, le run est
+  `unavailable`.
 
 **Sandbox** (`Sandbox/`, service `sandbox`, voir `Sandbox/README.md`). Un service Docker sans PHP,
 sans `.env` ni accès à la base, qui isole chaque run avec nsjail : son propre espace de PID, le

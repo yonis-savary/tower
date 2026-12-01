@@ -189,6 +189,11 @@ class LiveHandlerService
         return $query->toBunch();
     }
 
+    public function hasRunFor(LiveHandler $handler, int $history): bool
+    {
+        return LiveHandlerRun::existsWhere(['live_handler' => $handler->id, 'history' => $history]);
+    }
+
     public function findRun(LiveHandler $handler, int $run): ?LiveHandlerRun
     {
         return LiveHandlerRun::findWhere(['id' => $run, 'live_handler' => $handler->id]);

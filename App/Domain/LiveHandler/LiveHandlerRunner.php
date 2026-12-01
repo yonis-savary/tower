@@ -19,7 +19,6 @@ use Cube\Env\Logger\Logger;
 class LiveHandlerRunner
 {
     private const MAX_STORED_BYTES = 65535;
-    private const BUSY_RETRIES = 30;
     private const TOKEN_MARGIN_SECONDS = 30;
 
     public function __construct(
@@ -32,16 +31,20 @@ class LiveHandlerRunner
     ) {}
 
     /**
+     * Delivered again after a busy sandbox : the handlers that already ran for the event are skipped.
+     *
      * @param string $payload JSON object
+     *
+     * @throws SandboxBusy
      */
-    public function deliver(int $workspace, int $history, string $event, string $payload): void
+    public function deliver(int $workspace, int $history, string $event, string $payload, bool $giveUpWhenBusy): void
     {
         $line = History::find($history);
         foreach ($this->handlers->listeningHandlers($workspace, $event) as $handler) {
-            if (!$this->ownerCanRun($handler))
+            if (!$this->ownerCanRun($handler) || $this->handlers->hasRunFor($handler, $history))
                 continue;
 
-            $run = $this->run($handler, $event, json_decode($payload, true) ?? [], $line, manual: false, waitWhenBusy: true);
+            $run = $this->run($handler, $event, json_decode($payload, true) ?? [], $line, manual: false, giveUpWhenBusy: $giveUpWhenBusy);
             if ($run->status === SandboxRun::SUCCEEDED && $line)
                 $this->events->triggerFromLiveHandler($handler, $line, json_decode((string) $run->next, true) ?? []);
         }
@@ -54,13 +57,13 @@ class LiveHandlerRunner
      */
     public function runManually(LiveHandler $handler, string $event, array $payload): LiveHandlerRun
     {
-        return $this->run($handler, $event, $payload, null, manual: true, waitWhenBusy: false);
+        return $this->run($handler, $event, $payload, null, manual: true, giveUpWhenBusy: false);
     }
 
     /**
      * @param array<string,mixed> $payload
      */
-    private function run(LiveHandler $handler, string $event, array $payload, ?History $line, bool $manual, bool $waitWhenBusy): LiveHandlerRun
+    private function run(LiveHandler $handler, string $event, array $payload, ?History $line, bool $manual, bool $giveUpWhenBusy): LiveHandlerRun
     {
         $message = [
             'id' => $line?->id,
@@ -76,7 +79,7 @@ class LiveHandlerRunner
 
         [$token, $value] = $this->tokens->createForLiveHandler($handler, $expiresAt);
         try {
-            $result = $this->runInSandbox($pair, $handler, $message, $value, $waitWhenBusy);
+            $result = $this->runInSandbox($pair, $handler, $message, $value, $giveUpWhenBusy);
         } finally {
             $this->tokens->revoke($token);
         }
@@ -108,21 +111,16 @@ class LiveHandlerRunner
         return $owner && !$owner->disabled_at && $this->workspaces->isMember($owner->id, $handler->workspace);
     }
 
-    private function runInSandbox(string $pair, LiveHandler $handler, array $message, string $token, bool $waitWhenBusy): SandboxRun
+    private function runInSandbox(string $pair, LiveHandler $handler, array $message, string $token, bool $giveUpWhenBusy): SandboxRun
     {
-        for ($attempt = 0;; ++$attempt) {
-            try {
-                return $this->sandbox->run($pair, $handler->language, $handler->source, $message, $token);
-            } catch (SandboxBusy $busy) {
-                if (!$waitWhenBusy)
-                    throw $busy;
-                if ($attempt >= self::BUSY_RETRIES) {
-                    Logger::getInstance()->warning('Live handler {handler} not run, the sandbox stayed busy : {reason}', ['handler' => $handler->id, 'reason' => $busy->getMessage()]);
+        try {
+            return $this->sandbox->run($pair, $handler->language, $handler->source, $message, $token);
+        } catch (SandboxBusy $busy) {
+            if (!$giveUpWhenBusy)
+                throw $busy;
+            Logger::getInstance()->warning('Live handler {handler} not run, the sandbox stayed busy : {reason}', ['handler' => $handler->id, 'reason' => $busy->getMessage()]);
 
-                    return SandboxRun::unavailable($busy->getMessage());
-                }
-                sleep(1);
-            }
+            return SandboxRun::unavailable($busy->getMessage());
         }
     }
 }
