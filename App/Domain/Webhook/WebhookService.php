@@ -37,7 +37,7 @@ class WebhookService
     public function __construct(
         protected EventService $events,
         protected WorkspaceSignals $signals,
-        protected WebhookThrottle $throttle,
+        protected WebhookRateLimiter $rateLimiter,
     ) {}
 
     /**
@@ -150,7 +150,7 @@ class WebhookService
         $beacon = null === $webhook->beacon ? null : Beacon::find($webhook->beacon);
         if ($beacon?->isExpired())
             return $this->trace($webhook, $request, self::CALL_EXPIRED);
-        if ($beacon && !$this->throttle->allows($webhook))
+        if ($beacon && !$this->rateLimiter->attempt($webhook->uuid)->allowed)
             return $this->trace($webhook, $request, self::CALL_THROTTLED);
 
         if (!$webhook->enabled)

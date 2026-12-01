@@ -370,7 +370,7 @@ son parent à la purge, même plus jeune.
 | `token.created`, `token.revoked` | création et révocation d'un jeton d'agent (voir § Serveur MCP) |
 | `agenda.item.created`, `agenda.item.updated`, `agenda.item.deleted` | éléments de l'agenda (`title`, `item`) |
 | `agenda.item.upcoming`        | rappel avant un élément (`title`, `item`, `minutes`), voir § Agenda |
-| `user.logged_in`, `user.login_failed` | connexion par mot de passe, réussie ou refusée (`email`), écrite dans chaque workspace du compte ; un refus n'a pas d'auteur, et un email inconnu n'écrit rien. Après 5 échecs sur un compte depuis une adresse, ou 50 depuis une adresse, la connexion répond 429 pendant 15 minutes sans rien écrire (`LoginThrottle`) |
+| `user.logged_in`, `user.login_failed` | connexion par mot de passe, réussie ou refusée (`email`), écrite dans chaque workspace du compte ; un refus n'a pas d'auteur, et un email inconnu n'écrit rien. Après 5 échecs sur un compte depuis une adresse, ou 50 depuis une adresse, la connexion répond 429 sans rien écrire, avec un `Retry-After` tant que ces échecs pèsent dans la fenêtre glissante de 15 minutes (`LoginThrottle`, sur le `RateLimiter` de Cube) |
 | `doc.page.created`, `doc.page.updated`, `doc.page.moved`, `doc.page.archived`, `doc.page.restored`, `doc.page.deleted` | pages de la documentation (`title`, `page`, `version` ; `sub_pages` pour un archivage, un désarchivage ou une suppression) |
 | `beacon.created`              | ouverture d'un beacon (`name`, `expires_at`) : la ligne parente de ses événements |
 | `beacon.expired`              | expiration d'un beacon (`name`, `manual`), ligne enfant du beacon |
@@ -584,7 +584,7 @@ application ──POST──▶ webhook du beacon ──▶ événement du beaco
   déconnectés ; les webhooks répondent `410` (statut `expired`) dès l'échéance, sans attendre la
   tâche. Un beacon ne se prolonge pas et ne se rouvre pas.
 - **Débit** : 60 appels par minute et par webhook de beacon, au-delà `429` (statut `throttled`,
-  `WebhookThrottle`).
+  `WebhookRateLimiter`, un `RateLimiter` de Cube).
 - Ses webhooks et sa configuration n'apparaissent ni dans l'écran Webhooks ni dans les
   configurations, et leurs routes de gestion répondent 404. Son connecteur connecté apparaît
   parmi les appareils, sous le nom « Beacon <nom> ».

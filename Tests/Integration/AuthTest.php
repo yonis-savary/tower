@@ -3,8 +3,9 @@
 namespace Tests\Integration;
 
 use App\Commands\CreateUser;
+use App\Domain\Account\LoginAccountRateLimiter;
+use App\Domain\Account\LoginAddressRateLimiter;
 use App\Domain\Account\LoginHistory;
-use App\Domain\Account\LoginThrottle;
 use App\Models\History;
 use App\Models\User;
 use App\Models\Workspace;
@@ -27,7 +28,8 @@ class AuthTest extends CubeTestCase
         parent::setUp();
         Authentication::getInstance()->logout();
         // The cache outlives a test : the failures of a previous test would block this one
-        Cache::getInstance()->child('login-throttle')->clear();
+        foreach ([LoginAccountRateLimiter::class, LoginAddressRateLimiter::class] as $policy)
+            Cache::getInstance()->child('rate-limiter-'.$policy)->clear();
     }
 
     private function register(): array
@@ -214,11 +216,11 @@ class AuthTest extends CubeTestCase
         $this->register();
         $this->post('/api/auth/logout')->assertNoContent();
 
-        for ($attempt = 0; $attempt < LoginThrottle::MAX_FAILURES_PER_ACCOUNT; ++$attempt)
+        for ($attempt = 0; $attempt < LoginAccountRateLimiter::MAX_FAILURES; ++$attempt)
             $this->postJson('/api/auth/login', ['email' => self::EMAIL, 'password' => 'a wrong guess'])->assertUnauthorized();
 
         $this->postJson('/api/auth/login', ['email' => self::EMAIL, 'password' => self::PASSWORD])->assertResponseCode(429);
-        $this->assertSame(LoginThrottle::MAX_FAILURES_PER_ACCOUNT, History::select()->where('type', 'user.login_failed')->count());
+        $this->assertSame(LoginAccountRateLimiter::MAX_FAILURES, History::select()->where('type', 'user.login_failed')->count());
     }
 
     public function testASuccessForgetsTheFailuresOfTheAccount()
@@ -226,7 +228,7 @@ class AuthTest extends CubeTestCase
         $this->register();
         $this->post('/api/auth/logout')->assertNoContent();
 
-        for ($attempt = 1; $attempt < LoginThrottle::MAX_FAILURES_PER_ACCOUNT; ++$attempt)
+        for ($attempt = 1; $attempt < LoginAccountRateLimiter::MAX_FAILURES; ++$attempt)
             $this->postJson('/api/auth/login', ['email' => self::EMAIL, 'password' => 'a wrong guess'])->assertUnauthorized();
         $this->postJson('/api/auth/login', ['email' => self::EMAIL, 'password' => self::PASSWORD])->assertOk();
         $this->post('/api/auth/logout')->assertNoContent();

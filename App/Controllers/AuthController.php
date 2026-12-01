@@ -89,9 +89,10 @@ class AuthController extends Controller
     {
         $validated = $request->validated();
         $address = $request->getIp();
-        if ($this->throttle->isBlocked($validated['email'], $address))
+        $blockedFor = $this->throttle->blockedFor($validated['email'], $address);
+        if ($blockedFor > 0)
             return Response::json(['error' => 'Too many failed attempts, try again later'], StatusCode::TOO_MANY_REQUESTS)
-                ->withHeaders(['Retry-After' => (string) LoginThrottle::WINDOW_SECONDS]);
+                ->withHeaders(['Retry-After' => (string) (int) ceil($blockedFor)]);
 
         if (!$this->authentication->attempt($validated['email'], $validated['password'])) {
             $this->throttle->failed($validated['email'], $address);
