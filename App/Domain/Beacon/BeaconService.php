@@ -57,19 +57,28 @@ class BeaconService
      *
      * @return ?CreatedBeacon null when the workspace already has as many active beacons as it may
      */
-    public function create(int $workspace, int $user, string $name, int $hours, array $webhooks): ?CreatedBeacon
+    public function create(int $workspace, int $user, string $name, int $hours, array $webhooks, ?array $receiveWorkspace = null, bool $emitToWorkspace = false): ?CreatedBeacon
     {
         if ($this->activeIn($workspace)->count() >= self::MAX_ACTIVE)
             return null;
 
         $expiresAt = date('Y-m-d H:i:s', strtotime("+{$hours} hours"));
-        $line = $this->history->log($workspace, 'beacon.created', ['name' => $name, 'expires_at' => date(DATE_ATOM, strtotime($expiresAt))], user: $user);
+        $receiveWorkspace = null === $receiveWorkspace ? null : array_values(array_unique($receiveWorkspace));
+        $details = ['name' => $name, 'expires_at' => date(DATE_ATOM, strtotime($expiresAt))];
+        if (null !== $receiveWorkspace)
+            $details['receive_workspace'] = $receiveWorkspace;
+        if ($emitToWorkspace)
+            $details['emit_to_workspace'] = true;
+
+        $line = $this->history->log($workspace, 'beacon.created', $details, user: $user);
         $beacon = (new Beacon([
             'workspace' => $workspace,
             'name' => $name,
             'history' => $line->id,
             'created_by' => $user,
             'expires_at' => $expiresAt,
+            'receive_workspace' => null === $receiveWorkspace ? null : json_encode($receiveWorkspace, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+            'emit_to_workspace' => $emitToWorkspace,
             'created_at' => date('Y-m-d H:i:s'),
         ]))->save();
 

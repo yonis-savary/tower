@@ -92,6 +92,26 @@ class BeaconTest extends CubeTestCase
         $this->postJson('/api/beacons', ['name' => '', 'hours' => 1, 'webhooks' => $webhooks])->assertUnprocessableContent();
     }
 
+    public function testABeaconOpensToTheWorkspaceEachWayOnItsOwn()
+    {
+        $closed = $this->beacon();
+        $this->assertNull($closed['beacon']['receive_workspace']);
+        $this->assertFalse($closed['beacon']['emit_to_workspace']);
+
+        $webhooks = [['name' => 'Probe', 'events' => ['probe.hit']]];
+        $this->postJson('/api/beacons', ['name' => 'Probe', 'hours' => 1, 'webhooks' => $webhooks, 'receive_workspace' => []])->assertUnprocessableContent();
+        $this->postJson('/api/beacons', ['name' => 'Probe', 'hours' => 1, 'webhooks' => $webhooks, 'receive_workspace' => ['Not A Pattern']])->assertUnprocessableContent();
+
+        $open = $this->postJson('/api/beacons', ['name' => 'Open', 'hours' => 1, 'webhooks' => $webhooks, 'receive_workspace' => ['test.b', 'test.b', 'pr.*'], 'emit_to_workspace' => true])->assertCreated()->json();
+        $this->assertSame(['test.b', 'pr.*'], $open['beacon']['receive_workspace']);
+        $this->assertTrue($open['beacon']['emit_to_workspace']);
+        $this->assertSame($open['beacon']['receive_workspace'], $this->get('/api/beacons')->assertOk()->json()[0]['receive_workspace']);
+
+        $details = json_decode(History::find($open['beacon']['history'])->details, true);
+        $this->assertSame(['test.b', 'pr.*'], $details['receive_workspace']);
+        $this->assertTrue($details['emit_to_workspace']);
+    }
+
     public function testCallsAreListedUnderTheBeaconLine()
     {
         $created = $this->beacon();

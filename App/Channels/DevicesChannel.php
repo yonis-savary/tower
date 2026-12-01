@@ -6,6 +6,7 @@ use App\Domain\AccessKey\AccessKeyService;
 use App\Domain\Event\EventService;
 use App\Domain\History\HistoryService;
 use App\Models\AccessKey;
+use App\Models\Beacon;
 use App\Requests\TriggerEventRequest;
 use Cube\Utils\Identifier;
 use Cube\Web\Http\Rules\Param;
@@ -155,8 +156,9 @@ class DevicesChannel extends Channel
 
     /**
      * Only to the devices whose configuration listens to this event, and belongs to the same beacon
-     * as the event, or to none. The listened patterns are read at each event : a change made in the
-     * front applies without reconnecting.
+     * as the event, or to none. A beacon opened to the workspace widens that : one that emits sends its
+     * events to the workspace too, one that receives gets the workspace events matching its patterns.
+     * The listened patterns are read at each event : a change made in the front applies without reconnecting.
      */
     private function deliverEvent(array $data): void
     {
@@ -175,11 +177,18 @@ class DevicesChannel extends Channel
             $listen[$key->id] = $this->keys->listenOf($key);
         }
 
+        $eventBeacon = $data['beacon'] ?? null;
+        $beaconIds = array_filter([$eventBeacon, ...array_map(fn (AccessKey $key) => $key->beacon, $keys)], fn (?int $id) => null !== $id);
+        $beacons = [];
+        foreach (Beacon::select()->whereIn('id', array_values(array_unique($beaconIds)))->fetch() as $beacon)
+            $beacons[$beacon->id] = $beacon;
+        $workspaceEvent = null === $eventBeacon || (bool) (($beacons[$eventBeacon] ?? null)?->emit_to_workspace);
+
         foreach ($connections as $connectionId) {
             $key = $this->accessKeys[$connectionId];
             if (!isset($keysById[$key]) || !$this->isStillValid($keysById[$key], $connectionId))
                 continue;
-            if ($keysById[$key]->beacon !== ($data['beacon'] ?? null) || !$this->keys->listens($listen[$key], $data['event']))
+            if (!$this->reaches($keysById[$key], $listen[$key], $data['event'], $eventBeacon, $workspaceEvent, $beacons))
                 continue;
 
             $device = $connected->deviceOf($connectionId);
@@ -194,6 +203,22 @@ class DevicesChannel extends Channel
                 'payload' => json_decode($data['payload']),
             ]);
         }
+    }
+
+    /**
+     * @param list<string>       $listen
+     * @param array<int,Beacon> $beacons
+     */
+    private function reaches(AccessKey $key, array $listen, string $event, ?int $eventBeacon, bool $workspaceEvent, array $beacons): bool
+    {
+        if ($key->beacon === $eventBeacon)
+            return $this->keys->listens($listen, $event);
+        if (!$workspaceEvent)
+            return false;
+        if (null === $key->beacon)
+            return $this->keys->listens($listen, $event);
+
+        return $this->keys->listens(($beacons[$key->beacon] ?? null)?->receivedWorkspacePatterns() ?? [], $event);
     }
 
     public function getMessageRule(): ?Rule

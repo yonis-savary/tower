@@ -8,8 +8,8 @@ description: Opens a Tower beacon to react, on this computer, to an outside appl
 A beacon is a temporary listening space in a Tower workspace:
 
 - its own **webhooks**, which the outside application calls;
-- its own **connector configuration**, which receives the events of the beacon only, and never
-  the other events of the workspace;
+- its own **connector configuration**, which receives the events of the beacon only, unless you
+  open it to the workspace (below);
 - its own **history**, grouped under one line;
 - a lifetime of **1 to 168 hours**. Once expired, its webhooks answer `410` and its connectors are
   disconnected. It cannot be extended: open a new one.
@@ -29,6 +29,13 @@ Confirm with the user, then call `create_beacon`:
 - Pick event types that say what happened (`probe.hit`, `export.failed`); a webhook triggers
   every type it lists, with the body of the call as payload.
 - Pick the shortest lifetime that covers the work. A workspace has 5 active beacons at most.
+- **Closed by default.** Open it to the workspace only as far as the task needs, each way on its own:
+  - `"receive_workspace": ["test.b"]`: the configuration of the beacon also receives the workspace
+    events matching these patterns, for instance what a live handler or an integration sends. Use it
+    to listen locally to something happening in Tower.
+  - `"emit_to_workspace": true`: the events of the beacon (its webhook calls, the next events of its
+    connector) also reach the whole workspace: the devices, the notifications and the live handlers.
+    Ask the user before: it lets an outside application trigger events for everyone.
 
 **The answer is the only one holding the secrets.** Store them right away, outside any repository:
 

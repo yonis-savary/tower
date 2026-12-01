@@ -106,7 +106,7 @@ class DeviceDeliveryTest extends CubeTestCase
         return $line->id;
     }
 
-    private function beacon(int $workspace): Beacon
+    private function beacon(int $workspace, ?array $receiveWorkspace = null, bool $emitToWorkspace = false): Beacon
     {
         $line = $this->history->log($workspace, 'beacon.created');
 
@@ -115,6 +115,8 @@ class DeviceDeliveryTest extends CubeTestCase
             'history' => $line->id,
             'expires_at' => date('Y-m-d H:i:s', strtotime('+1 hour')),
             'expired_at' => null,
+            'receive_workspace' => null === $receiveWorkspace ? null : json_encode($receiveWorkspace),
+            'emit_to_workspace' => $emitToWorkspace,
         ]);
     }
 
@@ -153,6 +155,41 @@ class DeviceDeliveryTest extends CubeTestCase
         $this->assertSame(['probe.workspace'], array_column($this->events($everything), 'event'));
         $this->assertSame(['probe.hit'], array_column($this->events($listening), 'event'));
         $this->assertSame([], $this->events($otherBeacon));
+    }
+
+    public function testABeaconReceivingTheWorkspaceGetsTheEventsMatchingItsPatterns()
+    {
+        $workspace = $this->workspace();
+        $receiving = $this->beacon($workspace, receiveWorkspace: ['test.*']);
+        $beaconDevice = $this->connect($workspace, ['*'], $receiving->id);
+        $workspaceDevice = $this->connect($workspace, ['*']);
+        $closedBeacon = $this->connect($workspace, ['*'], $this->beacon($workspace)->id);
+
+        $this->send($workspace, 'test.b');
+        $this->send($workspace, 'deploy.start');
+        $this->send($workspace, 'probe.hit', $receiving);
+
+        $this->assertSame(['test.b', 'probe.hit'], array_column($this->events($beaconDevice), 'event'));
+        $this->assertSame(['test.b', 'deploy.start'], array_column($this->events($workspaceDevice), 'event'), 'receiving opens nothing the other way');
+        $this->assertSame([], $this->events($closedBeacon));
+    }
+
+    public function testTheEventsOfABeaconEmittingReachTheWorkspace()
+    {
+        $workspace = $this->workspace();
+        $emitting = $this->beacon($workspace, emitToWorkspace: true);
+        $beaconDevice = $this->connect($workspace, ['*'], $emitting->id);
+        $workspaceDevice = $this->connect($workspace, ['probe.*']);
+        $receiving = $this->connect($workspace, ['*'], $this->beacon($workspace, receiveWorkspace: ['probe.hit'])->id);
+        $closedBeacon = $this->connect($workspace, ['*'], $this->beacon($workspace)->id);
+
+        $this->send($workspace, 'probe.hit', $emitting);
+        $this->send($workspace, 'task.created');
+
+        $this->assertSame(['probe.hit'], array_column($this->events($beaconDevice), 'event'), 'emitting opens nothing the other way');
+        $this->assertSame(['probe.hit'], array_column($this->events($workspaceDevice), 'event'));
+        $this->assertSame(['probe.hit'], array_column($this->events($receiving), 'event'));
+        $this->assertSame([], $this->events($closedBeacon));
     }
 
     public function testNextEventsOfABeaconStayInItUntilItExpires()

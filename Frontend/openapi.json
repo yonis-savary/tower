@@ -3138,6 +3138,18 @@
                                                     ]
                                                 }
                                             },
+                                            "receive_workspace": {
+                                                "type": [
+                                                    "array",
+                                                    "null"
+                                                ],
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "emit_to_workspace": {
+                                                "type": "boolean"
+                                            },
                                             "created_at": {
                                                 "type": "string",
                                                 "format": "date-time"
@@ -3161,6 +3173,8 @@
                                             "history",
                                             "events",
                                             "webhooks",
+                                            "receive_workspace",
+                                            "emit_to_workspace",
                                             "created_at",
                                             "expires_at",
                                             "expired_at"
@@ -3183,6 +3197,10 @@
                                                 "last_called_at": "2008-08-04T14:29:43+00:00"
                                             }
                                         ],
+                                        "receive_workspace": [
+                                            "test.b"
+                                        ],
+                                        "emit_to_workspace": false,
                                         "created_at": "2027-01-17T19:27:35+00:00",
                                         "expires_at": "2029-12-29T20:59:16+00:00",
                                         "expired_at": "2015-08-25T12:54:03+00:00"
@@ -3195,7 +3213,7 @@
             },
             "post": {
                 "summary": "Create beacon",
-                "description": "Opens a beacon for 1 to 168 hours, to react to an outside application (a probe in an app calling Tower). It gets its own webhooks (1 to 5, name and event types) and its own connector configuration, which receives the events of the beacon only, whatever it listens to, and never the events of the workspace. The answer is the only one giving the secrets : each webhook is called with POST on the address of Tower followed by its `path`, with its secret in the `X-Tower-Secret` header and a JSON object as body ; `config` is the `config.json` of the connector (`python3 tower-connector.pyz config.json --handler \"<command>\"`), whose handlers stay on the device. A workspace has 5 active beacons at most. When the beacon expires, its webhooks answer 410 and its connectors are disconnected",
+                "description": "Opens a beacon for 1 to 168 hours, to react to an outside application (a probe in an app calling Tower). It gets its own webhooks (1 to 5, name and event types) and its own connector configuration, which receives the events of the beacon. Closed by default, it can be opened to the workspace, each way on its own : `receive_workspace` lists the patterns of the workspace events its configuration also receives (a live handler answering `test.a` with `test.b` reaches it with [\"test.b\"]) ; `emit_to_workspace` sends the events of the beacon (the calls of its webhooks, the next events of its connector) to the whole workspace too : its devices, notifications and live handlers. Open it only as far as the user needs. The answer is the only one giving the secrets : each webhook is called with POST on the address of Tower followed by its `path`, with its secret in the `X-Tower-Secret` header and a JSON object as body ; `config` is the `config.json` of the connector (`python3 tower-connector.pyz config.json --handler \"<command>\"`), whose handlers stay on the device. A workspace has 5 active beacons at most. When the beacon expires, its webhooks answer 410 and its connectors are disconnected",
                 "operationId": "createBeacon",
                 "requestBody": {
                     "required": true,
@@ -3230,6 +3248,15 @@
                                                 "events"
                                             ]
                                         }
+                                    },
+                                    "receive_workspace": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "emit_to_workspace": {
+                                        "type": "boolean"
                                     }
                                 },
                                 "required": [
@@ -3326,6 +3353,18 @@
                                                         ]
                                                     }
                                                 },
+                                                "receive_workspace": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "emit_to_workspace": {
+                                                    "type": "boolean"
+                                                },
                                                 "created_at": {
                                                     "type": "string",
                                                     "format": "date-time"
@@ -3349,6 +3388,8 @@
                                                 "history",
                                                 "events",
                                                 "webhooks",
+                                                "receive_workspace",
+                                                "emit_to_workspace",
                                                 "created_at",
                                                 "expires_at",
                                                 "expired_at"
@@ -3498,6 +3539,18 @@
                                                 ]
                                             }
                                         },
+                                        "receive_workspace": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "emit_to_workspace": {
+                                            "type": "boolean"
+                                        },
                                         "created_at": {
                                             "type": "string",
                                             "format": "date-time"
@@ -3521,6 +3574,8 @@
                                         "history",
                                         "events",
                                         "webhooks",
+                                        "receive_workspace",
+                                        "emit_to_workspace",
                                         "created_at",
                                         "expires_at",
                                         "expired_at"
@@ -3541,6 +3596,10 @@
                                             "last_called_at": "2008-08-04T14:29:43+00:00"
                                         }
                                     ],
+                                    "receive_workspace": [
+                                        "test.b"
+                                    ],
+                                    "emit_to_workspace": false,
                                     "created_at": "2027-01-17T19:27:35+00:00",
                                     "expires_at": "2029-12-29T20:59:16+00:00",
                                     "expired_at": "2015-08-25T12:54:03+00:00"
@@ -9378,17 +9437,17 @@
                                     ]
                                 },
                                 "example": {
-                                    "id": 338,
-                                    "version": 802,
-                                    "history": 499,
+                                    "id": 307,
+                                    "version": 185,
+                                    "history": 24,
                                     "event": "pr.pipeline.failed",
                                     "manual": true,
                                     "status": "succeeded",
-                                    "exit_code": 691,
-                                    "duration_ms": 189,
+                                    "exit_code": 696,
+                                    "duration_ms": 577,
                                     "output_preview": "Pipeline relaunched",
                                     "errors_preview": "",
-                                    "created_at": "2024-05-19T23:44:52+00:00",
+                                    "created_at": "2016-01-21T16:43:12+00:00",
                                     "output": "Pipeline relaunched",
                                     "errors": "",
                                     "next": [

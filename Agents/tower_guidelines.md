@@ -128,8 +128,9 @@ watch its output line by line (Claude Code: the `Monitor` tool): each event show
 ## Beacons
 
 A beacon is a temporary listening space you open to react to an outside application: its own
-webhooks, its own connector configuration, its own history, for 1 hour to 7 days. Use the
-`tower-beacons` skill.
+webhooks, its own connector configuration, its own history, for 1 hour to 7 days. Closed by default,
+it can receive workspace events (`receive_workspace`, patterns) or send its own to the workspace
+(`emit_to_workspace`). Use the `tower-beacons` skill.
 
 ## Live handlers
 

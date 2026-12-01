@@ -554,10 +554,21 @@ application ──POST──▶ webhook du beacon ──▶ événement du beaco
   handler), et rend une seule fois le chemin et le secret de chaque webhook, et le `config.json`
   du connecteur. C'est la seule route MCP qui rend des secrets : ils sont créés pour le beacon, ne
   donnent accès qu'à son périmètre et expirent avec lui. Au plus **5 beacons actifs** par workspace.
-- **Périmètre fermé.** L'annonce d'un événement porte son beacon (`EventAnnouncer::announce`) :
+- **Périmètre fermé par défaut.** L'annonce d'un événement porte son beacon (`EventAnnouncer::announce`) :
   `DevicesChannel::deliverEvent` ne le livre qu'aux configurations de ce beacon, et un événement
   du workspace qu'aux configurations sans beacon. Les motifs d'écoute s'appliquent ensuite. Les
-  événements d'un beacon ne partent pas en notification push.
+  événements d'un beacon ne partent ni en notification push, ni vers les live handlers.
+- **Ouverture au workspace**, choisie à la création, chaque sens à part :
+  - `receive_workspace` (`beacon.receive_workspace`, liste de motifs, `null` fermé) : sa
+    configuration reçoit aussi les événements du workspace qui correspondent à ces motifs, par
+    exemple le `test.b` qu'un live handler envoie en réponse à `test.a`. Rien de nouveau n'est exposé :
+    un agent lit déjà l'historique. Un `next` en réponse à l'un d'eux reste dans le beacon.
+  - `emit_to_workspace` (booléen, faux par défaut) : ses événements, appels de ses webhooks et `next`
+    de son connecteur, partent aussi vers le workspace : configurations sans beacon, beacons qui
+    reçoivent le workspace, notifications push et live handlers. Ils restent rangés sous la ligne du
+    beacon dans l'historique. C'est le sens sensible : un agent peut ainsi injecter des événements
+    dans le workspace par un webhook qu'il a lui-même créé.
+  Les deux options sont écrites dans la ligne `beacon.created` et affichées dans Paramètres → Beacons.
 - **Handlers locaux.** Le handler est écrit sur le poste, dans la configuration téléchargée :
   Tower n'envoie toujours aucune commande à un appareil (§ Décisions).
 - **`next`** : un événement renvoyé par une configuration de beacon reste dans le beacon (même
@@ -621,7 +632,7 @@ d'appareil ni de connecteur à garder allumé. Onglet Automatisations → Live H
   auquel il répond, et une chaîne de live handlers qui se répondent s'arrête après 5
   (`EventService::MAX_LIVE_HANDLER_CHAIN`) : le calcul tourne sur le serveur de Tower. Origine
   `live_handler` dans l'historique, avec `handler` et `answering`.
-- **Les événements d'un beacon** ne lancent aucun live handler.
+- **Les événements d'un beacon** ne lancent aucun live handler, sauf s'il émet vers le workspace.
 - **File.** Un seul worker (`live-handlers`, `LiveHandlerQueue`) lance les runs l'un après l'autre ; un
   membre occupé (run à la main en cours) est attendu 30 secondes, puis le run est `unavailable`.
 

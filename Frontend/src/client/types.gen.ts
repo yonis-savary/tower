@@ -1261,6 +1261,8 @@ export type ListBeaconsResponses = {
             events: Array<unknown>;
             last_called_at: string | null;
         }>;
+        receive_workspace: Array<string> | null;
+        emit_to_workspace: boolean;
         created_at: string;
         expires_at: string;
         expired_at: string | null;
@@ -1277,6 +1279,8 @@ export type CreateBeaconData = {
             name: string;
             events: Array<string>;
         }>;
+        receive_workspace?: Array<string>;
+        emit_to_workspace?: boolean;
     };
     path?: never;
     query?: never;
@@ -1322,6 +1326,8 @@ export type CreateBeaconResponses = {
                 events: Array<unknown>;
                 last_called_at: string | null;
             }>;
+            receive_workspace: Array<string> | null;
+            emit_to_workspace: boolean;
             created_at: string;
             expires_at: string;
             expired_at: string | null;
@@ -1391,6 +1397,8 @@ export type ExpireBeaconResponses = {
             events: Array<unknown>;
             last_called_at: string | null;
         }>;
+        receive_workspace: Array<string> | null;
+        emit_to_workspace: boolean;
         created_at: string;
         expires_at: string;
         expired_at: string | null;

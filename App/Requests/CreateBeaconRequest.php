@@ -23,6 +23,11 @@ class CreateBeaconRequest extends Request
                 fn ($webhooks) => is_array($webhooks) && count($webhooks) >= 1 && count($webhooks) <= BeaconService::MAX_WEBHOOKS,
                 '{key} must list between 1 and 5 webhooks'
             ),
+            'receive_workspace' => ListenRequest::listenRule()->withValueCondition(
+                fn ($listen) => is_array($listen) && [] !== $listen,
+                '{key} must list at least one event pattern, or be left out to keep the beacon closed'
+            )->optional(),
+            'emit_to_workspace' => Param::boolean()->optional(),
         ];
     }
 }

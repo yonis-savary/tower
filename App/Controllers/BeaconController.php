@@ -48,7 +48,7 @@ class BeaconController extends Controller
         return Response::json(BeaconResource::of($this->beacons->listFor(currentWorkspaceId())));
     }
 
-    #[Endpoint('Create beacon', 'Opens a beacon for 1 to 168 hours, to react to an outside application (a probe in an app calling Tower). It gets its own webhooks (1 to 5, name and event types) and its own connector configuration, which receives the events of the beacon only, whatever it listens to, and never the events of the workspace. The answer is the only one giving the secrets : each webhook is called with POST on the address of Tower followed by its `path`, with its secret in the `X-Tower-Secret` header and a JSON object as body ; `config` is the `config.json` of the connector (`python3 tower-connector.pyz config.json --handler "<command>"`), whose handlers stay on the device. A workspace has 5 active beacons at most. When the beacon expires, its webhooks answer 410 and its connectors are disconnected', 'createBeacon')]
+    #[Endpoint('Create beacon', 'Opens a beacon for 1 to 168 hours, to react to an outside application (a probe in an app calling Tower). It gets its own webhooks (1 to 5, name and event types) and its own connector configuration, which receives the events of the beacon. Closed by default, it can be opened to the workspace, each way on its own : `receive_workspace` lists the patterns of the workspace events its configuration also receives (a live handler answering `test.a` with `test.b` reaches it with ["test.b"]) ; `emit_to_workspace` sends the events of the beacon (the calls of its webhooks, the next events of its connector) to the whole workspace too : its devices, notifications and live handlers. Open it only as far as the user needs. The answer is the only one giving the secrets : each webhook is called with POST on the address of Tower followed by its `path`, with its secret in the `X-Tower-Secret` header and a JSON object as body ; `config` is the `config.json` of the connector (`python3 tower-connector.pyz config.json --handler "<command>"`), whose handlers stay on the device. A workspace has 5 active beacons at most. When the beacon expires, its webhooks answer 410 and its connectors are disconnected', 'createBeacon')]
     #[ObjectResponse([
         'beacon' => new ResourceSchema(BeaconResource::class, ['webhooks']),
         'webhooks' => [['id' => 4, 'name' => 'Laravel probe', 'path' => '/api/hooks/0b6f1c1e-7f0a-4b5e-9c1d-2a3b4c5d6e7f', 'secret' => 'whsec_abcdef']],
@@ -59,7 +59,15 @@ class BeaconController extends Controller
     public function create(CreateBeaconRequest $request): Response
     {
         $validated = $request->validated();
-        $created = $this->beacons->create(currentWorkspaceId(), $this->authentication->userId(), $validated['name'], $validated['hours'], $validated['webhooks']);
+        $created = $this->beacons->create(
+            currentWorkspaceId(),
+            $this->authentication->userId(),
+            $validated['name'],
+            $validated['hours'],
+            $validated['webhooks'],
+            $validated['receive_workspace'] ?? null,
+            (bool) ($validated['emit_to_workspace'] ?? false),
+        );
         if (!$created)
             return Response::json(['error' => 'The workspace already has '.BeaconService::MAX_ACTIVE.' active beacons'], StatusCode::CONFLICT);
 

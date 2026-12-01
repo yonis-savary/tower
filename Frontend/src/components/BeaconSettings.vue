@@ -52,6 +52,8 @@ async function expire(beacon: Beacon) {
         <div class="beacon-main">
           <strong>{{ beacon.name }}</strong>
           <Tag :value="t(beacon.active ? 'settings.beacons.active' : 'settings.beacons.expired')" :severity="beacon.active ? 'success' : 'secondary'" />
+          <Tag v-if="beacon.receive_workspace" :value="t('settings.beacons.receives', { patterns: beacon.receive_workspace.join(' ') })" severity="info" />
+          <Tag v-if="beacon.emit_to_workspace" :value="t('settings.beacons.emits')" severity="warn" />
         </div>
         <small>
           {{ t(beacon.active ? 'settings.beacons.expiresAt' : 'settings.beacons.expiredAt', { date: d(new Date(beacon.expired_at ?? beacon.expires_at), 'short') }) }}

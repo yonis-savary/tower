@@ -277,6 +277,23 @@ class LiveHandlerTest extends CubeTestCase
         $this->assertSame(array_slice($runs, 2), $this->get("/api/live-handlers/{$handler['id']}/runs?status=succeeded&before={$runs[1]['id']}")->assertOk()->json());
     }
 
+    public function testOnlyABeaconEmittingToTheWorkspaceRunsTheHandlers()
+    {
+        $this->register();
+        $this->createHandler(['listen' => ['probe.*']]);
+        $webhooks = [['name' => 'Probe', 'events' => ['probe.hit']]];
+        $closed = $this->postJson('/api/beacons', ['name' => 'Closed', 'hours' => 1, 'webhooks' => $webhooks])->assertCreated()->json();
+        $emitting = $this->postJson('/api/beacons', ['name' => 'Emitting', 'hours' => 1, 'webhooks' => $webhooks, 'emit_to_workspace' => true])->assertCreated()->json();
+
+        foreach ([$closed, $emitting] as $beacon) {
+            $webhook = $beacon['webhooks'][0];
+            $this->assertResponseOf(new Request('POST', $webhook['path'], [], [], ['content-type' => 'application/json', 'X-Tower-Secret' => $webhook['secret']], body: '{"from":"'.$beacon['beacon']['name'].'"}'))->assertNoContent();
+        }
+        $this->processQueue();
+
+        $this->assertSame([['from' => 'Emitting']], array_map(fn (array $call) => $call['event']['payload'], $this->sandboxCalls));
+    }
+
     public function testManualRunReportsWithoutSending()
     {
         $this->register();

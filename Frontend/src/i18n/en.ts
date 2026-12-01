@@ -203,7 +203,9 @@ export default {
     },
     beacons: {
       title: 'Beacons',
-      description: 'Temporary listening spaces an agent opens to react to an outside application: each has its own webhooks and connector configuration, and its events stay in its own history. Agents create them; here, you expire them once they are no longer needed.',
+      description: 'Temporary listening spaces an agent opens to react to an outside application: each has its own webhooks and connector configuration, and its events stay in its own history. Closed by default, they can receive events of the workspace, or send theirs to it. Agents create them; here, you expire them once they are no longer needed.',
+      receives: 'Receives from the workspace: {patterns}',
+      emits: 'Emits to the workspace',
       empty: 'No beacon in this workspace.',
       active: 'Active',
       expired: 'Expired',
