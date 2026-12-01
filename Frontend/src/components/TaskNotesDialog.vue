@@ -9,7 +9,7 @@ import Textarea from 'primevue/textarea'
 import { createTaskNotes, previewTaskNotes, type PreviewTaskNotesResponse } from '../client'
 import { useTasksStore } from '../stores/tasks'
 import { useWorkspaceStore } from '../stores/workspace'
-import { dedentLines, indentLines } from '../utils/textIndentation'
+import { useIndentedTextarea } from '../utils/textIndentation'
 
 const PREVIEW_DELAY_MS = 300
 
@@ -29,7 +29,7 @@ const previewing = ref(false)
 const creating = ref(false)
 const error = ref<string | null>(null)
 const helpShown = ref(false)
-const tabIndents = ref(true)
+const { tabIndents, onKeydown } = useIndentedTextarea((value) => (text.value = value))
 
 const sprintOptions = computed(() => [
   { value: null, label: t('tasks.backlog') },
@@ -93,55 +93,6 @@ async function refreshPreview() {
 
   preview.value = { tasks: data?.tasks ?? [], errors: data?.errors ?? [] }
   previewing.value = false
-}
-
-function replaceSelection(area: HTMLTextAreaElement, start: number, end: number, replacement: string, selectStart: number, selectEnd: number) {
-  area.setSelectionRange(start, end)
-  // execCommand keeps the edit in the browser undo history, setRangeText does not
-  if (!document.execCommand('insertText', false, replacement)) {
-    area.setRangeText(replacement, start, end, 'end')
-    text.value = area.value
-  }
-  area.setSelectionRange(selectStart, selectEnd)
-}
-
-function continueIndentation(event: KeyboardEvent) {
-  const area = event.target as HTMLTextAreaElement
-  const { selectionStart, selectionEnd, value } = area
-  const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
-  const indentation = /^[ \t]*/.exec(value.slice(lineStart, selectionStart))![0]
-  if (indentation === '') return
-
-  event.preventDefault()
-  const caret = selectionStart + 1 + indentation.length
-  replaceSelection(area, selectionStart, selectionEnd, `\n${indentation}`, caret, caret)
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing) {
-    continueIndentation(event)
-    return
-  }
-  if (event.key === 'Escape' && tabIndents.value) {
-    tabIndents.value = false
-    event.stopPropagation()
-    return
-  }
-  if (event.key !== 'Tab' || !tabIndents.value) return
-
-  event.preventDefault()
-  const area = event.target as HTMLTextAreaElement
-  const { selectionStart, selectionEnd, value } = area
-
-  if (!event.shiftKey && selectionStart === selectionEnd) {
-    replaceSelection(area, selectionStart, selectionEnd, '\t', selectionStart + 1, selectionStart + 1)
-    return
-  }
-
-  const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
-  const block = value.slice(lineStart, selectionEnd)
-  const changed = event.shiftKey ? dedentLines(block) : indentLines(block)
-  replaceSelection(area, lineStart, selectionEnd, changed, lineStart, lineStart + changed.length)
 }
 
 function errorLabel(line: number, code: string): string {
