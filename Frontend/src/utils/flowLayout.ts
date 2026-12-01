@@ -20,6 +20,7 @@ export type FlowLayout = {
   tower: { x: number; y: number; width: number; height: number }
   sources: PlacedChip[]
   outputs: PlacedChip[]
+  above: PlacedChip | null
   headers: { label: string; x: number; y: number }[]
   placeholders: { label: string; x: number; y: number }[]
 }
@@ -36,20 +37,29 @@ const PIN_SPACING = 26
 const BEND_START = 36
 const BEND_STEP = 10
 const BEVEL = 22
+const ABOVE_GAP = 56
 
 type Column = { chips: { chip: FlowChip; y: number }[]; headers: FlowLayout['headers']; placeholders: FlowLayout['placeholders'] }
 
-export function layoutFlow(sourceGroups: FlowGroup[], outputGroups: FlowGroup[]): FlowLayout {
+// `above` sits over Tower, on one vertical trace : a chip that both receives and sends, such as the live handlers
+export function layoutFlow(sourceGroups: FlowGroup[], outputGroups: FlowGroup[], aboveChip: FlowChip | null = null): FlowLayout {
   const sourcesHeight = columnHeight(sourceGroups)
   const outputsHeight = columnHeight(outputGroups)
   const pins = Math.max(rowsOf(sourceGroups), rowsOf(outputGroups))
   const towerHeight = Math.max(TOWER_MIN_HEIGHT, (pins + 1) * PIN_SPACING)
-  const height = Math.max(sourcesHeight, outputsHeight, towerHeight) + 2 * MARGIN
+  const bodyHeight = Math.max(sourcesHeight, outputsHeight, towerHeight) + 2 * MARGIN
+  const offset = aboveChip ? CHIP_HEIGHT + ABOVE_GAP : 0
+  const height = bodyHeight + offset
 
-  const tower = { x: (VIEW_WIDTH - TOWER_WIDTH) / 2, y: (height - towerHeight) / 2, width: TOWER_WIDTH, height: towerHeight }
+  const tower = { x: (VIEW_WIDTH - TOWER_WIDTH) / 2, y: offset + (bodyHeight - towerHeight) / 2, width: TOWER_WIDTH, height: towerHeight }
   const towerPin = (index: number, count: number) => tower.y + ((index + 1) * towerHeight) / (count + 1)
 
-  const sourceColumn = placeColumn(sourceGroups, MARGIN, (height - sourcesHeight) / 2)
+  const centerX = VIEW_WIDTH / 2
+  const above = aboveChip
+    ? { ...aboveChip, x: centerX - CHIP_WIDTH / 2, y: MARGIN, trace: [{ x: centerX, y: MARGIN + CHIP_HEIGHT }, { x: centerX, y: tower.y }] }
+    : null
+
+  const sourceColumn = placeColumn(sourceGroups, MARGIN, offset + (bodyHeight - sourcesHeight) / 2)
   const sourceEnds = sourceColumn.chips.map(({ y }, index) => ({
     start: { x: MARGIN + CHIP_WIDTH, y: y + CHIP_HEIGHT / 2 },
     end: { x: tower.x, y: towerPin(index, sourceColumn.chips.length) },
@@ -61,7 +71,7 @@ export function layoutFlow(sourceGroups: FlowGroup[], outputGroups: FlowGroup[])
   })
 
   const outputsX = VIEW_WIDTH - MARGIN - CHIP_WIDTH
-  const outputColumn = placeColumn(outputGroups, outputsX, (height - outputsHeight) / 2)
+  const outputColumn = placeColumn(outputGroups, outputsX, offset + (bodyHeight - outputsHeight) / 2)
   const outputEnds = outputColumn.chips.map(({ y }, index) => ({
     start: { x: tower.x + tower.width, y: towerPin(index, outputColumn.chips.length) },
     end: { x: outputsX, y: y + CHIP_HEIGHT / 2 },
@@ -79,6 +89,7 @@ export function layoutFlow(sourceGroups: FlowGroup[], outputGroups: FlowGroup[])
     tower,
     sources,
     outputs,
+    above,
     headers: [...sourceColumn.headers, ...outputColumn.headers],
     placeholders: [...sourceColumn.placeholders, ...outputColumn.placeholders],
   }

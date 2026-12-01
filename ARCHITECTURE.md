@@ -1300,7 +1300,9 @@ de 64rem de large : ni affiché ni abonné aux signaux sur mobile.
 - **Puces** : Tower au centre ; à gauche les sources, par catégorie (Interface, Agents IA : un
   jeton du workspace par puce, de tous les membres, Intégrations, Webhooks, Planifications **régulières** : une ponctuelle n'est pas une puce, l'accueil la liste à part, Agenda : une puce « Rappel » quand la section est active et le délai réglé ; une catégorie vide ne prend pas de place) ; à droite les sorties :
   les appareils **actuellement connectés** (WebSocket) et les règles de notification de
-  l'utilisateur (Push, si les clés VAPID sont en place), puis ses live handlers. Chaque puce a une LED : verte, grise si
+  l'utilisateur (Push, si les clés VAPID sont en place). Au-dessus de Tower, une seule puce « N live handlers »
+  réunit ceux de l'utilisateur, avec le nombre d'actifs : ils reçoivent et envoient des événements, d'où
+  une piste verticale vers Tower. Chaque puce a une LED : verte, grise si
   désactivée ; pour un appareil, la couleur de sa dernière livraison pendant 4 s.
 - **Pistes** : horizontales, biseautées à 45°, verticales. La piste qui monte ou descend le plus
   tourne au plus près de Tower, ce qui évite tout croisement.
@@ -1309,8 +1311,9 @@ de 64rem de large : ni affiché ni abonné aux signaux sur mobile.
   signal), puis celles des règles dont un motif correspond ; celle d'un appareil en bleu quand sa
   livraison part, en vert quand il répond, en rouge s'il échoue ; en rouge celle d'un webhook dont
   l'appel est refusé ; celle d'un agent à chaque appel d'outil, en rouge s'il échoue (l'évènement
-  qu'il lance n'allume pas en plus la puce Interface) ; celle d'un live handler à chaque run, en
-  rouge s'il ne réussit pas, sa LED gardant le résultat 4 s, et à chaque événement suivant qu'il envoie.
+  qu'il lance n'allume pas en plus la puce Interface) ; celle des live handlers en bleu quand un
+  événement que l'un d'eux écoute part, en vert ou en rouge selon le résultat de chaque run (la LED le garde
+  4 s), et en vert pour chaque événement suivant qu'ils envoient.
 - Au-delà de **12 puces** (Tower exclue), le circuit reste affiché mais statique, avec un message
   qui l'explique : animer chaque événement coûterait trop cher.
 - Un clic sur une puce ouvre son écran (Jira, Merge Requests, Webhooks, Automatisations, Agenda, Paramètres → Agents IA).

@@ -141,19 +141,21 @@ const outputGroups = computed<FlowGroup[]>(() => [
         chips: rules.value.map((rule) => ({ key: `rule:${rule.id}`, kind: 'rule' as const, label: rule.name, detail: rule.listen.join(' '), enabled: rule.enabled })),
       }]
     : []),
-  // Only the live handlers of the user : those of the other members stay theirs
-  ...(liveHandlers.value.length
-    ? [{
-        key: 'live-handlers',
-        label: t('home.flow.liveHandlers'),
-        empty: t('home.flow.noLiveHandler'),
-        chips: liveHandlers.value.map((handler) => ({ key: `handler:${handler.id}`, kind: 'handler' as const, label: handler.name, detail: handler.listen.join(' '), enabled: handler.enabled })),
-      }]
-    : []),
 ])
 
-const layout = computed(() => layoutFlow(sourceGroups.value, outputGroups.value))
-const chipCount = computed(() => layout.value.sources.length + layout.value.outputs.length)
+// One chip for all the live handlers of the user, over Tower : they receive events and send some back
+const LIVE_HANDLERS_KEY = 'live-handlers'
+const liveHandlersChip = computed<Chip | null>(() => {
+  const count = liveHandlers.value.length
+  if (!count) return null
+  const enabled = liveHandlers.value.filter((handler) => handler.enabled).length
+
+  return { key: LIVE_HANDLERS_KEY, kind: 'handler', label: t('home.flow.liveHandlers', { count }, count), detail: t('home.flow.liveHandlersDetail', { count: enabled }, enabled), enabled: enabled > 0 }
+})
+
+const layout = computed(() => layoutFlow(sourceGroups.value, outputGroups.value, liveHandlersChip.value))
+const placedChips = computed(() => [...layout.value.sources, ...layout.value.outputs, ...(layout.value.above ? [layout.value.above] : [])])
+const chipCount = computed(() => placedChips.value.length)
 const tooMany = computed(() => chipCount.value > LIVE_MAX_CHIPS)
 
 const EXPANDED_KEY = 'tower.home.flowExpanded'
@@ -179,7 +181,7 @@ function toggle() {
 // Folded, the circuit is not drawn : nothing to animate
 const live = computed(() => expanded.value && !tooMany.value && socket.status === 'connected')
 
-const chipsByKey = computed(() => new Map([...layout.value.sources, ...layout.value.outputs].map((chip) => [chip.key, chip])))
+const chipsByKey = computed(() => new Map(placedChips.value.map((chip) => [chip.key, chip])))
 
 function ledOf(chip: PlacedChip): ChipLed {
   if (!chip.enabled) return 'off'
@@ -217,7 +219,7 @@ function sourceOf(signal: Extract<WorkspaceSignal, { type: 'history.created' }>)
   if (signal.origin === 'agenda') return 'agenda'
   if (signal.origin === 'integration') return signal.history_type.startsWith('jira.') ? 'jira' : 'bitbucket'
   if (signal.origin === 'device') return `device:${signal.device}`
-  if (signal.origin === 'live_handler') return `handler:${signal.source}`
+  if (signal.origin === 'live_handler') return LIVE_HANDLERS_KEY
   // Its call already lit the chip of the agent, through `mcp.called`
   if (signal.origin === 'mcp') return ''
   return 'interface'
@@ -246,7 +248,7 @@ function animate(signal: WorkspaceSignal) {
   }
 
   if (signal.type === 'live_handler.ran') {
-    const chip = chipsByKey.value.get(`handler:${signal.handler}`)
+    const chip = chipsByKey.value.get(LIVE_HANDLERS_KEY)
     if (!chip) return
     const succeeded = signal.status === 'succeeded'
     setLed(chip.key, succeeded ? 'succeeded' : 'failed')
@@ -279,6 +281,10 @@ function animate(signal: WorkspaceSignal) {
     const chip = chipsByKey.value.get(`rule:${rule.id}`)
     if (chip && rule.enabled && rule.listen.some((pattern) => matchesPattern(pattern, event))) glow(chip.trace, 'active', GLOW_MS)
   }
+
+  const handlersChip = chipsByKey.value.get(LIVE_HANDLERS_KEY)
+  const listening = liveHandlers.value.some((handler) => handler.enabled && handler.listen.some((pattern) => matchesPattern(pattern, event)))
+  if (handlersChip && listening) glow(handlersChip.trace, 'sending', GLOW_MS)
 }
 
 // A webhook, a schedule, a token or a live handler created, changed or deleted adds, changes or removes its chip
@@ -327,8 +333,8 @@ onBeforeUnmount(() => {
         <rect width="100%" height="100%" fill="url(#flow-grid)" />
 
         <g class="traces">
-          <path v-for="chip in [...layout.sources, ...layout.outputs]" :key="`trace-${chip.key}`" :d="pathOf(chip.trace)" class="trace" :class="{ off: !chip.enabled }" />
-          <template v-for="chip in [...layout.sources, ...layout.outputs]" :key="`via-${chip.key}`">
+          <path v-for="chip in placedChips" :key="`trace-${chip.key}`" :d="pathOf(chip.trace)" class="trace" :class="{ off: !chip.enabled }" />
+          <template v-for="chip in placedChips" :key="`via-${chip.key}`">
             <circle class="via" :cx="chip.trace[0]!.x" :cy="chip.trace[0]!.y" r="3" />
             <circle class="via" :cx="chip.trace.at(-1)!.x" :cy="chip.trace.at(-1)!.y" r="3" />
           </template>
@@ -351,7 +357,7 @@ onBeforeUnmount(() => {
         </g>
 
         <FlowChip
-          v-for="chip in [...layout.sources, ...layout.outputs]"
+          v-for="chip in placedChips"
           :key="chip.key"
           :x="chip.x"
           :y="chip.y"
