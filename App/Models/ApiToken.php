@@ -19,8 +19,10 @@ use Cube\Utils\Attributes\Generated;
  * @property \DateTimeImmutable $created_at
  * @property \DateTimeImmutable $last_used_at
  * @property \DateTimeImmutable $expires_at
+ * @property int $live_handler
  * @property User $_user
  * @property Workspace $_workspace
+ * @property LiveHandler $_live_handler
  */
 class ApiToken extends Model
 {
@@ -52,7 +54,8 @@ class ApiToken extends Model
             'scope' => (new ModelField('scope'))->type('STRING')->notNull()->hasDefault(false),
             'created_at' => (new ModelField('created_at'))->type('DATETIME')->notNull()->hasDefault(false),
             'last_used_at' => (new ModelField('last_used_at'))->type('DATETIME')->nullable()->default(NULL),
-            'expires_at' => (new ModelField('expires_at'))->type('DATETIME')->nullable()->default(NULL)
+            'expires_at' => (new ModelField('expires_at'))->type('DATETIME')->nullable()->default(NULL),
+            'live_handler' => (new ModelField('live_handler'))->type('INTEGER')->nullable()->default(NULL)->references(LiveHandler::class,'id')
         ];
     }
 
@@ -69,11 +72,18 @@ class ApiToken extends Model
     }
 
     #[Generated]
+    public function _live_handler(): HasOne
+    {
+        return $this->hasOne('_live_handler', 'live_handler', LiveHandler::class, 'id');
+    }
+
+    #[Generated]
     public static function relations(): array
     {
         return [
             "_user",
             "_workspace",
+            "_live_handler",
         ];
     }
 

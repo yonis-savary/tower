@@ -19,8 +19,9 @@ export type WorkspaceSignal =
   | { type: 'delivery.updated'; history: number; device: string; status: string }
   | { type: 'webhook.refused'; webhook: number }
   | { type: 'mcp.called'; token: number; tool: string; ok: boolean }
+  | { type: 'live_handler.ran'; handler: number; run: number; status: string }
 
-const SIGNALS: string[] = ['history.created', 'delivery.updated', 'webhook.refused', 'mcp.called']
+const SIGNALS: string[] = ['history.created', 'delivery.updated', 'webhook.refused', 'mcp.called', 'live_handler.ran']
 const MAX_RETRY_DELAY_MS = 30_000
 
 export const useDeviceSocketStore = defineStore('deviceSocket', () => {

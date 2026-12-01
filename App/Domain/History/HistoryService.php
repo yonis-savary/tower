@@ -18,6 +18,7 @@ class HistoryService
     public const ORIGIN_SCHEDULE = 'schedule';
     public const ORIGIN_MCP = 'mcp';
     public const ORIGIN_AGENDA = 'agenda';
+    public const ORIGIN_LIVE_HANDLER = 'live_handler';
 
     public const DELIVERY_PENDING = 'pending';
     public const DELIVERY_RUNNING = 'running';

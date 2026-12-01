@@ -339,7 +339,7 @@ en haut de la page, le champ déjà actif.
 ### Historique
 
 Toute action notable écrit une ligne dans la table `history` : `workspace`, `type`,
-`origin` (`user`, `device`, `integration`, `webhook`, `schedule`, `mcp`, `agenda`, plus tard `agent`), l'utilisateur à l'origine s'il
+`origin` (`user`, `device`, `integration`, `webhook`, `schedule`, `mcp`, `agenda`, `live_handler`, plus tard `agent`), l'utilisateur à l'origine s'il
 y en a un, la tâche concernée s'il y en a une, et des `details` en JSON. Les lignes sont
 écrites par `HistoryService::log()`.
 
@@ -359,7 +359,7 @@ son parent à la purge, même plus jeune.
 | `sprint.created`, `sprint.opened`, `sprint.closed` |                                |
 | `sprint.link_added`, `sprint.link_updated`, `sprint.link_removed` | `link` : libellé, ou adresse |
 | `sprint.doc_page_added`, `sprint.doc_page_removed` | `page` : titre de la page de doc |
-| `event.triggered`             | événement lancé à la main, par une quick-action, un webhook ou une planification |
+| `event.triggered`             | événement lancé à la main, par une quick-action, un webhook ou une planification, ou en réponse d'un appareil ou d'un live handler (`answering`) |
 | `pr.*`                        | changements vus par une intégration de forge (voir § Synchronisation et diff) |
 | `jira.issue.*`                | changements vus par l'intégration Jira, et transitions faites depuis Tower |
 | `device.connected`, `device.disconnected` | connexions des appareils                |
@@ -374,6 +374,7 @@ son parent à la purge, même plus jeune.
 | `doc.page.created`, `doc.page.updated`, `doc.page.moved`, `doc.page.archived`, `doc.page.restored`, `doc.page.deleted` | pages de la documentation (`title`, `page`, `version` ; `sub_pages` pour un archivage, un désarchivage ou une suppression) |
 | `beacon.created`              | ouverture d'un beacon (`name`, `expires_at`) : la ligne parente de ses événements |
 | `beacon.expired`              | expiration d'un beacon (`name`, `manual`), ligne enfant du beacon |
+| `live_handler.created`, `live_handler.updated`, `live_handler.enabled`, `live_handler.disabled`, `live_handler.restored`, `live_handler.deleted` | gestion des live handlers (`name`, `version`), voir § Live handlers |
 
 Les lignes `task.*`, `sprint.*` et `event.triggered` sont aussi envoyées aux appareils
 connectés comme des événements du même type (voir § Événements), comme les lignes `pr.*`,
@@ -385,7 +386,7 @@ lignes postérieures à son dernier run.
 ### Rétention
 
 Une tâche planifiée quotidienne supprime les lignes d'historique et leurs livraisons, ainsi que
-les traces d'appels des webhooks, plus anciennes que **31 jours** (configuration PHP, `HistoryConfiguration`). Une autre supprime
+les traces d'appels des webhooks et les runs des live handlers, plus anciennes que **31 jours** (configuration PHP, `HistoryConfiguration`). Une autre supprime
 les merge requests fermées depuis plus de **30 jours**, une autre les versions de pages de documentation de plus de **31 jours**. Les tâches, les sprints et l'état
 courant des intégrations ne sont jamais supprimés par ce nettoyage.
 
@@ -577,6 +578,62 @@ application ──POST──▶ webhook du beacon ──▶ événement du beaco
 - **Front** : Paramètres → Beacons liste les beacons (échéance, état, nombre d'événements, lien
   vers leur historique) et en expire un. Rien ne s'y crée.
 
+### Live handlers
+
+Un live handler est un handler que **Tower lance lui-même**, dans une sandbox sur son serveur, pour
+chaque événement du workspace qui correspond à ses motifs (`listen`, comme une configuration) : pas
+d'appareil ni de connecteur à garder allumé. Onglet Automatisations → Live Handlers, et outils MCP.
+
+```
+événement ──▶ EventAnnouncer ──▶ LiveHandlerQueue ──▶ LiveHandlerRunner ──socket unix──▶ sandbox (nsjail)
+                                                           │                                │
+                                     live_handler_run ◀────┘◀──── sortie, erreurs, next ◀────┘
+                                                                              SDK ──relais──▶ nginx /mcp
+```
+
+- **Personnels et ordonnés.** Chaque membre a les siens (`live_handler.user`), 50 au plus par
+  workspace, dans un ordre qu'il règle (`position`) : pour un événement, les handlers d'un membre
+  tournent l'un après l'autre, dans cet ordre. Retirer le membre ou supprimer le workspace les supprime.
+- **Deux syntaxes.** `json` : `source` est un HandlerJSON, la section `handlers` d'un connecteur,
+  exécuté dans la sandbox **par le moteur du connecteur lui-même** (`Connector/src/__main__.py`,
+  copié dans l'image) ; `HandlerJson` le valide à l'enregistrement avec les contraintes de
+  `parse_chain`. `python` : `source` est un script, `config` un objet JSON qui lui est donné.
+- **Message.** Le run reçoit en JSON sur son entrée standard `id` (la ligne d'historique, `null` à la
+  main), `event`, `payload`, `workspace`, `config`, `handler` (`id`, `name`, `version`) et `manual`.
+- **SDK `tower`** (module Python présent dans la sandbox) : `tower.message`, `tower.config`,
+  `tower.call(outil, **arguments)` pour les outils MCP de lecture, `tower.tools()`,
+  `tower.emit(type, payload)` pour un événement suivant. Pour chaque run, Tower crée un **jeton
+  éphémère** en lecture (`api_token.live_handler`), avec les droits du membre, invisible dans la
+  liste des jetons et révoqué à la fin du run (purgé chaque jour s'il reste). Le jeton **n'entre
+  jamais dans le jail** : le serveur de la sandbox ouvre pour le run un socket unix qui relaie
+  `POST /mcp` vers Tower en ajoutant le jeton, 100 appels au plus. L'accès MCP du workspace
+  s'applique : bloqué, le SDK est refusé.
+- **Versions.** Chaque changement de `name`, `language`, `source`, `config` ou `listen` crée une
+  version (`live_handler_version`, les 50 dernières), avec son origine (`user` ou `mcp`) ; restaurer
+  une version en crée une nouvelle. Pause et reprise (`enabled`) ne créent pas de version.
+- **Runs.** Chaque run est gardé (`live_handler_run`) : statut (`succeeded`, `failed`, `timeout`,
+  `killed`, `unavailable` quand la sandbox n'a pas pu le lancer), code de sortie, sortie et erreurs
+  (64 Ko chacune), événements suivants, durée, version. Signal `live_handler.ran` vers les navigateurs.
+- **À la main.** `POST /api/live-handlers/<id>/runs` lance un handler avec un événement choisi, même
+  en pause, et répond le run : rien ne part aux appareils et ses événements suivants sont seulement
+  rapportés. Il répond 409 quand un run du membre est en cours.
+- **Événements suivants.** Seulement si le run réussit, 10 au plus, jamais du type de l'événement
+  auquel il répond, et une chaîne de live handlers qui se répondent s'arrête après 5
+  (`EventService::MAX_LIVE_HANDLER_CHAIN`) : le calcul tourne sur le serveur de Tower. Origine
+  `live_handler` dans l'historique, avec `handler` et `answering`.
+- **Les événements d'un beacon** ne lancent aucun live handler.
+- **File.** Un seul worker (`live-handlers`, `LiveHandlerQueue`) lance les runs l'un après l'autre ; un
+  membre occupé (run à la main en cours) est attendu 30 secondes, puis le run est `unavailable`.
+
+**Sandbox** (`Sandbox/`, service `sandbox`, voir `Sandbox/README.md`). Un service Docker sans PHP,
+sans `.env` ni accès à la base, qui isole chaque run avec nsjail : son propre espace de PID, le
+système en lecture seule, `/data` persistant et propre au membre dans ce workspace, `/tmp` vide,
+256 Mio, 32 processus, 0,5 CPU, 60 secondes. Il n'atteint qu'Internet : un pare-feu posé au
+démarrage refuse les plages privées (base, autres conteneurs, hôte) à tout autre que son serveur.
+Il répond sur un socket unix d'un volume partagé avec php-fpm et le worker, derrière un jeton
+(`SANDBOX_TOKEN`) ; sans jeton, les live handlers s'écrivent mais ne tournent pas, et le front
+l'indique (`GET /api/live-handlers/sandbox`).
+
 ### Kit agent
 
 Des guidelines et des skills qui préparent un agent à travailler avec Tower, dans le dossier
@@ -587,7 +644,7 @@ noms suffit : `AgentKitService` les découvre.
 
 - `tower_guidelines.md` : Tower, l'accès MCP, les événements, et le fonctionnement complet d'un
   connecteur (configuration, connexion et protocole, handlers, `--once`), pour qu'un agent écrive
-  lui-même les handlers dont l'utilisateur a besoin.
+  lui-même les handlers dont l'utilisateur a besoin, et les live handlers avec leur SDK `tower`.
 - `tower-beacons` : ouvrir un beacon, poser la sonde, écouter, lire l'historique, expirer.
 - Aide → **Agent Skills** : chaque fichier, et le zip `tower-agent-kit.zip` (`GET /api/agent-kit/archive`),
   qui ajoute `tower-connector.pyz` quand il est construit dans l'image. Le zip est la seule route
@@ -1232,7 +1289,7 @@ de 64rem de large : ni affiché ni abonné aux signaux sur mobile.
 - **Puces** : Tower au centre ; à gauche les sources, par catégorie (Interface, Agents IA : un
   jeton du workspace par puce, de tous les membres, Intégrations, Webhooks, Planifications **régulières** : une ponctuelle n'est pas une puce, l'accueil la liste à part, Agenda : une puce « Rappel » quand la section est active et le délai réglé ; une catégorie vide ne prend pas de place) ; à droite les sorties :
   les appareils **actuellement connectés** (WebSocket) et les règles de notification de
-  l'utilisateur (Push, si les clés VAPID sont en place). Chaque puce a une LED : verte, grise si
+  l'utilisateur (Push, si les clés VAPID sont en place), puis ses live handlers. Chaque puce a une LED : verte, grise si
   désactivée ; pour un appareil, la couleur de sa dernière livraison pendant 4 s.
 - **Pistes** : horizontales, biseautées à 45°, verticales. La piste qui monte ou descend le plus
   tourne au plus près de Tower, ce qui évite tout croisement.
@@ -1241,7 +1298,8 @@ de 64rem de large : ni affiché ni abonné aux signaux sur mobile.
   signal), puis celles des règles dont un motif correspond ; celle d'un appareil en bleu quand sa
   livraison part, en vert quand il répond, en rouge s'il échoue ; en rouge celle d'un webhook dont
   l'appel est refusé ; celle d'un agent à chaque appel d'outil, en rouge s'il échoue (l'évènement
-  qu'il lance n'allume pas en plus la puce Interface).
+  qu'il lance n'allume pas en plus la puce Interface) ; celle d'un live handler à chaque run, en
+  rouge s'il ne réussit pas, sa LED gardant le résultat 4 s, et à chaque événement suivant qu'il envoie.
 - Au-delà de **12 puces** (Tower exclue), le circuit reste affiché mais statique, avec un message
   qui l'explique : animer chaque événement coûterait trop cher.
 - Un clic sur une puce ouvre son écran (Jira, Merge Requests, Webhooks, Automatisations, Agenda, Paramètres → Agents IA).
@@ -1251,7 +1309,7 @@ de 64rem de large : ni affiché ni abonné aux signaux sur mobile.
 Les signaux du workspace portent ce qu'il faut pour cela : `history.created` (`history_type`,
 `history`, `origin`, et pour un événement `event` et l'id du webhook ou de la planification en
 `source`), `delivery.updated` (`history`, `device` : la connexion, `status`), `webhook.refused`
-(`webhook`), `mcp.called` (`token`, `tool`, `ok`).
+(`webhook`), `mcp.called` (`token`, `tool`, `ok`), `live_handler.ran` (`handler`, `run`, `status`).
 
 ### Écrans
 
@@ -1388,6 +1446,17 @@ des commandes, dans un fichier ou dans la configuration elle-même pour un setup
 fichier. Plutôt que des plugins Python : le connecteur reste un transport générique. Les
 commandes sont exécutées sans shell, et Tower ne les envoie jamais à l'exécution : le prendre
 en main ne permet pas d'exécuter autre chose que ce que l'appareil a accepté.
+
+**Live handlers exécutés par Tower, dans une sandbox.** Exception assumée à « Tower ne définit
+jamais la commande exécutée » : sur les appareils des utilisateurs, rien ne change ; sur le serveur
+de Tower, les commandes et scripts écrits dans Tower tournent, mais dans une sandbox dont le
+périmètre est celui du membre (ses données de `/data`, la lecture du workspace avec ses droits,
+Internet public). Une prise de contrôle de Tower donne alors une exécution dans les sandboxes, pas
+sur l'hôte. Isolation par nsjail dans un conteneur plutôt que par un conteneur par run : aucun
+socket Docker n'est donné à un service (ce serait root sur l'hôte), au prix de droits élargis sur le
+seul conteneur `sandbox`, qui ne contient rien d'intéressant. Un jail jetable par run plutôt
+qu'un processus permanent par membre : rien ne tourne sans événement, et éditer un handler
+s'applique au suivant sans rien redémarrer.
 
 **Livraison écrite avant l'envoi, réponse asynchrone.** L'identifiant de la livraison voyage
 avec l'événement ; la réponse peut arriver après une reconnexion et n'est acceptée que de la

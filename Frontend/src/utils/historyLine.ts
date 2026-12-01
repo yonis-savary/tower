@@ -9,7 +9,7 @@ export type HistoryI18n = {
 
 export type Details = Record<string, any>
 
-/** An event launched by hand, by a quick action, by a webhook or by a schedule */
+/** An event launched by hand, by a quick action, by a webhook, by a schedule, or answered by a device or a live handler */
 export const EVENT_TYPE = 'event.triggered'
 
 export const HISTORY_ICONS: Record<string, string> = {
@@ -31,6 +31,12 @@ export const HISTORY_ICONS: Record<string, string> = {
   'schedule.enabled': 'pi pi-play',
   'schedule.disabled': 'pi pi-pause',
   'schedule.deleted': 'pi pi-trash',
+  'live_handler.created': 'pi pi-code',
+  'live_handler.updated': 'pi pi-pencil',
+  'live_handler.enabled': 'pi pi-play',
+  'live_handler.disabled': 'pi pi-pause',
+  'live_handler.restored': 'pi pi-replay',
+  'live_handler.deleted': 'pi pi-trash',
   'pr.opened': PULL_REQUEST_ICON,
   'pr.merged': 'pi pi-check-circle',
   'pr.declined': 'pi pi-times-circle',
@@ -128,6 +134,7 @@ function describe({ t, te }: HistoryI18n, type: string, parsed: Details): string
     case EVENT_TYPE:
       if (parsed.webhook) return `${parsed.event} · ${t('history.viaWebhook', { name: parsed.webhook })}`
       if (parsed.schedule) return `${parsed.event} · ${t('history.viaSchedule', { name: parsed.schedule })}`
+      if (parsed.handler) return `${parsed.event} · ${t('history.viaLiveHandler', { name: parsed.handler, line: parsed.answering })}`
       if (parsed.answering) return `${parsed.event} · ${t('history.viaDevice', { name: parsed.device ?? t('devices.unknownHost'), line: parsed.answering })}`
       return parsed.event
     case 'device.connected':

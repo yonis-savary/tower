@@ -25,6 +25,8 @@ use Cube\Utils\Attributes\Generated;
  * @property DocPage[] $_docPages
  * @property DocPageVersion[] $docPageVersions
  * @property History[] $histories
+ * @property LiveHandler[] $liveHandlers
+ * @property LiveHandlerVersion[] $liveHandlerVersions
  * @property NotificationRule[] $notificationRules
  * @property PushSubscription[] $pushSubscriptions
  * @property Workspace[] $workspaces
@@ -121,6 +123,18 @@ class User extends Model
     }
 
     #[Generated]
+    public function liveHandlers(): HasMany
+    {
+        return $this->hasMany('liveHandlers', LiveHandler::class, 'user', 'id');
+    }
+
+    #[Generated]
+    public function liveHandlerVersions(): HasMany
+    {
+        return $this->hasMany('liveHandlerVersions', LiveHandlerVersion::class, 'user', 'id');
+    }
+
+    #[Generated]
     public function notificationRules(): HasMany
     {
         return $this->hasMany('notificationRules', NotificationRule::class, 'user', 'id');
@@ -158,6 +172,8 @@ class User extends Model
             "_docPages",
             "docPageVersions",
             "histories",
+            "liveHandlers",
+            "liveHandlerVersions",
             "notificationRules",
             "pushSubscriptions",
             "workspaces",

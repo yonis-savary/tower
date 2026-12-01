@@ -7,6 +7,7 @@ use App\Domain\Documentation\DocumentationImages;
 use App\Domain\Documentation\DocumentationService;
 use App\Domain\History\HistoryActor;
 use App\Domain\Integrations\IntegrationService;
+use App\Domain\LiveHandler\LiveHandlerService;
 use App\Models\AccessKey;
 use App\Models\AgendaItem;
 use App\Models\AgendaItemException;
@@ -55,6 +56,7 @@ class WorkspaceService
         protected DocumentationService $documentation,
         protected DocumentationImages $docImages,
         protected AccessKeyService $keys,
+        protected LiveHandlerService $liveHandlers,
     ) {}
 
     /**
@@ -155,6 +157,7 @@ class WorkspaceService
             $this->keys->revoke($key);
         // What they asked to be notified of here is theirs only
         NotificationRule::deleteWhere(['workspace' => $workspace->id, 'user' => $userId]);
+        $this->liveHandlers->deleteAllOf($workspace->id, $userId);
         PushSubscription::deleteWhere(['workspace' => $workspace->id, 'user' => $userId]);
         AgendaItemParticipant::delete()
             ->where('user', $userId)
@@ -195,6 +198,7 @@ class WorkspaceService
             AgendaItemParticipant::delete()->whereIn('item', $this->idsOf(AgendaItem::class, $id))->fetch();
             AgendaItemException::delete()->whereIn('item', $this->idsOf(AgendaItem::class, $id))->fetch();
             AgendaItem::delete()->where('workspace', $id)->fetch();
+            $this->liveHandlers->deleteAllOf($id);
 
             foreach ([AccessKey::class, ApiToken::class, QuickAction::class, ScheduledEvent::class, NotificationRule::class, PushSubscription::class, DocImage::class, WorkspaceMember::class] as $model)
                 $model::delete()->where('workspace', $id)->fetch();

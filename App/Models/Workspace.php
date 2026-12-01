@@ -29,6 +29,7 @@ use Cube\Utils\Attributes\Generated;
  * @property Integration[] $integrations
  * @property JiraIssue[] $jiraIssues
  * @property JiraProfile[] $jiraProfiles
+ * @property LiveHandler[] $liveHandlers
  * @property NotificationRule[] $notificationRules
  * @property PullRequest[] $pullRequests
  * @property PushSubscription[] $pushSubscriptions
@@ -139,6 +140,12 @@ class Workspace extends Model
     }
 
     #[Generated]
+    public function liveHandlers(): HasMany
+    {
+        return $this->hasMany('liveHandlers', LiveHandler::class, 'workspace', 'id');
+    }
+
+    #[Generated]
     public function notificationRules(): HasMany
     {
         return $this->hasMany('notificationRules', NotificationRule::class, 'workspace', 'id');
@@ -206,6 +213,7 @@ class Workspace extends Model
             "integrations",
             "jiraIssues",
             "jiraProfiles",
+            "liveHandlers",
             "notificationRules",
             "pullRequests",
             "pushSubscriptions",

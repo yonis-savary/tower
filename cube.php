@@ -3,6 +3,7 @@
 use App\Domain\AccessKey\Connector\ConnectorConfiguration;
 use App\Models\User;
 use App\Push\PushConfiguration;
+use App\Sandbox\SandboxConfiguration;
 use App\Security\ActiveUserAuthentication;
 use App\Security\RegistrationConfiguration;
 use Cube\Core\Autoloader\Applications;
@@ -80,6 +81,9 @@ return [
         privateKey: env('VAPID_PRIVATE_KEY'),
         subject: env('VAPID_SUBJECT'),
     ),
+
+    // Live handlers run in the sandbox service, reached through the socket of a shared volume
+    new SandboxConfiguration(token: env('SANDBOX_TOKEN') ?: null),
 
     // A connector answering an event may describe the `next` events to trigger : false ignores them
     new ConnectorConfiguration(allowNextEvents: true),

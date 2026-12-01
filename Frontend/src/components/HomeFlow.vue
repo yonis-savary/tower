@@ -6,10 +6,12 @@ import Message from 'primevue/message'
 import {
   getBitbucketIntegration,
   getJiraIntegration,
+  listLiveHandlers,
   listNotificationRules,
   listWorkspaceApiTokens,
   listScheduledEvents,
   listWebhooks,
+  type ListLiveHandlersResponse,
   type ListNotificationRulesResponse,
   type ListScheduledEventsResponse,
   type ListWorkspaceApiTokensResponse,
@@ -39,6 +41,7 @@ const push = usePushStore()
 const webhooks = ref<ListWebhooksResponse>([])
 const schedules = ref<ListScheduledEventsResponse>([])
 const rules = ref<ListNotificationRulesResponse>([])
+const liveHandlers = ref<ListLiveHandlersResponse>([])
 const agents = ref<ListWorkspaceApiTokensResponse>([])
 const jiraSite = ref<string | null>(null)
 const bitbucketWorkspace = ref<string | null>(null)
@@ -51,13 +54,14 @@ let nextGlow = 0
 const ledTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 async function load() {
-  const [webhookList, scheduleList, ruleList, jira, bitbucket, agentList] = await Promise.all([
+  const [webhookList, scheduleList, ruleList, jira, bitbucket, agentList, handlerList] = await Promise.all([
     workspace.hasSection('webhooks') ? listWebhooks() : null,
     workspace.hasSection('automation') ? listScheduledEvents() : null,
     push.configured ? listNotificationRules() : null,
     workspace.hasSection('jira') ? getJiraIntegration() : null,
     workspace.hasSection('merge_requests') ? getBitbucketIntegration() : null,
     workspace.current?.mcp_access !== 'blocked' ? listWorkspaceApiTokens() : null,
+    workspace.hasSection('automation') ? listLiveHandlers() : null,
   ])
   webhooks.value = webhookList?.data ?? []
   schedules.value = scheduleList?.data ?? []
@@ -65,6 +69,7 @@ async function load() {
   jiraSite.value = jira?.data?.site ?? null
   bitbucketWorkspace.value = bitbucket?.data?.workspace ?? null
   agents.value = agentList?.data ?? []
+  liveHandlers.value = handlerList?.data ?? []
 }
 
 watch(() => [workspace.current?.id, workspace.current?.sections, workspace.current?.mcp_access, push.configured], ([id]) => { if (id) void load() }, { immediate: true })
@@ -136,6 +141,15 @@ const outputGroups = computed<FlowGroup[]>(() => [
         chips: rules.value.map((rule) => ({ key: `rule:${rule.id}`, kind: 'rule' as const, label: rule.name, detail: rule.listen.join(' '), enabled: rule.enabled })),
       }]
     : []),
+  // Only the live handlers of the user : those of the other members stay theirs
+  ...(liveHandlers.value.length
+    ? [{
+        key: 'live-handlers',
+        label: t('home.flow.liveHandlers'),
+        empty: t('home.flow.noLiveHandler'),
+        chips: liveHandlers.value.map((handler) => ({ key: `handler:${handler.id}`, kind: 'handler' as const, label: handler.name, detail: handler.listen.join(' '), enabled: handler.enabled })),
+      }]
+    : []),
 ])
 
 const layout = computed(() => layoutFlow(sourceGroups.value, outputGroups.value))
@@ -178,6 +192,7 @@ const LINKS: Partial<Record<Chip['kind'], RouteLocationRaw>> = {
   webhook: { name: 'webhooks' },
   schedule: { name: 'automation', query: { tab: 'schedules' } },
   rule: { name: 'automation', query: { tab: 'notifications' } },
+  handler: { name: 'automation', query: { tab: 'live-handlers' } },
   agenda: { name: 'agenda' },
   agent: { name: 'settings', query: { tab: 'agents' } },
 }
@@ -202,6 +217,7 @@ function sourceOf(signal: Extract<WorkspaceSignal, { type: 'history.created' }>)
   if (signal.origin === 'agenda') return 'agenda'
   if (signal.origin === 'integration') return signal.history_type.startsWith('jira.') ? 'jira' : 'bitbucket'
   if (signal.origin === 'device') return `device:${signal.device}`
+  if (signal.origin === 'live_handler') return `handler:${signal.source}`
   // Its call already lit the chip of the agent, through `mcp.called`
   if (signal.origin === 'mcp') return ''
   return 'interface'
@@ -226,6 +242,15 @@ function animate(signal: WorkspaceSignal) {
   if (signal.type === 'webhook.refused') {
     const chip = chipsByKey.value.get(`webhook:${signal.webhook}`)
     if (chip) glow(chip.trace, 'failure')
+    return
+  }
+
+  if (signal.type === 'live_handler.ran') {
+    const chip = chipsByKey.value.get(`handler:${signal.handler}`)
+    if (!chip) return
+    const succeeded = signal.status === 'succeeded'
+    setLed(chip.key, succeeded ? 'succeeded' : 'failed')
+    glow(chip.trace, succeeded ? 'active' : 'failure')
     return
   }
 
@@ -256,7 +281,7 @@ function animate(signal: WorkspaceSignal) {
   }
 }
 
-// A webhook, a schedule or a token created, changed or deleted adds, changes or removes its chip
+// A webhook, a schedule, a token or a live handler created, changed or deleted adds, changes or removes its chip
 let reloadTimer: ReturnType<typeof setTimeout> | undefined
 function reloadSoon() {
   clearTimeout(reloadTimer)
@@ -264,7 +289,7 @@ function reloadSoon() {
 }
 
 function onSignal(signal: WorkspaceSignal) {
-  if (signal.type === 'history.created' && /^(webhook|schedule|token)\./.test(signal.history_type)) reloadSoon()
+  if (signal.type === 'history.created' && /^(webhook|schedule|token|live_handler)\./.test(signal.history_type)) reloadSoon()
   if (live.value) animate(signal)
 }
 

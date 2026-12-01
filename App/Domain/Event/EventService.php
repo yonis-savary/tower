@@ -9,7 +9,9 @@ use App\Models\AccessKey;
 use App\Models\Beacon;
 use App\Models\EventDelivery;
 use App\Models\History;
+use App\Models\LiveHandler;
 use App\Models\QuickAction;
+use App\Requests\TriggerEventRequest;
 use Cube\Data\Bunch;
 use Cube\Env\Logger\Logger;
 
@@ -17,6 +19,8 @@ class EventService
 {
     public const HISTORY_TYPE = 'event.triggered';
     public const MAX_NEXT_EVENTS = 10;
+    // Live handlers run on Tower itself : a loop between two of them must end
+    public const MAX_LIVE_HANDLER_CHAIN = 5;
 
     public function __construct(
         protected EventAnnouncer $announcer,
@@ -107,6 +111,47 @@ class EventService
 
             $this->triggerFromDevice($answered, $found, $event['type'], json_encode((object) ($event['payload'] ?? []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $beacon);
         }
+    }
+
+    /**
+     * @param list<mixed> $next
+     */
+    public function triggerFromLiveHandler(LiveHandler $handler, History $answered, array $next): void
+    {
+        $answeredType = $this->eventTypeOf($answered);
+        if ($next && $this->liveHandlerChainLength($answered) >= self::MAX_LIVE_HANDLER_CHAIN) {
+            Logger::getInstance()->warning('Live handler {handler} answered a chain of {max} live handlers, its next events are ignored', ['handler' => $handler->id, 'max' => self::MAX_LIVE_HANDLER_CHAIN]);
+
+            return;
+        }
+
+        foreach (array_slice($next, 0, self::MAX_NEXT_EVENTS) as $event) {
+            $type = is_array($event) ? ($event['type'] ?? null) : null;
+            $payload = json_encode((object) (is_array($event['payload'] ?? null) ? $event['payload'] : []), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $valid = is_string($type) && TriggerEventRequest::typeRule()->validate($type)->isValid() && TriggerEventRequest::eventRules()['payload']->validate($payload)->isValid();
+            if (!$valid || $type === $answeredType) {
+                Logger::getInstance()->warning('Live handler {handler} answered {answered} with an invalid next event, or the same type, ignored', ['handler' => $handler->id, 'answered' => $answeredType]);
+                continue;
+            }
+
+            $details = ['event' => $type, 'payload' => json_decode($payload), 'handler' => $handler->name, 'answering' => $answered->id];
+            $line = $this->history->log($handler->workspace, self::HISTORY_TYPE, $details, HistoryService::ORIGIN_LIVE_HANDLER, signal: ['event' => $type, 'source' => $handler->id]);
+            $this->announcer->announce($handler->workspace, $line->id, $type, $payload);
+        }
+    }
+
+    private function liveHandlerChainLength(History $line): int
+    {
+        $length = 0;
+        while (HistoryService::ORIGIN_LIVE_HANDLER === $line->origin && $length < self::MAX_LIVE_HANDLER_CHAIN) {
+            ++$length;
+            $answering = json_decode((string) $line->details, true)['answering'] ?? null;
+            $line = is_int($answering) ? History::find($answering) : null;
+            if (!$line)
+                break;
+        }
+
+        return $length;
     }
 
     private function triggerFromDevice(History $answered, EventDelivery $delivery, string $type, string $payload, ?Beacon $beacon): History

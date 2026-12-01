@@ -7736,6 +7736,1691 @@
                 }
             }
         },
+        "\/api\/live-handlers": {
+            "get": {
+                "summary": "List live handlers",
+                "description": "The live handlers of the user in the current workspace, in the order they run for an event, without their source : `get_live_handler` gives it. `last_run` is the status of the latest run",
+                "operationId": "listLiveHandlers",
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The live handlers",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "language": {
+                                                "type": "string"
+                                            },
+                                            "listen": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "enabled": {
+                                                "type": "boolean"
+                                            },
+                                            "position": {
+                                                "type": "integer"
+                                            },
+                                            "version": {
+                                                "type": "integer"
+                                            },
+                                            "updated_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "last_run": {}
+                                        },
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "language",
+                                            "listen",
+                                            "enabled",
+                                            "position",
+                                            "version",
+                                            "updated_at",
+                                            "last_run"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "id": 540,
+                                        "name": "qui aut itaque",
+                                        "language": "python",
+                                        "listen": [
+                                            "pr.pipeline.*"
+                                        ],
+                                        "enabled": true,
+                                        "position": 598,
+                                        "version": 339,
+                                        "updated_at": "2006-04-28T06:56:19+00:00",
+                                        "last_run": null
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "summary": "Create live handler",
+                "description": "Adds a live handler, run by Tower in a sandbox for each event of the current workspace matching `listen` (patterns with * and ?). `language` is `json` : `source` is a HandlerJSON object of event patterns, as the `handlers` section of a connector (a command, a list of commands, or {run, response, next}) ; or `python` : `source` is a script reading the event on its standard input, with `config` (a JSON object) in it, and the `tower` module to read the workspace (`tower.call(tool, **arguments)` calls the read tools of this server) and send next events (`tower.emit(type, payload)`). It runs after the other handlers of the user. Try it with `run_live_handler`",
+                "operationId": "createLiveHandler",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "enum": [
+                                            "json",
+                                            "python"
+                                        ]
+                                    },
+                                    "source": {
+                                        "type": "string"
+                                    },
+                                    "config": {},
+                                    "listen": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "language",
+                                    "source",
+                                    "listen"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An invalid field, a HandlerJSON source the connector engine would refuse, or too many handlers",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "The live handler",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "language": {
+                                            "type": "string"
+                                        },
+                                        "listen": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "enabled": {
+                                            "type": "boolean"
+                                        },
+                                        "position": {
+                                            "type": "integer"
+                                        },
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "updated_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "last_run": {},
+                                        "source": {
+                                            "type": "string"
+                                        },
+                                        "config": {}
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "language",
+                                        "listen",
+                                        "enabled",
+                                        "position",
+                                        "version",
+                                        "updated_at",
+                                        "last_run",
+                                        "source",
+                                        "config"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 540,
+                                    "name": "qui aut itaque",
+                                    "language": "python",
+                                    "listen": [
+                                        "pr.pipeline.*"
+                                    ],
+                                    "enabled": true,
+                                    "position": 598,
+                                    "version": 339,
+                                    "updated_at": "2006-04-28T06:56:19+00:00",
+                                    "last_run": null,
+                                    "source": "from tower import tower\nprint(tower.message['event'])\n",
+                                    "config": {
+                                        "repository": "api"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/order": {
+            "put": {
+                "summary": "Reorder live handlers",
+                "description": "Sets the order the live handlers of the user run in for an event : `handlers` lists the ids of every one of them, first to run first",
+                "operationId": "reorderLiveHandlers",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "handlers": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "handlers"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The list misses a handler, repeats one, or names another",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The live handlers, in their new order",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "language": {
+                                                "type": "string"
+                                            },
+                                            "listen": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "enabled": {
+                                                "type": "boolean"
+                                            },
+                                            "position": {
+                                                "type": "integer"
+                                            },
+                                            "version": {
+                                                "type": "integer"
+                                            },
+                                            "updated_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            },
+                                            "last_run": {}
+                                        },
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "language",
+                                            "listen",
+                                            "enabled",
+                                            "position",
+                                            "version",
+                                            "updated_at",
+                                            "last_run"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "id": 540,
+                                        "name": "qui aut itaque",
+                                        "language": "python",
+                                        "listen": [
+                                            "pr.pipeline.*"
+                                        ],
+                                        "enabled": true,
+                                        "position": 598,
+                                        "version": 339,
+                                        "updated_at": "2006-04-28T06:56:19+00:00",
+                                        "last_run": null
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/sandbox": {
+            "get": {
+                "summary": "Live handler sandbox",
+                "description": "Whether this server runs live handlers : without the sandbox, they can be written but never run",
+                "operationId": "getLiveHandlerSandbox",
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "enabled is false while SANDBOX_TOKEN is empty",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "enabled": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/{handler}": {
+            "get": {
+                "summary": "Get live handler",
+                "description": "A live handler of the user, with its `source` and its `config`",
+                "operationId": "getLiveHandler",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The live handler",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "language": {
+                                            "type": "string"
+                                        },
+                                        "listen": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "enabled": {
+                                            "type": "boolean"
+                                        },
+                                        "position": {
+                                            "type": "integer"
+                                        },
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "updated_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "last_run": {},
+                                        "source": {
+                                            "type": "string"
+                                        },
+                                        "config": {}
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "language",
+                                        "listen",
+                                        "enabled",
+                                        "position",
+                                        "version",
+                                        "updated_at",
+                                        "last_run",
+                                        "source",
+                                        "config"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 540,
+                                    "name": "qui aut itaque",
+                                    "language": "python",
+                                    "listen": [
+                                        "pr.pipeline.*"
+                                    ],
+                                    "enabled": true,
+                                    "position": 598,
+                                    "version": 339,
+                                    "updated_at": "2006-04-28T06:56:19+00:00",
+                                    "last_run": null,
+                                    "source": "from tower import tower\nprint(tower.message['event'])\n",
+                                    "config": {
+                                        "repository": "api"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "summary": "Update live handler",
+                "description": "Changes the fields given, the others are kept. A change of `name`, `language`, `source`, `config` or `listen` makes a new version, applied to the next event ; `enabled` pauses or resumes the handler. `list_live_handler_versions` lists the previous versions",
+                "operationId": "updateLiveHandler",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "enum": [
+                                            "json",
+                                            "python"
+                                        ]
+                                    },
+                                    "source": {
+                                        "type": "string"
+                                    },
+                                    "config": {},
+                                    "listen": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "enabled": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An invalid field, or a HandlerJSON source the connector engine would refuse",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The live handler",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "language": {
+                                            "type": "string"
+                                        },
+                                        "listen": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "enabled": {
+                                            "type": "boolean"
+                                        },
+                                        "position": {
+                                            "type": "integer"
+                                        },
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "updated_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "last_run": {},
+                                        "source": {
+                                            "type": "string"
+                                        },
+                                        "config": {}
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "language",
+                                        "listen",
+                                        "enabled",
+                                        "position",
+                                        "version",
+                                        "updated_at",
+                                        "last_run",
+                                        "source",
+                                        "config"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 540,
+                                    "name": "qui aut itaque",
+                                    "language": "python",
+                                    "listen": [
+                                        "pr.pipeline.*"
+                                    ],
+                                    "enabled": true,
+                                    "position": 598,
+                                    "version": 339,
+                                    "updated_at": "2006-04-28T06:56:19+00:00",
+                                    "last_run": null,
+                                    "source": "from tower import tower\nprint(tower.message['event'])\n",
+                                    "config": {
+                                        "repository": "api"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "summary": "Delete live handler",
+                "description": "Deletes a live handler of the user, with its versions and its runs",
+                "operationId": "deleteLiveHandler",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "204": {
+                        "description": "The live handler is deleted"
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/{handler}\/versions": {
+            "get": {
+                "summary": "List live handler versions",
+                "description": "The versions of a live handler, newest first, without their source : `get_live_handler_version` gives it. `origin` is `mcp` for a version written by an agent",
+                "operationId": "listLiveHandlerVersions",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The versions",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "version": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "language": {
+                                                "type": "string"
+                                            },
+                                            "listen": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "origin": {
+                                                "type": "string"
+                                            },
+                                            "created_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            }
+                                        },
+                                        "required": [
+                                            "version",
+                                            "name",
+                                            "language",
+                                            "listen",
+                                            "origin",
+                                            "created_at"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "version": 703,
+                                        "name": "provident praesentium et",
+                                        "language": "json",
+                                        "listen": [
+                                            "deploy.*"
+                                        ],
+                                        "origin": "user",
+                                        "created_at": "2010-10-08T23:09:06+00:00"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/{handler}\/versions\/{version}": {
+            "get": {
+                "summary": "Get live handler version",
+                "description": "One version of a live handler, with its `source` and its `config`",
+                "operationId": "getLiveHandlerVersion",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The version",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "language": {
+                                            "type": "string"
+                                        },
+                                        "listen": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "origin": {
+                                            "type": "string"
+                                        },
+                                        "created_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "source": {
+                                            "type": "string"
+                                        },
+                                        "config": {}
+                                    },
+                                    "required": [
+                                        "version",
+                                        "name",
+                                        "language",
+                                        "listen",
+                                        "origin",
+                                        "created_at",
+                                        "source",
+                                        "config"
+                                    ]
+                                },
+                                "example": {
+                                    "version": 703,
+                                    "name": "provident praesentium et",
+                                    "language": "json",
+                                    "listen": [
+                                        "deploy.*"
+                                    ],
+                                    "origin": "user",
+                                    "created_at": "2010-10-08T23:09:06+00:00",
+                                    "source": "{\"deploy.*\": \"echo {payload.branch}\"}",
+                                    "config": {}
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user, or no such version of it",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/{handler}\/versions\/{version}\/restore": {
+            "post": {
+                "summary": "Restore live handler version",
+                "description": "Makes a former version the current one, as a new version : nothing is lost",
+                "operationId": "restoreLiveHandlerVersion",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The live handler",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "language": {
+                                            "type": "string"
+                                        },
+                                        "listen": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "enabled": {
+                                            "type": "boolean"
+                                        },
+                                        "position": {
+                                            "type": "integer"
+                                        },
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "updated_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "last_run": {},
+                                        "source": {
+                                            "type": "string"
+                                        },
+                                        "config": {}
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "language",
+                                        "listen",
+                                        "enabled",
+                                        "position",
+                                        "version",
+                                        "updated_at",
+                                        "last_run",
+                                        "source",
+                                        "config"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 540,
+                                    "name": "qui aut itaque",
+                                    "language": "python",
+                                    "listen": [
+                                        "pr.pipeline.*"
+                                    ],
+                                    "enabled": true,
+                                    "position": 598,
+                                    "version": 339,
+                                    "updated_at": "2006-04-28T06:56:19+00:00",
+                                    "last_run": null,
+                                    "source": "from tower import tower\nprint(tower.message['event'])\n",
+                                    "config": {
+                                        "repository": "api"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user, or no such version of it",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/{handler}\/runs": {
+            "get": {
+                "summary": "List live handler runs",
+                "description": "The runs of a live handler, newest first, 50 at a time : `before` (a run id) reads the next page, `status` keeps one status (succeeded, failed, timeout, killed, unavailable). Outputs are cut to 300 characters : `get_live_handler_run` gives them whole",
+                "operationId": "listLiveHandlerRuns",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "before",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "succeeded",
+                                "failed",
+                                "timeout",
+                                "killed",
+                                "unavailable"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request does not follow its rules, errors are keyed by field",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/ValidationErrors"
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The runs",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "version": {
+                                                "type": "integer"
+                                            },
+                                            "history": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "event": {
+                                                "type": "string"
+                                            },
+                                            "manual": {
+                                                "type": "boolean"
+                                            },
+                                            "status": {
+                                                "type": "string"
+                                            },
+                                            "exit_code": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "duration_ms": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "output_preview": {
+                                                "type": "string"
+                                            },
+                                            "errors_preview": {
+                                                "type": "string"
+                                            },
+                                            "created_at": {
+                                                "type": "string",
+                                                "format": "date-time"
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "version",
+                                            "history",
+                                            "event",
+                                            "manual",
+                                            "status",
+                                            "exit_code",
+                                            "duration_ms",
+                                            "output_preview",
+                                            "errors_preview",
+                                            "created_at"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "id": 338,
+                                        "version": 802,
+                                        "history": 499,
+                                        "event": "pr.pipeline.failed",
+                                        "manual": true,
+                                        "status": "succeeded",
+                                        "exit_code": 691,
+                                        "duration_ms": 189,
+                                        "output_preview": "Pipeline relaunched",
+                                        "errors_preview": "",
+                                        "created_at": "2024-05-19T23:44:52+00:00"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "summary": "Run live handler",
+                "description": "Runs a live handler once, now, with an event of your choice (`type`, `payload`), even when it is paused or does not listen to that type : nothing is sent to the devices, and its next events are reported in the run without being sent. Answers when the run ends, a minute at most",
+                "operationId": "runLiveHandler",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string"
+                                    },
+                                    "payload": {}
+                                },
+                                "required": [
+                                    "type"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The request does not follow its rules, errors are keyed by field",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/ValidationErrors"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "The run",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "history": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "event": {
+                                            "type": "string"
+                                        },
+                                        "manual": {
+                                            "type": "boolean"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "exit_code": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "duration_ms": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "output_preview": {
+                                            "type": "string"
+                                        },
+                                        "errors_preview": {
+                                            "type": "string"
+                                        },
+                                        "created_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "output": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "string"
+                                        },
+                                        "next": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "type",
+                                                    "payload"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "version",
+                                        "history",
+                                        "event",
+                                        "manual",
+                                        "status",
+                                        "exit_code",
+                                        "duration_ms",
+                                        "output_preview",
+                                        "errors_preview",
+                                        "created_at",
+                                        "output",
+                                        "errors",
+                                        "next"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 338,
+                                    "version": 802,
+                                    "history": 499,
+                                    "event": "pr.pipeline.failed",
+                                    "manual": true,
+                                    "status": "succeeded",
+                                    "exit_code": 691,
+                                    "duration_ms": 189,
+                                    "output_preview": "Pipeline relaunched",
+                                    "errors_preview": "",
+                                    "created_at": "2024-05-19T23:44:52+00:00",
+                                    "output": "Pipeline relaunched",
+                                    "errors": "",
+                                    "next": [
+                                        {
+                                            "type": "pr.pipeline.relaunched",
+                                            "payload": {
+                                                "id": 42
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user in the current workspace",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A handler of the user is already running",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/live-handlers\/{handler}\/runs\/{run}": {
+            "get": {
+                "summary": "Get live handler run",
+                "description": "One run of a live handler : its whole `output` (standard output, or the response of HandlerJSON), its `errors` (standard error) and the `next` events it sent",
+                "operationId": "getLiveHandlerRun",
+                "parameters": [
+                    {
+                        "name": "handler",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "run",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The run",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "version": {
+                                            "type": "integer"
+                                        },
+                                        "history": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "event": {
+                                            "type": "string"
+                                        },
+                                        "manual": {
+                                            "type": "boolean"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "exit_code": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "duration_ms": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "output_preview": {
+                                            "type": "string"
+                                        },
+                                        "errors_preview": {
+                                            "type": "string"
+                                        },
+                                        "created_at": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "output": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "string"
+                                        },
+                                        "next": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "payload": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "type",
+                                                    "payload"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "version",
+                                        "history",
+                                        "event",
+                                        "manual",
+                                        "status",
+                                        "exit_code",
+                                        "duration_ms",
+                                        "output_preview",
+                                        "errors_preview",
+                                        "created_at",
+                                        "output",
+                                        "errors",
+                                        "next"
+                                    ]
+                                },
+                                "example": {
+                                    "id": 338,
+                                    "version": 802,
+                                    "history": 499,
+                                    "event": "pr.pipeline.failed",
+                                    "manual": true,
+                                    "status": "succeeded",
+                                    "exit_code": 691,
+                                    "duration_ms": 189,
+                                    "output_preview": "Pipeline relaunched",
+                                    "errors_preview": "",
+                                    "created_at": "2024-05-19T23:44:52+00:00",
+                                    "output": "Pipeline relaunched",
+                                    "errors": "",
+                                    "next": [
+                                        {
+                                            "type": "pr.pipeline.relaunched",
+                                            "payload": {
+                                                "id": 42
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No such live handler of the user, or no such run of it",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "\/api\/push": {
             "get": {
                 "summary": "Push configuration",

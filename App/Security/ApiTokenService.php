@@ -4,6 +4,7 @@ namespace App\Security;
 
 use App\Domain\Workspace\WorkspaceService;
 use App\Models\ApiToken;
+use App\Models\LiveHandler;
 use App\Models\User;
 use App\Models\Workspace;
 use Cube\Data\Bunch;
@@ -26,6 +27,32 @@ class ApiTokenService
      */
     public function create(int $user, int $workspace, string $name, string $scope, ?int $expiresInDays): array
     {
+        $expiresAt = null === $expiresInDays ? null : new \DateTimeImmutable("+{$expiresInDays} days");
+
+        return $this->issue($user, $workspace, $name, $scope, $expiresAt, null);
+    }
+
+    /**
+     * @return array{0: ApiToken, 1: string}
+     */
+    public function createForLiveHandler(LiveHandler $handler, \DateTimeImmutable $expiresAt): array
+    {
+        return $this->issue($handler->user, $handler->workspace, "Live handler {$handler->name}", self::SCOPE_READ, $expiresAt, $handler->id);
+    }
+
+    public function purgeExpiredLiveHandlerTokens(): void
+    {
+        ApiToken::delete()
+            ->where('live_handler', null, '<>')
+            ->where('expires_at', date('Y-m-d H:i:s'), '<')
+            ->fetch();
+    }
+
+    /**
+     * @return array{0: ApiToken, 1: string}
+     */
+    private function issue(int $user, int $workspace, string $name, string $scope, ?\DateTimeImmutable $expiresAt, ?int $liveHandler): array
+    {
         $value = Identifier::prefixed(self::PREFIX);
 
         $token = (new ApiToken([
@@ -35,7 +62,8 @@ class ApiTokenService
             'token_hash' => Identifier::hash256($value),
             'scope' => $scope,
             'created_at' => date('Y-m-d H:i:s'),
-            'expires_at' => null === $expiresInDays ? null : date('Y-m-d H:i:s', strtotime("+{$expiresInDays} days")),
+            'expires_at' => $expiresAt?->format('Y-m-d H:i:s'),
+            'live_handler' => $liveHandler,
         ]))->save();
 
         return [$token, $value];
@@ -49,6 +77,7 @@ class ApiTokenService
         return ApiToken::select()
             ->where('user', $user)
             ->where('workspace', $workspace)
+            ->where('live_handler', null)
             ->order('id', 'DESC')
             ->toBunch();
     }
@@ -60,13 +89,14 @@ class ApiTokenService
     {
         return ApiToken::select()
             ->where('workspace', $workspace)
+            ->where('live_handler', null)
             ->order('id', 'ASC')
             ->toBunch();
     }
 
     public function find(int $user, int $workspace, int $id): ?ApiToken
     {
-        return ApiToken::findWhere(['id' => $id, 'user' => $user, 'workspace' => $workspace]);
+        return ApiToken::findWhere(['id' => $id, 'user' => $user, 'workspace' => $workspace, 'live_handler' => null]);
     }
 
     public function revoke(ApiToken $token): void

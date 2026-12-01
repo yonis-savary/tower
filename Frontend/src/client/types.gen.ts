@@ -3121,6 +3121,624 @@ export type DiscussJiraIssueResponses = {
 
 export type DiscussJiraIssueResponse = DiscussJiraIssueResponses[keyof DiscussJiraIssueResponses];
 
+export type ListLiveHandlersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/live-handlers';
+};
+
+export type ListLiveHandlersErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type ListLiveHandlersError = ListLiveHandlersErrors[keyof ListLiveHandlersErrors];
+
+export type ListLiveHandlersResponses = {
+    /**
+     * The live handlers
+     */
+    200: Array<{
+        id: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        enabled: boolean;
+        position: number;
+        version: number;
+        updated_at: string;
+        last_run: unknown;
+    }>;
+};
+
+export type ListLiveHandlersResponse = ListLiveHandlersResponses[keyof ListLiveHandlersResponses];
+
+export type CreateLiveHandlerData = {
+    body: {
+        name: string;
+        language: 'json' | 'python';
+        source: string;
+        config?: unknown;
+        listen: Array<string>;
+        enabled?: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/live-handlers';
+};
+
+export type CreateLiveHandlerErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * An invalid field, a HandlerJSON source the connector engine would refuse, or too many handlers
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CreateLiveHandlerError = CreateLiveHandlerErrors[keyof CreateLiveHandlerErrors];
+
+export type CreateLiveHandlerResponses = {
+    /**
+     * The live handler
+     */
+    201: {
+        id: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        enabled: boolean;
+        position: number;
+        version: number;
+        updated_at: string;
+        last_run: unknown;
+        source: string;
+        config: unknown;
+    };
+};
+
+export type CreateLiveHandlerResponse = CreateLiveHandlerResponses[keyof CreateLiveHandlerResponses];
+
+export type ReorderLiveHandlersData = {
+    body: {
+        handlers: Array<number>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/live-handlers/order';
+};
+
+export type ReorderLiveHandlersErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The list misses a handler, repeats one, or names another
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type ReorderLiveHandlersError = ReorderLiveHandlersErrors[keyof ReorderLiveHandlersErrors];
+
+export type ReorderLiveHandlersResponses = {
+    /**
+     * The live handlers, in their new order
+     */
+    200: Array<{
+        id: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        enabled: boolean;
+        position: number;
+        version: number;
+        updated_at: string;
+        last_run: unknown;
+    }>;
+};
+
+export type ReorderLiveHandlersResponse = ReorderLiveHandlersResponses[keyof ReorderLiveHandlersResponses];
+
+export type GetLiveHandlerSandboxData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/live-handlers/sandbox';
+};
+
+export type GetLiveHandlerSandboxErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type GetLiveHandlerSandboxError = GetLiveHandlerSandboxErrors[keyof GetLiveHandlerSandboxErrors];
+
+export type GetLiveHandlerSandboxResponses = {
+    /**
+     * enabled is false while SANDBOX_TOKEN is empty
+     */
+    200: {
+        enabled?: boolean;
+    };
+};
+
+export type GetLiveHandlerSandboxResponse = GetLiveHandlerSandboxResponses[keyof GetLiveHandlerSandboxResponses];
+
+export type DeleteLiveHandlerData = {
+    body?: never;
+    path: {
+        handler: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}';
+};
+
+export type DeleteLiveHandlerErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type DeleteLiveHandlerError = DeleteLiveHandlerErrors[keyof DeleteLiveHandlerErrors];
+
+export type DeleteLiveHandlerResponses = {
+    /**
+     * The live handler is deleted
+     */
+    204: void;
+};
+
+export type DeleteLiveHandlerResponse = DeleteLiveHandlerResponses[keyof DeleteLiveHandlerResponses];
+
+export type GetLiveHandlerData = {
+    body?: never;
+    path: {
+        handler: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}';
+};
+
+export type GetLiveHandlerErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetLiveHandlerError = GetLiveHandlerErrors[keyof GetLiveHandlerErrors];
+
+export type GetLiveHandlerResponses = {
+    /**
+     * The live handler
+     */
+    200: {
+        id: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        enabled: boolean;
+        position: number;
+        version: number;
+        updated_at: string;
+        last_run: unknown;
+        source: string;
+        config: unknown;
+    };
+};
+
+export type GetLiveHandlerResponse = GetLiveHandlerResponses[keyof GetLiveHandlerResponses];
+
+export type UpdateLiveHandlerData = {
+    body: {
+        name?: string;
+        language?: 'json' | 'python';
+        source?: string;
+        config?: unknown;
+        listen?: Array<string>;
+        enabled?: boolean;
+    };
+    path: {
+        handler: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}';
+};
+
+export type UpdateLiveHandlerErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * An invalid field, or a HandlerJSON source the connector engine would refuse
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type UpdateLiveHandlerError = UpdateLiveHandlerErrors[keyof UpdateLiveHandlerErrors];
+
+export type UpdateLiveHandlerResponses = {
+    /**
+     * The live handler
+     */
+    200: {
+        id: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        enabled: boolean;
+        position: number;
+        version: number;
+        updated_at: string;
+        last_run: unknown;
+        source: string;
+        config: unknown;
+    };
+};
+
+export type UpdateLiveHandlerResponse = UpdateLiveHandlerResponses[keyof UpdateLiveHandlerResponses];
+
+export type ListLiveHandlerVersionsData = {
+    body?: never;
+    path: {
+        handler: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}/versions';
+};
+
+export type ListLiveHandlerVersionsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ListLiveHandlerVersionsError = ListLiveHandlerVersionsErrors[keyof ListLiveHandlerVersionsErrors];
+
+export type ListLiveHandlerVersionsResponses = {
+    /**
+     * The versions
+     */
+    200: Array<{
+        version: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        origin: string;
+        created_at: string;
+    }>;
+};
+
+export type ListLiveHandlerVersionsResponse = ListLiveHandlerVersionsResponses[keyof ListLiveHandlerVersionsResponses];
+
+export type GetLiveHandlerVersionData = {
+    body?: never;
+    path: {
+        handler: number;
+        version: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}/versions/{version}';
+};
+
+export type GetLiveHandlerVersionErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user, or no such version of it
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetLiveHandlerVersionError = GetLiveHandlerVersionErrors[keyof GetLiveHandlerVersionErrors];
+
+export type GetLiveHandlerVersionResponses = {
+    /**
+     * The version
+     */
+    200: {
+        version: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        origin: string;
+        created_at: string;
+        source: string;
+        config: unknown;
+    };
+};
+
+export type GetLiveHandlerVersionResponse = GetLiveHandlerVersionResponses[keyof GetLiveHandlerVersionResponses];
+
+export type RestoreLiveHandlerVersionData = {
+    body?: never;
+    path: {
+        handler: number;
+        version: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}/versions/{version}/restore';
+};
+
+export type RestoreLiveHandlerVersionErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user, or no such version of it
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type RestoreLiveHandlerVersionError = RestoreLiveHandlerVersionErrors[keyof RestoreLiveHandlerVersionErrors];
+
+export type RestoreLiveHandlerVersionResponses = {
+    /**
+     * The live handler
+     */
+    200: {
+        id: number;
+        name: string;
+        language: string;
+        listen: Array<string>;
+        enabled: boolean;
+        position: number;
+        version: number;
+        updated_at: string;
+        last_run: unknown;
+        source: string;
+        config: unknown;
+    };
+};
+
+export type RestoreLiveHandlerVersionResponse = RestoreLiveHandlerVersionResponses[keyof RestoreLiveHandlerVersionResponses];
+
+export type ListLiveHandlerRunsData = {
+    body?: never;
+    path: {
+        handler: number;
+    };
+    query?: {
+        before?: number;
+        status?: 'succeeded' | 'failed' | 'timeout' | 'killed' | 'unavailable';
+    };
+    url: '/api/live-handlers/{handler}/runs';
+};
+
+export type ListLiveHandlerRunsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The request does not follow its rules, errors are keyed by field
+     */
+    422: ValidationErrors;
+};
+
+export type ListLiveHandlerRunsError = ListLiveHandlerRunsErrors[keyof ListLiveHandlerRunsErrors];
+
+export type ListLiveHandlerRunsResponses = {
+    /**
+     * The runs
+     */
+    200: Array<{
+        id: number;
+        version: number;
+        history: number | null;
+        event: string;
+        manual: boolean;
+        status: string;
+        exit_code: number | null;
+        duration_ms: number | null;
+        output_preview: string;
+        errors_preview: string;
+        created_at: string;
+    }>;
+};
+
+export type ListLiveHandlerRunsResponse = ListLiveHandlerRunsResponses[keyof ListLiveHandlerRunsResponses];
+
+export type RunLiveHandlerData = {
+    body: {
+        type: string;
+        payload?: unknown;
+    };
+    path: {
+        handler: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}/runs';
+};
+
+export type RunLiveHandlerErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * A handler of the user is already running
+     */
+    409: {
+        error?: string;
+    };
+    /**
+     * The request does not follow its rules, errors are keyed by field
+     */
+    422: ValidationErrors;
+};
+
+export type RunLiveHandlerError = RunLiveHandlerErrors[keyof RunLiveHandlerErrors];
+
+export type RunLiveHandlerResponses = {
+    /**
+     * The run
+     */
+    201: {
+        id: number;
+        version: number;
+        history: number | null;
+        event: string;
+        manual: boolean;
+        status: string;
+        exit_code: number | null;
+        duration_ms: number | null;
+        output_preview: string;
+        errors_preview: string;
+        created_at: string;
+        output: string;
+        errors: string;
+        next: Array<{
+            type: string;
+            payload: {
+                id: number;
+            };
+        }>;
+    };
+};
+
+export type RunLiveHandlerResponse = RunLiveHandlerResponses[keyof RunLiveHandlerResponses];
+
+export type GetLiveHandlerRunData = {
+    body?: never;
+    path: {
+        handler: number;
+        run: number;
+    };
+    query?: never;
+    url: '/api/live-handlers/{handler}/runs/{run}';
+};
+
+export type GetLiveHandlerRunErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such live handler of the user, or no such run of it
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetLiveHandlerRunError = GetLiveHandlerRunErrors[keyof GetLiveHandlerRunErrors];
+
+export type GetLiveHandlerRunResponses = {
+    /**
+     * The run
+     */
+    200: {
+        id: number;
+        version: number;
+        history: number | null;
+        event: string;
+        manual: boolean;
+        status: string;
+        exit_code: number | null;
+        duration_ms: number | null;
+        output_preview: string;
+        errors_preview: string;
+        created_at: string;
+        output: string;
+        errors: string;
+        next: Array<{
+            type: string;
+            payload: {
+                id: number;
+            };
+        }>;
+    };
+};
+
+export type GetLiveHandlerRunResponse = GetLiveHandlerRunResponses[keyof GetLiveHandlerRunResponses];
+
 export type GetPushConfigurationData = {
     body?: never;
     path?: never;

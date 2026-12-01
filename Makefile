@@ -42,7 +42,7 @@ deploy: Storage
 	git pull
 	$(MAKE) build
 	$(DO) migrate:migrate
-	$(PROD) stop php-fpm scheduler websocket push
+	$(PROD) stop php-fpm scheduler websocket push live-handlers
 	$(DO) cube:dispatch --event PostDeployment
 	$(DO) configuration:cache
 	$(PROD) up -d

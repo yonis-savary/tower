@@ -3,13 +3,15 @@ import hljs from 'highlight.js/lib/core'
 import bash from 'highlight.js/lib/languages/bash'
 import ini from 'highlight.js/lib/languages/ini'
 import json from 'highlight.js/lib/languages/json'
+import python from 'highlight.js/lib/languages/python'
 
 // Only the languages the documentation uses : the full bundle weighs almost 1 MB
 hljs.registerLanguage('bash', bash)
 hljs.registerLanguage('ini', ini)
 hljs.registerLanguage('json', json)
+hljs.registerLanguage('python', python)
 
-export type CodeLanguage = 'bash' | 'ini' | 'json'
+export type CodeLanguage = 'bash' | 'ini' | 'json' | 'python'
 </script>
 
 <script setup lang="ts">

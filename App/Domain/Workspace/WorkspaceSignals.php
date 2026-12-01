@@ -21,7 +21,9 @@ class WorkspaceSignals
     public const WEBHOOK_REFUSED = 'webhook.refused';
     /** An agent called a tool through an API token : `token`, `tool`, `ok` */
     public const MCP_CALLED = 'mcp.called';
-    public const SIGNALS = [self::HISTORY_CREATED, self::DELIVERY_UPDATED, self::WEBHOOK_REFUSED, self::MCP_CALLED];
+    /** A live handler ran : `handler`, `run`, `status` */
+    public const LIVE_HANDLER_RAN = 'live_handler.ran';
+    public const SIGNALS = [self::HISTORY_CREATED, self::DELIVERY_UPDATED, self::WEBHOOK_REFUSED, self::MCP_CALLED, self::LIVE_HANDLER_RAN];
 
     public function __construct(
         protected WorkspaceDevicesChannel $channel,
