@@ -21,6 +21,7 @@ class McpServer
 {
     public const NAME = 'Tower';
     public const VERSION = '1.0.0';
+    private const TOOLS_PER_PAGE = 500;
 
     private const INSTRUCTIONS = <<<'TEXT'
         Tower holds the tasks, sprints, Jira issues, merge requests, events and history of one workspace,
@@ -52,6 +53,8 @@ class McpServer
         $builder = Server::builder()
             ->setServerInfo(self::NAME, self::VERSION)
             ->setInstructions(self::INSTRUCTIONS)
+            // The SDK pages tools/list by 50 : past that, a client that ignores nextCursor misses tools
+            ->setPaginationLimit(self::TOOLS_PER_PAGE)
             ->setLogger($this->logger);
 
         $this->catalog->tools()
