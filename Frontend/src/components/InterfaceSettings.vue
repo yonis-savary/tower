@@ -3,7 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
+import ToggleSwitch from 'primevue/toggleswitch'
+import IssueKeyDot from './IssueKeyDot.vue'
 import { LANGUAGE_CHOICES, languageChoice } from '../i18n'
+import { issueKeyColors } from '../utils/issueKeyColors'
 import { THEME_MODES, themeMode } from '../utils/theme'
 
 const { t } = useI18n()
@@ -27,6 +30,16 @@ const languageOptions = computed(() => LANGUAGE_CHOICES.map((value) => ({ value,
         <span id="theme-label" class="label">{{ t('settings.interface.themeLabel') }}</span>
         <SelectButton v-model="themeMode" :options="themeOptions" option-label="label" option-value="value" :allow-empty="false" aria-labelledby="theme-label" />
         <small>{{ t('settings.interface.themeHint') }}</small>
+      </div>
+
+      <div class="field">
+        <span id="issue-key-colors-label" class="label">{{ t('settings.interface.issueKeyColorsLabel') }}</span>
+        <div class="toggle-row">
+          <ToggleSwitch v-model="issueKeyColors" aria-labelledby="issue-key-colors-label" />
+          <span class="example"><IssueKeyDot issue-key="SCRUM-123" />SCRUM-123</span>
+          <span class="example"><IssueKeyDot issue-key="SCRUM-124" />SCRUM-124</span>
+        </div>
+        <small>{{ t('settings.interface.issueKeyColorsHint') }}</small>
       </div>
     </div>
   </section>
@@ -71,6 +84,16 @@ const languageOptions = computed(() => LANGUAGE_CHOICES.map((value) => ({ value,
 
 .language {
   width: min(16rem, 100%);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.example {
+  font-size: 0.875rem;
 }
 
 .field small {

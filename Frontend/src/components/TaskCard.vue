@@ -5,6 +5,7 @@ import Tag from 'primevue/tag'
 import Tooltip from 'primevue/tooltip'
 import { useToast } from 'primevue/usetoast'
 import PullRequestButton from './PullRequestButton.vue'
+import IssueKeyDot from './IssueKeyDot.vue'
 import { useJiraStore } from '../stores/jira'
 import type { Task } from '../stores/tasks'
 
@@ -52,7 +53,7 @@ async function discuss() {
 
     <footer v-if="issue || task.link" class="task-card-footer">
       <span v-if="issue" class="task-card-issue">
-        <a :href="issue.url" target="_blank" rel="noopener noreferrer" :title="t('jira.openInJira')" @click.stop @keydown.enter.stop>{{ issue.key }}</a>
+        <a :href="issue.url" target="_blank" rel="noopener noreferrer" :title="t('jira.openInJira')" @click.stop @keydown.enter.stop><IssueKeyDot :issue-key="issue.key" />{{ issue.key }}</a>
         <small :title="t('tasks.issueStatus', { key: issue.key })">({{ issue.status }})</small>
       </span>
       <span class="task-card-actions">

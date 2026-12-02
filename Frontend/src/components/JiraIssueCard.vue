@@ -4,6 +4,7 @@ import { useToast } from 'primevue/usetoast'
 import JiraAssignee from './JiraAssignee.vue'
 import JiraIssuePullRequests from './JiraIssuePullRequests.vue'
 import PullRequestButton from './PullRequestButton.vue'
+import IssueKeyDot from './IssueKeyDot.vue'
 import type { JiraIssue } from '../stores/jira'
 
 const props = withDefaults(
@@ -34,7 +35,7 @@ async function copyKey() {
 
     <footer class="issue-card-footer">
       <a :href="issue.url" target="_blank" rel="noopener noreferrer" class="issue-key" :title="t('jira.openInJira')">
-        {{ issue.key }}
+        <IssueKeyDot :issue-key="issue.key" />{{ issue.key }}
       </a>
       <span class="issue-actions">
         <button type="button" class="card-action" :aria-label="t('jira.copyKey')" :title="t('jira.copyKey')" @click="copyKey">

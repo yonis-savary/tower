@@ -9,6 +9,8 @@ import {
 
 export type PullRequest = ListPullRequestsResponse[number]
 
+const ISSUE_KEY = /(?:^|[^A-Za-z0-9])([A-Z][A-Z0-9]+-\d+)(?![0-9])/
+
 export const usePullRequestsStore = defineStore('pullRequests', () => {
   const pullRequests = ref<ListPullRequestsResponse>([])
   const approvals = ref<ListPullRequestApprovalsResponse>([])
@@ -23,6 +25,11 @@ export const usePullRequestsStore = defineStore('pullRequests', () => {
     return open.value.filter(({ source_branch, title }) => pattern.test(source_branch) || pattern.test(title))
   }
 
+  // Case-sensitive, as Jira writes keys : a branch such as fix-2 names no issue
+  function issueKeyOf({ title, source_branch }: PullRequest): string | null {
+    return (title.match(ISSUE_KEY) ?? source_branch.match(ISSUE_KEY))?.[1] ?? null
+  }
+
   function approvalCountOf(pullRequest: number): number {
     return approvals.value.filter((approval) => approval.pull_request === pullRequest && approval.status === 'approved').length
   }
@@ -34,5 +41,5 @@ export const usePullRequestsStore = defineStore('pullRequests', () => {
     loaded.value = true
   }
 
-  return { pullRequests, approvals, loaded, open, openForIssue, approvalCountOf, load }
+  return { pullRequests, approvals, loaded, open, openForIssue, issueKeyOf, approvalCountOf, load }
 })

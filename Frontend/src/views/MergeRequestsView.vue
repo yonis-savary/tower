@@ -14,6 +14,7 @@ import { useToast } from 'primevue/usetoast'
 import { syncBitbucketIntegration } from '../client'
 import { PULL_REQUEST_ICON } from '../components/AppIcon.vue'
 import EmptyState from '../components/EmptyState.vue'
+import IssueKeyDot from '../components/IssueKeyDot.vue'
 import PullRequestTree from '../components/PullRequestTree.vue'
 import { usePullRequestsStore, type PullRequest } from '../stores/pullRequests'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -137,7 +138,7 @@ function reviewersTitle(id: number): string {
             >
               <i v-if="depth" class="pi pi-angle-right pull-request-branch" aria-hidden="true" />
               <div class="pull-request-main">
-                <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer">{{ pullRequest.title }}</a>
+                <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot v-if="store.issueKeyOf(pullRequest)" :issue-key="store.issueKeyOf(pullRequest)!" />{{ pullRequest.title }}</a>
                 <small>
                   <code>{{ pullRequest.source_branch }}</code> → <code>{{ pullRequest.target_branch }}</code>
                   · {{ pullRequest.author }}
@@ -170,7 +171,7 @@ function reviewersTitle(id: number): string {
           <ul class="pull-requests">
             <li v-for="pullRequest in repository.closed" :key="pullRequest.id" class="pull-request closed-pull-request">
               <div class="pull-request-main">
-                <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer">{{ pullRequest.title }}</a>
+                <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot v-if="store.issueKeyOf(pullRequest)" :issue-key="store.issueKeyOf(pullRequest)!" />{{ pullRequest.title }}</a>
                 <small>{{ pullRequest.author }}</small>
               </div>
               <Tag :value="t(`mergeRequests.state.${pullRequest.state}`)" :severity="pullRequest.state === 'merged' ? 'success' : 'secondary'" />

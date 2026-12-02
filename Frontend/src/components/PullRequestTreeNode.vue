@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ListPullRequestApprovalsResponse, ListPullRequestsResponse } from '../client'
 import AppIcon, { PULL_REQUEST_ICON } from './AppIcon.vue'
+import IssueKeyDot from './IssueKeyDot.vue'
+import { usePullRequestsStore } from '../stores/pullRequests'
 
 const props = defineProps<{ pullRequest: ListPullRequestsResponse[number]; reviewers: ListPullRequestApprovalsResponse }>()
 
@@ -20,6 +22,7 @@ const APPROVAL_RADIUS = 28
 
 const approved = computed(() => props.reviewers.filter(({ status }) => status === 'approved').length)
 const approvalAngles = computed(() => APPROVAL_ANGLES[Math.min(approved.value, 3)] ?? [])
+const issueKey = computed(() => usePullRequestsStore().issueKeyOf(props.pullRequest))
 const shortBranch = computed(() => props.pullRequest.source_branch.replace(/.+\//, ''))
 
 const title = computed(() =>
@@ -54,7 +57,7 @@ function approvalStyle(angle: number) {
         <i class="pi pi-thumbs-up" />
       </span>
     </a>
-    <small :title="pullRequest.source_branch">{{ shortBranch }}</small>
+    <small :title="pullRequest.source_branch"><IssueKeyDot v-if="issueKey" :issue-key="issueKey" />{{ shortBranch }}</small>
   </div>
 </template>
 

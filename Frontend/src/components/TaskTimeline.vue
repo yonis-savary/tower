@@ -7,6 +7,7 @@ import DatePicker from 'primevue/datepicker'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import EmptyState from './EmptyState.vue'
+import IssueKeyDot from './IssueKeyDot.vue'
 import { getTaskTimeline, listWorkedJiraIssues } from '../client'
 import { JIRA_SEVERITIES, useJiraStore } from '../stores/jira'
 import { useTasksStore, type Task, type TaskStatus } from '../stores/tasks'
@@ -36,6 +37,7 @@ type Segment = { left: number; width: number; waiting: boolean; ongoing: boolean
 
 type Row = {
   id: string
+  issueKey?: string
   title: string
   caption: string | null
   status: string
@@ -204,6 +206,7 @@ const taskRows = computed<Row[]>(() =>
 const issueRows = computed<Row[]>(() =>
   issues.value.map((issue) => ({
     id: `jira-${issue.key}`,
+    issueKey: issue.key,
     title: `${issue.key} ${issue.summary}`,
     caption: issue.project,
     status: issue.status,
@@ -310,7 +313,7 @@ function resetPeriod() {
           <li v-for="item in group.rows" :key="item.id" class="row">
             <button type="button" class="row-label" :title="item.url ? t('tasks.timeline.openInJira') : item.title" @click="openRow(item)">
               <span class="row-title">
-                {{ item.title }}
+                <IssueKeyDot v-if="item.issueKey" :issue-key="item.issueKey" />{{ item.title }}
                 <i v-if="item.url" class="pi pi-external-link" aria-hidden="true" />
               </span>
               <span class="row-meta">

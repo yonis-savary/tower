@@ -255,6 +255,8 @@ export default {
       },
       themeLabel: 'Thème',
       themeHint: 'Auto suit le réglage du système.',
+      issueKeyColorsLabel: 'Couleur des tickets',
+      issueKeyColorsHint: 'Une pastille devant la clé d’un ticket Jira, toujours de la même couleur pour la même clé.',
       theme: {
         auto: 'Auto',
         light: 'Clair',

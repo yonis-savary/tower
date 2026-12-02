@@ -257,6 +257,8 @@ export default {
       },
       themeLabel: 'Theme',
       themeHint: 'Auto follows the system setting.',
+      issueKeyColorsLabel: 'Issue colors',
+      issueKeyColorsHint: 'A dot before the key of a Jira issue, always the same color for the same key.',
       theme: {
         auto: 'Auto',
         light: 'Light',

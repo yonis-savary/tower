@@ -8,6 +8,7 @@ import Message from 'primevue/message'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Textarea from 'primevue/textarea'
+import IssueKeyDot from './IssueKeyDot.vue'
 import { createTask, listTaskHistory, updateTask, type ListTaskHistoryResponse } from '../client'
 import { JIRA_SEVERITIES, useJiraStore } from '../stores/jira'
 import { TASK_STATUSES, useTasksStore, type Task, type TaskStatus } from '../stores/tasks'
@@ -103,7 +104,7 @@ async function save() {
       <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
 
       <p v-if="issue" class="jira-link">
-        <a :href="issue.url" target="_blank" rel="noopener noreferrer">{{ t('tasks.openIssue', { key: issue.key }) }} <i class="pi pi-external-link" aria-hidden="true" /></a>
+        <a :href="issue.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot :issue-key="issue.key" />{{ t('tasks.openIssue', { key: issue.key }) }} <i class="pi pi-external-link" aria-hidden="true" /></a>
         <Tag :value="issue.status" :severity="JIRA_SEVERITIES[issue.status_category]" />
       </p>
 
