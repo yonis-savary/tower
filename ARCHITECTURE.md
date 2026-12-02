@@ -1314,8 +1314,8 @@ l'utilisateur, merge requests ouvertes.
 | Événements         | section `events` : lancement manuel et quick-actions               |
 | Automatisations    | section `automation` : planifications, webhooks, notifications     |
 | *Management*       |                                                                    |
-| Tâches             | section `tasks` : tableau et backlog                               |
 | Agenda             | section `agenda` : agenda de tous les workspaces de l'utilisateur  |
+| Tâches             | section `tasks` : tableau et backlog                               |
 | Jira               | section `jira` : kanban d'un profil Jira                           |
 | Merge Requests     | section `merge_requests`                                           |
 | Documentation      | section `documentation` : pages du workspace                       |

@@ -12,7 +12,7 @@ export type WorkspaceSection = 'tasks' | 'jira' | 'merge_requests' | 'events' | 
 // In the order of the navigation
 export const SECTION_GROUPS = {
   connectivity: ['events', 'automation'],
-  management: ['tasks', 'agenda', 'jira', 'merge_requests', 'documentation'],
+  management: ['agenda', 'tasks', 'jira', 'merge_requests', 'documentation'],
 } satisfies Record<string, WorkspaceSection[]>
 export const WORKSPACE_SECTIONS: WorkspaceSection[] = Object.values(SECTION_GROUPS).flat()
 export type McpAccess = 'blocked' | 'read' | 'write'
