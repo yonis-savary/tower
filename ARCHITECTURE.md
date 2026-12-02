@@ -1059,10 +1059,10 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
 
 - **Bitbucket Cloud**, authentifié par l'e-mail du compte Atlassian et un API token (droits
   `read:user:bitbucket`, `read:pullrequest:bitbucket`, `read:repository:bitbucket`, et
-  `write:pullrequest:bitbucket` pour commenter).
+  `write:pullrequest:bitbucket` pour ouvrir et commenter).
 - Ensemble suivi : les merge requests ouvertes **dont l'utilisateur du token est l'auteur**
   dans le workspace Bitbucket configuré, sans liste de dépôts. Tower n'y écrit que des
-  commentaires (voir plus bas).
+  merge requests ouvertes par un agent et des commentaires (voir plus bas).
 - **Lecture à la demande**, pour les relectures : toute merge request d'un dépôt du workspace
   Bitbucket configuré que le compte peut lire, suivie ou non, se lit dans la forge sans rien
   stocker, comme un ticket Jira. Le dépôt est donné par son slug seul (`api` pour `team/api`) :
@@ -1082,6 +1082,16 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
     diff unifié en texte, depuis le point où sa branche source a quitté la cible. Au-delà de
     256 Kio il répond `413` : `path` le réduit à un fichier ou à un dossier, découpage fait par
     Tower dans le diff, quelle que soit la forge.
+- **Ouverture**, pour qu'un agent propose son travail, avec le compte Bitbucket de l'intégration :
+  - `POST /api/repositories/{dépôt}/pull-requests` (`create_pull_request`) : depuis une branche
+    déjà poussée (`source_branch`), vers `target_branch` ou la branche principale du dépôt, **en
+    brouillon** sauf avec `draft` à `false`. Elle est de l'auteur du token, donc suivie : elle est
+    stockée aussitôt, pipeline `pending` pour que la synchronisation suivante le lise, et le
+    `pr.opened` est écrit d'`origin` `user`.
+  - `PUT /api/repositories/{dépôt}/pull-requests/{numéro}/ready` (`mark_pull_request_ready`) :
+    la sort du brouillon. Sur une merge request suivie, seul `draft` est stocké et le `pr.ready`
+    écrit d'`origin` `user`.
+  - Pas de reviewers à l'ouverture pour l'instant : ils s'ajoutent dans Bitbucket.
 - **Commentaires**, pour qu'un agent mène une relecture jusqu'au bout, sur le même périmètre que
   la lecture à la demande et avec le compte Bitbucket de l'intégration, sans marque d'agent :
   - `POST /api/repositories/{dépôt}/pull-requests/{numéro}/comments` (`comment_pull_request`) :
@@ -1094,8 +1104,9 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
     (`resolve_pull_request_thread`) : résout un fil par son premier commentaire, ou le rouvre
     (`resolved` à `false`). Rien n'est écrit dans l'historique : la synchronisation ne suit pas
     les résolutions.
-  - Un refus de Bitbucket (scope manquant, ligne hors du diff, fil déjà dans cet état) répond
-    `422` avec son message, un commentaire ou une merge request inconnue `404`.
+- Un refus de Bitbucket (scope manquant, branche non poussée ou sans changement, ligne hors du
+  diff, fil déjà dans cet état) répond `422` avec son message, un dépôt, une merge request ou un
+  commentaire inconnu `404`.
 - Une merge request qui disparaît de la liste est relue une dernière fois pour connaître son
   état final ; les fermées restent affichées 30 jours.
 - Les statuts de pipeline ne sont relus que si le commit source a changé ou si le pipeline

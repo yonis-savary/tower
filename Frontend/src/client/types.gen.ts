@@ -4426,6 +4426,73 @@ export type SearchRepositoryPullRequestsResponses = {
 
 export type SearchRepositoryPullRequestsResponse = SearchRepositoryPullRequestsResponses[keyof SearchRepositoryPullRequestsResponses];
 
+export type CreatePullRequestData = {
+    body: {
+        title: string;
+        source_branch: string;
+        target_branch?: string;
+        description?: string;
+        draft?: boolean;
+    };
+    path: {
+        repository: string;
+    };
+    query?: never;
+    url: '/api/repositories/{repository}/pull-requests';
+};
+
+export type CreatePullRequestErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No Bitbucket integration, or no such repository the account can read
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * Bitbucket refused it, for example an unknown or unpushed branch, a branch without change, or a token without the write scope
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CreatePullRequestError = CreatePullRequestErrors[keyof CreatePullRequestErrors];
+
+export type CreatePullRequestResponses = {
+    /**
+     * The opened pull request
+     */
+    201: {
+        id?: number;
+        number?: string;
+        repository?: string;
+        url?: string;
+        title?: string;
+        author?: string;
+        state?: string;
+        draft?: boolean;
+        source_branch?: string;
+        target_branch?: string;
+        description?: string;
+        files?: Array<{
+            path?: string;
+            previous_path?: unknown;
+            status?: string;
+            lines_added?: number;
+            lines_removed?: number;
+        }>;
+        comments?: Array<unknown>;
+    };
+};
+
+export type CreatePullRequestResponse = CreatePullRequestResponses[keyof CreatePullRequestResponses];
+
 export type ReadRepositoryPullRequestData = {
     body?: never;
     path: {
@@ -4496,6 +4563,61 @@ export type ReadRepositoryPullRequestResponses = {
 };
 
 export type ReadRepositoryPullRequestResponse = ReadRepositoryPullRequestResponses[keyof ReadRepositoryPullRequestResponses];
+
+export type MarkPullRequestReadyData = {
+    body?: never;
+    path: {
+        repository: string;
+        number: number;
+    };
+    query?: never;
+    url: '/api/repositories/{repository}/pull-requests/{number}/ready';
+};
+
+export type MarkPullRequestReadyErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No Bitbucket integration, or no such pull request the account can read
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * Bitbucket refused it, for example a token without the write scope or a closed pull request
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type MarkPullRequestReadyError = MarkPullRequestReadyErrors[keyof MarkPullRequestReadyErrors];
+
+export type MarkPullRequestReadyResponses = {
+    /**
+     * The pull request out of draft
+     */
+    200: {
+        id?: number;
+        number?: string;
+        repository?: string;
+        url?: string;
+        title?: string;
+        author?: string;
+        state?: string;
+        draft?: boolean;
+        source_branch?: string;
+        target_branch?: string;
+        comment_count?: number;
+        reviewers?: Array<unknown>;
+    };
+};
+
+export type MarkPullRequestReadyResponse = MarkPullRequestReadyResponses[keyof MarkPullRequestReadyResponses];
 
 export type ReadPullRequestDiffData = {
     body?: never;

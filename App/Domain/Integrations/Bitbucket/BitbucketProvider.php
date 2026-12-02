@@ -174,6 +174,44 @@ class BitbucketProvider implements PullRequestProvider
         return $comment;
     }
 
+    public function createPullRequest(string $repository, string $title, string $sourceBranch, ?string $targetBranch, string $description, bool $draft): PullRequestContent|PullRequestRefusal
+    {
+        $pullRequest = [
+            'title' => $title,
+            'description' => $description,
+            'source' => ['branch' => ['name' => $sourceBranch]],
+            'draft' => $draft,
+        ];
+        if (null !== $targetBranch)
+            $pullRequest['destination'] = ['branch' => ['name' => $targetBranch]];
+
+        $created = $this->client->postChange("/repositories/{$repository}/pullrequests", $pullRequest);
+        if ($created instanceof PullRequestRefusal)
+            return $created;
+
+        $externalId = (string) $created['id'];
+
+        return new PullRequestContent(
+            pullRequest: $this->toData($created),
+            description: (string) ($created['summary']['raw'] ?? $created['description'] ?? ''),
+            comments: [],
+            files: $this->files($repository, $externalId),
+        );
+    }
+
+    public function markPullRequestReady(string $repository, string $externalId): PullRequestData|PullRequestRefusal
+    {
+        $path = "/repositories/{$repository}/pullrequests/{$externalId}";
+        $current = $this->client->read($path);
+        if (!$current)
+            return PullRequestRefusal::notFound();
+
+        // Bitbucket asks for the title on every update of a pull request
+        $updated = $this->client->putChange($path, ['title' => $current['title'], 'draft' => false]);
+
+        return $updated instanceof PullRequestRefusal ? $updated : $this->toData($updated);
+    }
+
     public function commentPullRequest(string $repository, string $externalId, string $body, ?string $parent, ?string $path, ?int $line): PullRequestComment|PullRequestRefusal
     {
         $comment = ['content' => ['raw' => $body]];

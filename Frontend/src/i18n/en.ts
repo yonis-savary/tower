@@ -293,7 +293,7 @@ export default {
       workspace: 'Bitbucket workspace',
       email: 'Atlassian account email',
       token: 'API token',
-      tokenHint: 'Required scopes: read:user:bitbucket, read:pullrequest:bitbucket and read:repository:bitbucket, plus write:pullrequest:bitbucket for an agent to comment merge requests. It is encrypted in the database.',
+      tokenHint: 'Required scopes: read:user:bitbucket, read:pullrequest:bitbucket and read:repository:bitbucket, plus write:pullrequest:bitbucket for an agent to open and comment merge requests. It is encrypted in the database.',
       tokenKeep: 'Leave empty to keep the current token',
       save: 'Save',
       sync: 'Synchronize',

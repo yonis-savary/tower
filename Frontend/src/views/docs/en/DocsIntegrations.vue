@@ -79,7 +79,7 @@ defineEmits<{ open: [page: DocPage] }>()
     <tbody>
       <tr><td>Workspace</td><td>the id of the Bitbucket workspace, as it shows in the address: <code>bitbucket.org/&lt;workspace&gt;/…</code></td></tr>
       <tr><td>E-mail</td><td>the one of your Atlassian account</td></tr>
-      <tr><td>Token</td><td>an API token <strong>with scopes</strong>, made with <em>Create API token with scopes</em>, Bitbucket app, scopes <code>read:user:bitbucket</code>, <code>read:pullrequest:bitbucket</code> and <code>read:repository:bitbucket</code>, plus <code>write:pullrequest:bitbucket</code> for an agent to comment merge requests</td></tr>
+      <tr><td>Token</td><td>an API token <strong>with scopes</strong>, made with <em>Create API token with scopes</em>, Bitbucket app, scopes <code>read:user:bitbucket</code>, <code>read:pullrequest:bitbucket</code> and <code>read:repository:bitbucket</code>, plus <code>write:pullrequest:bitbucket</code> for an agent to open and comment merge requests</td></tr>
     </tbody>
   </table>
   <ul>

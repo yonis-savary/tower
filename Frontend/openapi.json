@@ -9340,17 +9340,17 @@
                                     ]
                                 },
                                 "example": {
-                                    "id": 259,
-                                    "version": 795,
-                                    "history": 542,
+                                    "id": 507,
+                                    "version": 620,
+                                    "history": 282,
                                     "event": "pr.pipeline.failed",
                                     "manual": false,
                                     "status": "succeeded",
-                                    "exit_code": 862,
-                                    "duration_ms": 398,
+                                    "exit_code": 741,
+                                    "duration_ms": 153,
                                     "output_preview": "Pipeline relaunched",
                                     "errors_preview": "",
-                                    "created_at": "2000-03-30T22:40:59+00:00",
+                                    "created_at": "2025-04-14T22:04:13+00:00",
                                     "output": "Pipeline relaunched",
                                     "errors": "",
                                     "next": [
@@ -11055,6 +11055,169 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "summary": "Create pull request",
+                "description": "Opens a pull request in a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope), as a draft unless `draft` is false : markPullRequestReady takes it out of draft later. `source_branch` must already be pushed ; `target_branch` defaults to the main branch of the repository, `description` is Markdown. Tower follows it right away, like every pull request of the account. Answers it as readRepositoryPullRequest does. `repository` is its slug, without the workspace (`api` for `team\/api`)",
+                "operationId": "createPullRequest",
+                "parameters": [
+                    {
+                        "name": "repository",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[A-Za-z0-9_-][A-Za-z0-9._-]*"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "source_branch": {
+                                        "type": "string"
+                                    },
+                                    "target_branch": {
+                                        "type": "string"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "draft": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "title",
+                                    "source_branch"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Bitbucket refused it, for example an unknown or unpushed branch, a branch without change, or a token without the write scope",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "The opened pull request",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        },
+                                        "repository": {
+                                            "type": "string"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "author": {
+                                            "type": "string"
+                                        },
+                                        "state": {
+                                            "type": "string"
+                                        },
+                                        "draft": {
+                                            "type": "boolean"
+                                        },
+                                        "source_branch": {
+                                            "type": "string"
+                                        },
+                                        "target_branch": {
+                                            "type": "string"
+                                        },
+                                        "description": {
+                                            "type": "string"
+                                        },
+                                        "files": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "path": {
+                                                        "type": "string"
+                                                    },
+                                                    "previous_path": {},
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "lines_added": {
+                                                        "type": "integer"
+                                                    },
+                                                    "lines_removed": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "comments": {
+                                            "type": "array"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No Bitbucket integration, or no such repository the account can read",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "\/api\/repositories\/{repository}\/pull-requests\/{number}": {
@@ -11213,6 +11376,127 @@
                     },
                     "404": {
                         "description": "No Bitbucket integration, or no such pull request the account can read",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/repositories\/{repository}\/pull-requests\/{number}\/ready": {
+            "put": {
+                "summary": "Mark pull request ready",
+                "description": "Takes a draft pull request of a repository of the Bitbucket workspace out of draft, so that its reviewers are asked. Needs the `write:pullrequest` scope, like createPullRequest. Answers it as searchRepositoryPullRequests lists it. `repository` is its slug, without the workspace (`api` for `team\/api`)",
+                "operationId": "markPullRequestReady",
+                "parameters": [
+                    {
+                        "name": "repository",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[A-Za-z0-9_-][A-Za-z0-9._-]*"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The pull request out of draft",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        },
+                                        "repository": {
+                                            "type": "string"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "author": {
+                                            "type": "string"
+                                        },
+                                        "state": {
+                                            "type": "string"
+                                        },
+                                        "draft": {
+                                            "type": "boolean"
+                                        },
+                                        "source_branch": {
+                                            "type": "string"
+                                        },
+                                        "target_branch": {
+                                            "type": "string"
+                                        },
+                                        "comment_count": {
+                                            "type": "integer"
+                                        },
+                                        "reviewers": {
+                                            "type": "array"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No Bitbucket integration, or no such pull request the account can read",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Bitbucket refused it, for example a token without the write scope or a closed pull request",
                         "content": {
                             "application\/json": {
                                 "schema": {

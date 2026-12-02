@@ -4,6 +4,7 @@ namespace App\Domain\Integrations;
 
 use App\Domain\History\HistoryService;
 use App\Domain\Integrations\PullRequestChanges\Commented;
+use App\Domain\Integrations\PullRequestChanges\Ready;
 use App\Models\Integration;
 use App\Models\PullRequest;
 
@@ -16,7 +17,9 @@ class PullRequestService
     public function __construct(
         protected IntegrationService $integrations,
         protected IntegrationEvents $integrationEvents,
+        protected PullRequestSync $sync,
         protected Commented $commented,
+        protected Ready $ready,
     ) {}
 
     public function find(int $workspace, int $id): ?PullRequest
@@ -63,6 +66,31 @@ class PullRequestService
     }
 
     /**
+     * @param ?string $targetBranch null for the main branch of the repository
+     */
+    public function create(int $workspace, int $user, string $repository, string $title, string $sourceBranch, ?string $targetBranch, string $description, bool $draft): PullRequestContent|PullRequestRefusal
+    {
+        return $this->inRepository($workspace, $repository, function (PullRequestProvider $provider, string $fullName, Integration $integration) use ($user, $title, $sourceBranch, $targetBranch, $description, $draft) {
+            $created = $provider->createPullRequest($fullName, $title, $sourceBranch, $targetBranch, $description, $draft);
+            if ($created instanceof PullRequestContent)
+                $this->sync->follow($integration, $created->pullRequest, $user);
+
+            return $created;
+        }, PullRequestRefusal::notFound('Repository not found'));
+    }
+
+    public function markReady(int $workspace, int $user, string $repository, string $number): PullRequestData|PullRequestRefusal
+    {
+        return $this->inRepository($workspace, $repository, function (PullRequestProvider $provider, string $fullName) use ($workspace, $user, $number) {
+            $ready = $provider->markPullRequestReady($fullName, $number);
+            if ($ready instanceof PullRequestData)
+                $this->record($workspace, $user, $ready, $this->ready, fn (PullRequest $row) => $row->draft = $ready->draft);
+
+            return $ready;
+        }, PullRequestRefusal::notFound());
+    }
+
+    /**
      * @param ?string $parent The comment answered
      * @param ?string $path   The file of an inline comment
      * @param ?int    $line   Its line in the new version of the file
@@ -93,25 +121,37 @@ class PullRequestService
         );
     }
 
-    // Stored right away for a followed one, so the next sync does not announce it a second time
     private function countComment(PullRequestProvider $provider, int $workspace, int $user, string $fullName, string $number): void
     {
-        $row = PullRequest::findWhere(['workspace' => $workspace, 'repository' => $fullName, 'external_id' => $number]);
-        if (!$row)
+        if (!$this->findStored($workspace, $fullName, $number))
             return;
 
         $current = $provider->pullRequest($fullName, $number);
-        if (!$current)
+        if ($current)
+            $this->record($workspace, $user, $current, $this->commented, fn (PullRequest $row) => $row->comment_count = $current->commentCount);
+    }
+
+    // Only the field changed from Tower is stored : the next sync still announces what others changed meanwhile
+    /** @param \Closure(PullRequest): mixed $store */
+    private function record(int $workspace, int $user, PullRequestData $current, PullRequestChangeDetector $detector, \Closure $store): void
+    {
+        $row = $this->findStored($workspace, $current->repository, $current->externalId);
+        if (!$row)
             return;
 
-        $changes = $this->commented->detect($row->toState([]), new PullRequestState($current, $row->pipeline_status));
-        $row->comment_count = $current->commentCount;
+        $changes = $detector->detect($row->toState([]), new PullRequestState($current, $row->pipeline_status));
+        $store($row);
         $row->save();
 
         $this->integrationEvents->announce(array_map(
             fn (IntegrationChange $change) => $this->integrationEvents->logPullRequest($row, $change, HistoryService::ORIGIN_USER, $user),
             $changes,
         ));
+    }
+
+    private function findStored(int $workspace, string $fullName, string $number): ?PullRequest
+    {
+        return PullRequest::findWhere(['workspace' => $workspace, 'repository' => $fullName, 'external_id' => $number]);
     }
 
     /**
@@ -216,7 +256,7 @@ class PullRequestService
     /**
      * @template T
      *
-     * @param \Closure(PullRequestProvider, string): T $read Receives the full name of the repository
+     * @param \Closure(PullRequestProvider, string, Integration): T $read Receives the full name of the repository
      * @param mixed                                $withoutIntegration The answer without Bitbucket integration
      *
      * @return ?T
@@ -230,7 +270,7 @@ class PullRequestService
         // Always inside the forge workspace of the integration
         $fullName = $integration->settings['workspace'].'/'.$repository;
 
-        return $read($this->provider($integration), $fullName);
+        return $read($this->provider($integration), $fullName, $integration);
     }
 
     // Keeps the sections of a unified diff whose file, before or after, is at this path or under it

@@ -38,6 +38,18 @@ interface PullRequestProvider
     public function pullRequestDiff(string $repository, string $externalId): ?string;
 
     /**
+     * @param ?string $targetBranch null for the main branch of the repository
+     *
+     * @return PullRequestContent|PullRequestRefusal The opened pull request, or why the forge refused it
+     */
+    public function createPullRequest(string $repository, string $title, string $sourceBranch, ?string $targetBranch, string $description, bool $draft): PullRequestContent|PullRequestRefusal;
+
+    /**
+     * @return PullRequestData|PullRequestRefusal The pull request out of draft, or why the forge refused it
+     */
+    public function markPullRequestReady(string $repository, string $externalId): PullRequestData|PullRequestRefusal;
+
+    /**
      * @param ?string $parent The comment answered, its thread then gives the file and the line
      * @param ?string $path   The file of an inline comment, null for a general comment
      * @param ?int    $line   Its line in the new version of the file, null for the whole file

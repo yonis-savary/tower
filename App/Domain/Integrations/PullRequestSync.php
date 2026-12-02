@@ -2,6 +2,7 @@
 
 namespace App\Domain\Integrations;
 
+use App\Domain\History\HistoryService;
 use App\Models\History;
 use App\Models\Integration;
 use App\Models\PullRequest;
@@ -49,6 +50,19 @@ class PullRequestSync
         }
 
         $integration->save();
+    }
+
+    // Stored right away, so the next sync does not announce it a second time
+    public function follow(Integration $integration, PullRequestData $pullRequest, int $user): void
+    {
+        if (PullRequest::findWhere(['integration' => $integration->id, 'repository' => $pullRequest->repository, 'external_id' => $pullRequest->externalId]))
+            return;
+
+        // Pending : the next sync reads the pipeline the forge starts on opening
+        $row = $this->store($integration, null, $pullRequest, PullRequestData::PIPELINE_PENDING);
+        $this->storeReviewers($row, $pullRequest);
+
+        $this->events->announce([$this->events->logPullRequest($row, new IntegrationChange('pr.opened'), HistoryService::ORIGIN_USER, $user)]);
     }
 
     protected function provider(Integration $integration): PullRequestProvider

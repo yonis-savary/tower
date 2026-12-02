@@ -142,6 +142,16 @@ class BitbucketTest extends CubeTestCase
                 return null;
             }
 
+            public function createPullRequest(string $repository, string $title, string $sourceBranch, ?string $targetBranch, string $description, bool $draft): PullRequestContent|PullRequestRefusal
+            {
+                return PullRequestRefusal::notFound();
+            }
+
+            public function markPullRequestReady(string $repository, string $externalId): PullRequestData|PullRequestRefusal
+            {
+                return PullRequestRefusal::notFound();
+            }
+
             public function commentPullRequest(string $repository, string $externalId, string $body, ?string $parent, ?string $path, ?int $line): PullRequestComment|PullRequestRefusal
             {
                 return PullRequestRefusal::notFound();
@@ -613,6 +623,8 @@ class BitbucketTest extends CubeTestCase
         $this->get('/api/repositories/api/pull-requests')->assertNotFound();
         $this->get('/api/repositories/api/pull-requests/30')->assertNotFound();
         $this->get('/api/repositories/api/pull-requests/30/diff')->assertNotFound();
+        $this->postJson('/api/repositories/api/pull-requests', ['title' => 'Add login', 'source_branch' => 'login'])->assertNotFound();
+        $this->putJson('/api/repositories/api/pull-requests/30/ready')->assertNotFound();
         $this->postJson('/api/repositories/api/pull-requests/30/comments', ['body' => 'Hello'])->assertNotFound();
         $this->putJson('/api/repositories/api/pull-requests/30/comments/1/resolution', ['resolved' => true])->assertNotFound();
     }
@@ -724,5 +736,89 @@ class BitbucketTest extends CubeTestCase
 
         $this->assertSame('Comment is already resolved.', $this->putJson('/api/repositories/api/pull-requests/7/comments/42/resolution', ['resolved' => true])->assertUnprocessableContent()->json()['error']);
         $this->putJson('/api/repositories/api/pull-requests/7/comments/41/resolution', [])->assertUnprocessableContent();
+    }
+
+    private array $opened = [];
+
+    private array $updated = [];
+
+    private function fakeOpeningRepository(?Response $refusal = null): void
+    {
+        $created = fn (bool $draft) => [...$this->otherPullRequest(50, 'feature-x'), 'author' => ['display_name' => 'Alice'], 'comment_count' => 0, 'participants' => [], 'draft' => $draft];
+
+        MockServers::getInstance()->set(BitbucketClient::class, HttpMockServer::fromRoutes(
+            Route::post('/repositories/team/api/pullrequests', function (\Cube\Web\Http\Request $request) use ($refusal, $created) {
+                $this->opened[] = $request->getJSON();
+
+                return $refusal ?? Response::json($created($request->getJSON()['draft']), 201);
+            }),
+            Route::get('/repositories/team/api/pullrequests/50/diffstat', fn () => Response::json(['values' => []])),
+            Route::get('/repositories/team/api/pullrequests/50', fn () => Response::json($created(true))),
+            Route::put('/repositories/team/api/pullrequests/50', function (\Cube\Web\Http\Request $request) use ($created) {
+                $this->updated[] = $request->getJSON();
+
+                return Response::json($created($request->getJSON()['draft']));
+            }),
+        ));
+    }
+
+    public function testAPullRequestIsOpenedAsADraft()
+    {
+        $this->register();
+        $this->save();
+        $this->sync($this->fakeForge());
+        $this->fakeOpeningRepository();
+
+        $opened = $this->postJson('/api/repositories/api/pull-requests', ['title' => 'Add login', 'source_branch' => 'feature-x', 'description' => '## Why'])->assertCreated()->json();
+        $this->assertSame(['title' => 'Add login', 'description' => '## Why', 'source' => ['branch' => ['name' => 'feature-x']], 'draft' => true], $this->opened[0]);
+        $this->assertSame(['50', true, [], []], [$opened['number'], $opened['draft'], $opened['comments'], $opened['files']]);
+
+        // Followed right away, its opening logged as the user's
+        $row = PullRequest::findWhere(['external_id' => '50']);
+        $this->assertSame($row->id, $opened['id']);
+        $this->assertSame([true, PullRequestData::PIPELINE_PENDING], [(bool) $row->draft, $row->pipeline_status]);
+        $history = $this->get('/api/history')->assertOk()->json();
+        $this->assertSame([['pr.opened', 'user']], array_map(fn (array $line) => [$line['type'], $line['origin']], $history));
+
+        $forge = $this->fakeForge();
+        $forge->open = [$this->pr('50', ['draft' => true])];
+        $this->sync($forge);
+        $this->assertSame(['pr.opened'], array_values(array_filter($this->historyTypes(), fn (string $type) => 'pr.opened' === $type)));
+
+        $this->postJson('/api/repositories/api/pull-requests', ['title' => 'Add login', 'source_branch' => 'feature-x', 'target_branch' => 'develop', 'draft' => false])->assertCreated();
+        $this->assertSame([['branch' => ['name' => 'develop']], false, ''], [$this->opened[1]['destination'], $this->opened[1]['draft'], $this->opened[1]['description']]);
+
+        $this->postJson('/api/repositories/api/pull-requests', ['source_branch' => 'feature-x'])->assertUnprocessableContent();
+        $this->postJson('/api/repositories/api/pull-requests', ['title' => 'Add login'])->assertUnprocessableContent();
+        $this->postJson('/api/repositories/api/pull-requests', ['title' => '  ', 'source_branch' => 'feature-x'])->assertUnprocessableContent();
+        $this->assertCount(2, $this->opened);
+    }
+
+    public function testADraftIsMarkedReady()
+    {
+        $this->register();
+        $this->save();
+        $this->sync($this->fakeForge());
+        $this->fakeOpeningRepository();
+        $this->postJson('/api/repositories/api/pull-requests', ['title' => 'Add login', 'source_branch' => 'feature-x'])->assertCreated();
+
+        $ready = $this->putJson('/api/repositories/api/pull-requests/50/ready')->assertOk()->json();
+        $this->assertSame([['title' => 'Change of Bob 50', 'draft' => false]], $this->updated);
+        $this->assertSame(['50', false], [$ready['number'], $ready['draft']]);
+        $this->assertFalse((bool) PullRequest::findWhere(['external_id' => '50'])->draft);
+        $this->assertSame(['pr.ready', 'user'], [$this->get('/api/history')->assertOk()->json()[0]['type'], $this->get('/api/history')->assertOk()->json()[0]['origin']]);
+
+        $this->putJson('/api/repositories/api/pull-requests/51/ready')->assertNotFound();
+    }
+
+    public function testARefusedOpeningGivesTheReasonOfBitbucket()
+    {
+        $this->register();
+        $this->save();
+        $this->fakeOpeningRepository(Response::json(['type' => 'error', 'error' => ['message' => 'There are no changes to be pulled']], 400));
+
+        $refused = $this->postJson('/api/repositories/api/pull-requests', ['title' => 'Add login', 'source_branch' => 'feature-x'])->assertUnprocessableContent()->json();
+        $this->assertSame('There are no changes to be pulled', $refused['error']);
+        $this->assertNull(PullRequest::findWhere(['external_id' => '50']));
     }
 }

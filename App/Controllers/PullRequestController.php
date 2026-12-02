@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Domain\Integrations\PullRequestComment;
+use App\Domain\Integrations\PullRequestContent;
 use App\Domain\Integrations\PullRequestData;
 use App\Domain\Integrations\PullRequestRefusal;
 use App\Domain\Integrations\PullRequestService;
@@ -11,6 +12,7 @@ use App\Middlewares\IsAuthenticated;
 use App\Models\PullRequest;
 use App\Models\PullRequestApprovals;
 use App\Requests\CommentPullRequestRequest;
+use App\Requests\CreatePullRequestRequest;
 use App\Requests\PullRequestDiffRequest;
 use App\Requests\ReadPullRequestRequest;
 use App\Requests\ResolvePullRequestThreadRequest;
@@ -58,7 +60,9 @@ class PullRequestController extends Controller
             Route::get('/pull-requests/approvals', [self::class, 'approvals']),
             Route::get('/pull-requests/{int:pullRequest}', [self::class, 'read']),
             Route::get('/repositories/{'.self::REPOSITORY.':repository}/pull-requests', [self::class, 'search']),
+            Route::post('/repositories/{'.self::REPOSITORY.':repository}/pull-requests', [self::class, 'create']),
             Route::get('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}', [self::class, 'readInRepository']),
+            Route::put('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/ready', [self::class, 'markReady']),
             Route::get('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/diff', [self::class, 'diff']),
             Route::post('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/comments', [self::class, 'comment']),
             Route::put('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/comments/{int:comment}/resolution', [self::class, 'resolveThread']),
@@ -155,6 +159,46 @@ class PullRequestController extends Controller
             return Response::json(['error' => 'Diff too large : '.strlen($diff).' bytes, '.self::MAX_DIFF_BYTES.' at most. Narrow with path, a file or a directory'], StatusCode::CONTENT_TOO_LARGE);
 
         return new Response(StatusCode::OK, $diff, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    #[Endpoint('Create pull request', 'Opens a pull request in a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope), as a draft unless `draft` is false : markPullRequestReady takes it out of draft later. `source_branch` must already be pushed ; `target_branch` defaults to the main branch of the repository, `description` is Markdown. Tower follows it right away, like every pull request of the account. Answers it as readRepositoryPullRequest does. `repository` is its slug, without the workspace (`api` for `team/api`)', 'createPullRequest')]
+    #[RawResponse([...self::CONTENT_EXAMPLE, 'draft' => true, 'comments' => []], responseCode: StatusCode::CREATED, description: 'The opened pull request')]
+    #[RawResponse(['error' => 'Repository not found'], responseCode: StatusCode::NOT_FOUND, description: 'No Bitbucket integration, or no such repository the account can read')]
+    #[RawResponse(['error' => 'There are no changes to be pulled'], responseCode: StatusCode::UNPROCESSABLE_CONTENT, description: 'Bitbucket refused it, for example an unknown or unpushed branch, a branch without change, or a token without the write scope')]
+    #[McpTool('create_pull_request', write: true)]
+    public function create(CreatePullRequestRequest $request, string $repository): Response
+    {
+        $validated = $request->validated();
+        $workspace = currentWorkspaceId();
+        $created = $this->pullRequests->create(
+            $workspace,
+            $this->authentication->userId(),
+            $repository,
+            $validated['title'],
+            $validated['source_branch'],
+            $validated['target_branch'] ?? null,
+            $validated['description'] ?? '',
+            $validated['draft'] ?? true,
+        );
+
+        return $created instanceof PullRequestContent
+            ? Response::json($this->pullRequests->contentPayload($workspace, $created), StatusCode::CREATED)
+            : $this->refused($created);
+    }
+
+    #[Endpoint('Mark pull request ready', 'Takes a draft pull request of a repository of the Bitbucket workspace out of draft, so that its reviewers are asked. Needs the `write:pullrequest` scope, like createPullRequest. Answers it as searchRepositoryPullRequests lists it. `repository` is its slug, without the workspace (`api` for `team/api`)', 'markPullRequestReady')]
+    #[RawResponse(['id' => 4, 'number' => '12', 'repository' => 'team/api', 'url' => 'https://bitbucket.org/team/api/pull-requests/12', 'title' => 'Add login', 'author' => 'Alice', 'state' => 'open', 'draft' => false, 'source_branch' => 'login', 'target_branch' => 'main', 'comment_count' => 0, 'reviewers' => []], description: 'The pull request out of draft')]
+    #[RawResponse(['error' => 'Pull request not found'], responseCode: StatusCode::NOT_FOUND, description: 'No Bitbucket integration, or no such pull request the account can read')]
+    #[RawResponse(['error' => 'Your credentials lack one or more required privilege scopes.'], responseCode: StatusCode::UNPROCESSABLE_CONTENT, description: 'Bitbucket refused it, for example a token without the write scope or a closed pull request')]
+    #[McpTool('mark_pull_request_ready', write: true)]
+    public function markReady(Request $request, string $repository, int $number): Response
+    {
+        $workspace = currentWorkspaceId();
+        $ready = $this->pullRequests->markReady($workspace, $this->authentication->userId(), $repository, (string) $number);
+
+        return $ready instanceof PullRequestData
+            ? Response::json($this->pullRequests->searchPayload($workspace, [$ready])[0])
+            : $this->refused($ready);
     }
 
     #[Endpoint('Comment pull request', 'Posts a comment in Markdown on a pull request of a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope). Answer a comment with `parent`, its id from readRepositoryPullRequest : the reply joins its thread, at its file and line. Otherwise give `path` for a comment on a file, and `line` for one of its lines in the new version, or neither for a general comment. `repository` is its slug, without the workspace (`api` for `team/api`)', 'commentPullRequest')]

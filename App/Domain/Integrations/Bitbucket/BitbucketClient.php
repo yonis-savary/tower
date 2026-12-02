@@ -91,6 +91,14 @@ class BitbucketClient extends HttpClient
     /**
      * @return array|PullRequestRefusal The answer, or why Bitbucket refused the change
      */
+    public function putChange(string $path, array $body): array|PullRequestRefusal
+    {
+        return $this->changeOutcome($this->putJson($path, $body), $path);
+    }
+
+    /**
+     * @return array|PullRequestRefusal The answer, or why Bitbucket refused the change
+     */
     public function deleteChange(string $path): array|PullRequestRefusal
     {
         return $this->changeOutcome($this->delete($path), $path);
