@@ -783,6 +783,24 @@ class JiraTest extends CubeTestCase
         $this->assertSame([], $this->historyTypes());
     }
 
+    public function testASubtaskStillListedOnItsOwnOutlivesItsParent()
+    {
+        $this->register();
+        $this->save();
+        $subtask = ['id' => '200', 'key' => 'PLAT-10', 'fields' => ['summary' => 'Subtask PLAT-10', 'status' => self::STATUSES['21'], 'issuetype' => ['name' => 'Sub-task'], 'priority' => ['name' => 'Low']]];
+        $this->issue('200', 'PLAT-10', ['issuetype' => ['name' => 'Sub-task']]);
+        $this->issue('100', 'PLAT-1', ['subtasks' => [$subtask]]);
+        $this->assigned = ['PLAT-10', 'PLAT-1'];
+        $this->sync();
+
+        $this->assigned = ['PLAT-10'];
+        $this->sync();
+
+        $this->assertNull($this->integration()->last_error);
+        $this->assertNull($this->stored('PLAT-1'));
+        $this->assertNull($this->stored('PLAT-10')->parent);
+    }
+
     private function statusChange(string $at, string $from, string $to): array
     {
         return ['created' => $at, 'items' => [['field' => 'status', 'from' => $from, 'fromString' => self::STATUSES[$from]['name'] ?? 'Open', 'to' => $to, 'toString' => self::STATUSES[$to]['name']]]];

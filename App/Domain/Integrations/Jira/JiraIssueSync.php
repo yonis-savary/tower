@@ -158,6 +158,8 @@ class JiraIssueSync
 
             $row ??= new JiraIssue(['workspace' => $integration->workspace, 'integration' => $integration->id]);
             $row->copyFrom($issue);
+            // A subtask whose parent left the board is shown on its own : it must not keep the parent from being deleted
+            $row->parent = null;
             $row->tracked = true;
             $row->save();
             $links[$row->id] = $changes['profilesOf'][$issue->externalId];
