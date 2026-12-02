@@ -118,7 +118,10 @@ class JiraIssueService
 
         $title = mb_substr("{$issue->issue_key} {$issue->summary}", 0, self::TASK_TITLE_LENGTH);
 
-        return $this->tasks->createTask($issue->workspace, $user, $title, $issue->url, null, $issue->id);
+        // With several active sprints, choosing one is up to the user : the task waits in the backlog
+        $sprint = $this->tasks->soleActiveSprint($issue->workspace)?->id;
+
+        return $this->tasks->createTask($issue->workspace, $user, $title, $issue->url, $sprint, $issue->id);
     }
 
     /**

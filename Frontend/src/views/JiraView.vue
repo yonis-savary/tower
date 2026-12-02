@@ -228,9 +228,14 @@ async function createTask(issue: JiraIssue) {
   await tasks.load()
   creatingTask.value = null
 
-  toast.add(created
-    ? { severity: 'success', summary: t('jira.taskCreated', { key: issue.key }), life: 4000 }
-    : { severity: 'error', summary: t('jira.taskError'), life: 5000 })
+  if (!created) return void toast.add({ severity: 'error', summary: t('jira.taskError'), life: 5000 })
+
+  const sprint = tasks.sprints.find(({ id }) => id === created.sprint)
+  toast.add({
+    severity: 'success',
+    summary: sprint ? t('jira.taskCreatedInSprint', { key: issue.key, sprint: sprint.name }) : t('jira.taskCreated', { key: issue.key }),
+    life: 4000,
+  })
 }
 
 function openTask(issue: JiraIssue) {

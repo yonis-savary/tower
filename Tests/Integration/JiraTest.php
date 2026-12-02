@@ -783,6 +783,32 @@ class JiraTest extends CubeTestCase
         $this->assertSame([], $this->historyTypes());
     }
 
+    public function testATaskGoesToTheActiveSprintWhenThereIsOnlyOne()
+    {
+        $this->register();
+        $this->save();
+        $this->issue('100', 'PLAT-1');
+        $this->issue('101', 'PLAT-2');
+        $this->issue('102', 'PLAT-3');
+        $this->assigned = ['PLAT-1', 'PLAT-2', 'PLAT-3'];
+        $this->sync();
+        $createTask = fn (string $key) => $this->postJson('/api/jira/issues/'.$this->stored($key)->id.'/task')->assertCreated()->json()['sprint'];
+        $openSprint = function (string $name) {
+            $sprint = $this->postJson('/api/sprints', ['name' => $name])->assertCreated()->json()['id'];
+            $this->post("/api/sprints/{$sprint}/open")->assertOk();
+
+            return $sprint;
+        };
+
+        $this->assertNull($createTask('PLAT-1'));
+
+        $sprint = $openSprint('Sprint 1');
+        $this->assertSame($sprint, $createTask('PLAT-2'));
+
+        $openSprint('Sprint 2');
+        $this->assertNull($createTask('PLAT-3'));
+    }
+
     public function testASubtaskStillListedOnItsOwnOutlivesItsParent()
     {
         $this->register();

@@ -146,6 +146,7 @@ export default {
     openPullRequest: 'Open the PR',
     openPullRequests: 'Open one of the {count} PRs',
     taskCreated: 'Task created for {key}, in the backlog',
+    taskCreatedInSprint: 'Task created for {key}, in {sprint}',
     taskError: 'The task could not be created.',
     chooseStatus: 'New status of {key}',
     noTransition: 'The Jira workflow does not allow moving to a status of this column from the current status.',

@@ -225,6 +225,17 @@ class TaskService
             ->toBunch();
     }
 
+    public function soleActiveSprint(int $workspace): ?Sprint
+    {
+        $active = Sprint::select()
+            ->where('workspace', $workspace)
+            ->where('state', self::SPRINT_ACTIVE)
+            ->limit(2)
+            ->fetch();
+
+        return 1 === count($active) ? $active[0] : null;
+    }
+
     public function findSprint(int $workspace, int $id): ?Sprint
     {
         $sprint = Sprint::find($id);

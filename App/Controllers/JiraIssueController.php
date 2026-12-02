@@ -168,7 +168,7 @@ class JiraIssueController extends Controller
             : Response::json(['error' => $refusal], StatusCode::UNPROCESSABLE_CONTENT);
     }
 
-    #[Endpoint('Create task from Jira issue', 'Adds a task linked to the issue at the end of the backlog', 'createTaskFromJiraIssue')]
+    #[Endpoint('Create task from Jira issue', 'Adds a task linked to the issue at the end of the active sprint when there is only one, at the end of the backlog otherwise', 'createTaskFromJiraIssue')]
     #[ResourceResponse(TaskResource::class, responseCode: StatusCode::CREATED, description: 'The task')]
     #[RawResponse(['error' => 'Issue not found'], responseCode: StatusCode::NOT_FOUND, description: 'No such issue in the current workspace')]
     #[RawResponse(['error' => 'This issue already has a task'], responseCode: StatusCode::CONFLICT, description: 'An issue has one task at most')]

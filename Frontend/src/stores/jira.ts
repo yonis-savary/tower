@@ -64,9 +64,9 @@ export const useJiraStore = defineStore('jira', () => {
     return response?.ok ? null : (error?.error ?? '')
   }
 
-  async function createTask(issue: number): Promise<boolean> {
-    const { response } = await createTaskFromJiraIssue({ path: { issue } })
-    return !!response?.ok
+  async function createTask(issue: number) {
+    const { data } = await createTaskFromJiraIssue({ path: { issue } })
+    return data ?? null
   }
 
   async function discuss(issue: number): Promise<boolean> {

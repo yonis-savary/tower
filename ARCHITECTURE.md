@@ -1195,7 +1195,8 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
   changent de statut par glisser-déposer, comme un ticket ; la sous-tâche ne reprend de la
   lecture qui suit que son statut, pas le sprint ni l'assigné que Jira lui donne seule.
 - Chaque ticket s'ouvre dans Jira, dans un nouvel onglet.
-- Un ticket peut être transformé en tâche, à la fin du backlog : son titre est `<clé> <résumé>`,
+- Un ticket peut être transformé en tâche, à la fin du sprint actif s'il n'y en a qu'un, du
+  backlog sinon : son titre est `<clé> <résumé>`,
   sa description le lien du ticket. Un ticket a au plus une tâche. La tâche affiche le statut
   Jira du ticket, sans synchronisation des statuts.
 - Un ticket qui sort de l'ensemble suivi est relu une dernière fois. S'il a une tâche, il est
