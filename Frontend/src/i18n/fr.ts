@@ -1009,6 +1009,8 @@ export default {
     invalid: 'Vérifie le type (minuscules séparées par des points, ex. deploy.start) et que les données sont un objet JSON valide.',
     launchError: "L'évènement n'a pas pu être lancé.",
     deleteError: "La quick-action n'a pas pu être supprimée.",
+    parametersHint: "Un paramètre s'écrit {parameter}, ou {withDefault} avec une valeur par défaut : chaque lancement demande sa valeur. Entre guillemets elle reste du texte, hors guillemets elle doit être du JSON (nombre, true, objet…).",
+    valuesInvalid: 'Ces valeurs ne donnent pas un objet JSON : une valeur hors guillemets doit être du JSON (nombre, true, objet…), et du texte entre guillemets ne peut pas contenir de guillemet.',
   },
   docs: {
     copy: 'Copier',

@@ -3,10 +3,12 @@
 namespace App\Controllers;
 
 use App\Domain\Event\EventService;
+use App\Domain\Event\PayloadRefusal;
 use App\Mcp\McpTool;
 use App\Middlewares\IsAuthenticated;
 use App\Requests\CreateQuickActionRequest;
 use App\Requests\TriggerEventRequest;
+use App\Requests\TriggerQuickActionRequest;
 use App\Resources\QuickActionResource;
 use Cube\Data\OpenAPI\Attributes\Endpoint;
 use Cube\Data\OpenAPI\Attributes\NoContentResponse;
@@ -60,7 +62,7 @@ class EventController extends Controller
         return Response::json($this->events->suggestedTypes(currentWorkspaceId()));
     }
 
-    #[Endpoint('List quick actions', 'The predefined events of the current workspace', 'listQuickActions')]
+    #[Endpoint('List quick actions', 'The predefined events of the current workspace. `parameters` lists the {{name}} or {{name=default}} placeholders of the payload, to give in the `values` of triggerQuickAction', 'listQuickActions')]
     #[ResourceResponse(QuickActionResource::class, isArray: true, description: 'The quick actions')]
     #[McpTool('list_quick_actions')]
     public function listQuickActions(Request $request): Response
@@ -98,20 +100,23 @@ class EventController extends Controller
         return Response::noContent();
     }
 
-    #[Endpoint('Trigger quick action', 'Launches the event predefined by a quick action of the current workspace', 'triggerQuickAction')]
+    #[Endpoint('Trigger quick action', 'Launches the event predefined by a quick action of the current workspace. Give the `parameters` of listQuickActions in `values`, by name : those without a `default` are required. A value replaces its placeholder as text : inside quotes in the payload it stays a string, bare it must be JSON (a number, true, an object...). A value that is not a string is written as JSON', 'triggerQuickAction')]
     #[NoContentResponse('The event is launched')]
     #[RawResponse(['error' => 'Quick action not found'], responseCode: StatusCode::NOT_FOUND, description: 'No such quick action in the current workspace')]
+    #[RawResponse(['error' => 'Missing values for env'], responseCode: StatusCode::UNPROCESSABLE_CONTENT, description: 'A missing or unknown value, or values that do not give a JSON object')]
     #[McpTool('trigger_quick_action', write: true)]
-    public function triggerQuickAction(Request $request, int $action): Response
+    public function triggerQuickAction(TriggerQuickActionRequest $request, int $action): Response
     {
         $workspace = currentWorkspaceId();
         $quickAction = $this->events->findQuickAction($workspace, $action);
         if (!$quickAction)
             return $this->quickActionNotFound();
 
-        $this->events->triggerAsUser($workspace, $this->authentication->userId(), $quickAction->type, $quickAction->payload);
+        $launched = $this->events->triggerQuickAction($workspace, $this->authentication->userId(), $quickAction, $request->validated('values') ?? []);
 
-        return Response::noContent();
+        return $launched instanceof PayloadRefusal
+            ? Response::json(['error' => $launched->message], StatusCode::UNPROCESSABLE_CONTENT)
+            : Response::noContent();
     }
 
     private function quickActionNotFound(): Response

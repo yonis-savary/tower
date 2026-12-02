@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
-import { listQuickActions, triggerQuickAction, type ListQuickActionsResponse } from '../client'
+import { listQuickActions, type ListQuickActionsResponse } from '../client'
+import QuickActionLauncher from './QuickActionLauncher.vue'
 import { useWorkspaceStore } from '../stores/workspace'
 
 type QuickAction = ListQuickActionsResponse[number]
@@ -15,6 +16,7 @@ const router = useRouter()
 const workspace = useWorkspaceStore()
 
 const actions = ref<ListQuickActionsResponse>([])
+const launcher = ref<InstanceType<typeof QuickActionLauncher> | null>(null)
 // null until the first answer
 const filled = defineModel<boolean | null>('filled', { default: null })
 // Hidden while the workspace has none
@@ -30,11 +32,12 @@ watch(() => workspace.current?.id, (id) => { if (id) void load() }, { immediate:
 
 // The result shows up in the recent events, next to this block
 async function launch(action: QuickAction) {
-  launching.value = action.id
-  const { response } = await triggerQuickAction({ path: { action: action.id } })
+  if (!action.parameters.length) launching.value = action.id
+  const outcome = await launcher.value!.launch(action)
   launching.value = null
 
-  toast.add(response?.ok
+  if ('cancelled' === outcome) return
+  toast.add('launched' === outcome
     ? { severity: 'success', summary: t('events.sent', { type: action.type }), life: 3000 }
     : { severity: 'error', summary: t('events.launchError'), life: 5000 })
 }
@@ -62,6 +65,7 @@ defineExpose({ load })
       </li>
     </ul>
   </section>
+  <QuickActionLauncher ref="launcher" />
 </template>
 
 <style scoped>

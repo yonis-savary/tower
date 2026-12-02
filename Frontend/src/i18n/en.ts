@@ -1010,6 +1010,8 @@ export default {
     sent: 'Event {type} launched',
     invalid: 'Check the type (lowercase words separated by dots, e.g. deploy.start) and that the data is a valid JSON object.',
     launchError: 'The event could not be launched.',
+    parametersHint: 'A parameter is written {parameter}, or {withDefault} with a default value: each launch asks for its value. Inside quotes it stays text, outside quotes it must be JSON (a number, true, an object…).',
+    valuesInvalid: 'These values do not give a JSON object: a value outside quotes must be JSON (a number, true, an object…), and text inside quotes cannot hold a quote.',
     deleteError: 'The quick action could not be deleted.',
   },
   docs: {

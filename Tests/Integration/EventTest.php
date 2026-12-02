@@ -179,4 +179,43 @@ class EventTest extends CubeTestCase
         $this->deleteJson('/api/quick-actions/'.$action['id'])->assertNotFound();
         $this->assertSame([], $this->broadcast->emitted);
     }
+
+    public function testAQuickActionAsksForTheValuesOfItsParameters()
+    {
+        $this->register('alice@example.com');
+        $payload = '{"title": "Deploy {{env=prod}}", "id": {{my_id}}, "env": "{{env}}"}';
+        $action = $this->postJson('/api/quick-actions', ['name' => 'Deploy', 'type' => 'deploy.start', 'payload' => $payload])->assertCreated()->json();
+        $this->assertSame([['name' => 'env', 'default' => 'prod'], ['name' => 'my_id', 'default' => null]], $action['parameters']);
+        $this->assertSame($action['parameters'], $this->get('/api/quick-actions')->assertOk()->json()[0]['parameters']);
+
+        $trigger = '/api/quick-actions/'.$action['id'].'/trigger';
+        $this->assertSame('Missing values for my_id', $this->postJson($trigger, [])->assertUnprocessableContent()->json()['error']);
+        $this->assertSame('Unknown parameters myid, expected env, my_id', $this->postJson($trigger, ['values' => ['myid' => '5']])->assertUnprocessableContent()->json()['error']);
+        $this->postJson($trigger, ['values' => ['my_id' => 'five']])->assertUnprocessableContent();
+        $this->assertSame([], $this->broadcast->emitted);
+
+        // Bare, the value is JSON ; quoted, it stays text
+        $this->postJson($trigger, ['values' => ['my_id' => '5']])->assertNoContent();
+        $this->assertSame('{"title": "Deploy prod", "id": 5, "env": "prod"}', $this->broadcast->emitted[0]['payload']);
+
+        $this->postJson($trigger, ['values' => ['my_id' => '{"a": [1]}', 'env' => 'staging']])->assertNoContent();
+        $this->assertSame(['title' => 'Deploy staging', 'id' => ['a' => [1]], 'env' => 'staging'], json_decode($this->broadcast->emitted[1]['payload'], true));
+
+        // An agent may give JSON values rather than text
+        $this->postJson($trigger, ['values' => ['my_id' => true]])->assertNoContent();
+        $this->assertTrue(json_decode($this->broadcast->emitted[2]['payload'], true)['id']);
+    }
+
+    public function testAQuickActionPayloadIsAnObjectOnceItsParametersAreGiven()
+    {
+        $this->register('alice@example.com');
+        $create = fn (string $payload) => $this->postJson('/api/quick-actions', ['name' => 'A', 'type' => 'a.b', 'payload' => $payload]);
+
+        $create('{"enabled": {{enabled=true}}, "list": [{{first}}, "{{second}}"]}')->assertCreated();
+        $create('{"a": {"b": "{{x}}"}}')->assertCreated();
+        $create('{"a": {{x}} {{y}}}')->assertUnprocessableContent();
+        $create('[{{x}}]')->assertUnprocessableContent();
+        $create('{"a": "{{env=prod}}", "b": "{{env=dev}}"}')->assertUnprocessableContent();
+        $create('{"a": "{{env=prod}}", "b": "{{env}}", "c": "{{env=prod}}"}')->assertCreated();
+    }
 }

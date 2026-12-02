@@ -2002,6 +2002,10 @@ export type ListQuickActionsResponses = {
         description: string | null;
         type: string;
         payload: string;
+        parameters: Array<{
+            name: string;
+            default: string | null;
+        }>;
     }>;
 };
 
@@ -2044,6 +2048,10 @@ export type CreateQuickActionResponses = {
         description: string | null;
         type: string;
         payload: string;
+        parameters: Array<{
+            name: string;
+            default: string | null;
+        }>;
     };
 };
 
@@ -2085,7 +2093,9 @@ export type DeleteQuickActionResponses = {
 export type DeleteQuickActionResponse = DeleteQuickActionResponses[keyof DeleteQuickActionResponses];
 
 export type TriggerQuickActionData = {
-    body?: never;
+    body: {
+        values?: unknown;
+    };
     path: {
         action: number;
     };
@@ -2104,6 +2114,12 @@ export type TriggerQuickActionErrors = {
      * No such quick action in the current workspace
      */
     404: {
+        error?: string;
+    };
+    /**
+     * A missing or unknown value, or values that do not give a JSON object
+     */
+    422: {
         error?: string;
     };
 };

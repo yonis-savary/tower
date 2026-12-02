@@ -448,7 +448,7 @@ export const suggestEventTypes = <ThrowOnError extends boolean = false>(options?
 /**
  * List quick actions
  *
- * The predefined events of the current workspace
+ * The predefined events of the current workspace. `parameters` lists the {{name}} or {{name=default}} placeholders of the payload, to give in the `values` of triggerQuickAction
  */
 export const listQuickActions = <ThrowOnError extends boolean = false>(options?: Options<ListQuickActionsData, ThrowOnError>): RequestResult<ListQuickActionsResponses, ListQuickActionsErrors, ThrowOnError> => (options?.client ?? client).get<ListQuickActionsResponses, ListQuickActionsErrors, ThrowOnError>({ url: '/api/quick-actions', ...options });
 
@@ -476,9 +476,16 @@ export const deleteQuickAction = <ThrowOnError extends boolean = false>(options:
 /**
  * Trigger quick action
  *
- * Launches the event predefined by a quick action of the current workspace
+ * Launches the event predefined by a quick action of the current workspace. Give the `parameters` of listQuickActions in `values`, by name : those without a `default` are required. A value replaces its placeholder as text : inside quotes in the payload it stays a string, bare it must be JSON (a number, true, an object...). A value that is not a string is written as JSON
  */
-export const triggerQuickAction = <ThrowOnError extends boolean = false>(options: Options<TriggerQuickActionData, ThrowOnError>): RequestResult<TriggerQuickActionResponses, TriggerQuickActionErrors, ThrowOnError> => (options.client ?? client).post<TriggerQuickActionResponses, TriggerQuickActionErrors, ThrowOnError>({ url: '/api/quick-actions/{action}/trigger', ...options });
+export const triggerQuickAction = <ThrowOnError extends boolean = false>(options: Options<TriggerQuickActionData, ThrowOnError>): RequestResult<TriggerQuickActionResponses, TriggerQuickActionErrors, ThrowOnError> => (options.client ?? client).post<TriggerQuickActionResponses, TriggerQuickActionErrors, ThrowOnError>({
+    url: '/api/quick-actions/{action}/trigger',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Health

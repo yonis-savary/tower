@@ -5089,7 +5089,7 @@
         "\/api\/quick-actions": {
             "get": {
                 "summary": "List quick actions",
-                "description": "The predefined events of the current workspace",
+                "description": "The predefined events of the current workspace. `parameters` lists the {{name}} or {{name=default}} placeholders of the payload, to give in the `values` of triggerQuickAction",
                 "operationId": "listQuickActions",
                 "responses": {
                     "401": {
@@ -5133,6 +5133,27 @@
                                             },
                                             "payload": {
                                                 "type": "string"
+                                            },
+                                            "parameters": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "default": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "default"
+                                                    ]
+                                                }
                                             }
                                         },
                                         "required": [
@@ -5140,17 +5161,28 @@
                                             "name",
                                             "description",
                                             "type",
-                                            "payload"
+                                            "payload",
+                                            "parameters"
                                         ]
                                     }
                                 },
                                 "example": [
                                     {
                                         "id": 710,
-                                        "name": "ut maxime alias",
-                                        "description": "consequuntur labore qui",
-                                        "type": "suscipit reprehenderit eum",
-                                        "payload": "occaecati quo ducimus"
+                                        "name": "Deploy",
+                                        "description": "maxime alias suscipit",
+                                        "type": "deploy.start",
+                                        "payload": "{\"env\": \"{{env=prod}}\", \"ticket\": {{ticket}}}",
+                                        "parameters": [
+                                            {
+                                                "name": "env",
+                                                "default": "prod"
+                                            },
+                                            {
+                                                "name": "ticket",
+                                                "default": null
+                                            }
+                                        ]
                                     }
                                 ]
                             }
@@ -5244,6 +5276,27 @@
                                         },
                                         "payload": {
                                             "type": "string"
+                                        },
+                                        "parameters": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "default": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "default"
+                                                ]
+                                            }
                                         }
                                     },
                                     "required": [
@@ -5251,15 +5304,26 @@
                                         "name",
                                         "description",
                                         "type",
-                                        "payload"
+                                        "payload",
+                                        "parameters"
                                     ]
                                 },
                                 "example": {
                                     "id": 710,
-                                    "name": "ut maxime alias",
-                                    "description": "consequuntur labore qui",
-                                    "type": "suscipit reprehenderit eum",
-                                    "payload": "occaecati quo ducimus"
+                                    "name": "Deploy",
+                                    "description": "maxime alias suscipit",
+                                    "type": "deploy.start",
+                                    "payload": "{\"env\": \"{{env=prod}}\", \"ticket\": {{ticket}}}",
+                                    "parameters": [
+                                        {
+                                            "name": "env",
+                                            "default": "prod"
+                                        },
+                                        {
+                                            "name": "ticket",
+                                            "default": null
+                                        }
+                                    ]
                                 }
                             }
                         }
@@ -5322,7 +5386,7 @@
         "\/api\/quick-actions\/{action}\/trigger": {
             "post": {
                 "summary": "Trigger quick action",
-                "description": "Launches the event predefined by a quick action of the current workspace",
+                "description": "Launches the event predefined by a quick action of the current workspace. Give the `parameters` of listQuickActions in `values`, by name : those without a `default` are required. A value replaces its placeholder as text : inside quotes in the payload it stays a string, bare it must be JSON (a number, true, an object...). A value that is not a string is written as JSON",
                 "operationId": "triggerQuickAction",
                 "parameters": [
                     {
@@ -5334,9 +5398,37 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "values": {}
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "401": {
                         "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "A missing or unknown value, or values that do not give a JSON object",
                         "content": {
                             "application\/json": {
                                 "schema": {
@@ -9340,17 +9432,17 @@
                                     ]
                                 },
                                 "example": {
-                                    "id": 507,
-                                    "version": 620,
-                                    "history": 282,
+                                    "id": 338,
+                                    "version": 802,
+                                    "history": 499,
                                     "event": "pr.pipeline.failed",
-                                    "manual": false,
+                                    "manual": true,
                                     "status": "succeeded",
-                                    "exit_code": 741,
-                                    "duration_ms": 153,
+                                    "exit_code": 691,
+                                    "duration_ms": 189,
                                     "output_preview": "Pipeline relaunched",
                                     "errors_preview": "",
-                                    "created_at": "2025-04-14T22:04:13+00:00",
+                                    "created_at": "2024-05-19T23:44:52+00:00",
                                     "output": "Pipeline relaunched",
                                     "errors": "",
                                     "next": [

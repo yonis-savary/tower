@@ -12,15 +12,18 @@ import {
   deleteQuickAction,
   listQuickActions,
   triggerEvent,
-  triggerQuickAction,
   type ListQuickActionsResponse,
 } from '../client'
 import EventFields from '../components/EventFields.vue'
 import EmptyState from '../components/EmptyState.vue'
 import EventCatalog from '../components/EventCatalog.vue'
+import QuickActionLauncher from '../components/QuickActionLauncher.vue'
 import { useWorkspaceStore } from '../stores/workspace'
 
 type QuickAction = ListQuickActionsResponse[number]
+
+// Given as values : vue-i18n would read the braces of a message as its own placeholders
+const PARAMETER_EXAMPLES = { parameter: '{{ticket}}', withDefault: '{{env=prod}}' }
 
 const { t } = useI18n()
 const toast = useToast()
@@ -28,6 +31,7 @@ const workspace = useWorkspaceStore()
 
 const actions = ref<ListQuickActionsResponse>([])
 const actionsError = ref<string | null>(null)
+const launcher = ref<InstanceType<typeof QuickActionLauncher> | null>(null)
 
 const type = ref('')
 const payload = ref('')
@@ -68,9 +72,9 @@ async function send() {
 async function launch(action: QuickAction) {
   actionsError.value = null
 
-  const { response } = await triggerQuickAction({ path: { action: action.id } })
-  if (response?.ok) announceSent(action.type)
-  else actionsError.value = t('events.launchError')
+  const outcome = await launcher.value!.launch(action)
+  if ('launched' === outcome) announceSent(action.type)
+  else if ('failed' === outcome) actionsError.value = t('events.launchError')
 }
 
 async function remove(action: QuickAction) {
@@ -164,6 +168,7 @@ async function save() {
   </div>
 
   <EventCatalog />
+  <QuickActionLauncher ref="launcher" />
 
   <Dialog
     v-model:visible="dialogVisible"
@@ -182,6 +187,7 @@ async function save() {
         <Textarea id="quick-action-description" v-model="newAction.description" maxlength="255" rows="2" auto-resize fluid />
       </div>
       <EventFields v-model:type="newAction.type" v-model:payload="newAction.payload" />
+      <small class="parameters-hint">{{ t('events.parametersHint', PARAMETER_EXAMPLES) }}</small>
       <Button class="event-submit" type="submit" :label="t('events.saveButton')" :loading="saving" />
     </form>
   </Dialog>
@@ -284,6 +290,11 @@ async function save() {
 }
 
 .event-form,
+.parameters-hint {
+  margin-top: -0.5rem;
+  color: var(--p-text-muted-color);
+}
+
 .dialog-field {
   display: flex;
   flex-direction: column;

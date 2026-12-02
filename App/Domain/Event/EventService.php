@@ -205,6 +205,16 @@ class EventService
         ]))->save();
     }
 
+    /**
+     * @param array<string,mixed> $values By parameter name of its payload
+     */
+    public function triggerQuickAction(int $workspace, int $user, QuickAction $action, array $values): History|PayloadRefusal
+    {
+        $payload = PayloadTemplate::render($action->payload, $values, TriggerEventRequest::MAX_PAYLOAD_BYTES);
+
+        return $payload instanceof PayloadRefusal ? $payload : $this->triggerAsUser($workspace, $user, $action->type, $payload);
+    }
+
     public function deleteQuickAction(QuickAction $action): void
     {
         QuickAction::deleteId($action->id);

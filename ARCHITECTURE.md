@@ -464,7 +464,13 @@ Un événement a un type (`deploy.start`, `task.created`…) et un payload, obje
 produit :
 
 - à la main, depuis l'écran Événements, ou par une **quick-action** (événement prédéfini du
-  workspace, lancé en un clic) ;
+  workspace, lancé en un clic) ; son payload peut avoir des paramètres, `{{nom}}` ou
+  `{{nom=défaut}}`, dont chaque lancement demande les valeurs (`values` de
+  `POST /api/quick-actions/{id}/trigger`, `parameters` dans la liste). Le remplacement se fait
+  dans le texte, côté serveur : entre guillemets une valeur reste une chaîne, hors guillemets
+  elle doit être du JSON ; le résultat doit être un objet JSON, sinon `422`. À la création, le
+  payload doit donner un objet JSON une fois chaque paramètre remplacé par `null`, et un
+  paramètre n'a qu'une valeur par défaut ;
 - par l'appel d'un **webhook** du workspace (voir § Webhooks) ;
 - par une **planification** du workspace (voir § Planifications) ;
 - par une ligne d'historique `task.*` ou `sprint.*`.

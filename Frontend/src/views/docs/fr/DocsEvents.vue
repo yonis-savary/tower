@@ -46,6 +46,13 @@ const discussExample = `
   "comments": [{ "author": "Bob", "created": "2026-11-10T10:00:00.000+0100", "body": "Vu en prod" }]
 }
 `
+const quickActionExample = `
+{
+  "title": "Déploiement {{env=prod}}",
+  "ticket": {{ticket}},
+  "env": "{{env}}"
+}
+`
 </script>
 
 <template>
@@ -148,6 +155,14 @@ const discussExample = `
     Depuis l'écran Événements, ou par une quick-action : le type et le payload sont ceux que tu as saisis. Dans
     l'Historique, ils apparaissent comme <em>Évènement lancé</em>.
   </p>
+  <p>
+    Le payload d'une quick-action peut avoir des paramètres : <code v-pre>{{ticket}}</code>, ou
+    <code v-pre>{{env=prod}}</code> avec une valeur par défaut. Chaque lancement demande leurs valeurs, la même valeur
+    remplace toutes les occurrences d'un paramètre, puis Tower vérifie que le résultat est un objet JSON. Le
+    remplacement se fait dans le texte : entre guillemets, la valeur reste une chaîne ; hors guillemets, elle doit être
+    du JSON, si bien que <code>5</code> donne un nombre, <code>true</code> un booléen et <code>{"a": 1}</code> un objet.
+  </p>
+  <CodeBlock :code="quickActionExample" language="json" filename="deploy.start" />
 
   <h3>Événements planifiés</h3>
   <p>

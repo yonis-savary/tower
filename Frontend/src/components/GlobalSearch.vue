@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import { useToast } from 'primevue/usetoast'
-import { searchWorkspace, triggerQuickAction } from '../client'
+import { listQuickActions, searchWorkspace } from '../client'
+import QuickActionLauncher from './QuickActionLauncher.vue'
 import AppIcon, { PULL_REQUEST_ICON } from './AppIcon.vue'
 import WorkspaceIcon from './WorkspaceIcon.vue'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -30,6 +31,7 @@ const ICONS: Record<string, string> = {
 const { t } = useI18n()
 const router = useRouter()
 const toast = useToast()
+const launcher = ref<InstanceType<typeof QuickActionLauncher> | null>(null)
 const store = useWorkspaceStore()
 
 const text = ref('')
@@ -121,8 +123,12 @@ async function open(result: Result | undefined) {
     case 'workspace':
       return void store.select(result.id)
     case 'quick_action': {
-      const { response } = await triggerQuickAction({ path: { action: result.id } })
-      toast.add(response?.ok
+      const { data } = await listQuickActions()
+      const action = data?.find((candidate) => candidate.id === result.id)
+      const outcome = action ? await launcher.value!.launch(action) : 'failed'
+      if ('cancelled' === outcome) return
+
+      toast.add('launched' === outcome
         ? { severity: 'success', summary: t('search.triggered', { name: result.title }), life: 3000 }
         : { severity: 'error', summary: t('search.triggerError', { name: result.title }), life: 4000 })
     }

@@ -7,7 +7,7 @@ use Cube\Web\Http\Rules\Param;
 
 class TriggerEventRequest extends Request
 {
-    private const MAX_PAYLOAD_BYTES = 16384;
+    public const MAX_PAYLOAD_BYTES = 16384;
 
     public function getRules(): array
     {
