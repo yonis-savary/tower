@@ -198,7 +198,6 @@ async function save() {
   display: flex;
   flex-wrap: wrap;
   gap: 1.25rem;
-  max-width: 72rem;
 }
 
 .panel {

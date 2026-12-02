@@ -13,7 +13,6 @@ import MergeRequestsView from './views/MergeRequestsView.vue'
 import RegisterView from './views/RegisterView.vue'
 import SettingsView from './views/SettingsView.vue'
 import TasksView from './views/TasksView.vue'
-import WebhooksView from './views/WebhooksView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -26,7 +25,7 @@ const router = createRouter({
         { path: 'tasks', name: 'tasks', component: TasksView, meta: { title: 'nav.tasks', section: 'tasks' } },
         { path: 'events', name: 'events', component: EventsView, meta: { title: 'nav.events', section: 'events' } },
         { path: 'automation', name: 'automation', component: AutomationView, meta: { title: 'nav.automation', section: 'automation' } },
-        { path: 'webhooks', name: 'webhooks', component: WebhooksView, meta: { title: 'nav.webhooks', section: 'webhooks' } },
+        { path: 'webhooks', redirect: { name: 'automation', query: { tab: 'webhooks' } } },
         // Not /devices : that path is the websocket of the connectors, often behind the same domain
         { path: 'connected-devices', name: 'devices', component: DevicesView, meta: { title: 'nav.devices' } },
         { path: 'history', name: 'history', component: HistoryView, meta: { title: 'nav.history' } },

@@ -190,12 +190,17 @@ class WorkspaceTest extends CubeTestCase
         $this->putJson("/api/workspaces/{$created['id']}", ['name' => 'Personnel', 'accent_color' => null])->assertOk();
         $this->assertNull(Workspace::find($created['id'])->accent_color);
 
-        $this->assertSame(['tasks', 'jira', 'merge_requests', 'events', 'automation', 'webhooks', 'documentation', 'agenda'], $updated['sections']);
+        $this->assertSame(['tasks', 'jira', 'merge_requests', 'events', 'automation', 'documentation', 'agenda'], $updated['sections']);
         $sections = $this->putJson("/api/workspaces/{$created['id']}", ['name' => 'Personnel', 'accent_color' => null, 'sections' => ['events', 'tasks']])->assertOk()->json()['sections'];
         $this->assertSame(['tasks', 'events'], $sections);
         $this->assertSame(['tasks', 'events'], $this->putJson("/api/workspaces/{$created['id']}", ['name' => 'Perso', 'accent_color' => null])->assertOk()->json()['sections']);
         $this->assertSame([], $this->putJson("/api/workspaces/{$created['id']}", ['name' => 'Perso', 'accent_color' => null, 'sections' => []])->assertOk()->json()['sections']);
         $this->putJson("/api/workspaces/{$created['id']}", ['name' => 'Perso', 'accent_color' => null, 'sections' => ['billing']])->assertUnprocessableContent();
+
+        $stored = Workspace::find($created['id']);
+        $stored->sections = ['webhooks', 'tasks'];
+        $stored->save();
+        $this->assertSame(['tasks'], $this->putJson("/api/workspaces/{$created['id']}", ['name' => 'Perso', 'accent_color' => null])->assertOk()->json()['sections']);
 
         $this->postJson('/api/workspaces', ['name' => '   '])->assertUnprocessableContent();
         $this->putJson("/api/workspaces/{$created['id']}", ['name' => str_repeat('x', 101), 'accent_color' => null])->assertUnprocessableContent();

@@ -223,7 +223,6 @@ async function toggle(line: Line) {
 
 <style scoped>
 .panel {
-  max-width: 72rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);

@@ -35,7 +35,7 @@ const dialogTask = ref<Task | null>(null)
 const showTasks = computed(() => workspace.hasSection('tasks'))
 const showQuickActions = computed(() => workspace.hasSection('events'))
 const showUpcoming = computed(() => workspace.hasSection('agenda') || workspace.hasSection('automation'))
-const showActivity = computed(() => workspace.hasSection('events') || workspace.hasSection('webhooks') || workspace.hasSection('automation'))
+const showActivity = computed(() => workspace.hasSection('events') || workspace.hasSection('automation'))
 
 // Each block hides itself while empty : null until it has loaded
 const filled = ref<{ tasks: boolean | null; quickActions: boolean | null; upcoming: boolean | null; activity: boolean | null }>({

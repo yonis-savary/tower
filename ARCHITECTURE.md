@@ -73,12 +73,15 @@ intégrations et, à terme, jobs et runs IA appartiennent tous à **un** workspa
 - Un workspace peut avoir plusieurs membres, et un utilisateur peut être membre de plusieurs
   workspaces. Tous les membres ont les mêmes droits sur le workspace, sauf sa suppression, réservée à
   son auteur (`workspace.author`) ; il n'y a pas de rôles.
-- Un workspace choisit ses **sections** parmi `tasks`, `jira`, `merge_requests`, `events`, `automation`,
-  `webhooks`, `documentation` et `agenda` (toutes pour un workspace jamais configuré ; un workspace déjà
+- Un workspace choisit ses **sections** parmi `tasks`, `jira`, `merge_requests`, `events`, `automation`
+  (planifications, webhooks, notifications), `documentation` et `agenda` (toutes pour un workspace jamais configuré ; un workspace déjà
   configuré reçoit une nouvelle section décochée). Une section décochée est seulement
   masquée : elle quitte la navbar et les Paramètres, et son adresse renvoie à l'accueil, mais ses données, ses
   synchronisations et ses événements continuent. Accueil, Historique, Paramètres et
-  les appareils sont toujours là.
+  les appareils (avec les live handlers et les beacons) sont toujours là. Une section retirée de la
+  liste disparaît à la lecture d'un workspace qui l'avait gardée (`WorkspaceService::sectionsOf`).
+  Dans la fenêtre du workspace, les sections sont rangées en deux colonnes, Connectivité et Management,
+  dans l'ordre de la navbar (`SECTION_GROUPS`).
 - Un workspace peut avoir une couleur (`accent_color`, `#rrggbb`) : quand il est le workspace
   courant, la page porte une bordure de cette couleur à gauche (sur un téléphone, elle souligne la barre du haut), et la barre du navigateur mobile
   la prend (`<meta name="theme-color">`) ; sans couleur, rien, et la barre garde le bleu de Tower.
@@ -578,7 +581,7 @@ application ──POST──▶ webhook du beacon ──▶ événement du beaco
     reçoivent le workspace, notifications push et live handlers. Ils restent rangés sous la ligne du
     beacon dans l'historique. C'est le sens sensible : un agent peut ainsi injecter des événements
     dans le workspace par un webhook qu'il a lui-même créé.
-  Les deux options sont écrites dans la ligne `beacon.created` et affichées dans Paramètres → Beacons.
+  Les deux options sont écrites dans la ligne `beacon.created` et affichées dans Appareils → Beacons.
 - **Handlers locaux.** Le handler est écrit sur le poste, dans la configuration téléchargée :
   Tower n'envoie toujours aucune commande à un appareil (§ Décisions).
 - **`next`** : un événement renvoyé par une configuration de beacon reste dans le beacon (même
@@ -586,7 +589,7 @@ application ──POST──▶ webhook du beacon ──▶ événement du beaco
 - **Historique** : `beacon.created` est la ligne parente, chaque événement et l'expiration en
   sont les enfants (§ Historique, lignes regroupées).
 - **Expiration** à l'échéance (tâche chaque minute, `App/Schedules/beacons.php`), ou avant, à la
-  main (`expire_beacon`, ou Paramètres → Beacons). La configuration est révoquée et ses connecteurs
+  main (`expire_beacon`, ou Appareils → Beacons). La configuration est révoquée et ses connecteurs
   déconnectés ; les webhooks répondent `410` (statut `expired`) dès l'échéance, sans attendre la
   tâche. Un beacon ne se prolonge pas et ne se rouvre pas.
 - **Débit** : 60 appels par minute et par webhook de beacon, au-delà `429` (statut `throttled`,
@@ -596,14 +599,14 @@ application ──POST──▶ webhook du beacon ──▶ événement du beaco
   parmi les appareils, sous le nom « Beacon <nom> ».
 - **Purge** avec l'historique : un beacon créé il y a plus de 31 jours est supprimé avec ses
   lignes, ses webhooks et sa configuration.
-- **Front** : Paramètres → Beacons liste les beacons (échéance, état, nombre d'événements, lien
+- **Front** : Appareils → Beacons liste les beacons (échéance, état, nombre d'événements, lien
   vers leur historique) et en expire un. Rien ne s'y crée.
 
 ### Live handlers
 
 Un live handler est un handler que **Tower lance lui-même**, dans une sandbox sur son serveur, pour
 chaque événement du workspace qui correspond à ses motifs (`listen`, comme une configuration) : pas
-d'appareil ni de connecteur à garder allumé. Onglet Automatisations → Live Handlers, et outils MCP.
+d'appareil ni de connecteur à garder allumé. Onglet Appareils → Live Handlers, et outils MCP.
 
 ```
 événement ──▶ EventAnnouncer ──▶ LiveHandlerQueue ──▶ LiveHandlerRunner ──socket unix──▶ sandbox (nsjail)
@@ -1276,9 +1279,10 @@ des applications natives :
 
 - **en haut**, le sélecteur de workspace (icône et nom) et l'indicateur Appareils, en pastille ;
   la couleur du workspace souligne la barre ;
-- **en bas**, une barre d'onglets fixe : Accueil, les trois premières sections du workspace (avec
-  leurs compteurs), et **Plus**, qui ouvre une feuille montant du bas avec le reste (autres
-  sections, Appareils, Historique, Documentation, Paramètres, e-mail et déconnexion). Un compteur
+- **en bas**, une barre d'onglets fixe : Accueil, les trois premiers écrans de Management (avec
+  leurs compteurs), et **Plus**, qui ouvre une feuille montant du bas avec le reste, sous les mêmes
+  intitulés que la navbar (autres écrans de Management, Connectivité, puis Historique, Aide,
+  Paramètres, e-mail et déconnexion). Un compteur
   rangé dans la feuille s'additionne sur le bouton Plus.
 
 Les deux barres tiennent compte des zones sûres (encoche, barre d'accueil : `viewport-fit=cover`).
@@ -1295,23 +1299,25 @@ Les éléments, compteurs et actions sont les mêmes partout (`utils/navigation.
 - les onglets verticaux (Paramètres, Documentation) deviennent une rangée de pastilles qui défile ;
 - chaque ligne de l'Historique devient un bloc : libellé, détail, puis date.
 
-En haut, les éléments principaux ; en bas, les secondaires, puis l'e-mail et la déconnexion.
-Tâches, Jira, Merge Requests et Événements n'apparaissent que si le workspace courant a cette
-section (voir § Workspace). Tâches, Jira et Merge Requests portent un compteur : tâches restantes
-des sprints actifs, tickets non terminés de l'utilisateur, merge requests ouvertes.
+En haut, Accueil, puis deux groupes sous un intitulé, **Connectivité** et **Management**, sans
+sous-menu ; en bas, les secondaires, puis l'e-mail et la déconnexion. Un écran n'apparaît que si le
+workspace courant a sa section (voir § Workspace), un groupe vide est masqué. Tâches, Jira et Merge
+Requests portent un compteur : tâches restantes des sprints actifs, tickets non terminés de
+l'utilisateur, merge requests ouvertes.
 
 | Élément            | Contenu                                                            |
 |--------------------|--------------------------------------------------------------------|
 | Workspace          | tout en haut : sélecteur du workspace courant, avec une dernière option « Gérer mes workspaces » |
-| Appareils          | indicateur permanent, voir ci-dessous                              |
 | Accueil            |                                                                    |
-| Agenda             | section `agenda` : agenda de tous les workspaces de l'utilisateur  |
+| *Connectivité*     |                                                                    |
+| Appareils          | toujours là, avec l'état de la connexion et le nombre d'appareils, voir ci-dessous |
+| Événements         | section `events` : lancement manuel et quick-actions               |
+| Automatisations    | section `automation` : planifications, webhooks, notifications     |
+| *Management*       |                                                                    |
 | Tâches             | section `tasks` : tableau et backlog                               |
+| Agenda             | section `agenda` : agenda de tous les workspaces de l'utilisateur  |
 | Jira               | section `jira` : kanban d'un profil Jira                           |
 | Merge Requests     | section `merge_requests`                                           |
-| Événements         | section `events` : lancement manuel et quick-actions               |
-| Automatisations    | section `automation` : planifications                              |
-| Webhooks           | section `webhooks`                                                 |
 | Documentation      | section `documentation` : pages du workspace                       |
 | Historique         | en bas                                                             |
 | Aide / API         | en bas, voir § Écrans                                              |
@@ -1319,11 +1325,12 @@ des sprints actifs, tickets non terminés de l'utilisateur, merge requests ouver
 
 ### Indicateur Appareils
 
-Toujours présent dans la navbar. Il affiche l'état de la connexion temps réel du navigateur
+Toujours présent dans la navbar, en tête de Connectivité. Il affiche l'état de la connexion temps réel du navigateur
 et le nombre d'appareils connectés au workspace, mis à jour en direct.
 
 Un clic ouvre la **page des appareils** (`/connected-devices` : `/devices` est le chemin WebSocket des
-connecteurs, souvent derrière le même domaine), à deux onglets, l'onglet choisi dans l'adresse (`?tab=`). *Appareils connectés* : pour chaque
+connecteurs, souvent derrière le même domaine), à quatre onglets, l'onglet choisi dans l'adresse (`?tab=`) : les deux
+ci-dessous, puis **Live Handlers** et **Beacons**. *Appareils connectés* : pour chaque
 appareil, une icône de son type, son nom de machine, sa configuration, son système, l'heure de
 connexion et un bouton **Déconnecter**. *Connecter un appareil* : voir ci-dessous.
 
@@ -1372,8 +1379,7 @@ Les signaux du workspace portent ce qu'il faut pour cela : `history.created` (`h
 | Accueil            | sur écran large, en premier et sur toute la largeur, le **circuit** (voir § Circuit) ; puis les sprints en cours, les quick-actions, le bloc **À venir** et les derniers événements. À venir mêle, du plus proche au plus lointain et huit au plus : les éléments de l'agenda du workspace courant sur sept jours, en cours ou à venir, où l'utilisateur participe ou sans participant (comme l'agenda par défaut), avec leur couleur ; et les planifications ponctuelles activées et pas encore passées. Chaque ligne donne sa date, le délai restant (ou « en cours ») et mène à l'Agenda ou aux Automatisations ; le bloc disparaît quand il n'y a rien |
 | Tâches             | onglet Tableau (un kanban de cinq colonnes par sprint actif, repliable, choix gardé dans le navigateur par workspace ; une tâche se glisse d'un sprint actif à l'autre ; annulées à part) et onglet Backlog (sprints ouverts et planifiés, backlog, sprints clôturés repliés) ; fiche de tâche avec son historique |
 | Événements         | deux cartes côte à côte, l'une sous l'autre quand la place manque : lancer un événement (type et payload JSON) ; créer, lancer et supprimer des quick-actions |
-| Automatisations    | onglets, choisi dans l'adresse (`?tab=`) ; onglet **Planifications** : tableau des planifications : interrupteur actif/inactif (bloqué pour une ponctuelle passée), nom, événement, fréquence en clair, dernier déclenchement ; création et modification (nom, événement, régulière avec sa fréquence ou ponctuelle avec sa date), lancement immédiat, suppression ; rechargé quand un événement est lancé |
-| Webhooks           | tableau des webhooks : interrupteur actif/inactif, cadenas ouvert pour un webhook non sécurisé, adresse à copier, événements, dernier appel ; création (nom, événements, sécurisé ou non, avec un avertissement) et modification (nom, événements), régénération du secret, suppression ; secret affiché une fois avec un exemple `curl` ; modale des appels (statut, IP, `User-Agent`, corps), par pages de 50 |
+| Automatisations    | onglets, choisi dans l'adresse (`?tab=`) ; onglet **Planifications** : tableau des planifications : interrupteur actif/inactif (bloqué pour une ponctuelle passée), nom, événement, fréquence en clair, dernier déclenchement ; création et modification (nom, événement, régulière avec sa fréquence ou ponctuelle avec sa date), lancement immédiat, suppression ; rechargé quand un événement est lancé ; onglet **Webhooks** (`/webhooks` y renvoie) : tableau des webhooks : interrupteur actif/inactif, cadenas ouvert pour un webhook non sécurisé, adresse à copier, événements, dernier appel ; création (nom, événements, sécurisé ou non, avec un avertissement) et modification (nom, événements), régénération du secret, suppression ; secret affiché une fois avec un exemple `curl` ; modale des appels (statut, IP, `User-Agent`, corps), par pages de 50 |
 | Merge Requests     | bouton « Synchroniser » (lit Bitbucket aussitôt, comme celui de l'écran Jira pour Jira, puis recharge la liste ; une erreur de synchronisation s'affiche en toast) ; un onglet par dépôt : graphique en arbre des merge requests ouvertes, puis leur liste (approbations, commentaires, brouillon, pipeline), puis celles du dépôt fermées récemment |
 | Historique         | tableau compact des lignes du workspace (une ligne chacune : type, détail tronqué, date ; un bloc par ligne sur téléphone), les plus récentes d'abord, par pages de 50 ; pour une ligne envoyée aux appareils, les livraisons avec statut, code de sortie et réponse |
 | Paramètres         | onglets verticaux à gauche, contenu à droite, onglet choisi dans l'adresse (`?tab=`) : **Compte** (changement de mot de passe) ; **Interface** (langue : auto, français ou anglais ; thème : auto, clair ou sombre ; gardés dans le navigateur, appliqués sans recharger) ; intégrations Bitbucket et Jira, chacune affichée si sa section est active : workspace ou site, e-mail, token, synchronisation, profils Jira (board, nom, filtre JQL ; ajout, modification, suppression, chacun suivi d'une synchronisation), état de la dernière synchronisation ; bloc « Vider une section », toujours visible, qui supprime d'un coup l'intégration Jira ou Bitbucket et ses données |

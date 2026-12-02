@@ -55,13 +55,13 @@ const ledTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 async function load() {
   const [webhookList, scheduleList, ruleList, jira, bitbucket, agentList, handlerList] = await Promise.all([
-    workspace.hasSection('webhooks') ? listWebhooks() : null,
+    workspace.hasSection('automation') ? listWebhooks() : null,
     workspace.hasSection('automation') ? listScheduledEvents() : null,
     push.configured ? listNotificationRules() : null,
     workspace.hasSection('jira') ? getJiraIntegration() : null,
     workspace.hasSection('merge_requests') ? getBitbucketIntegration() : null,
     workspace.current?.mcp_access !== 'blocked' ? listWorkspaceApiTokens() : null,
-    workspace.hasSection('automation') ? listLiveHandlers() : null,
+    listLiveHandlers(),
   ])
   webhooks.value = webhookList?.data ?? []
   schedules.value = scheduleList?.data ?? []
@@ -191,10 +191,10 @@ function ledOf(chip: PlacedChip): ChipLed {
 const LINKS: Partial<Record<Chip['kind'], RouteLocationRaw>> = {
   jira: { name: 'jira' },
   bitbucket: { name: 'merge-requests' },
-  webhook: { name: 'webhooks' },
+  webhook: { name: 'automation', query: { tab: 'webhooks' } },
   schedule: { name: 'automation', query: { tab: 'schedules' } },
   rule: { name: 'automation', query: { tab: 'notifications' } },
-  handler: { name: 'automation', query: { tab: 'live-handlers' } },
+  handler: { name: 'devices', query: { tab: 'live-handlers' } },
   agenda: { name: 'agenda' },
   agent: { name: 'settings', query: { tab: 'agents' } },
 }

@@ -40,7 +40,7 @@ use Cube\Data\Models\Model;
 
 class WorkspaceService
 {
-    public const SECTIONS = ['tasks', 'jira', 'merge_requests', 'events', 'automation', 'webhooks', 'documentation', 'agenda'];
+    public const SECTIONS = ['tasks', 'jira', 'merge_requests', 'events', 'automation', 'documentation', 'agenda'];
 
     public const MAX_AGENDA_REMINDER_MINUTES = 10080;
 
@@ -215,7 +215,8 @@ class WorkspaceService
      */
     public static function sectionsOf(Workspace $workspace): array
     {
-        return $workspace->sections ?? self::SECTIONS;
+        // A workspace saved before a section was removed may still list it
+        return array_values(array_intersect(self::SECTIONS, $workspace->sections ?? self::SECTIONS));
     }
 
     /**

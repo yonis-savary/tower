@@ -28,7 +28,7 @@ import {
 } from '../client'
 import TowerLogo from './TowerLogo.vue'
 import { useAuthStore } from '../stores/auth'
-import { MCP_ACCESSES, WORKSPACE_SECTIONS, useWorkspaceStore, type McpAccess, type WorkspaceSection } from '../stores/workspace'
+import { MCP_ACCESSES, SECTION_GROUPS, WORKSPACE_SECTIONS, useWorkspaceStore, type McpAccess, type WorkspaceSection } from '../stores/workspace'
 
 const visible = defineModel<boolean>('visible', { required: true })
 
@@ -322,10 +322,15 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
               <form class="settings" @submit.prevent="saveFeatures">
                 <fieldset class="field sections">
                   <legend class="label">{{ t('workspaces.sections') }}</legend>
-                  <label v-for="section in WORKSPACE_SECTIONS" :key="section" class="section-option">
-                    <Checkbox v-model="sections" :value="section" />
-                    {{ t(`workspaces.section.${section}`) }}
-                  </label>
+                  <div class="section-groups">
+                    <div v-for="(groupSections, group) in SECTION_GROUPS" :key="group" class="options">
+                      <span class="group-label">{{ t(`nav.${group}`) }}</span>
+                      <label v-for="section in groupSections" :key="section" class="section-option">
+                        <Checkbox v-model="sections" :value="section" />
+                        {{ t(`workspaces.section.${section}`) }}
+                      </label>
+                    </div>
+                  </div>
                   <small class="hint">{{ t('workspaces.sectionsHint') }}</small>
                 </fieldset>
                 <div v-if="sections.includes('agenda')" class="field">
@@ -343,10 +348,12 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
                 </div>
                 <fieldset class="field sections">
                   <legend class="label">{{ t('workspaces.mcpAccess') }}</legend>
-                  <label v-for="access in MCP_ACCESSES" :key="access" class="section-option">
-                    <RadioButton v-model="mcpAccess" :value="access" name="mcp-access" />
-                    {{ t(`workspaces.mcp.${access}`) }}
-                  </label>
+                  <div class="options">
+                    <label v-for="access in MCP_ACCESSES" :key="access" class="section-option">
+                      <RadioButton v-model="mcpAccess" :value="access" name="mcp-access" />
+                      {{ t(`workspaces.mcp.${access}`) }}
+                    </label>
+                  </div>
                   <small class="hint">{{ t('workspaces.mcpAccessHint') }}</small>
                 </fieldset>
                 <Button type="submit" :label="t('workspaces.save')" severity="secondary" class="save" :disabled="featuresUnchanged" :loading="busy" />
@@ -483,16 +490,17 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
   background: transparent;
 }
 
-.tab-panel {
+/* TabPanel renders a fragment : the scoped attribute never reaches its root */
+.workspace-tabs :deep(.tab-panel) {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
 .label {
@@ -512,13 +520,39 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.5rem;
 }
 
 .sections {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* A legend stays out of the flex gap of its fieldset */
+.sections legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.section-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem 2rem;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.group-label {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .section-option {
@@ -562,7 +596,7 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 0;
+  padding: 0.375rem 0;
 }
 
 .member-add {

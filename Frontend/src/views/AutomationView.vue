@@ -7,12 +7,12 @@ import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
 import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
-import AutomationLiveHandlers from '../components/AutomationLiveHandlers.vue'
 import AutomationNotifications from '../components/AutomationNotifications.vue'
 import AutomationSchedules from '../components/AutomationSchedules.vue'
+import AutomationWebhooks from '../components/AutomationWebhooks.vue'
 import { usePushStore } from '../stores/push'
 
-const TABS = ['schedules', 'notifications', 'live-handlers'] as const
+const TABS = ['schedules', 'webhooks', 'notifications'] as const
 type AutomationTab = (typeof TABS)[number]
 
 const { t } = useI18n()
@@ -42,18 +42,18 @@ watch(
   <Tabs v-model:value="tab" class="automation-tabs">
     <TabList>
       <Tab value="schedules">{{ t('automation.tabs.schedules') }}</Tab>
+      <Tab value="webhooks">{{ t('automation.tabs.webhooks') }}</Tab>
       <Tab v-if="push.configured" value="notifications">{{ t('automation.tabs.notifications') }}</Tab>
-      <Tab value="live-handlers">{{ t('automation.tabs.liveHandlers') }}</Tab>
     </TabList>
     <TabPanels>
       <TabPanel value="schedules">
         <AutomationSchedules />
       </TabPanel>
+      <TabPanel value="webhooks">
+        <AutomationWebhooks />
+      </TabPanel>
       <TabPanel v-if="push.configured" value="notifications">
         <AutomationNotifications />
-      </TabPanel>
-      <TabPanel value="live-handlers">
-        <AutomationLiveHandlers />
       </TabPanel>
     </TabPanels>
   </Tabs>

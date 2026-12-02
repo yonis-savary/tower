@@ -382,7 +382,6 @@ watch(
 
 <style scoped>
 .panel {
-  max-width: 72rem;
   margin-bottom: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);
@@ -409,7 +408,6 @@ watch(
 }
 
 .panel-error {
-  max-width: 72rem;
   margin-bottom: 0.75rem;
 }
 

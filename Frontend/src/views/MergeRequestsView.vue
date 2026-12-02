@@ -212,7 +212,6 @@ function reviewersTitle(id: number): string {
 }
 
 .panel {
-  max-width: 60rem;
   margin-bottom: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);

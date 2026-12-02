@@ -11,28 +11,34 @@ import WorkspaceMenu from './WorkspaceMenu.vue'
 import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
-import { useNavigation, type NavItem } from '../utils/navigation'
+import { useNavigation, type NavGroup, type NavItem } from '../utils/navigation'
 
-// The tab bar holds Home and the first sections, the "More" sheet everything else
-const TAB_SECTIONS = 3
+// The tab bar holds Home and the first management screens, the "More" sheet everything else
+const TAB_SCREENS = 3
 
 const auth = useAuthStore()
 const workspace = useWorkspaceStore()
 const deviceSocket = useDeviceSocketStore()
 const route = useRoute()
 const { t } = useI18n()
-const { workspaceLabel, home, sectionItems, devicesItem, secondaryItems, socketIndicator, logOut } = useNavigation()
+const { workspaceLabel, home, groups, managementItems, devicesItem, secondaryItems, socketIndicator, logOut } = useNavigation()
 
 const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('workspaceMenu')
 const sheetVisible = ref(false)
 
-const tabItems = computed<NavItem[]>(() => [home.value, ...sectionItems.value.slice(0, TAB_SECTIONS)])
-const sheetSections = computed<NavItem[]>(() => sectionItems.value.slice(TAB_SECTIONS))
-const sheetItems = computed<NavItem[]>(() => [...sheetSections.value, devicesItem.value, ...secondaryItems.value])
+const tabScreens = computed<NavItem[]>(() => managementItems.value.slice(0, TAB_SCREENS))
+const tabItems = computed<NavItem[]>(() => [home.value, ...tabScreens.value])
+const sheetGroups = computed<NavGroup[]>(() =>
+  [
+    ...groups.value.map((group) => ({ ...group, items: group.items.filter((item) => !tabScreens.value.includes(item)) })),
+    { name: 'secondary', label: '', items: secondaryItems.value },
+  ].filter(({ items }) => items.length),
+)
+const sheetItems = computed<NavItem[]>(() => sheetGroups.value.flatMap(({ items }) => items))
 // "More" stands for the screen open when it is one of its own
 const moreActive = computed(() => sheetItems.value.some(({ name }) => name === route.name))
 // A counter hidden in the sheet still shows on its button
-const moreCount = computed(() => sheetSections.value.reduce((total, { count }) => total + (count ?? 0), 0))
+const moreCount = computed(() => sheetItems.value.reduce((total, { count }) => total + (count ?? 0), 0))
 
 // By name : router-link-active marks Home, the empty path, active on every screen
 const isActive = (item: NavItem) => route.name === item.name
@@ -83,17 +89,20 @@ watch(() => route.fullPath, () => (sheetVisible.value = false))
   </nav>
 
   <Drawer v-model:visible="sheetVisible" position="bottom" :header="t('nav.more')" class="mobile-sheet" block-scroll>
-    <ul class="sheet-grid">
-      <li v-for="item in sheetItems" :key="item.name">
-        <RouterLink :to="item.to" :class="['sheet-tile', { 'sheet-tile-active': isActive(item) }]" active-class="" exact-active-class="" :aria-current="isActive(item) ? 'page' : undefined">
-          <span class="tab-icon">
-            <AppIcon :icon="item.icon" />
-            <Badge v-if="item.count" :value="item.count" size="small" class="tab-badge" />
-          </span>
-          <span class="sheet-tile-label">{{ item.label }}</span>
-        </RouterLink>
-      </li>
-    </ul>
+    <section v-for="group in sheetGroups" :key="group.name" class="sheet-group">
+      <h2 v-if="group.label">{{ group.label }}</h2>
+      <ul class="sheet-grid">
+        <li v-for="item in group.items" :key="item.name">
+          <RouterLink :to="item.to" :class="['sheet-tile', { 'sheet-tile-active': isActive(item) }]" active-class="" exact-active-class="" :aria-current="isActive(item) ? 'page' : undefined">
+            <span class="tab-icon">
+              <AppIcon :icon="item.icon" />
+              <Badge v-if="item.count" :value="item.count" size="small" class="tab-badge" />
+            </span>
+            <span class="sheet-tile-label">{{ item.label }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </section>
 
     <div class="sheet-user">
       <i class="pi pi-user" aria-hidden="true" />
@@ -268,6 +277,19 @@ watch(() => route.fullPath, () => (sheetVisible.value = false))
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sheet-group + .sheet-group {
+  margin-top: 1rem;
+}
+
+.sheet-group h2 {
+  margin: 0 0 0.5rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .sheet-grid {

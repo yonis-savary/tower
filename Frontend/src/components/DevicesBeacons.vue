@@ -18,20 +18,20 @@ const expiring = ref<number | null>(null)
 
 async function load() {
   const { data } = await listBeacons()
-  error.value = data ? null : t('settings.beacons.loadError')
+  error.value = data ? null : t('devices.beacons.loadError')
   beacons.value = data ?? []
 }
 
 watch(() => workspace.current?.id, (id) => { if (id) void load() }, { immediate: true })
 
 async function expire(beacon: Beacon) {
-  if (!window.confirm(t('settings.beacons.expireConfirm', { name: beacon.name }))) return
+  if (!window.confirm(t('devices.beacons.expireConfirm', { name: beacon.name }))) return
 
   expiring.value = beacon.id
   const { data } = await expireBeacon({ path: { beacon: beacon.id } })
   expiring.value = null
   if (!data) {
-    error.value = t('settings.beacons.expireError')
+    error.value = t('devices.beacons.expireError')
     return
   }
 
@@ -41,25 +41,25 @@ async function expire(beacon: Beacon) {
 
 <template>
   <section class="panel">
-    <h2>{{ t('settings.beacons.title') }}</h2>
-    <p class="description">{{ t('settings.beacons.description') }}</p>
+    <h2>{{ t('devices.beacons.title') }}</h2>
+    <p class="description">{{ t('devices.beacons.description') }}</p>
 
     <Message v-if="error" class="panel-message" severity="error" :closable="false">{{ error }}</Message>
 
-    <p v-if="beacons.length === 0" class="description">{{ t('settings.beacons.empty') }}</p>
+    <p v-if="beacons.length === 0" class="description">{{ t('devices.beacons.empty') }}</p>
     <ul v-else class="beacons">
       <li v-for="beacon in beacons" :key="beacon.id">
         <div class="beacon-main">
           <strong>{{ beacon.name }}</strong>
-          <Tag :value="t(beacon.active ? 'settings.beacons.active' : 'settings.beacons.expired')" :severity="beacon.active ? 'success' : 'secondary'" />
-          <Tag v-if="beacon.receive_workspace" :value="t('settings.beacons.receives', { patterns: beacon.receive_workspace.join(' ') })" severity="info" />
-          <Tag v-if="beacon.emit_to_workspace" :value="t('settings.beacons.emits')" severity="warn" />
+          <Tag :value="t(beacon.active ? 'devices.beacons.active' : 'devices.beacons.expired')" :severity="beacon.active ? 'success' : 'secondary'" />
+          <Tag v-if="beacon.receive_workspace" :value="t('devices.beacons.receives', { patterns: beacon.receive_workspace.join(' ') })" severity="info" />
+          <Tag v-if="beacon.emit_to_workspace" :value="t('devices.beacons.emits')" severity="warn" />
         </div>
         <small>
-          {{ t(beacon.active ? 'settings.beacons.expiresAt' : 'settings.beacons.expiredAt', { date: d(new Date(beacon.expired_at ?? beacon.expires_at), 'short') }) }}
-          · {{ t('settings.beacons.events', { count: beacon.events }, beacon.events) }}
+          {{ t(beacon.active ? 'devices.beacons.expiresAt' : 'devices.beacons.expiredAt', { date: d(new Date(beacon.expired_at ?? beacon.expires_at), 'short') }) }}
+          · {{ t('devices.beacons.events', { count: beacon.events }, beacon.events) }}
           ·
-          <RouterLink :to="{ name: 'history', query: { parent: beacon.history } }">{{ t('settings.beacons.historyLink') }}</RouterLink>
+          <RouterLink :to="{ name: 'history', query: { parent: beacon.history } }">{{ t('devices.beacons.historyLink') }}</RouterLink>
         </small>
         <Button
           v-if="beacon.active"
@@ -70,8 +70,8 @@ async function expire(beacon: Beacon) {
           size="small"
           class="expire"
           :loading="expiring === beacon.id"
-          :aria-label="t('settings.beacons.expire')"
-          :title="t('settings.beacons.expire')"
+          :aria-label="t('devices.beacons.expire')"
+          :title="t('devices.beacons.expire')"
           @click="expire(beacon)"
         />
       </li>

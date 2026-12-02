@@ -100,7 +100,6 @@ const shown = computed(() => {
 
 <style scoped>
 .catalog {
-  max-width: 72rem;
   margin-top: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);

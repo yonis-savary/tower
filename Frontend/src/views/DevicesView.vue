@@ -9,14 +9,16 @@ import TabList from 'primevue/tablist'
 import TabPanel from 'primevue/tabpanel'
 import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
+import DevicesBeacons from '../components/DevicesBeacons.vue'
+import DevicesLiveHandlers from '../components/DevicesLiveHandlers.vue'
 import ConnectDevicePanel from '../components/ConnectDevicePanel.vue'
 import EmptyState from '../components/EmptyState.vue'
 import { disconnectDevice } from '../client'
 import { useDeviceSocketStore, type ConnectedDevice } from '../stores/deviceSocket'
 
-type DevicesTab = 'connected' | 'connect'
+type DevicesTab = 'connected' | 'connect' | 'live-handlers' | 'beacons'
 
-const TABS: DevicesTab[] = ['connected', 'connect']
+const TABS: DevicesTab[] = ['connected', 'connect', 'live-handlers', 'beacons']
 
 const { t, d } = useI18n()
 const route = useRoute()
@@ -48,14 +50,16 @@ async function disconnect(device: ConnectedDevice) {
 <template>
   <h1 class="page-title">{{ t('devices.title') }}</h1>
 
-  <section class="panel">
-    <Tabs v-model:value="tab" class="devices-tabs">
-      <TabList>
-        <Tab value="connected">{{ t('devices.connectedTab') }}</Tab>
-        <Tab value="connect">{{ t('devices.connectTab') }}</Tab>
-      </TabList>
-      <TabPanels>
-        <TabPanel value="connected">
+  <Tabs v-model:value="tab" class="devices-tabs">
+    <TabList>
+      <Tab value="connected">{{ t('devices.connectedTab') }}</Tab>
+      <Tab value="connect">{{ t('devices.connectTab') }}</Tab>
+      <Tab value="live-handlers">{{ t('devices.liveHandlersTab') }}</Tab>
+      <Tab value="beacons">{{ t('devices.beaconsTab') }}</Tab>
+    </TabList>
+    <TabPanels>
+      <TabPanel value="connected">
+        <section class="panel">
           <Message v-if="error" class="dialog-error" severity="error" :closable="false">{{ error }}</Message>
 
           <Message v-if="deviceSocket.status === 'disconnected'" severity="warn" :closable="false">
@@ -101,23 +105,40 @@ async function disconnect(device: ConnectedDevice) {
           </ul>
 
           <EmptyState v-else icon="pi pi-desktop" :title="t('devices.emptyTitle')" :hint="t('devices.emptyHint')" compact />
-        </TabPanel>
-        <TabPanel value="connect">
+        </section>
+      </TabPanel>
+      <TabPanel value="connect">
+        <section class="panel">
           <ConnectDevicePanel />
-        </TabPanel>
-      </TabPanels>
-    </Tabs>
-  </section>
+        </section>
+      </TabPanel>
+      <TabPanel value="live-handlers">
+        <DevicesLiveHandlers />
+      </TabPanel>
+      <TabPanel value="beacons">
+        <DevicesBeacons />
+      </TabPanel>
+    </TabPanels>
+  </Tabs>
 </template>
 
 <style scoped>
 .panel {
-  max-width: 80rem;
   margin-bottom: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-content-border-radius);
+}
+
+/* Down to the bottom of the page, so that an empty tab centers its empty state in it */
+.devices-tabs,
+.devices-tabs :deep(.p-tabpanels),
+.devices-tabs :deep(.p-tabpanel) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .devices-tabs :deep(.p-tabpanels) {

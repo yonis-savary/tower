@@ -12,6 +12,7 @@ import { useWorkspaceStore, type WorkspaceSection } from '../stores/workspace'
 
 // `short` : the label of the tab bar of a phone, when the full one does not fit
 export type NavItem = { name: string; label: string; short?: string; icon: string; to: RouteLocationRaw; count?: number; section?: WorkspaceSection }
+export type NavGroup = { name: string; label: string; items: NavItem[] }
 
 // One dialog for the sidebar and the phone navigation : only one of them is mounted at a time
 const workspacesDialogVisible = ref(false)
@@ -55,25 +56,34 @@ export function useNavigation() {
 
   const home = computed<NavItem>(() => ({ name: 'home', label: t('nav.home'), icon: 'pi pi-home', to: { name: 'home' } }))
 
-  // The sections of the workspace, in their order of importance
-  const sectionItems = computed<NavItem[]>(() =>
-    (
-      [
-        { name: 'agenda', label: t('nav.agenda'), icon: 'pi pi-calendar', to: { name: 'agenda' }, section: 'agenda' },
-        { name: 'tasks', label: t('nav.tasks'), icon: 'pi pi-check-square', to: { name: 'tasks' }, count: remainingTasks.value, section: 'tasks' },
-        { name: 'jira', label: t('nav.jira'), icon: 'pi pi-objects-column', to: { name: 'jira' }, count: openIssues.value, section: 'jira' },
-        { name: 'merge-requests', label: t('nav.mergeRequests'), short: t('nav.mergeRequestsShort'), icon: PULL_REQUEST_ICON, to: { name: 'merge-requests' }, count: pullRequests.open.length, section: 'merge_requests' },
-        { name: 'events', label: t('nav.events'), icon: 'pi pi-bolt', to: { name: 'events' }, section: 'events' },
-        { name: 'automation', label: t('nav.automation'), icon: PLUG_ICON, to: { name: 'automation' }, section: 'automation' },
-        { name: 'webhooks', label: t('nav.webhooks'), icon: 'pi pi-globe', to: { name: 'webhooks' }, section: 'webhooks' },
-        { name: 'documentation', label: t('nav.documentation'), short: t('nav.documentationShort'), icon: 'pi pi-book', to: { name: 'documentation' }, section: 'documentation' },
-      ] satisfies NavItem[]
-    ).filter(({ section }) => workspace.hasSection(section)),
+  const devicesItem = computed<NavItem>(() => ({ name: 'devices', label: t('nav.devices'), icon: 'pi pi-desktop', to: { name: 'devices' } }))
+
+  const shown = (items: NavItem[]) => items.filter(({ section }) => !section || workspace.hasSection(section))
+
+  const connectivityItems = computed<NavItem[]>(() =>
+    shown([
+      devicesItem.value,
+      { name: 'events', label: t('nav.events'), icon: 'pi pi-bolt', to: { name: 'events' }, section: 'events' },
+      { name: 'automation', label: t('nav.automation'), icon: PLUG_ICON, to: { name: 'automation' }, section: 'automation' },
+    ]),
   )
 
-  const mainItems = computed<NavItem[]>(() => [home.value, ...sectionItems.value])
+  const managementItems = computed<NavItem[]>(() =>
+    shown([
+      { name: 'tasks', label: t('nav.tasks'), icon: 'pi pi-check-square', to: { name: 'tasks' }, count: remainingTasks.value, section: 'tasks' },
+      { name: 'agenda', label: t('nav.agenda'), icon: 'pi pi-calendar', to: { name: 'agenda' }, section: 'agenda' },
+      { name: 'jira', label: t('nav.jira'), icon: 'pi pi-objects-column', to: { name: 'jira' }, count: openIssues.value, section: 'jira' },
+      { name: 'merge-requests', label: t('nav.mergeRequests'), short: t('nav.mergeRequestsShort'), icon: PULL_REQUEST_ICON, to: { name: 'merge-requests' }, count: pullRequests.open.length, section: 'merge_requests' },
+      { name: 'documentation', label: t('nav.documentation'), short: t('nav.documentationShort'), icon: 'pi pi-book', to: { name: 'documentation' }, section: 'documentation' },
+    ]),
+  )
 
-  const devicesItem = computed<NavItem>(() => ({ name: 'devices', label: t('nav.devices'), icon: 'pi pi-desktop', to: { name: 'devices' } }))
+  const groups = computed<NavGroup[]>(() =>
+    [
+      { name: 'connectivity', label: t('nav.connectivity'), items: connectivityItems.value },
+      { name: 'management', label: t('nav.management'), items: managementItems.value },
+    ].filter(({ items }) => items.length),
+  )
 
   const secondaryItems = computed<NavItem[]>(() => [
     { name: 'history', label: t('nav.history'), icon: 'pi pi-history', to: { name: 'history' } },
@@ -101,8 +111,9 @@ export function useNavigation() {
     workspaceMenuItems,
     workspacesDialogVisible,
     home,
-    sectionItems,
-    mainItems,
+    groups,
+    connectivityItems,
+    managementItems,
     devicesItem,
     secondaryItems,
     socketIndicator,

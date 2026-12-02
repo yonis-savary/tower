@@ -362,7 +362,6 @@ async function remove(schedule: Schedule) {
 
 <style scoped>
 .panel {
-  max-width: 72rem;
   margin-bottom: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);

@@ -155,8 +155,6 @@ function showCalls(webhook: Webhook) {
 </script>
 
 <template>
-  <h1 class="page-title">{{ t('webhooks.title') }}</h1>
-
   <EmptyState v-if="loaded && !webhooks.length && !listError" icon="pi pi-globe" :title="t('webhooks.emptyTitle')" :hint="t('webhooks.emptyHint')">
     <Button :label="t('webhooks.new')" icon="pi pi-plus" @click="openForm(null)" />
   </EmptyState>
@@ -282,7 +280,6 @@ function showCalls(webhook: Webhook) {
 
 <style scoped>
 .panel {
-  max-width: 72rem;
   margin-bottom: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);

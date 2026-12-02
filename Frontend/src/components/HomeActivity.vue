@@ -31,7 +31,7 @@ const filled = defineModel<boolean | null>('filled', { default: null })
 async function load() {
   const [eventList, callList] = await Promise.all([
     workspace.hasSection('events') ? listRecentEvents() : null,
-    workspace.hasSection('webhooks') ? listRefusedWebhookCalls() : null,
+    workspace.hasSection('automation') ? listRefusedWebhookCalls() : null,
   ])
   events.value = eventList?.data ?? []
   refusedCalls.value = callList?.data ?? []
@@ -57,7 +57,7 @@ const items = computed<Item[]>(() => [
 ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_ITEMS))
 
 function openItem(item: Item) {
-  void router.push(item.kind === 'event' ? { name: 'history', query: { line: item.event.id } } : { name: 'webhooks' })
+  void router.push(item.kind === 'event' ? { name: 'history', query: { line: item.event.id } } : { name: 'automation', query: { tab: 'webhooks' } })
 }
 
 defineExpose({ load })

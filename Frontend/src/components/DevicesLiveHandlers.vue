@@ -203,7 +203,6 @@ async function remove(handler: Handler) {
 
 <style scoped>
 .panel {
-  max-width: 80rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
@@ -223,7 +222,6 @@ async function remove(handler: Handler) {
 }
 
 .panel-error {
-  max-width: 80rem;
   margin-bottom: 0.75rem;
 }
 

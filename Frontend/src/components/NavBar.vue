@@ -19,7 +19,7 @@ const auth = useAuthStore()
 const workspace = useWorkspaceStore()
 const deviceSocket = useDeviceSocketStore()
 const { t } = useI18n()
-const { workspaceLabel, mainItems, secondaryItems, socketIndicator, logOut } = useNavigation()
+const { workspaceLabel, home, groups, secondaryItems, socketIndicator, logOut } = useNavigation()
 
 const shortcuts = computed(() => GLOBAL_SHORTCUTS.filter(({ section }) => !section || workspace.hasSection(section)))
 
@@ -41,33 +41,43 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
     </button>
     <WorkspaceMenu ref="workspaceMenu" />
 
-    <RouterLink
-      :to="{ name: 'devices' }"
-      class="navbar-item navbar-devices"
-      :title="`${t('nav.devices')} · ${socketIndicator.label}`"
-    >
-      <i class="pi pi-desktop" aria-hidden="true" />
-      <span class="navbar-text">{{ t('nav.devices') }}</span>
-      <span class="navbar-devices-state">
-        <i
-          :class="[socketIndicator.icon, `navbar-socket-${deviceSocket.status}`]"
-          role="img"
-          :aria-label="socketIndicator.label"
-          :data-socket-status="deviceSocket.status"
-        />
-        <Badge :value="deviceSocket.activeDevices" severity="secondary" size="small" />
-      </span>
-    </RouterLink>
+    <div class="navbar-main">
+      <RouterLink :to="home.to" class="navbar-item" :title="home.label">
+        <AppIcon :icon="home.icon" />
+        <span class="navbar-text">{{ home.label }}</span>
+      </RouterLink>
 
-    <ul class="navbar-list">
-      <li v-for="item in mainItems" :key="item.name">
-        <RouterLink :to="item.to" class="navbar-item" :title="item.label">
-          <AppIcon :icon="item.icon" />
-          <span class="navbar-text">{{ item.label }}</span>
-          <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" class="navbar-text navbar-count" />
-        </RouterLink>
-      </li>
-    </ul>
+      <section v-for="group in groups" :key="group.name" class="navbar-group" :aria-labelledby="`navbar-group-${group.name}`">
+        <h2 :id="`navbar-group-${group.name}`">{{ group.label }}</h2>
+        <ul class="navbar-list">
+          <li v-for="item in group.items" :key="item.name">
+            <RouterLink
+              v-if="item.name === 'devices'"
+              :to="item.to"
+              class="navbar-item"
+              :title="`${item.label} · ${socketIndicator.label}`"
+            >
+              <AppIcon :icon="item.icon" />
+              <span class="navbar-text">{{ item.label }}</span>
+              <span class="navbar-devices-state">
+                <i
+                  :class="[socketIndicator.icon, `navbar-socket-${deviceSocket.status}`]"
+                  role="img"
+                  :aria-label="socketIndicator.label"
+                  :data-socket-status="deviceSocket.status"
+                />
+                <Badge :value="deviceSocket.activeDevices" severity="secondary" size="small" />
+              </span>
+            </RouterLink>
+            <RouterLink v-else :to="item.to" class="navbar-item" :title="item.label">
+              <AppIcon :icon="item.icon" />
+              <span class="navbar-text">{{ item.label }}</span>
+              <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" class="navbar-text navbar-count" />
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+    </div>
 
     <div class="navbar-secondary">
       <section v-if="shortcuts.length" class="navbar-shortcuts" :aria-label="t('nav.shortcuts')">
@@ -164,17 +174,6 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
   outline-offset: -2px;
 }
 
-.navbar-devices {
-  border: 1px solid light-dark(var(--p-blue-200), var(--p-blue-800));
-  background: light-dark(var(--p-blue-50), color-mix(in srgb, var(--p-blue-500) 16%, transparent));
-  color: light-dark(var(--p-blue-700), var(--p-blue-200));
-}
-
-.navbar-devices:hover,
-.navbar-devices.router-link-active {
-  background: light-dark(var(--p-blue-100), color-mix(in srgb, var(--p-blue-500) 24%, transparent));
-}
-
 .navbar-count {
   margin-left: auto;
 }
@@ -208,6 +207,24 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
   flex: none;
   width: 1.25rem;
   text-align: center;
+}
+
+.navbar-main {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+}
+
+.navbar-group h2 {
+  margin: 0 0 0.25rem;
+  padding: 0 0.75rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .navbar-list {
