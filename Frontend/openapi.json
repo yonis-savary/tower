@@ -9340,17 +9340,17 @@
                                     ]
                                 },
                                 "example": {
-                                    "id": 338,
-                                    "version": 802,
-                                    "history": 499,
+                                    "id": 259,
+                                    "version": 795,
+                                    "history": 542,
                                     "event": "pr.pipeline.failed",
-                                    "manual": true,
+                                    "manual": false,
                                     "status": "succeeded",
-                                    "exit_code": 691,
-                                    "duration_ms": 189,
+                                    "exit_code": 862,
+                                    "duration_ms": 398,
                                     "output_preview": "Pipeline relaunched",
                                     "errors_preview": "",
-                                    "created_at": "2024-05-19T23:44:52+00:00",
+                                    "created_at": "2000-03-30T22:40:59+00:00",
                                     "output": "Pipeline relaunched",
                                     "errors": "",
                                     "next": [
@@ -11304,6 +11304,257 @@
                     },
                     "413": {
                         "description": "Over 256 KiB : narrow with `path`",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/repositories\/{repository}\/pull-requests\/{number}\/comments": {
+            "post": {
+                "summary": "Comment pull request",
+                "description": "Posts a comment in Markdown on a pull request of a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope). Answer a comment with `parent`, its id from readRepositoryPullRequest : the reply joins its thread, at its file and line. Otherwise give `path` for a comment on a file, and `line` for one of its lines in the new version, or neither for a general comment. `repository` is its slug, without the workspace (`api` for `team\/api`)",
+                "operationId": "commentPullRequest",
+                "parameters": [
+                    {
+                        "name": "repository",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[A-Za-z0-9_-][A-Za-z0-9._-]*"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "body": {
+                                        "type": "string"
+                                    },
+                                    "parent": {
+                                        "type": "string"
+                                    },
+                                    "path": {
+                                        "type": "string"
+                                    },
+                                    "line": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "body"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Bitbucket refused the comment, for example a token without the write scope or a line out of the diff",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "The posted comment",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "parent": {},
+                                        "author": {
+                                            "type": "string"
+                                        },
+                                        "created": {
+                                            "type": "string"
+                                        },
+                                        "body": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "line": {
+                                            "type": "integer"
+                                        },
+                                        "resolved": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No Bitbucket integration, or no such pull request or parent comment the account can read",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "\/api\/repositories\/{repository}\/pull-requests\/{number}\/comments\/{comment}\/resolution": {
+            "put": {
+                "summary": "Resolve pull request thread",
+                "description": "Resolves a thread of comments of a pull request of a repository of the Bitbucket workspace, or reopens it with `resolved` false. `comment` is the id of the first comment of the thread, the one whose `parent` is null in readRepositoryPullRequest. Needs the `write:pullrequest` scope, like commentPullRequest",
+                "operationId": "resolvePullRequestThread",
+                "parameters": [
+                    {
+                        "name": "repository",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[A-Za-z0-9_-][A-Za-z0-9._-]*"
+                        }
+                    },
+                    {
+                        "name": "number",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "comment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "resolved": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "resolved"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "401": {
+                        "description": "No active session",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Bitbucket refused, for example a thread already in that state or a reply instead of the first comment",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "The thread in its new state",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "comment": {
+                                            "type": "string"
+                                        },
+                                        "resolved": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No Bitbucket integration, or no such pull request or comment the account can read",
                         "content": {
                             "application\/json": {
                                 "schema": {

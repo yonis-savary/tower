@@ -38,6 +38,22 @@ interface PullRequestProvider
     public function pullRequestDiff(string $repository, string $externalId): ?string;
 
     /**
+     * @param ?string $parent The comment answered, its thread then gives the file and the line
+     * @param ?string $path   The file of an inline comment, null for a general comment
+     * @param ?int    $line   Its line in the new version of the file, null for the whole file
+     *
+     * @return PullRequestComment|PullRequestRefusal The posted comment, or why the forge refused it
+     */
+    public function commentPullRequest(string $repository, string $externalId, string $body, ?string $parent, ?string $path, ?int $line): PullRequestComment|PullRequestRefusal;
+
+    /**
+     * @param string $comment The first comment of the thread
+     *
+     * @return ?PullRequestRefusal null once the thread is resolved or reopened
+     */
+    public function resolveThread(string $repository, string $externalId, string $comment, bool $resolved): ?PullRequestRefusal;
+
+    /**
      * @return string One of PullRequestData::PIPELINE_*
      */
     public function pipelineStatus(string $repository, string $externalId): string;

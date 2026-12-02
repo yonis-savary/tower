@@ -2,6 +2,8 @@
 
 namespace App\Domain\Integrations;
 
+use App\Domain\History\HistoryService;
+use App\Domain\Integrations\PullRequestChanges\Commented;
 use App\Models\Integration;
 use App\Models\PullRequest;
 
@@ -13,6 +15,8 @@ class PullRequestService
 {
     public function __construct(
         protected IntegrationService $integrations,
+        protected IntegrationEvents $integrationEvents,
+        protected Commented $commented,
     ) {}
 
     public function find(int $workspace, int $id): ?PullRequest
@@ -59,6 +63,75 @@ class PullRequestService
     }
 
     /**
+     * @param ?string $parent The comment answered
+     * @param ?string $path   The file of an inline comment
+     * @param ?int    $line   Its line in the new version of the file
+     */
+    public function comment(int $workspace, int $user, string $repository, string $number, string $body, ?string $parent, ?string $path, ?int $line): PullRequestComment|PullRequestRefusal
+    {
+        return $this->inRepository($workspace, $repository, function (PullRequestProvider $provider, string $fullName) use ($workspace, $user, $number, $body, $parent, $path, $line) {
+            $posted = $provider->commentPullRequest($fullName, $number, $body, $parent, $path, $line);
+            if ($posted instanceof PullRequestComment)
+                $this->countComment($provider, $workspace, $user, $fullName, $number);
+
+            return $posted;
+        }, PullRequestRefusal::notFound());
+    }
+
+    /**
+     * @param string $comment The first comment of the thread
+     *
+     * @return ?PullRequestRefusal null once done
+     */
+    public function resolveThread(int $workspace, string $repository, string $number, string $comment, bool $resolved): ?PullRequestRefusal
+    {
+        return $this->inRepository(
+            $workspace,
+            $repository,
+            fn (PullRequestProvider $provider, string $fullName) => $provider->resolveThread($fullName, $number, $comment, $resolved),
+            PullRequestRefusal::notFound(),
+        );
+    }
+
+    // Stored right away for a followed one, so the next sync does not announce it a second time
+    private function countComment(PullRequestProvider $provider, int $workspace, int $user, string $fullName, string $number): void
+    {
+        $row = PullRequest::findWhere(['workspace' => $workspace, 'repository' => $fullName, 'external_id' => $number]);
+        if (!$row)
+            return;
+
+        $current = $provider->pullRequest($fullName, $number);
+        if (!$current)
+            return;
+
+        $changes = $this->commented->detect($row->toState([]), new PullRequestState($current, $row->pipeline_status));
+        $row->comment_count = $current->commentCount;
+        $row->save();
+
+        $this->integrationEvents->announce(array_map(
+            fn (IntegrationChange $change) => $this->integrationEvents->logPullRequest($row, $change, HistoryService::ORIGIN_USER, $user),
+            $changes,
+        ));
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    public function commentPayload(PullRequestComment $comment): array
+    {
+        return [
+            'id' => $comment->id,
+            'parent' => $comment->parent,
+            'author' => $comment->author,
+            'created' => $comment->created,
+            'body' => $comment->body,
+            'path' => $comment->path,
+            'line' => $comment->line,
+            'resolved' => $comment->resolved,
+        ];
+    }
+
+    /**
      * @param bool $unresolved Only the comments of the threads still open
      *
      * @return array<string,mixed>
@@ -79,16 +152,7 @@ class PullRequestService
                 'lines_added' => $file->linesAdded,
                 'lines_removed' => $file->linesRemoved,
             ], $content->files),
-            'comments' => array_map(fn (PullRequestComment $comment) => [
-                'id' => $comment->id,
-                'parent' => $comment->parent,
-                'author' => $comment->author,
-                'created' => $comment->created,
-                'body' => $comment->body,
-                'path' => $comment->path,
-                'line' => $comment->line,
-                'resolved' => $comment->resolved,
-            ], $comments),
+            'comments' => array_map(fn (PullRequestComment $comment) => $this->commentPayload($comment), $comments),
         ];
     }
 
@@ -153,14 +217,15 @@ class PullRequestService
      * @template T
      *
      * @param \Closure(PullRequestProvider, string): T $read Receives the full name of the repository
+     * @param mixed                                $withoutIntegration The answer without Bitbucket integration
      *
      * @return ?T
      */
-    private function inRepository(int $workspace, string $repository, \Closure $read): mixed
+    private function inRepository(int $workspace, string $repository, \Closure $read, mixed $withoutIntegration = null): mixed
     {
         $integration = $this->integrations->findBitbucket($workspace);
         if (!$integration)
-            return null;
+            return $withoutIntegration;
 
         // Always inside the forge workspace of the integration
         $fullName = $integration->settings['workspace'].'/'.$repository;

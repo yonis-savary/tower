@@ -291,7 +291,7 @@ export default {
       workspace: 'Workspace Bitbucket',
       email: 'E-mail du compte Atlassian',
       token: 'API token',
-      tokenHint: 'Droits nécessaires : read:user:bitbucket, read:pullrequest:bitbucket et read:repository:bitbucket. Il est chiffré en base.',
+      tokenHint: "Droits nécessaires : read:user:bitbucket, read:pullrequest:bitbucket et read:repository:bitbucket, plus write:pullrequest:bitbucket pour qu'un agent commente les merge requests. Il est chiffré en base.",
       tokenKeep: 'Laisser vide pour conserver le token actuel',
       save: 'Enregistrer',
       sync: 'Synchroniser',

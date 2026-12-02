@@ -7,6 +7,7 @@ use App\Domain\Integrations\PullRequestContent;
 use App\Domain\Integrations\PullRequestData;
 use App\Domain\Integrations\PullRequestFile;
 use App\Domain\Integrations\PullRequestProvider;
+use App\Domain\Integrations\PullRequestRefusal;
 use Cube\Env\Logger\Logger;
 
 class BitbucketProvider implements PullRequestProvider
@@ -136,24 +137,29 @@ class BitbucketProvider implements PullRequestProvider
             if (($comment['deleted'] ?? false) || ($comment['pending'] ?? false))
                 continue;
 
-            $inline = $comment['inline'] ?? null;
-            $parent = $comment['parent']['id'] ?? null;
-
-            $result[] = new PullRequestComment(
-                id: (string) $comment['id'],
-                parent: null === $parent ? null : (string) $parent,
-                author: (string) ($comment['user']['display_name'] ?? ''),
-                created: (string) ($comment['created_on'] ?? ''),
-                body: (string) ($comment['content']['raw'] ?? ''),
-                path: isset($inline['path']) ? (string) $inline['path'] : null,
-                line: isset($inline['to']) ? (int) $inline['to'] : (isset($inline['from']) ? (int) $inline['from'] : null),
-                resolved: isset($this->threadRoot($comment, $byId)['resolution']),
-            );
+            $result[] = $this->toComment($comment, isset($this->threadRoot($comment, $byId)['resolution']));
         }
 
         usort($result, fn (PullRequestComment $a, PullRequestComment $b) => [$a->created, (int) $a->id] <=> [$b->created, (int) $b->id]);
 
         return $result;
+    }
+
+    private function toComment(array $comment, bool $resolved): PullRequestComment
+    {
+        $inline = $comment['inline'] ?? null;
+        $parent = $comment['parent']['id'] ?? null;
+
+        return new PullRequestComment(
+            id: (string) $comment['id'],
+            parent: null === $parent ? null : (string) $parent,
+            author: (string) ($comment['user']['display_name'] ?? ''),
+            created: (string) ($comment['created_on'] ?? ''),
+            body: (string) ($comment['content']['raw'] ?? ''),
+            path: isset($inline['path']) ? (string) $inline['path'] : null,
+            line: isset($inline['to']) ? (int) $inline['to'] : (isset($inline['from']) ? (int) $inline['from'] : null),
+            resolved: $resolved,
+        );
     }
 
     // Bitbucket marks the resolution on the first comment of a thread only
@@ -166,6 +172,27 @@ class BitbucketProvider implements PullRequestProvider
         }
 
         return $comment;
+    }
+
+    public function commentPullRequest(string $repository, string $externalId, string $body, ?string $parent, ?string $path, ?int $line): PullRequestComment|PullRequestRefusal
+    {
+        $comment = ['content' => ['raw' => $body]];
+        if (null !== $parent)
+            $comment['parent'] = ['id' => (int) $parent];
+        if (null !== $path)
+            $comment['inline'] = null === $line ? ['path' => $path] : ['path' => $path, 'to' => $line];
+
+        $posted = $this->client->postChange("/repositories/{$repository}/pullrequests/{$externalId}/comments", $comment);
+
+        return $posted instanceof PullRequestRefusal ? $posted : $this->toComment($posted, isset($posted['resolution']));
+    }
+
+    public function resolveThread(string $repository, string $externalId, string $comment, bool $resolved): ?PullRequestRefusal
+    {
+        $path = "/repositories/{$repository}/pullrequests/{$externalId}/comments/{$comment}/resolve";
+        $outcome = $resolved ? $this->client->postChange($path, new \stdClass()) : $this->client->deleteChange($path);
+
+        return $outcome instanceof PullRequestRefusal ? $outcome : null;
     }
 
     public function pipelineStatus(string $repository, string $externalId): string

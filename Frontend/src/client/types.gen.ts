@@ -4536,6 +4536,110 @@ export type ReadPullRequestDiffErrors = {
 
 export type ReadPullRequestDiffError = ReadPullRequestDiffErrors[keyof ReadPullRequestDiffErrors];
 
+export type CommentPullRequestData = {
+    body: {
+        body: string;
+        parent?: string;
+        path?: string;
+        line?: number;
+    };
+    path: {
+        repository: string;
+        number: number;
+    };
+    query?: never;
+    url: '/api/repositories/{repository}/pull-requests/{number}/comments';
+};
+
+export type CommentPullRequestErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No Bitbucket integration, or no such pull request or parent comment the account can read
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * Bitbucket refused the comment, for example a token without the write scope or a line out of the diff
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CommentPullRequestError = CommentPullRequestErrors[keyof CommentPullRequestErrors];
+
+export type CommentPullRequestResponses = {
+    /**
+     * The posted comment
+     */
+    201: {
+        id?: string;
+        parent?: unknown;
+        author?: string;
+        created?: string;
+        body?: string;
+        path?: string;
+        line?: number;
+        resolved?: boolean;
+    };
+};
+
+export type CommentPullRequestResponse = CommentPullRequestResponses[keyof CommentPullRequestResponses];
+
+export type ResolvePullRequestThreadData = {
+    body: {
+        resolved: boolean;
+    };
+    path: {
+        repository: string;
+        number: number;
+        comment: number;
+    };
+    query?: never;
+    url: '/api/repositories/{repository}/pull-requests/{number}/comments/{comment}/resolution';
+};
+
+export type ResolvePullRequestThreadErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No Bitbucket integration, or no such pull request or comment the account can read
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * Bitbucket refused, for example a thread already in that state or a reply instead of the first comment
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type ResolvePullRequestThreadError = ResolvePullRequestThreadErrors[keyof ResolvePullRequestThreadErrors];
+
+export type ResolvePullRequestThreadResponses = {
+    /**
+     * The thread in its new state
+     */
+    200: {
+        comment?: string;
+        resolved?: boolean;
+    };
+};
+
+export type ResolvePullRequestThreadResponse = ResolvePullRequestThreadResponses[keyof ResolvePullRequestThreadResponses];
+
 export type ListScheduledEventsData = {
     body?: never;
     path?: never;

@@ -2,14 +2,18 @@
 
 namespace App\Controllers;
 
+use App\Domain\Integrations\PullRequestComment;
 use App\Domain\Integrations\PullRequestData;
+use App\Domain\Integrations\PullRequestRefusal;
 use App\Domain\Integrations\PullRequestService;
 use App\Mcp\McpTool;
 use App\Middlewares\IsAuthenticated;
 use App\Models\PullRequest;
 use App\Models\PullRequestApprovals;
+use App\Requests\CommentPullRequestRequest;
 use App\Requests\PullRequestDiffRequest;
 use App\Requests\ReadPullRequestRequest;
+use App\Requests\ResolvePullRequestThreadRequest;
 use App\Requests\SearchPullRequestsRequest;
 use App\Resources\PullRequestApprovalResource;
 use App\Resources\PullRequestResource;
@@ -43,6 +47,7 @@ class PullRequestController extends Controller
     ];
 
     public function __construct(
+        protected Authentication $authentication,
         protected PullRequestService $pullRequests,
     ) {}
 
@@ -55,6 +60,8 @@ class PullRequestController extends Controller
             Route::get('/repositories/{'.self::REPOSITORY.':repository}/pull-requests', [self::class, 'search']),
             Route::get('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}', [self::class, 'readInRepository']),
             Route::get('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/diff', [self::class, 'diff']),
+            Route::post('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/comments', [self::class, 'comment']),
+            Route::put('/repositories/{'.self::REPOSITORY.':repository}/pull-requests/{int:number}/comments/{int:comment}/resolution', [self::class, 'resolveThread']),
         ]);
     }
 
@@ -148,6 +155,50 @@ class PullRequestController extends Controller
             return Response::json(['error' => 'Diff too large : '.strlen($diff).' bytes, '.self::MAX_DIFF_BYTES.' at most. Narrow with path, a file or a directory'], StatusCode::CONTENT_TOO_LARGE);
 
         return new Response(StatusCode::OK, $diff, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+
+    #[Endpoint('Comment pull request', 'Posts a comment in Markdown on a pull request of a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope). Answer a comment with `parent`, its id from readRepositoryPullRequest : the reply joins its thread, at its file and line. Otherwise give `path` for a comment on a file, and `line` for one of its lines in the new version, or neither for a general comment. `repository` is its slug, without the workspace (`api` for `team/api`)', 'commentPullRequest')]
+    #[RawResponse(self::CONTENT_EXAMPLE['comments'][0], responseCode: StatusCode::CREATED, description: 'The posted comment')]
+    #[RawResponse(['error' => 'Pull request not found'], responseCode: StatusCode::NOT_FOUND, description: 'No Bitbucket integration, or no such pull request or parent comment the account can read')]
+    #[RawResponse(['error' => 'Your credentials lack one or more required privilege scopes.'], responseCode: StatusCode::UNPROCESSABLE_CONTENT, description: 'Bitbucket refused the comment, for example a token without the write scope or a line out of the diff')]
+    #[McpTool('comment_pull_request', write: true)]
+    public function comment(CommentPullRequestRequest $request, string $repository, int $number): Response
+    {
+        $validated = $request->validated();
+        $posted = $this->pullRequests->comment(
+            currentWorkspaceId(),
+            $this->authentication->userId(),
+            $repository,
+            (string) $number,
+            $validated['body'],
+            $validated['parent'] ?? null,
+            $validated['path'] ?? null,
+            $validated['line'] ?? null,
+        );
+
+        return $posted instanceof PullRequestComment
+            ? Response::json($this->pullRequests->commentPayload($posted), StatusCode::CREATED)
+            : $this->refused($posted);
+    }
+
+    #[Endpoint('Resolve pull request thread', 'Resolves a thread of comments of a pull request of a repository of the Bitbucket workspace, or reopens it with `resolved` false. `comment` is the id of the first comment of the thread, the one whose `parent` is null in readRepositoryPullRequest. Needs the `write:pullrequest` scope, like commentPullRequest', 'resolvePullRequestThread')]
+    #[RawResponse(['comment' => '301', 'resolved' => true], description: 'The thread in its new state')]
+    #[RawResponse(['error' => 'Pull request not found'], responseCode: StatusCode::NOT_FOUND, description: 'No Bitbucket integration, or no such pull request or comment the account can read')]
+    #[RawResponse(['error' => 'Comment is already resolved.'], responseCode: StatusCode::UNPROCESSABLE_CONTENT, description: 'Bitbucket refused, for example a thread already in that state or a reply instead of the first comment')]
+    #[McpTool('resolve_pull_request_thread', write: true)]
+    public function resolveThread(ResolvePullRequestThreadRequest $request, string $repository, int $number, int $comment): Response
+    {
+        $resolved = $request->validated('resolved');
+        $refusal = $this->pullRequests->resolveThread(currentWorkspaceId(), $repository, (string) $number, (string) $comment, $resolved);
+
+        return null === $refusal
+            ? Response::json(['comment' => (string) $comment, 'resolved' => $resolved])
+            : $this->refused($refusal);
+    }
+
+    private function refused(PullRequestRefusal $refusal): Response
+    {
+        return Response::json(['error' => $refusal->message], $refusal->notFound ? StatusCode::NOT_FOUND : StatusCode::UNPROCESSABLE_CONTENT);
     }
 
     private function pullRequestNotFound(): Response

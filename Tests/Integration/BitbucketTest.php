@@ -7,9 +7,11 @@ use App\Domain\Integrations\Bitbucket\BitbucketProvider;
 use App\Domain\Integrations\IntegrationConfiguration;
 use App\Domain\Integrations\IntegrationEvents;
 use App\Domain\Integrations\IntegrationService;
+use App\Domain\Integrations\PullRequestComment;
 use App\Domain\Integrations\PullRequestContent;
 use App\Domain\Integrations\PullRequestData;
 use App\Domain\Integrations\PullRequestProvider;
+use App\Domain\Integrations\PullRequestRefusal;
 use App\Domain\Integrations\PullRequestSync;
 use App\Domain\Workspace\WorkspaceSignals;
 use App\Models\Integration;
@@ -20,6 +22,7 @@ use Cube\Test\CubeTestCase;
 use Cube\Web\Http\HttpMockServer;
 use Cube\Web\Http\MockServers;
 use Cube\Web\Http\Response;
+use Cube\Web\Router\Route;
 use Cube\Web\Websocket\Broadcast\Broadcast;
 use Cube\Web\Websocket\Broadcast\BroadcastConfiguration;
 
@@ -137,6 +140,16 @@ class BitbucketTest extends CubeTestCase
             public function pullRequestDiff(string $repository, string $externalId): ?string
             {
                 return null;
+            }
+
+            public function commentPullRequest(string $repository, string $externalId, string $body, ?string $parent, ?string $path, ?int $line): PullRequestComment|PullRequestRefusal
+            {
+                return PullRequestRefusal::notFound();
+            }
+
+            public function resolveThread(string $repository, string $externalId, string $comment, bool $resolved): ?PullRequestRefusal
+            {
+                return PullRequestRefusal::notFound();
             }
 
             public function pipelineStatus(string $repository, string $externalId): string
@@ -600,5 +613,116 @@ class BitbucketTest extends CubeTestCase
         $this->get('/api/repositories/api/pull-requests')->assertNotFound();
         $this->get('/api/repositories/api/pull-requests/30')->assertNotFound();
         $this->get('/api/repositories/api/pull-requests/30/diff')->assertNotFound();
+        $this->postJson('/api/repositories/api/pull-requests/30/comments', ['body' => 'Hello'])->assertNotFound();
+        $this->putJson('/api/repositories/api/pull-requests/30/comments/1/resolution', ['resolved' => true])->assertNotFound();
+    }
+
+    private array $posted = [];
+
+    private function fakeCommentedRepository(?Response $refusal = null): void
+    {
+        MockServers::getInstance()->set(BitbucketClient::class, HttpMockServer::fromRoutes(
+            Route::post('/repositories/team/api/pullrequests/7/comments', function (\Cube\Web\Http\Request $request) use ($refusal) {
+                $this->posted[] = $request->getJSON();
+
+                return $refusal ?? Response::json([
+                    'id' => 40 + count($this->posted),
+                    'created_on' => '2026-12-02T10:00:00+00:00',
+                    'content' => ['raw' => $request->getJSON()['content']['raw']],
+                    'user' => ['display_name' => 'Alice'],
+                    ...array_intersect_key($request->getJSON(), ['parent' => true, 'inline' => true]),
+                ], 201);
+            }),
+            Route::get('/repositories/team/api/pullrequests/7', fn () => Response::json([
+                ...$this->otherPullRequest(7, 'login'),
+                'author' => ['display_name' => 'Alice'],
+                'comment_count' => count($this->posted),
+            ])),
+        ));
+    }
+
+    public function testAPullRequestIsCommentedAndAnswered()
+    {
+        $this->register();
+        $this->save();
+        $forge = $this->fakeForge();
+        $forge->open = [$this->pr('7', ['sourceBranch' => 'login'])];
+        $this->sync($forge);
+        $this->fakeCommentedRepository();
+
+        $posted = $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => '  Looks good  '])->assertCreated()->json();
+        $this->assertSame(['id' => '41', 'parent' => null, 'author' => 'Alice', 'created' => '2026-12-02T10:00:00+00:00', 'body' => 'Looks good', 'path' => null, 'line' => null, 'resolved' => false], $posted);
+        $this->assertSame(['content' => ['raw' => 'Looks good']], $this->posted[0]);
+
+        $inline = $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Rename this', 'path' => 'src/Login.php', 'line' => 42])->assertCreated()->json();
+        $this->assertSame(['path' => 'src/Login.php', 'to' => 42], $this->posted[1]['inline']);
+        $this->assertSame(['src/Login.php', 42], [$inline['path'], $inline['line']]);
+
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'On the whole file', 'path' => 'src/Login.php'])->assertCreated();
+        $this->assertSame(['path' => 'src/Login.php'], $this->posted[2]['inline']);
+
+        $reply = $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Done', 'parent' => 41])->assertCreated()->json();
+        $this->assertSame(['id' => 41], $this->posted[3]['parent']);
+        $this->assertArrayNotHasKey('inline', $this->posted[3]);
+        $this->assertSame('41', $reply['parent']);
+
+        // Each comment of a followed pull request is logged as the user's, then the sync sees nothing new
+        $this->assertSame(4, (int) PullRequest::findWhere(['external_id' => '7'])->comment_count);
+        $commented = array_values(array_filter($this->get('/api/history')->assertOk()->json(), fn (array $line) => 'pr.commented' === $line['type']));
+        $this->assertCount(4, $commented);
+        $this->assertSame(['user'], array_values(array_unique(array_column($commented, 'origin'))));
+        $forge->open = [$this->pr('7', ['sourceBranch' => 'login', 'commentCount' => 4])];
+        $this->sync($forge);
+        $this->assertCount(4, array_filter($this->historyTypes(), fn (string $type) => 'pr.commented' === $type));
+
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => '   '])->assertUnprocessableContent();
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Here', 'line' => 3])->assertUnprocessableContent();
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Here', 'parent' => '41', 'path' => 'src/Login.php'])->assertUnprocessableContent();
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Here', 'parent' => 'abc'])->assertUnprocessableContent();
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Here', 'path' => 'a.php', 'line' => 0])->assertUnprocessableContent();
+        $this->assertCount(4, $this->posted);
+    }
+
+    public function testARefusedCommentGivesTheReasonOfBitbucket()
+    {
+        $this->register();
+        $this->save();
+        $this->fakeCommentedRepository(Response::json(['type' => 'error', 'error' => ['message' => 'Your credentials lack one or more required privilege scopes.']], 403));
+
+        $refused = $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Hello'])->assertUnprocessableContent()->json();
+        $this->assertSame('Your credentials lack one or more required privilege scopes.', $refused['error']);
+
+        $this->fakeCommentedRepository(Response::json(['type' => 'error', 'error' => ['message' => 'No such comment']], 404));
+        $this->postJson('/api/repositories/api/pull-requests/7/comments', ['body' => 'Hello', 'parent' => '999'])->assertNotFound();
+
+        // Not followed : nothing to log
+        $this->assertSame([], $this->historyTypes());
+    }
+
+    public function testAThreadIsResolvedThenReopened()
+    {
+        $this->register();
+        $this->save();
+        $calls = [];
+        MockServers::getInstance()->set(BitbucketClient::class, HttpMockServer::fromRoutes(
+            Route::post('/repositories/team/api/pullrequests/7/comments/41/resolve', function () use (&$calls) {
+                $calls[] = 'resolve';
+
+                return Response::json(['type' => 'comment_resolution', 'created_on' => '2026-12-02T10:00:00+00:00']);
+            }),
+            Route::delete('/repositories/team/api/pullrequests/7/comments/41/resolve', function () use (&$calls) {
+                $calls[] = 'reopen';
+
+                return new Response(204, '');
+            }),
+            Route::post('/repositories/team/api/pullrequests/7/comments/42/resolve', fn () => Response::json(['type' => 'error', 'error' => ['message' => 'Comment is already resolved.']], 409)),
+        ));
+
+        $this->assertSame(['comment' => '41', 'resolved' => true], $this->putJson('/api/repositories/api/pull-requests/7/comments/41/resolution', ['resolved' => true])->assertOk()->json());
+        $this->assertSame(['comment' => '41', 'resolved' => false], $this->putJson('/api/repositories/api/pull-requests/7/comments/41/resolution', ['resolved' => false])->assertOk()->json());
+        $this->assertSame(['resolve', 'reopen'], $calls);
+
+        $this->assertSame('Comment is already resolved.', $this->putJson('/api/repositories/api/pull-requests/7/comments/42/resolution', ['resolved' => true])->assertUnprocessableContent()->json()['error']);
+        $this->putJson('/api/repositories/api/pull-requests/7/comments/41/resolution', [])->assertUnprocessableContent();
     }
 }

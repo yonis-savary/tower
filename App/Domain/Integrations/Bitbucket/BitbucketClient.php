@@ -2,6 +2,7 @@
 
 namespace App\Domain\Integrations\Bitbucket;
 
+use App\Domain\Integrations\PullRequestRefusal;
 use Cube\Web\Http\HttpClient;
 use Cube\Web\Http\Response;
 
@@ -77,6 +78,39 @@ class BitbucketClient extends HttpClient
             if (null === $page)
                 return $values;
         }
+    }
+
+    /**
+     * @return array|PullRequestRefusal The answer, or why Bitbucket refused the change
+     */
+    public function postChange(string $path, array|object $body): array|PullRequestRefusal
+    {
+        return $this->changeOutcome($this->postJson($path, $body), $path);
+    }
+
+    /**
+     * @return array|PullRequestRefusal The answer, or why Bitbucket refused the change
+     */
+    public function deleteChange(string $path): array|PullRequestRefusal
+    {
+        return $this->changeOutcome($this->delete($path), $path);
+    }
+
+    private function changeOutcome(Response $response, string $path): array|PullRequestRefusal
+    {
+        $status = $response->getStatusCode();
+        // A 204 has no body, and an error page may not be JSON
+        $body = json_decode($response->getBody(), true);
+        if ($status >= 200 && $status < 300)
+            return is_array($body) ? $body : [];
+
+        $message = (string) ($body['error']['message'] ?? $this->describeFailure($response, $path));
+
+        return match ($status) {
+            404 => PullRequestRefusal::notFound($message),
+            400, 403, 409, 422 => new PullRequestRefusal($message),
+            default => throw new \RuntimeException($this->describeFailure($response, $path)),
+        };
     }
 
     private function describeFailure(Response $response, string $path): string

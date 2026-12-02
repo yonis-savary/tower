@@ -15,7 +15,7 @@ class IntegrationEvents
         protected EventAnnouncer $announcer,
     ) {}
 
-    public function logPullRequest(PullRequest $row, IntegrationChange $change): History
+    public function logPullRequest(PullRequest $row, IntegrationChange $change, string $origin = HistoryService::ORIGIN_INTEGRATION, ?int $user = null): History
     {
         return $this->history->log($row->workspace, $change->type, [
             'source' => 'bitbucket',
@@ -24,7 +24,7 @@ class IntegrationEvents
             'title' => $row->title,
             'url' => $row->url,
             ...$change->details,
-        ], HistoryService::ORIGIN_INTEGRATION);
+        ], $origin, $user);
     }
 
     public function logIssue(JiraIssue $row, IntegrationChange $change, string $origin = HistoryService::ORIGIN_INTEGRATION, ?int $user = null): History
