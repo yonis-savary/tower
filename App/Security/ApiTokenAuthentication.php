@@ -2,7 +2,7 @@
 
 namespace App\Security;
 
-use App\Session\MemorySession;
+use Cube\Env\Session\Drivers\MemorySession;
 use Cube\Env\Session\SessionConfiguration;
 use Cube\Security\Authentication;
 

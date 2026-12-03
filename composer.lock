@@ -3575,12 +3575,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/yonis-savary/cube.git",
-                "reference": "d3b2e307f0a2f6c8d3b4251bec3072aebdeac0fe"
+                "reference": "449e64293149eed9fc53eb79169e8eca5da7140e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yonis-savary/cube/zipball/d3b2e307f0a2f6c8d3b4251bec3072aebdeac0fe",
-                "reference": "d3b2e307f0a2f6c8d3b4251bec3072aebdeac0fe",
+                "url": "https://api.github.com/repos/yonis-savary/cube/zipball/449e64293149eed9fc53eb79169e8eca5da7140e",
+                "reference": "449e64293149eed9fc53eb79169e8eca5da7140e",
                 "shasum": ""
             },
             "require": {
@@ -3629,8 +3629,8 @@
                 "issues": "https://github.com/yonis-savary/cube/issues",
                 "source": "https://github.com/yonis-savary/cube/tree/main"
             },
-            "time": "2026-12-01T15:48:16+00:00",
-            "published-time": "2026-12-01T15:49:37+00:00"
+            "time": "2026-12-03T10:02:57+00:00",
+            "published-time": "2026-12-03T10:04:22+00:00"
         }
     ],
     "packages-dev": [
