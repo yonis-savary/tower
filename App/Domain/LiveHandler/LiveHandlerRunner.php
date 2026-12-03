@@ -96,7 +96,7 @@ class LiveHandlerRunner
             'errors' => mb_strcut($result->errors, 0, self::MAX_STORED_BYTES),
             'next' => $result->next ? json_encode($result->next, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null,
             'duration_ms' => $result->durationMs,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         WorkspaceSignals::getInstance()->send($handler->workspace, WorkspaceSignals::LIVE_HANDLER_RAN, ['handler' => $handler->id, 'run' => $run->id, 'status' => $run->status]);

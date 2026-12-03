@@ -113,7 +113,7 @@ class DeviceDeliveryTest extends CubeTestCase
         return Beacon::factory()->create([
             'workspace' => $workspace,
             'history' => $line->id,
-            'expires_at' => date('Y-m-d H:i:s', strtotime('+1 hour')),
+            'expires_at' => new \DateTimeImmutable('+1 hour'),
             'expired_at' => null,
             'receive_workspace' => $receiveWorkspace,
             'emit_to_workspace' => $emitToWorkspace,
@@ -204,7 +204,7 @@ class DeviceDeliveryTest extends CubeTestCase
         $this->answer($device, ['type' => 'response', 'delivery' => $first, 'status' => 'succeeded', 'next' => [['type' => 'probe.handled']]]);
         $this->assertSame([$beacon->history], array_map(fn (History $line) => $line->parent, $this->chainedLines()));
 
-        Beacon::update()->set('expired_at', date('Y-m-d H:i:s'))->where('id', $beacon->id)->fetch();
+        Beacon::update()->set('expired_at', new \DateTimeImmutable())->where('id', $beacon->id)->fetch();
         $this->answer($device, ['type' => 'response', 'delivery' => $second, 'status' => 'succeeded', 'next' => [['type' => 'probe.handled']]]);
         $this->assertCount(1, $this->chainedLines());
     }

@@ -30,7 +30,7 @@ class ConfigDownloadService
     public function create(AccessKey $key, string $format, #[\SensitiveParameter] array $config): array
     {
         $token = bin2hex(random_bytes(32));
-        $expiresAt = date('Y-m-d H:i:s', strtotime('+'.self::LIFETIME_MINUTES.' minutes'));
+        $expiresAt = new \DateTimeImmutable('+'.self::LIFETIME_MINUTES.' minutes');
 
         (new ConfigDownload([
             'access_key' => $key->id,
@@ -38,10 +38,10 @@ class ConfigDownloadService
             'format' => $format,
             'payload' => encrypt(json_encode($config, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)),
             'expires_at' => $expiresAt,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
-        return ['token' => $token, 'expires_at' => date(DATE_ATOM, strtotime($expiresAt))];
+        return ['token' => $token, 'expires_at' => $expiresAt->format(DATE_ATOM)];
     }
 
     /**
@@ -55,7 +55,7 @@ class ConfigDownloadService
         if (!$link)
             return null;
 
-        $now = date('Y-m-d H:i:s');
+        $now = new \DateTimeImmutable();
         $claimed = ConfigDownload::update()
             ->set('used_at', $now)
             ->where('id', $link->id)
@@ -77,7 +77,7 @@ class ConfigDownloadService
     public function purgeExpired(): void
     {
         ConfigDownload::delete()
-            ->where('expires_at', date('Y-m-d H:i:s'), '<')
+            ->where('expires_at', new \DateTimeImmutable(), '<')
             ->or()
             ->where('used_at', null, '<>')
             ->fetch();

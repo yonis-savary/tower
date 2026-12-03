@@ -38,6 +38,11 @@ abordera.
 | IA                 | Abstraction de provider, Claude en premier (prévu) |
 | Notifications      | Web Push vers les navigateurs (PWA), `minishlink/web-push` |
 
+**Heure du serveur** : le fuseau `APP_TIMEZONE` du `.env` (`Europe/Paris` par défaut, `DateTimeConfiguration`
+dans `cube.php`). Les crons, les jours de l'agenda et les dates sans décalage y sont lus ; la base
+stocke l'UTC, converti par les modèles comme par `where()` et `set()`, qui reçoivent donc un
+`DateTimeImmutable` et jamais une chaîne `Y-m-d H:i:s`.
+
 Vocabulaire :
 
 - le **connecteur** est le script Python qui tourne sur un appareil ;

@@ -2,6 +2,7 @@
 
 namespace App\Requests;
 
+use App\Requests\Rules\Instant;
 use Cube\Routine\CronExpression;
 use Cube\Web\Http\Request;
 use Cube\Web\Http\Rules\ObjectParam;
@@ -30,7 +31,7 @@ class ScheduledEventRequest extends Request
                 '{key} must be a cron expression of five fields, got {value}'
             ),
             'run_at' => Param::datetime(nullable: true)->optional()->withValueCondition(
-                fn ($runAt) => substr((string) $runAt, 0, 16) > date('Y-m-d H:i'),
+                fn ($runAt) => substr(Instant::toServerTime((string) $runAt), 0, 16) > date('Y-m-d H:i'),
                 '{key} must be a minute to come, got {value}'
             ),
         ];

@@ -42,6 +42,9 @@ class AgendaService
      */
     public function listIn(array $workspaces, string $from, string $to, ?array $participants = null): Bunch
     {
+        $from = new \DateTimeImmutable($from);
+        $to = new \DateTimeImmutable($to);
+
         $query = AgendaItem::select(self::WITH)
             ->whereIn('workspace', $workspaces)
             ->where('starts_at', $to, '<')
@@ -56,8 +59,6 @@ class AgendaService
                 ->whereIn('id', $this->itemsOf($participants))
                 ->or()->whereNotIn('id', $this->itemsOf()));
 
-        $from = new \DateTimeImmutable($from);
-        $to = new \DateTimeImmutable($to);
         $entries = [];
         foreach ($query->fetch() as $item) {
             if ($item->isRecurring())
@@ -201,7 +202,7 @@ class AgendaService
     {
         return $this->database->transaction(function () use ($item, $user, $data, $day) {
             $item->recurrence_until = self::dayBefore($day);
-            $item->updated_at = date('Y-m-d H:i:s');
+            $item->updated_at = new \DateTimeImmutable();
             $item->save();
 
             $created = $this->insert($item->workspace, $user, $this->keepRule($item, $data, $day), $item->created_by);
@@ -291,7 +292,7 @@ class AgendaService
             AgendaItemException::fromArray(['item' => $item->id, 'occurs_on' => $day])->save();
         else {
             $item->recurrence_until = self::dayBefore($day);
-            $item->updated_at = date('Y-m-d H:i:s');
+            $item->updated_at = new \DateTimeImmutable();
             $item->save();
         }
 
@@ -317,9 +318,9 @@ class AgendaService
             $items = AgendaItem::select(self::WITH)
                 ->where('workspace', $workspace->id)
                 ->where('all_day', false)
-                ->where('starts_at', $next->format('Y-m-d H:i:s'), '<')
+                ->where('starts_at', $next, '<')
                 ->whereGroup(fn (Query $group) => $group
-                    ->where('starts_at', $start->format('Y-m-d H:i:s'), '>=')
+                    ->where('starts_at', $start, '>=')
                     ->or()->where('recurrence', null, '<>'))
                 ->order('id', 'ASC')
                 ->fetch();
@@ -364,7 +365,7 @@ class AgendaService
         $item = new AgendaItem([
             'workspace' => $workspace,
             'created_by' => $author ?? $user,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]);
 
         return $this->save($item, $data);
@@ -384,7 +385,7 @@ class AgendaService
             $item->recurrence_interval = $data->recurrence->interval ?? 1;
             $item->recurrence_weekdays = $data->recurrence?->weekdays ? implode(',', $data->recurrence->weekdays) : null;
             $item->recurrence_until = $data->recurrence?->until;
-            $item->updated_at = date('Y-m-d H:i:s');
+            $item->updated_at = new \DateTimeImmutable();
             $item->save();
 
             AgendaItemParticipant::delete()->where('item', $item->id)->fetch();

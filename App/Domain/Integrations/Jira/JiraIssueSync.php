@@ -60,7 +60,7 @@ class JiraIssueSync
 
             $this->events->announce($lines);
 
-            $integration->last_synced_at = date('Y-m-d H:i:s');
+            $integration->last_synced_at = new \DateTimeImmutable();
             $integration->last_error = null;
         } catch (\Throwable $thrown) {
             Logger::getInstance()->logThrowable($thrown);
@@ -269,7 +269,7 @@ class JiraIssueSync
         $profile->board_name = $reading->boardName;
         $profile->columns = array_map(fn (JiraColumn $column) => ['name' => $column->name, 'statuses' => $column->statusIds], $reading->columns);
         $profile->done_statuses = $reading->doneStatuses;
-        $profile->synced_at = date('Y-m-d H:i:s');
+        $profile->synced_at = new \DateTimeImmutable();
         $profile->save();
     }
 }

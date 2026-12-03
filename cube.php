@@ -9,6 +9,7 @@ use App\Security\RegistrationConfiguration;
 use Cube\Core\Autoloader\Applications;
 use Cube\Core\Autoloader\AutoloaderConfiguration;
 use Cube\Data\Database\DatabaseConfiguration;
+use Cube\Data\DateTimeConfiguration;
 use Cube\Data\OpenAPI\OpenAPIConfiguration;
 use Cube\Env\Session\Drivers\DatabaseSession;
 use Cube\Env\Session\SessionConfiguration;
@@ -28,6 +29,9 @@ if (!in_array($websocketUrl['scheme'] ?? null, ['ws', 'wss'], true) || !isset($w
 return [
     // The list of your applications to load
     new Applications('App'),
+
+    // The timezone crons, the agenda and the days of the history are read in ; dates are stored in UTC
+    new DateTimeConfiguration(timezone: env('APP_TIMEZONE') ?: 'Europe/Paris'),
 
     new DatabaseConfiguration(
         driver: 'mysql',

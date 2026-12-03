@@ -155,7 +155,7 @@ class JiraIssue extends Model
         $this->status_id = $issue->statusId;
         $this->status = $issue->status;
         $this->status_category = $issue->statusCategory;
-        $this->synced_at = date('Y-m-d H:i:s');
+        $this->synced_at = new \DateTimeImmutable();
 
         return $this;
     }

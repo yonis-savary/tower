@@ -45,7 +45,7 @@ class JiraProfileService
             'jql' => $jql,
             'columns' => [],
             'done_statuses' => [],
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
     }
 

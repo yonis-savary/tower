@@ -63,7 +63,7 @@ class HistoryService
             'task' => $task,
             'parent' => $parent,
             'details' => $this->encode($details),
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         $this->signals->send($workspace, WorkspaceSignals::HISTORY_CREATED, ['history_type' => $type, 'history' => $line->id, 'origin' => $origin, ...(null === $parent ? [] : ['parent' => $parent]), ...$signal]);
@@ -108,7 +108,7 @@ class HistoryService
         if (in_array($status, self::DELIVERY_FINAL, true)) {
             $found->exit_code = $exitCode;
             $found->response = null === $output || '' === $output ? null : mb_scrub(mb_strcut($output, 0, self::MAX_RESPONSE_BYTES, 'UTF-8'), 'UTF-8');
-            $found->responded_at = date('Y-m-d H:i:s');
+            $found->responded_at = new \DateTimeImmutable();
         }
         $found->save();
 
@@ -191,7 +191,7 @@ class HistoryService
      */
     public function purgeExpired(HistoryConfiguration $configuration): void
     {
-        $limit = date('Y-m-d H:i:s', strtotime("-{$configuration->retentionDays} days"));
+        $limit = new \DateTimeImmutable("-{$configuration->retentionDays} days");
         $expiredOrTheirChildren = $this->expiredLines($limit)
             ->or()
             ->whereIn('parent', $this->expiredLines($limit), 'history');
@@ -207,7 +207,7 @@ class HistoryService
         WebhookCall::delete()->where('created_at', $limit, '<')->fetch();
     }
 
-    private function expiredLines(string $limit): Query
+    private function expiredLines(\DateTimeInterface $limit): Query
     {
         return Query::select('history')
             ->selectField('id', 'history')

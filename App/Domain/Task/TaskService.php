@@ -56,7 +56,7 @@ class TaskService
         if (!$this->acceptsTasks($workspace, $sprint))
             return null;
 
-        $now = date('Y-m-d H:i:s');
+        $now = new \DateTimeImmutable();
         $task = (new Task([
             'workspace' => $workspace,
             'sprint' => $sprint,
@@ -88,7 +88,7 @@ class TaskService
         [$tasks, $announcements] = Database::getInstance()->transaction(function () use ($workspace, $user, $notes, $sprint) {
             $tasks = [];
             $announcements = [];
-            $now = date('Y-m-d H:i:s');
+            $now = new \DateTimeImmutable();
             $position = $this->nextPosition($workspace, $sprint);
 
             foreach ($notes as $note) {
@@ -126,7 +126,7 @@ class TaskService
         $task->title = $title;
         $task->description = $description;
         $task->link = $link;
-        $task->updated_at = date('Y-m-d H:i:s');
+        $task->updated_at = new \DateTimeImmutable();
         $task->save();
 
         $this->log($task, 'task.updated', $user, ['previous_title' => $previous]);
@@ -169,9 +169,9 @@ class TaskService
             $task->sprint = $sprint;
 
             if ($statusChanged || $sprintChanged)
-                $task->updated_at = date('Y-m-d H:i:s');
+                $task->updated_at = new \DateTimeImmutable();
             if ($statusChanged)
-                $task->done_at = self::STATUS_DONE === $status ? date('Y-m-d H:i:s') : null;
+                $task->done_at = self::STATUS_DONE === $status ? new \DateTimeImmutable() : null;
             if ($sprintChanged && null === $ordered)
                 $task->position = $this->nextPosition($task->workspace, $sprint);
 
@@ -249,7 +249,7 @@ class TaskService
             'workspace' => $workspace,
             'name' => $name,
             'state' => self::SPRINT_PLANNED,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         $this->announceSprint($sprint, 'sprint.created', $user);
@@ -263,7 +263,7 @@ class TaskService
             return;
 
         $sprint->state = self::SPRINT_ACTIVE;
-        $sprint->opened_at = date('Y-m-d H:i:s');
+        $sprint->opened_at = new \DateTimeImmutable();
         $sprint->closed_at = null;
         $sprint->save();
 
@@ -281,7 +281,7 @@ class TaskService
             return false;
 
         $sprint->state = self::SPRINT_CLOSED;
-        $sprint->closed_at = date('Y-m-d H:i:s');
+        $sprint->closed_at = new \DateTimeImmutable();
         $sprint->save();
 
         $this->announceSprint($sprint, 'sprint.closed', $user);
@@ -308,7 +308,7 @@ class TaskService
             'sprint' => $sprint->id,
             'url' => $url,
             'label' => $label,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         $this->announceSprint($sprint, 'sprint.link_added', $user, ['link' => $label ?? $url]);
@@ -377,7 +377,7 @@ class TaskService
         $link = (new SprintDocPage([
             'sprint' => $sprint->id,
             'page' => $page->id,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         $this->announceSprint($sprint, 'sprint.doc_page_added', $user, ['page' => $page->title]);

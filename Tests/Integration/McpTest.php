@@ -141,7 +141,7 @@ class McpTest extends CubeTestCase
         $created = $this->createToken();
         $expired = $this->createToken();
         $expiredToken = ApiToken::find($expired['token']['id']);
-        $expiredToken->expires_at = date('Y-m-d H:i:s', strtotime('-1 minute'));
+        $expiredToken->expires_at = new \DateTimeImmutable('-1 minute');
         $expiredToken->save();
         $this->delete('/api/tokens/'.$created['token']['id'])->assertNoContent();
         $this->logOut();

@@ -62,9 +62,9 @@ class BeaconService
         if ($this->activeIn($workspace)->count() >= self::MAX_ACTIVE)
             return null;
 
-        $expiresAt = date('Y-m-d H:i:s', strtotime("+{$hours} hours"));
+        $expiresAt = new \DateTimeImmutable("+{$hours} hours");
         $receiveWorkspace = null === $receiveWorkspace ? null : array_values(array_unique($receiveWorkspace));
-        $details = ['name' => $name, 'expires_at' => date(DATE_ATOM, strtotime($expiresAt))];
+        $details = ['name' => $name, 'expires_at' => $expiresAt->format(DATE_ATOM)];
         if (null !== $receiveWorkspace)
             $details['receive_workspace'] = $receiveWorkspace;
         if ($emitToWorkspace)
@@ -79,7 +79,7 @@ class BeaconService
             'expires_at' => $expiresAt,
             'receive_workspace' => $receiveWorkspace,
             'emit_to_workspace' => $emitToWorkspace,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         $created = [];
@@ -104,7 +104,7 @@ class BeaconService
         if (null !== $beacon->expired_at)
             return false;
 
-        $beacon->expired_at = date('Y-m-d H:i:s');
+        $beacon->expired_at = new \DateTimeImmutable();
         $beacon->save();
 
         $keys = AccessKey::select()
@@ -125,7 +125,7 @@ class BeaconService
     {
         $due = Beacon::select()
             ->where('expired_at', null)
-            ->where('expires_at', date('Y-m-d H:i:s'), '<=')
+            ->where('expires_at', new \DateTimeImmutable(), '<=')
             ->fetch();
 
         foreach ($due as $beacon)
@@ -144,7 +144,7 @@ class BeaconService
     public function purgeExpired(HistoryConfiguration $configuration): void
     {
         $expired = Beacon::select()
-            ->where('created_at', date('Y-m-d H:i:s', strtotime("-{$configuration->retentionDays} days")), '<')
+            ->where('created_at', new \DateTimeImmutable("-{$configuration->retentionDays} days"), '<')
             ->fetch();
 
         foreach ($expired as $beacon)
@@ -181,7 +181,7 @@ class BeaconService
         return Beacon::select()
             ->where('workspace', $workspace)
             ->where('expired_at', null)
-            ->where('expires_at', date('Y-m-d H:i:s'), '>')
+            ->where('expires_at', new \DateTimeImmutable(), '>')
             ->toBunch();
     }
 }

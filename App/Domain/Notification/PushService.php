@@ -76,7 +76,7 @@ class PushService
             ->where('endpoint', $endpoint)
             ->where('workspace', $workspace)
             ->first()
-            ?? new PushSubscription(['endpoint' => $endpoint, 'workspace' => $workspace, 'created_at' => date('Y-m-d H:i:s')]);
+            ?? new PushSubscription(['endpoint' => $endpoint, 'workspace' => $workspace, 'created_at' => new \DateTimeImmutable()]);
 
         $subscription->user = $user;
         $subscription->p256dh = $p256dh;
@@ -152,7 +152,7 @@ class PushService
             'workspace' => $workspace,
             'user' => $user,
             'enabled' => true,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]);
 
         return $this->fillRule($rule, $name, $listen, $title, $body)->save();
@@ -300,7 +300,7 @@ class PushService
             }
 
             if ($result->isSuccess()) {
-                $subscription->last_success_at = date('Y-m-d H:i:s');
+                $subscription->last_success_at = new \DateTimeImmutable();
                 $subscription->save();
 
                 return true;

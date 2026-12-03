@@ -35,7 +35,7 @@ class DocumentationImages
             'size' => strlen($content),
             'file' => $file,
             'user' => $user,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
     }
 

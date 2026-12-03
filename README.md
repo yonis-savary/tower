@@ -114,6 +114,9 @@ make exec php do app:create-user you@example.com
 Registration from the login page is closed unless `REGISTRATION_OPEN=true` in `.env`: on a public instance, anyone
 could then create an account. Otherwise every account is created with this command.
 
+The instance works in the timezone `APP_TIMEZONE` of `.env` (`Europe/Paris` by default): crons, agenda times and the
+times typed in the frontend are read in it. Dates are stored in UTC.
+
 Devices connect to the WebSocket server on port `8088`. Both ports are set in `.env` (`TOWER_HTTP_PORT`, `TOWER_WEBSOCKET_PORT`).
 
 Push notifications are optional: generate their keys once, copy them into `.env` (`VAPID_PUBLIC_KEY`,

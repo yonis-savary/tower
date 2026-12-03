@@ -37,7 +37,7 @@ class IntegrationService
         $integration = $existing ?? new Integration([
             'workspace' => $workspace,
             'type' => self::TYPE_BITBUCKET,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]);
 
         $settings = $existing?->settings ?? [];
@@ -70,7 +70,7 @@ class IntegrationService
         $integration = $existing ?? new Integration([
             'workspace' => $workspace,
             'type' => self::TYPE_JIRA,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]);
 
         $settings = $existing?->settings ?? [];
@@ -165,7 +165,7 @@ class IntegrationService
      */
     public function purgeClosedPullRequests(IntegrationConfiguration $configuration): void
     {
-        $limit = date('Y-m-d H:i:s', strtotime("-{$configuration->closedPullRequestRetentionDays} days"));
+        $limit = new \DateTimeImmutable("-{$configuration->closedPullRequestRetentionDays} days");
         $expired = Query::select('pull_request')
             ->selectField('id', 'pull_request')
             ->where('state', PullRequestData::STATE_OPEN, '<>', 'pull_request')

@@ -374,8 +374,8 @@ class TaskTest extends CubeTestCase
 
         // Older than the history : placed by its creation and its completion only
         History::delete()->where('task', $old['id'])->fetch();
-        Task::update()->set('created_at', '2026-01-05 09:00:00')->set('done_at', '2026-01-20 17:00:00')->where('id', $old['id'])->fetch();
-        History::update()->set('created_at', date('Y-m-d H:i:s', strtotime('-40 days')))->where('task', $ongoing['id'])->fetch();
+        Task::update()->set('created_at', new \DateTimeImmutable('2026-01-05 09:00:00'))->set('done_at', new \DateTimeImmutable('2026-01-20 17:00:00'))->where('id', $old['id'])->fetch();
+        History::update()->set('created_at', new \DateTimeImmutable('-40 days'))->where('task', $ongoing['id'])->fetch();
 
         $entries = $this->timeline($weekAgo, $today);
         $this->assertSame(['Started last month', 'Done this week'], array_column($entries, 'title'));
@@ -395,7 +395,7 @@ class TaskTest extends CubeTestCase
     {
         $this->register();
         $waited = $this->task('Waited in the backlog');
-        Task::update()->set('created_at', date('Y-m-d H:i:s', strtotime('-20 days')))->where('id', $waited['id'])->fetch();
+        Task::update()->set('created_at', new \DateTimeImmutable('-20 days'))->where('id', $waited['id'])->fetch();
         $this->move($waited, null, 'in_progress')->assertOk();
 
         [$entry] = $this->timeline(date('Y-m-d', strtotime('-30 days')), date('Y-m-d'));

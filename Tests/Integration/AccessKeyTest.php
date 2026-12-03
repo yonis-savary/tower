@@ -328,7 +328,7 @@ class AccessKeyTest extends CubeTestCase
         $secret = $created['config']['secret'];
 
         $expired = $this->postJson("/api/access-keys/$id/download-links", ['secret' => $secret, 'format' => 'json'])->assertCreated()->json();
-        ConfigDownload::update()->set('expires_at', date('Y-m-d H:i:s', time() - 1))->fetch();
+        ConfigDownload::update()->set('expires_at', new \DateTimeImmutable('-1 second'))->fetch();
         $this->get($expired['path'])->assertNotFound();
 
         $rotated = $this->postJson("/api/access-keys/$id/download-links", ['secret' => $secret, 'format' => 'json'])->assertCreated()->json();

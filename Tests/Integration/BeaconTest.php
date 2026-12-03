@@ -169,7 +169,7 @@ class BeaconTest extends CubeTestCase
     public function testBeaconsExpireAtTheirTime()
     {
         $created = $this->beacon();
-        Beacon::update()->set('expires_at', date('Y-m-d H:i:s', strtotime('-1 minute')))->where('id', $created['beacon']['id'])->fetch();
+        Beacon::update()->set('expires_at', new \DateTimeImmutable('-1 minute'))->where('id', $created['beacon']['id'])->fetch();
 
         // Between its time and the next run of the schedule, the calls are already refused
         $this->call($created)->assertGone();
@@ -195,8 +195,8 @@ class BeaconTest extends CubeTestCase
         $kept = $this->beacon('Kept');
         $this->call($old)->assertNoContent();
         $this->postJson("/api/beacons/{$old['beacon']['id']}/expire", [])->assertOk();
-        Beacon::update()->set('created_at', date('Y-m-d H:i:s', strtotime('-40 days')))->where('id', $old['beacon']['id'])->fetch();
-        History::update()->set('created_at', date('Y-m-d H:i:s', strtotime('-40 days')))->where('id', $old['beacon']['history'])->fetch();
+        Beacon::update()->set('created_at', new \DateTimeImmutable('-40 days'))->where('id', $old['beacon']['id'])->fetch();
+        History::update()->set('created_at', new \DateTimeImmutable('-40 days'))->where('id', $old['beacon']['history'])->fetch();
 
         inject(BeaconService::class)->purgeExpired(new HistoryConfiguration());
 
@@ -212,7 +212,7 @@ class BeaconTest extends CubeTestCase
     {
         $created = $this->beacon();
         $this->call($created)->assertNoContent();
-        History::update()->set('created_at', date('Y-m-d H:i:s', strtotime('-40 days')))->where('id', $created['beacon']['history'])->fetch();
+        History::update()->set('created_at', new \DateTimeImmutable('-40 days'))->where('id', $created['beacon']['history'])->fetch();
 
         inject(HistoryService::class)->purgeExpired(new HistoryConfiguration());
 

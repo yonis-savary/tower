@@ -42,7 +42,7 @@ class PullRequestSync
 
             $this->events->announce($lines);
 
-            $integration->last_synced_at = date('Y-m-d H:i:s');
+            $integration->last_synced_at = new \DateTimeImmutable();
             $integration->last_error = null;
         } catch (\Throwable $thrown) {
             Logger::getInstance()->logThrowable($thrown);
@@ -186,7 +186,7 @@ class PullRequestSync
         $row->draft = $pullRequest->draft;
         $row->comment_count = $pullRequest->commentCount;
         $row->pipeline_status = $pipeline;
-        $row->synced_at = date('Y-m-d H:i:s');
+        $row->synced_at = new \DateTimeImmutable();
 
         return $row->save();
     }

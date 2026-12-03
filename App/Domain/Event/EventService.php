@@ -201,7 +201,7 @@ class EventService
             'description' => '' === trim((string) $description) ? null : trim($description),
             'type' => $type,
             'payload' => $payload,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
     }
 

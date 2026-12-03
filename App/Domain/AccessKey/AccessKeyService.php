@@ -49,7 +49,7 @@ class AccessKeyService
             'listen' => $this->encodeListen($listen),
             'handlers' => HandlerRules::encode($handlers),
             'beacon' => $beacon,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         return [$key, $secret];
@@ -128,7 +128,7 @@ class AccessKeyService
 
     public function revoke(AccessKey $key): void
     {
-        $key->revoked_at = date('Y-m-d H:i:s');
+        $key->revoked_at = new \DateTimeImmutable();
         $key->save();
         ConfigDownload::delete()->where('access_key', $key->id)->fetch();
     }
@@ -174,7 +174,7 @@ class AccessKeyService
 
     public function markUsed(AccessKey $key): void
     {
-        $key->last_used_at = date('Y-m-d H:i:s');
+        $key->last_used_at = new \DateTimeImmutable();
         $key->save();
     }
 

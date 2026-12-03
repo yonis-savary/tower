@@ -384,7 +384,7 @@ class BitbucketTest extends CubeTestCase
         $forge->final = ['1' => $this->pr('1', ['state' => PullRequestData::STATE_MERGED])];
         $this->sync($forge);
 
-        $old = date('Y-m-d H:i:s', strtotime('-40 days'));
+        $old = new \DateTimeImmutable('-40 days');
         foreach (['1', '2'] as $id) {
             $row = PullRequest::findWhere(['external_id' => $id]);
             $row->synced_at = $old;

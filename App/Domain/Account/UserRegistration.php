@@ -25,7 +25,7 @@ class UserRegistration
             $user = (new User([
                 'email' => $email,
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-                'created_at' => date('Y-m-d H:i:s'),
+                'created_at' => new \DateTimeImmutable(),
             ]))->save();
         } catch (\PDOException $exception) {
             // Two simultaneous registrations : the unique index refused the second one

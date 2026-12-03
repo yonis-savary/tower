@@ -59,7 +59,7 @@ class LiveHandlerService
 
     public function create(int $workspace, int $user, LiveHandlerContent $content, bool $enabled): LiveHandler
     {
-        $now = date('Y-m-d H:i:s');
+        $now = new \DateTimeImmutable();
         $handler = new LiveHandler([
             'workspace' => $workspace,
             'user' => $user,
@@ -238,7 +238,7 @@ class LiveHandlerService
 
     public function purgeExpiredRuns(HistoryConfiguration $configuration): void
     {
-        $limit = date('Y-m-d H:i:s', strtotime("-{$configuration->retentionDays} days"));
+        $limit = new \DateTimeImmutable("-{$configuration->retentionDays} days");
         LiveHandlerRun::delete()->where('created_at', $limit, '<')->fetch();
     }
 
@@ -249,7 +249,7 @@ class LiveHandlerService
         $handler->source = $content->source;
         $handler->config = $this->encode((object) $content->config);
         $handler->listen = array_values(array_unique($content->listen));
-        $handler->updated_at = date('Y-m-d H:i:s');
+        $handler->updated_at = new \DateTimeImmutable();
 
         return $handler;
     }
@@ -266,7 +266,7 @@ class LiveHandlerService
             'listen' => $handler->listen,
             'user' => $handler->user,
             'origin' => HistoryActor::getInstance()->tokenName ? HistoryService::ORIGIN_MCP : HistoryService::ORIGIN_USER,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         LiveHandlerVersion::delete()

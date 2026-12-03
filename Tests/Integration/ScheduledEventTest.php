@@ -177,6 +177,20 @@ class ScheduledEventTest extends CubeTestCase
         $this->assertCount(1, $this->broadcast->emitted);
     }
 
+    public function testOneTimeScheduleWithAnOffsetRunsAtItsMomentInServerTime()
+    {
+        $this->register('alice@example.com');
+        $schedule = $this->createSchedule(['run_at' => '2099-06-05T06:07:00Z']);
+        $this->assertSame('7 8 5 6 *', $schedule['cron']);
+        $this->assertEquals(new \DateTimeImmutable('2099-06-05T06:07:00Z'), new \DateTimeImmutable($schedule['run_at']));
+
+        $this->triggerDueAt('2099-06-05 06:07:00');
+        $this->assertSame([], $this->broadcast->emitted);
+
+        $this->triggerDueAt('2099-06-05 08:07:00');
+        $this->assertCount(1, $this->broadcast->emitted);
+    }
+
     public function testMissedOneTimeScheduleIsDroppedWithoutTriggering()
     {
         $this->register('alice@example.com');

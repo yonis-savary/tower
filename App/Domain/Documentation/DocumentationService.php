@@ -58,7 +58,7 @@ class DocumentationService
         if (null !== $parent && !$this->findPage($workspace, $parent))
             return DocumentationRefusal::invalidParent($parent);
 
-        $now = date('Y-m-d H:i:s');
+        $now = new \DateTimeImmutable();
         $page = (new DocPage([
             'workspace' => $workspace,
             'parent' => $parent,
@@ -105,9 +105,9 @@ class DocumentationService
         $page->tags = $tags;
         $page->parent = $parent;
         if ($archiving)
-            $page->archived_at = $archived ? date('Y-m-d H:i:s') : null;
+            $page->archived_at = $archived ? new \DateTimeImmutable() : null;
         $page->updated_by = $user;
-        $page->updated_at = date('Y-m-d H:i:s');
+        $page->updated_at = new \DateTimeImmutable();
         if ($rewritten)
             ++$page->version;
         $page->save();
@@ -140,7 +140,7 @@ class DocumentationService
         if (!$changing)
             return 0;
 
-        $now = date('Y-m-d H:i:s');
+        $now = new \DateTimeImmutable();
         DocPage::update()
             ->set('archived_at', $archived ? $now : null)
             ->set('updated_by', $user)
@@ -252,7 +252,7 @@ class DocumentationService
         Database::getInstance()->exec(
             'DELETE FROM doc_page_version WHERE created_at < {}
                 AND NOT EXISTS (SELECT 1 FROM doc_page WHERE doc_page.id = doc_page_version.page AND doc_page.version = doc_page_version.version)',
-            [date('Y-m-d H:i:s', strtotime("-{$configuration->retentionDays} days"))]
+            [new \DateTimeImmutable("-{$configuration->retentionDays} days")]
         );
     }
 
@@ -314,7 +314,7 @@ class DocumentationService
             'tags' => $page->tags,
             'user' => $user,
             'token' => HistoryActor::getInstance()->tokenName,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
     }
 

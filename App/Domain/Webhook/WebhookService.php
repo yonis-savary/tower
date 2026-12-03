@@ -83,7 +83,7 @@ class WebhookService
             'enabled' => true,
             'secured' => $secured,
             'beacon' => $beacon,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         return [$webhook, $secret];
@@ -151,7 +151,7 @@ class WebhookService
             return $this->trace($webhook, $request, self::CALL_INVALID, $body);
 
         $call = $this->trace($webhook, $request, self::CALL_ACCEPTED, $body);
-        $webhook->last_called_at = date('Y-m-d H:i:s');
+        $webhook->last_called_at = new \DateTimeImmutable();
         $webhook->save();
 
         foreach ($webhook->events as $event)
@@ -243,7 +243,7 @@ class WebhookService
             'ip' => $request->getIp(),
             'user_agent' => null === $userAgent || '' === $userAgent ? null : mb_substr(mb_scrub($userAgent, 'UTF-8'), 0, self::MAX_USER_AGENT_LENGTH),
             'payload' => null === $body || '' === $body ? null : mb_scrub(mb_strcut($body, 0, self::MAX_PAYLOAD_BYTES, 'UTF-8'), 'UTF-8'),
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]))->save();
 
         // An accepted call signals through the events it triggers, and the webhooks of a beacon are not shown

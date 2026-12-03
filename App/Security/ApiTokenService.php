@@ -44,7 +44,7 @@ class ApiTokenService
     {
         ApiToken::delete()
             ->where('live_handler', null, '<>')
-            ->where('expires_at', date('Y-m-d H:i:s'), '<')
+            ->where('expires_at', new \DateTimeImmutable(), '<')
             ->fetch();
     }
 
@@ -61,8 +61,8 @@ class ApiTokenService
             'name' => $name,
             'token_hash' => Identifier::hash256($value),
             'scope' => $scope,
-            'created_at' => date('Y-m-d H:i:s'),
-            'expires_at' => $expiresAt?->format('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
+            'expires_at' => $expiresAt,
             'live_handler' => $liveHandler,
         ]))->save();
 

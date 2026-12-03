@@ -175,7 +175,7 @@ class HistoryTest extends CubeTestCase
         $history = new HistoryService();
         $history->logDelivery($old['id'], 'an-uuid', null, '{}');
         $expired = History::find($old['id']);
-        $expired->created_at = date('Y-m-d H:i:s', strtotime('-40 days'));
+        $expired->created_at = new \DateTimeImmutable('-40 days');
         $expired->save();
 
         $history->purgeExpired(new HistoryConfiguration(retentionDays: 31));

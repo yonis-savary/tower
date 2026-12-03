@@ -3,6 +3,7 @@
 namespace App\Domain\Event;
 
 use App\Models\ScheduledEvent;
+use App\Requests\Rules\Instant;
 use Cube\Data\Bunch;
 use Cube\Routine\CronExpression;
 
@@ -38,7 +39,7 @@ class ScheduledEventService
             'type' => $type,
             'payload' => $payload,
             'enabled' => true,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => new \DateTimeImmutable(),
         ]);
 
         return $this->applyTiming($schedule, $cron, $runAt)->save();
@@ -105,7 +106,7 @@ class ScheduledEventService
             return $schedule;
         }
 
-        $date = new \DateTimeImmutable($runAt);
+        $date = new \DateTimeImmutable(Instant::toServerTime($runAt));
         $schedule->cron = sprintf('%d %d %d %d *', $date->format('i'), $date->format('G'), $date->format('j'), $date->format('n'));
         $schedule->run_at = $date->format('Y-m-d H:i:00');
 
