@@ -17,6 +17,9 @@ public sealed class EventService(EventAnnouncer announcer, HistoryService histor
 
     public const int MaxNextEvents = 10;
 
+    // Live handlers answering each other's events: past this length, their next events are dropped
+    public const int MaxLiveHandlerChain = 5;
+
     public async Task<History> TriggerAsUser(long workspace, long user, string type, string payload)
     {
         var line = await history.Log(workspace, HistoryType, Details(type, payload), user: user, signal: Signal(type));
@@ -87,6 +90,51 @@ public sealed class EventService(EventAnnouncer announcer, HistoryService histor
 
             await TriggerFromDevice(answered, found, type, JsonPayload.Of(@event.GetValueOrDefault("payload") ?? new Dictionary<string, object?>()), beacon);
         }
+    }
+
+    // The next events a live handler sent while answering a line. An invalid one, or one of the type it answers, is
+    // dropped; so is everything past a chain of MaxLiveHandlerChain live handlers
+    public async Task TriggerFromLiveHandler(LiveHandler handler, History answered, IReadOnlyList<JsonElement> next)
+    {
+        var answeredType = EventTypeOf(answered);
+        if (next.Count > 0 && await LiveHandlerChainLength(answered) >= MaxLiveHandlerChain)
+        {
+            Logger.Instance.LogWarning("Live handler {Handler} answered a chain of {Max} live handlers, its next events are ignored", handler.Id, MaxLiveHandlerChain);
+            return;
+        }
+
+        foreach (var @event in next.Take(MaxNextEvents))
+        {
+            var type = @event.ValueKind == JsonValueKind.Object && @event.TryGetProperty("type", out var typeValue) && typeValue.ValueKind == JsonValueKind.String ? typeValue.GetString()! : null;
+            var payload = @event.ValueKind == JsonValueKind.Object && @event.TryGetProperty("payload", out var payloadValue) && payloadValue.ValueKind == JsonValueKind.Object
+                ? JsonPayload.Of(payloadValue)
+                : "{}";
+            if (type is null || !TriggerEventRequest.IsType(type) || !TriggerEventRequest.IsPayload(payload) || type == answeredType)
+            {
+                Logger.Instance.LogWarning("Live handler {Handler} answered {Answered} with an invalid next event, or the same type, ignored", handler.Id, answeredType);
+                continue;
+            }
+
+            var details = Details(type, payload, new Dictionary<string, object?> { ["handler"] = handler.Name, ["answering"] = answered.Id });
+            var line = await history.Log(handler.Workspace, HistoryType, details, HistoryService.OriginLiveHandler, signal: Signal(type, new Dictionary<string, object?> { ["source"] = handler.Id }));
+            await announcer.Announce(handler.Workspace, line.Id, type, payload);
+        }
+    }
+
+    // The live handlers that answered one another up to this line
+    static async Task<int> LiveHandlerChainLength(History? line)
+    {
+        var length = 0;
+        while (line is { Origin: HistoryService.OriginLiveHandler } && length < MaxLiveHandlerChain)
+        {
+            length++;
+            var details = JsonPayload.Parse(line.Details);
+            line = details.ValueKind == JsonValueKind.Object && details.TryGetProperty("answering", out var answering) && answering.TryGetInt64(out var id)
+                ? await History.FindAsync(id)
+                : null;
+        }
+
+        return length;
     }
 
     // The type the devices received for a line: the event itself for an `event.triggered` line

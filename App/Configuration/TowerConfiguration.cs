@@ -1,5 +1,6 @@
 using App.Push;
 using App.Queues;
+using App.Sandbox;
 using App.Security;
 using App.Web;
 using Cube.Data;
@@ -55,10 +56,13 @@ public sealed class TowerConfiguration : ConfigurationSource
         // Printed by `app:push-keys`. Empty: push notifications are hidden
         yield return new PushConfiguration(Env("VAPID_PUBLIC_KEY"), Env("VAPID_PRIVATE_KEY"), Env("VAPID_SUBJECT"));
 
-        // The push notifications are sent from workers of the web process, which share the items through the
-        // database with the other instances
+        // Shared by the sandbox service and Tower. Empty: live handlers can be written, never run
+        yield return new SandboxConfiguration(Env("SANDBOX_TOKEN"), Env("SANDBOX_SOCKET", "/run/sandbox/sandbox.sock")!);
+
+        // The push notifications and the live handlers are sent from workers of the web process, which share the
+        // items through the database with the other instances
         yield return new QueueConfiguration(new DatabaseQueueDriver());
-        yield return new WebProcessRunnersConfiguration(queues: [typeof(PushQueue)]);
+        yield return new WebProcessRunnersConfiguration(queues: [typeof(PushQueue), typeof(LiveHandlerQueue)]);
 
         // Closed: accounts are created with `app:create-user <email>`
         yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "1");
