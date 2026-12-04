@@ -1,12 +1,88 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using App.Domain.AccessKeys.Connector;
 using App.Models;
+using Cube.Data;
 
 namespace App.Domain.AccessKeys;
 
-public sealed class AccessKeyService
+public sealed partial class AccessKeyService
 {
+    public static readonly IReadOnlyList<string> ListenEverything = ["*"];
+    public const int MaxListenPatterns = 20;
+
+    [GeneratedRegex(@"^[a-z0-9_.*?-]{1,100}$")]
+    public static partial Regex ListenPattern();
+
+    // The usable keys of the workspace, newest first, without the keys of the beacons
+    public Task<Bunch<AccessKey>> ListFor(long workspace) =>
+        AccessKey.Select()
+            .Where("workspace", workspace)
+            .Where("revoked_at", null)
+            .Where("beacon", null)
+            .Order("id", "DESC")
+            .ToBunchAsync();
+
+    // The secret is only given back here: it cannot be read afterwards
+    public async Task<(AccessKey Key, string Secret)> Create(
+        long workspace,
+        long? createdBy,
+        string name,
+        IEnumerable<string>? listen = null,
+        IReadOnlyList<HandlerRule>? handlers = null,
+        long? beacon = null)
+    {
+        var secret = NewSecret();
+        var key = await new AccessKey
+        {
+            Workspace = workspace,
+            CreatedBy = createdBy,
+            Name = name,
+            ClientId = "twr_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12)),
+            SecretHash = HashSecret(secret),
+            Listen = Unique(listen ?? ListenEverything),
+            Handlers = HandlerRules.Encode(handlers ?? []),
+            Beacon = beacon,
+            CreatedAt = DateTime.UtcNow,
+        }.SaveAsync();
+
+        return (key, secret);
+    }
+
+    public async Task<AccessKey?> FindUsable(long workspace, long id) =>
+        await AccessKey.FindAsync(id) is { RevokedAt: null, Beacon: null } key && key.Workspace == workspace ? key : null;
+
+    public Task SetListen(AccessKey key, IEnumerable<string> listen)
+    {
+        key.Listen = Unique(listen);
+        return key.SaveAsync();
+    }
+
+    // Gives a new secret: the configuration files given before no longer connect
+    public Task<string> SetHandlers(AccessKey key, IReadOnlyList<HandlerRule> handlers)
+    {
+        key.Handlers = HandlerRules.Encode(handlers);
+        return RotateSecret(key);
+    }
+
+    public IReadOnlyList<HandlerRule> HandlersOf(AccessKey key) => HandlerRules.Decode(key.Handlers);
+
+    // Replaces the secret, and drops the download links holding the previous one
+    public async Task<string> RotateSecret(AccessKey key)
+    {
+        var secret = NewSecret();
+        key.SecretHash = HashSecret(secret);
+        await key.SaveAsync();
+        await ConfigDownload.Delete().Where("access_key", key.Id).ExecuteAsync();
+
+        return secret;
+    }
+
+    static List<string> Unique(IEnumerable<string> listen) => [.. listen.Distinct()];
+
+    static string NewSecret() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
+
     // `*` matches any sequence of characters, dots included, as fnmatch() does
     public bool Listens(IEnumerable<string> listen, string @event) =>
         listen.Any(pattern => Regex.IsMatch(@event, "^" + Regex.Escape(pattern).Replace(@"\*", ".*").Replace(@"\?", ".") + "$", RegexOptions.Singleline));

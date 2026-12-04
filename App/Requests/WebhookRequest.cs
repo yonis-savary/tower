@@ -6,9 +6,9 @@ namespace App.Requests;
 
 public class WebhookRequest : Request
 {
-    public override Rule GetRules() => Rules();
+    public override Rule GetRules() => WebhookRules();
 
-    protected static ObjectParam Rules() => Param.Object(new()
+    public static ObjectParam WebhookRules() => Param.Object(new()
     {
         ["name"] = Param.String().WithValueCondition(
             name => ((string)name!).Length is > 0 and <= 100,

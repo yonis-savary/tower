@@ -36,16 +36,22 @@ requests, resources, MCP tools and tests.
   The suggested event types come from the `IEventTypeSource` classes found at startup: the quick
   actions, the schedules and the history for now. Each later step brings its own:
   - step 6: the events of a webhook and their types (`WebhookTypes`), done;
-  - step 7: the `next` types of the device handlers (`DeviceHandlerTypes`);
+  - step 7: the `next` types of the device handlers (`DeviceHandlerTypes`), done;
   - step 10: the events of a live handler and their types (`LiveHandlerTypes`)
 - [x] **Step 6, webhooks**: `WebhookService` (secret or HMAC signature, unsecured webhooks, traced
   calls, refused calls signalled to the browsers), `WebhookController`, and the beacon checks of a
   call (expired beacon, `WebhookRateLimiter`). The secrets are encrypted with `APP_KEY` in the format
   of Cube PHP, so the existing ones still work. The webhook of a beacon is shown with the beacons (step 7)
+- [x] **Step 7, devices**: `AccessKeyController` (keys, listened events, handler rules in the format of
+  the connector through `HandlerRules`, secret rotation, single-use download links of
+  `ConfigDownloadService`, the connector and its preconfigured copy built in memory by
+  `ConnectorPackager`), `DeviceController`, `BeaconService` and `BeaconController` (with the MCP tools
+  `list_beacons`, `create_beacon`, `expire_beacon`), their schedules, and `DeviceHandlerTypes`. The
+  `tower_url` of a configuration is read from the request, like the address of the browser socket.
+  cube-cs gained `Response.Bytes()` for the archive, which holds a secret and never touches the disk
 
 ## Steps
 
-7. **Devices**: access keys, connector configurations and downloads, beacons
 8. **Integrations**: Bitbucket merge requests, Jira
 9. **Documentation, agenda, search**
 10. **Notifications push, live handlers** (sandbox), announced by `EventAnnouncer`, then the deletion
