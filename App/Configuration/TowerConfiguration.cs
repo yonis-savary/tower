@@ -1,3 +1,5 @@
+using App.Push;
+using App.Queues;
 using App.Security;
 using App.Web;
 using Cube.Data;
@@ -5,8 +7,11 @@ using Cube.Data.Sql;
 using Cube.Env.Configuration;
 using Cube.Env.Sessions;
 using Cube.Env.Sessions.Stores;
+using Cube.Queues;
+using Cube.Queues.Drivers;
 using Cube.Security;
 using Cube.Web.Routing;
+using Cube.Web.Runners;
 using Cube.Web.Websockets;
 
 namespace App.Configuration;
@@ -46,6 +51,14 @@ public sealed class TowerConfiguration : ConfigurationSource
         yield return new SessionConfiguration(store: new DatabaseSessionStore());
 
         yield return new AuthenticationConfiguration(new ActiveUserAuthentication());
+
+        // Printed by `app:push-keys`. Empty: push notifications are hidden
+        yield return new PushConfiguration(Env("VAPID_PUBLIC_KEY"), Env("VAPID_PRIVATE_KEY"), Env("VAPID_SUBJECT"));
+
+        // The push notifications are sent from workers of the web process, which share the items through the
+        // database with the other instances
+        yield return new QueueConfiguration(new DatabaseQueueDriver());
+        yield return new WebProcessRunnersConfiguration(queues: [typeof(PushQueue)]);
 
         // Closed: accounts are created with `app:create-user <email>`
         yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "1");

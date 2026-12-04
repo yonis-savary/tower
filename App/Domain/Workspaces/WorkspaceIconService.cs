@@ -88,6 +88,10 @@ public sealed partial class WorkspaceIconService
         return await Workspace.FindWhereAsync(new Dictionary<string, object?> { ["icon"] = file }) is { } workspace ? Of(workspace, storage) : null;
     }
 
+    // The address of the uploaded image, open without a session: a push notification shows it
+    public string? PublicPath(Workspace workspace) =>
+        workspace.Icon is { } icon ? $"/api/workspace-icons/{Uri.EscapeDataString(icon)}" : null;
+
     // Changes whenever Of() would answer something else: it busts the browser cache of the icon
     public string Version(Workspace workspace) =>
         workspace.Icon is { } icon ? Path.GetFileNameWithoutExtension(icon) : (workspace.AccentColor ?? DefaultColor).TrimStart('#');
