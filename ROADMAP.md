@@ -49,6 +49,13 @@ requests, resources, MCP tools and tests.
   `list_beacons`, `create_beacon`, `expire_beacon`), their schedules, and `DeviceHandlerTypes`. The
   `tower_url` of a configuration is read from the request, like the address of the browser socket.
   cube-cs gained `Response.Bytes()` for the archive, which holds a secret and never touches the disk
+- [ ] **Step 8, integrations**: Bitbucket done. `IntegrationService` (encrypted token, another account
+  or workspace forgets the pull requests), `PullRequestSync` (read first, applied in a transaction, the
+  first run as the reference, the pipeline only asked when it can have changed, change detectors in
+  `PullRequestChanges/`), `PullRequestService` and `PullRequestController` (read, search, diff narrowed
+  by path, create, mark ready, comment, resolve, with their MCP tools), `IntegrationController`, the
+  schedule and the purge of closed pull requests. The tests simulate Bitbucket over HTTP
+  (`FakeBitbucket`). Jira remains
 
 ## Steps
 
