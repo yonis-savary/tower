@@ -1,6 +1,7 @@
 using App.Domain.Accounts;
 using App.Models;
 using Cube.Core;
+using Cube.Env;
 using Cube.Testing;
 using Cube.Web.Websockets;
 using Cube.Web.Websockets.Relays;
@@ -12,8 +13,11 @@ public abstract class TowerTestCase : CubeTestCase
     public const string Password = "correct horse battery";
 
     // The default relay lives as long as the process: a test must not receive the signals of another
-    protected TowerTestCase() =>
+    protected TowerTestCase()
+    {
         Scope.Current.Provide(new WebsocketRouter(new WebsocketConfiguration(relay: new LocalWebsocketRelay())));
+        AppEnvironment.Instance.Set("APP_KEY", "tests-only-key-of-at-least-32-bytes");
+    }
 
     protected async Task<User> CreateUser(string email = "ada@tower.test", string password = Password) =>
         (await Inject<UserRegistration>().Register(email, password))!;

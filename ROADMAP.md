@@ -35,13 +35,18 @@ requests, resources, MCP tools and tests.
   `ScheduledEventService` and its minute schedule, `EventController`, `ScheduledEventController`.
   The suggested event types come from the `IEventTypeSource` classes found at startup: the quick
   actions, the schedules and the history for now. Each later step brings its own:
-  - step 6: the events of a webhook and their types (`WebhookTypes`);
+  - step 6: the events of a webhook and their types (`WebhookTypes`), done;
   - step 7: the `next` types of the device handlers (`DeviceHandlerTypes`);
   - step 10: the events of a live handler and their types (`LiveHandlerTypes`)
+- [x] **Step 6, webhooks**: `WebhookService` (secret or HMAC signature, unsecured webhooks, traced
+  calls, refused calls signalled to the browsers), `WebhookController`, and the beacon checks of a
+  call (expired beacon, `WebhookRateLimiter`). The secrets are encrypted with `APP_KEY` in the format
+  of Cube PHP, so the existing ones still work. The answer of `createWebhook` is documented by a raw
+  example: its `webhook` loses the nullable `last_called_at` and its required keys until cube-cs can
+  put a resource inside an object answer. The webhook of a beacon is shown with the beacons (step 7)
 
 ## Steps
 
-6. **Webhooks**
 7. **Devices**: access keys, connector configurations and downloads, beacons
 8. **Integrations**: Bitbucket merge requests, Jira
 9. **Documentation, agenda, search**

@@ -25,6 +25,16 @@ public sealed class EventService(EventAnnouncer announcer, HistoryService histor
         return line;
     }
 
+    public async Task<History> TriggerFromWebhook(long workspace, long webhook, string webhookName, string type, string payload, Beacon? beacon = null)
+    {
+        var details = Details(type, payload, new Dictionary<string, object?> { ["webhook"] = webhookName });
+        var signal = Signal(type, new Dictionary<string, object?> { ["source"] = webhook });
+        var line = await history.Log(workspace, HistoryType, details, HistoryService.OriginWebhook, signal: signal, parent: beacon?.History);
+        await announcer.Announce(workspace, line.Id, type, payload, beacon?.Id);
+
+        return line;
+    }
+
     public async Task<History> TriggerFromSchedule(long workspace, long schedule, string scheduleName, string type, string payload)
     {
         var details = Details(type, payload, new Dictionary<string, object?> { ["schedule"] = scheduleName });
