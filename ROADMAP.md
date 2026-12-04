@@ -41,9 +41,7 @@ requests, resources, MCP tools and tests.
 - [x] **Step 6, webhooks**: `WebhookService` (secret or HMAC signature, unsecured webhooks, traced
   calls, refused calls signalled to the browsers), `WebhookController`, and the beacon checks of a
   call (expired beacon, `WebhookRateLimiter`). The secrets are encrypted with `APP_KEY` in the format
-  of Cube PHP, so the existing ones still work. The answer of `createWebhook` is documented by a raw
-  example: its `webhook` loses the nullable `last_called_at` and its required keys until cube-cs can
-  put a resource inside an object answer. The webhook of a beacon is shown with the beacons (step 7)
+  of Cube PHP, so the existing ones still work. The webhook of a beacon is shown with the beacons (step 7)
 
 ## Steps
 

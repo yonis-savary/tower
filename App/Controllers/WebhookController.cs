@@ -52,7 +52,7 @@ public sealed class WebhookController(
     public async Task<object> List(Request request) => resource.Of(await webhooks.ListFor(await CurrentWorkspaceId()));
 
     [Endpoint("Create webhook", Description = "Creates an enabled webhook in the current workspace, secured unless `secured` is false : this choice cannot change. The secret is only given by this answer, null for an unsecured webhook", OperationId = "createWebhook")]
-    [RawResponse(Status = StatusCode.Created, Json = """{"webhook": {"id": 1, "name": "CI", "uuid": "5f0c3a52-8d1e-4b7a-9f62-2c4d8e1a7b90", "events": ["deploy.finished"], "enabled": true, "secured": true, "created_at": "2026-12-01T10:00:00+01:00", "last_called_at": "2026-12-01T10:00:00+01:00"}, "secret": "whsec_abcdef"}""", Description = "The webhook and its secret")]
+    [ResourceResponse(typeof(WebhookResource), Key = "webhook", Json = """{"secret": "whsec_abcdef"}""", Status = StatusCode.Created, Description = "The webhook and its secret")]
     public async Task<Response> Create(CreateWebhookRequest request)
     {
         var (webhook, secret) = await webhooks.Create(
