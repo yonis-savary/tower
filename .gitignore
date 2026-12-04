@@ -1,4 +1,4 @@
-/vendor
+/Legacy
 Storage
 /.env
 .composer
@@ -6,3 +6,5 @@ Storage
 .phpunit.result.cache
 __pycache__/
 *.pyc
+bin/
+obj/
