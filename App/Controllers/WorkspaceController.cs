@@ -123,8 +123,8 @@ public sealed class WorkspaceController(
         if (await workspaces.IsLastWorkspaceOf(userId))
             return Response.Json(new { error = "Keep at least one workspace" }, StatusCode.Conflict);
 
-        // TODO(ROADMAP step 10): WorkspaceService.Delete(), once integrations, documentation and live handlers are ported
-        return Response.Json(new { error = "Deleting a workspace is not ported yet" }, StatusCode.NotImplemented);
+        await workspaces.Delete(found);
+        return Response.NoContent();
     }
 
     [Endpoint("Get workspace icon", Description = "The icon of a workspace : the image a member uploaded (PNG or JPEG), else the logo of Tower in the workspace color (SVG). The page uses it as its favicon", OperationId = "getWorkspaceIcon")]

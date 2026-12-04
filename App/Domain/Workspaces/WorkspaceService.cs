@@ -1,4 +1,6 @@
 using App.Domain.AccessKeys;
+using App.Domain.Documentation;
+using App.Domain.Integrations;
 using App.Domain.Histories;
 using App.Domain.LiveHandlers;
 using App.Models;
@@ -8,7 +10,14 @@ using Cube.Data.Sql;
 
 namespace App.Domain.Workspaces;
 
-public sealed class WorkspaceService(Database database, AccessKeyService keys, LiveHandlerService liveHandlers)
+public sealed class WorkspaceService(
+    Database database,
+    AccessKeyService keys,
+    LiveHandlerService liveHandlers,
+    IntegrationService integrations,
+    DocumentationService documentation,
+    DocumentationImages docImages,
+    WorkspaceIconService icons)
 {
     public static readonly IReadOnlyList<string> Sections = ["tasks", "jira", "merge_requests", "events", "automation", "documentation", "agenda"];
 
@@ -105,6 +114,52 @@ public sealed class WorkspaceService(Database database, AccessKeyService keys, L
             .ExecuteAsync();
 
         return true;
+    }
+
+    // Everything the workspace holds, in one transaction. No foreign key cascades: children go before the rows they
+    // reference
+    public async Task Delete(Workspace workspace)
+    {
+        var id = workspace.Id;
+        var imageFiles = await docImages.FilesOf(id);
+
+        await database.TransactionAsync(async _ =>
+        {
+            await EventDelivery.Delete().Where("history", IdsOf(History.Table, id), "IN").ExecuteAsync();
+            // The lines reference each other: MySQL checks the key row by row, in no given order
+            await History.Update().Set("parent", null).Where("workspace", id).ExecuteAsync();
+            await History.Delete().Where("workspace", id).ExecuteAsync();
+            await SprintLink.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
+            await SprintDocPage.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
+            await TaskModel.Delete().Where("workspace", id).ExecuteAsync();
+            await Sprint.Delete().Where("workspace", id).ExecuteAsync();
+            foreach (var integration in await Integration.Select().Where("workspace", id).FetchAsync())
+                await integrations.Delete(integration);
+            await WebhookCall.Delete().Where("webhook", IdsOf(Webhook.Table, id), "IN").ExecuteAsync();
+            await Webhook.Delete().Where("workspace", id).ExecuteAsync();
+            await ConfigDownload.Delete().Where("access_key", IdsOf(AccessKey.Table, id), "IN").ExecuteAsync();
+            await documentation.DeleteWorkspacePages(id);
+            await AgendaItemParticipant.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
+            await AgendaItemException.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
+            await AgendaItem.Delete().Where("workspace", id).ExecuteAsync();
+            await liveHandlers.DeleteAllOf(id);
+
+            await AccessKey.Delete().Where("workspace", id).ExecuteAsync();
+            await ApiToken.Delete().Where("workspace", id).ExecuteAsync();
+            await QuickAction.Delete().Where("workspace", id).ExecuteAsync();
+            await ScheduledEvent.Delete().Where("workspace", id).ExecuteAsync();
+            await NotificationRule.Delete().Where("workspace", id).ExecuteAsync();
+            await PushSubscription.Delete().Where("workspace", id).ExecuteAsync();
+            await DocImage.Delete().Where("workspace", id).ExecuteAsync();
+            await WorkspaceMember.Delete().Where("workspace", id).ExecuteAsync();
+            await Beacon.Delete().Where("workspace", id).ExecuteAsync();
+
+            await Workspace.Delete().Where("id", id).ExecuteAsync();
+        });
+
+        // Once the rows are gone: a failed deletion keeps its files
+        icons.DeleteFile(workspace);
+        docImages.DeleteFiles(imageFiles);
     }
 
     public async Task<bool> IsLastWorkspaceOf(long userId) => await Memberships(userId).CountAsync() <= 1;

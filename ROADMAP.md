@@ -70,18 +70,31 @@ requests, resources, MCP tools and tests.
   `WorkspaceSearch` over the `ISearchSource` classes found at startup, and `SearchController`. A
   merge request is now `done` in a search once it is no longer open: the PHP compared its state
   with `OPEN`, which the sync never writes
+- [x] **Step 10, push notifications, live handlers, deleting a workspace**: `PushService`
+  (subscriptions per browser and workspace, rules with templates, retries) sends through
+  `PushSender`: the Web Push encryption (`aes128gcm`, and `aesgcm` for older browsers) and the VAPID
+  signature are written on the BCL, without a package; `app:push-keys` prints a pair of keys.
+  `LiveHandlerService` (versions, order, runs, HandlerJSON checked by `HandlerJson`),
+  `LiveHandlerRunner` and `SandboxClient`, which reaches the sandbox on its Unix socket through an
+  `HttpFetcher` (`UnixSocketPath`, added to cube-cs), with a read token living as long as the run
+  (`ApiTokenService.CreateForLiveHandler`, the rest of that service waiting for step 11). Their next
+  events go through `EventService.TriggerFromLiveHandler`, five live handlers in a chain at most.
+  `EventAnnouncer` queues both in `PushQueue` and `LiveHandlerQueue`, except for a beacon that does
+  not emit to the workspace. `WorkspaceService.Delete` deletes everything a workspace holds in one
+  transaction, then its icon and the files of its images
 
 ## Steps
 
-10. **Notifications push, live handlers** (sandbox), announced by `EventAnnouncer`, then the deletion
-    of a workspace, which also takes its pages (`DocumentationService.DeleteWorkspacePages`), its
-    images (`DocumentationImages.FilesOf` and `DeleteFiles`, once the transaction is committed) and its
-    agenda items with their participants and removed occurrences
 11. **MCP server** and API tokens, agent kit
 12. **Deployment**: Docker image, `docker-compose.yml`, `Makefile`, `Docker/release.sh`, schedules,
     the connector configurations regenerated for the new websocket address
 
 ## Decisions
+
+- **Queues**: the push notifications and the live handlers are queued in the database
+  (`DatabaseQueueDriver`) and run by workers of the web process (`WebProcessRunnersConfiguration`),
+  not by `cube:queue` processes of their own. The PHP origin of an agent's live handler version
+  (`mcp`) is tested with the MCP server, at step 11.
 
 - **Websocket address**: cube-cs serves the websockets on the HTTP port, not on a port of their
   own (8088). The connector configurations already given out are regenerated at deployment.
