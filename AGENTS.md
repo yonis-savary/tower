@@ -1,53 +1,25 @@
 # Agent guidelines
 
-This application is built on the Cube framework. Before writing code, read
-`vendor/yonis-savary/cube/ai/FRAMEWORK.md` and follow it. The full documentation is in
-`vendor/yonis-savary/cube/docs/`, and the framework source in `vendor/yonis-savary/cube/src/`.
+Tower is being reimplemented in C# on [cube-cs](https://github.com/yonis-savary/cube-cs), embedded as
+a submodule in `lib/cube` (`git submodule update --init` after a clone). Before writing code, read
+`lib/cube/README.md` and the documentation in `lib/cube/docs/`; the framework source is in
+`lib/cube/Cube/`.
 
-@vendor/yonis-savary/cube/ai/FRAMEWORK.md
+The C# application lives in `App/` (`dotnet run --project App -- cube:help`). The PHP application it
+replaces is kept in `Legacy/` as the reference for the port, with its own rules in
+`Legacy/AGENTS.md`. The data and `Storage/` stay the same.
 
-## Project rules
+## Where code goes
 
-### Every feature has an MCP side
+The same layout as `Legacy/App`: business code in `App/Domain/<Feature>/`, the HTTP layer
+(`Controllers`, `Requests`, `Resources`, `Middlewares`) and the infrastructure (`Channels`,
+`Security`, `Web`...) at the root of `App/`. A `Domain` folder named after a model is in the plural
+(`Workspaces`, `AccessKeys`, `Histories`): a namespace `App.Domain.Workspace` would hide the
+`Workspace` model inside it. Hand-written members of a model go in `App/Models/<Model>.cs`, never in
+its `.g.cs`.
 
-Tower is also an MCP server (`/mcp`, see `ARCHITECTURE.md` § Serveur MCP) : agents use the same
-routes as the frontend. When you add or change a feature, decide in the same change what an agent
-can do with it :
+## Tests
 
-- **Expose a route as a tool** with `#[McpTool('snake_case_name')]`, and `write: true` when it
-  changes data or sends events : a write tool is only listed for a write token on a workspace
-  open to writing. Nothing else is needed, the schema comes from the slugs and the `Request` rules.
-- **Write the `#[Endpoint]` description for an agent too** : what it returns, how to narrow it.
-- **Keep answers small** : a list that can grow takes filters or pages (`Param` rules), so that an
-  agent does not have to read the whole table. A file answers with its own content type and a size limit :
-  an image reaches the agent as an image.
-- **Never expose** secrets and access management (keys, webhook secrets, integration credentials,
-  members, API tokens), nor deletions. The one exception is `create_beacon` : the secrets it answers
-  are made for the beacon, reach only its own events, and die with it (`ARCHITECTURE.md` § Beacons).
-- Add the tool to the table of `Frontend/src/views/docs/{fr,en}/DocsAgents.vue`, and a case to
-  `Tests/Integration/McpTest.php` when the call is not a plain JSON route.
-- A new source of activity also has its place in the history origins and the home circuit
-  (`HomeFlow`).
-
-### Helpers for recurring expressions
-
-A short expression repeated across the project becomes a namespaced function in `App/Helpers/`
-(loaded at boot by Cube), rather than a private method copied into each class. A helper that uses a
-component takes it as a nullable last parameter, like any method outside a constructor.
-
-- `App\currentWorkspace()` / `App\currentWorkspaceId()` : the workspace the logged user, or the
-  MCP token, acts on.
-
-### Query chains
-
-From three chained calls, a query puts one call per line. A query used inside a `foreach`, an `if`
-or as a sub-query of `whereIn()` is first named in a variable. A query ending in a `Bunch` uses
-`toBunch()`, never `Bunch::wrap(...->fetch())`.
-
-### Where code goes
-
-Business code lives in `App/Domain/<Feature>/` : the feature's service and its classes side by side,
-a sub-folder only for a real sub-concern (`Integrations/Jira`, `Task/Notes`). The root of `App/`
-keeps the HTTP layer (`Controllers`, `Requests`, `Resources`, `Middlewares`), the infrastructure
-(`Security`, `Mcp`, `Push`, `Channels`, `Queues`...) and the directories Cube reads by name
-(`Models`, `Migrations`, `Routes`, `Schedules`, `Helpers`, `Requires`), which only work at that level.
+`Tests/` is an xUnit v3 project on `Cube.Testing` (`dotnet test --project Tests/Tests.csproj`): each
+test gets an in-memory SQLite database on which every migration ran. A channel is tested by calling
+its hooks with a `ChannelSubscriber` over `Tests/Support/RecordingWebSocket`.

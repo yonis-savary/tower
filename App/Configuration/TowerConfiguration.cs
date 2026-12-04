@@ -1,0 +1,53 @@
+using App.Security;
+using App.Web;
+using Cube.Data;
+using Cube.Data.Sql;
+using Cube.Env.Configuration;
+using Cube.Env.Sessions;
+using Cube.Env.Sessions.Stores;
+using Cube.Security;
+using Cube.Web.Routing;
+using Cube.Web.Websockets;
+
+namespace App.Configuration;
+
+public sealed class TowerConfiguration : ConfigurationSource
+{
+    const string FrontendBuild = "Frontend/dist";
+
+    public override IEnumerable<ConfigurationElement> GetElements()
+    {
+        // The timezone crons, the agenda and the days of the history are read in; dates are stored in UTC
+        yield return new DateTimeConfiguration(timezone: Env("APP_TIMEZONE") is { Length: > 0 } timezone ? timezone : "Europe/Paris");
+
+        yield return new DatabaseConfiguration(
+            driver: DatabaseDrivers.MySql,
+            database: Env("DB_NAME"),
+            host: Env("DB_HOST"),
+            port: int.Parse(Env("DB_PORT") ?? "3306"),
+            user: Env("DB_USER"),
+            password: Env("DB_PASSWORD"));
+
+        yield return new RouterConfiguration(
+            // Without a build, Vite serves the frontend
+            apis: Directory.Exists(FrontendBuild) ? [new FrontendServer(FrontendBuild)] : [],
+            securityHeaders: new Dictionary<string, string>
+            {
+                ["X-Frame-Options"] = "DENY",
+                // The build loads no inline script: an injected one would not run
+                ["Content-Security-Policy"] = "script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+                // Images of the documentation may come from other sites: they do not learn the page that shows them
+                ["Referrer-Policy"] = "same-origin",
+            });
+
+        var localOrigins = $"http://localhost:{Env("TOWER_VITE_DEV_PORT", "5173")},http://localhost:{Env("TOWER_HTTP_PORT", "8081")}";
+        yield return new WebsocketConfiguration(allowedOrigins: Env("WEBSOCKET_ALLOWED_ORIGINS", localOrigins)!.Split(','));
+
+        yield return new SessionConfiguration(store: new DatabaseSessionStore());
+
+        yield return new AuthenticationConfiguration(new ActiveUserAuthentication());
+
+        // Closed: accounts are created with `app:create-user <email>`
+        yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "1");
+    }
+}

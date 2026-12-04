@@ -1,0 +1,60 @@
+# Port to C#
+
+Tower is being rewritten in C# on [cube-cs](https://github.com/yonis-savary/cube-cs) (`lib/cube`). The
+PHP application stays in `Legacy/` (not versioned) as the reference; the database, `Storage/`, the
+frontend and the connector stay the same. Each step ports a domain whole: its services, routes,
+requests, resources, MCP tools and tests.
+
+## Done
+
+- [x] Project `App/`, cube-cs as a submodule, configuration (`TowerConfiguration`)
+- [x] The 44 migrations, under their PHP names: the existing database sees them as applied
+- [x] Models generated from the schema
+- [x] Sessions in the database, login of active users only (`ActiveUserAuthentication`, `IsAuthenticated`)
+- [x] `GET /api/health`, `GET /api/release`, the frontend build (`FrontendServer`)
+- [x] **Step 1, real time**: `WorkspaceDevicesChannel` and `WorkspaceSignals`, `ConnectedDevices`,
+  `DevicesChannel` (connection, filtered deliveries, answers, forced disconnection), with the parts
+  of `AccessKeyService` and `HistoryService` they use. The browser channel is opened with the
+  session: `WorkspaceSocketToken` is gone
+- [x] **Step 2, history**: `HistoryService` (pages, children, recent events, deliveries, daily purge
+  in `HistorySchedule`), `HistoryController` and its resources, the current workspace kept in the
+  session (`SelectedWorkspace`, `CurrentWorkspaceId()`)
+- [x] **Step 3, workspaces and accounts**: `WorkspaceService`, `WorkspaceIconService`,
+  `WorkspaceController`, registration, login, login throttling and history, password change,
+  `app:create-user`. The websocket address the frontend reads no longer carries a token. Deleting a
+  workspace answers 501 until step 10 (it deletes the push subscriptions and the sandboxed live
+  handlers)
+- [x] **Step 4, tasks and sprints**: `TaskService`, `TaskTimelineService`, `TaskNotesParser`,
+  `TaskController` (tasks, notes, timeline, sprints, their links and documentation pages), with
+  `EventAnnouncer` brought forward for the devices: the changes of tasks and sprints, and the login
+  lines, reach the connectors. The icon of a sprint link is read by `FaviconService`, through
+  `HttpFetcher` subclasses restricted to public addresses. `EventAnnouncer` sends to the devices
+  only, until the push notifications and the live handlers (step 10)
+- [x] **Step 5, events**: `EventService` (events triggered by a user or a schedule, the `next` events
+  a connector answers, under `ConnectorConfiguration`), quick actions and their `PayloadTemplate`,
+  `ScheduledEventService` and its minute schedule, `EventController`, `ScheduledEventController`.
+  The suggested event types come from the `IEventTypeSource` classes found at startup: the quick
+  actions, the schedules and the history for now. Each later step brings its own:
+  - step 6: the events of a webhook and their types (`WebhookTypes`);
+  - step 7: the `next` types of the device handlers (`DeviceHandlerTypes`);
+  - step 10: the events of a live handler and their types (`LiveHandlerTypes`)
+
+## Steps
+
+6. **Webhooks**
+7. **Devices**: access keys, connector configurations and downloads, beacons
+8. **Integrations**: Bitbucket merge requests, Jira
+9. **Documentation, agenda, search**
+10. **Notifications push, live handlers** (sandbox), announced by `EventAnnouncer`, then the deletion
+    of a workspace
+11. **MCP server** and API tokens, agent kit
+12. **Deployment**: Docker image, `docker-compose.yml`, `Makefile`, `Docker/release.sh`, schedules,
+    the connector configurations regenerated for the new websocket address
+
+## Decisions
+
+- **Websocket address**: cube-cs serves the websockets on the HTTP port, not on a port of their
+  own (8088). The connector configurations already given out are regenerated at deployment.
+- **The `Task` model** keeps its name. `App/GlobalUsings.cs` aliases `Task` to
+  `System.Threading.Tasks.Task` and `TaskModel` to `App.Models.Task` everywhere outside
+  `App.Models`.
