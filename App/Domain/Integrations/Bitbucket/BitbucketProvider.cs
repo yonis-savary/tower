@@ -25,7 +25,7 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
 
     public async Task<IReadOnlyList<PullRequestData>> OpenPullRequests()
     {
-        var user = (await client.Read("/user")) is { } account && Text(account, "uuid") is { } uuid
+        var user = (await client.Read("/user")) is { } account && account.Text("uuid") is { } uuid
             ? uuid
             : throw new InvalidOperationException("Bitbucket does not know the account of this token");
 
@@ -104,7 +104,7 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
             return PullRequestRefusal.Missing();
 
         // Bitbucket asks for the title on every update of a pull request
-        var (updated, refusal) = await client.PutChange(path, new { title = Text(current, "title"), draft = false });
+        var (updated, refusal) = await client.PutChange(path, new { title = current.Text("title"), draft = false });
         return refusal is null ? ToData(updated) : refusal;
     }
 
@@ -117,7 +117,7 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
             comment["inline"] = line is null ? new Dictionary<string, object?> { ["path"] = path } : new Dictionary<string, object?> { ["path"] = path, ["to"] = line };
 
         var (posted, refusal) = await client.PostChange($"/repositories/{repository}/pullrequests/{externalId}/comments", comment);
-        return refusal is null ? ToComment(posted, Has(posted, "resolution")) : refusal;
+        return refusal is null ? ToComment(posted, posted.Has("resolution")) : refusal;
     }
 
     public async Task<PullRequestRefusal?> ResolveThread(string repository, string externalId, string comment, bool resolved)
@@ -130,7 +130,7 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
     public async Task<string> PipelineStatus(string repository, string externalId)
     {
         var statuses = (await client.ReadAll($"/repositories/{repository}/pullrequests/{externalId}/statuses", new Dictionary<string, string> { ["pagelen"] = "100" }))
-            .Select(status => Text(status, "state"))
+            .Select(status => status.Text("state"))
             .ToList();
 
         if (statuses.Count == 0)
@@ -160,9 +160,9 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
 
     static PullRequestFile ToFile(JsonElement file)
     {
-        var old = Text(file, "old", "path");
-        var current = Text(file, "new", "path");
-        var status = Text(file, "status") switch
+        var old = file.Text("old", "path");
+        var current = file.Text("new", "path");
+        var status = file.Text("status") switch
         {
             "added" => PullRequestFile.StatusAdded,
             "removed" => PullRequestFile.StatusRemoved,
@@ -174,8 +174,8 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
             current ?? old ?? "",
             status == PullRequestFile.StatusRenamed ? old : null,
             status,
-            Number(file, "lines_added") ?? 0,
-            Number(file, "lines_removed") ?? 0);
+            file.Number("lines_added") ?? 0,
+            file.Number("lines_removed") ?? 0);
     }
 
     // Oldest first, without the deleted ones and the drafts
@@ -183,101 +183,75 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
     {
         var byId = new Dictionary<string, JsonElement>();
         foreach (var comment in comments)
-            byId[Text(comment, "id") ?? ""] = comment;
+            byId[comment.Text("id") ?? ""] = comment;
 
         return [.. comments
-            .Where(comment => !Flag(comment, "deleted") && !Flag(comment, "pending"))
-            .Select(comment => ToComment(comment, Has(ThreadRoot(comment, byId), "resolution")))
+            .Where(comment => !comment.Flag("deleted") && !comment.Flag("pending"))
+            .Select(comment => ToComment(comment, ThreadRoot(comment, byId).Has("resolution")))
             .OrderBy(comment => comment.Created, StringComparer.Ordinal)
             .ThenBy(comment => long.TryParse(comment.Id, out var id) ? id : 0)];
     }
 
     static PullRequestComment ToComment(JsonElement comment, bool resolved) => new(
-        Text(comment, "id") ?? "",
-        Text(comment, "parent", "id"),
-        Text(comment, "user", "display_name") ?? "",
-        Text(comment, "created_on") ?? "",
-        Text(comment, "content", "raw") ?? "",
-        Text(comment, "inline", "path"),
-        Number(comment, "inline", "to") ?? Number(comment, "inline", "from"),
+        comment.Text("id") ?? "",
+        comment.Text("parent", "id"),
+        comment.Text("user", "display_name") ?? "",
+        comment.Text("created_on") ?? "",
+        comment.Text("content", "raw") ?? "",
+        comment.Text("inline", "path"),
+        comment.Number("inline", "to") ?? comment.Number("inline", "from"),
         resolved);
 
     // Bitbucket marks the resolution on the first comment of a thread only
     static JsonElement ThreadRoot(JsonElement comment, IReadOnlyDictionary<string, JsonElement> byId)
     {
         var seen = new HashSet<string>();
-        while (Text(comment, "parent", "id") is { } parent && byId.TryGetValue(parent, out var parentComment) && seen.Add(parent))
+        while (comment.Text("parent", "id") is { } parent && byId.TryGetValue(parent, out var parentComment) && seen.Add(parent))
             comment = parentComment;
 
         return comment;
     }
 
-    static string DescriptionOf(JsonElement pullRequest) => Text(pullRequest, "summary", "raw") ?? Text(pullRequest, "description") ?? "";
+    static string DescriptionOf(JsonElement pullRequest) => pullRequest.Text("summary", "raw") ?? pullRequest.Text("description") ?? "";
 
     static PullRequestData ToData(JsonElement pullRequest)
     {
-        var state = Text(pullRequest, "state") ?? "";
+        var state = pullRequest.Text("state") ?? "";
 
         return new PullRequestData(
-            Text(pullRequest, "id") ?? "",
-            Text(pullRequest, "destination", "repository", "full_name") ?? "",
-            Text(pullRequest, "title") ?? "",
-            Text(pullRequest, "author", "display_name") ?? "",
+            pullRequest.Text("id") ?? "",
+            pullRequest.Text("destination", "repository", "full_name") ?? "",
+            pullRequest.Text("title") ?? "",
+            pullRequest.Text("author", "display_name") ?? "",
             States.GetValueOrDefault(state) ?? state.ToLowerInvariant(),
-            Flag(pullRequest, "draft"),
-            Text(pullRequest, "source", "branch", "name") ?? "",
-            Text(pullRequest, "destination", "branch", "name") ?? "",
-            Text(pullRequest, "source", "commit", "hash") ?? "",
-            Text(pullRequest, "links", "html", "href") ?? "",
-            Number(pullRequest, "comment_count") ?? 0,
+            pullRequest.Flag("draft"),
+            pullRequest.Text("source", "branch", "name") ?? "",
+            pullRequest.Text("destination", "branch", "name") ?? "",
+            pullRequest.Text("source", "commit", "hash") ?? "",
+            pullRequest.Text("links", "html", "href") ?? "",
+            pullRequest.Number("comment_count") ?? 0,
             Reviewers(pullRequest));
     }
 
     static IReadOnlyDictionary<string, PullRequestReviewer> Reviewers(JsonElement pullRequest)
     {
         var reviewers = new Dictionary<string, PullRequestReviewer>();
-        if (At(pullRequest, "participants") is not { ValueKind: JsonValueKind.Array } participants)
+        if (pullRequest.At("participants") is not { ValueKind: JsonValueKind.Array } participants)
             return reviewers;
 
         foreach (var participant in participants.EnumerateArray())
         {
-            var status = Text(participant, "state") == "changes_requested"
+            var status = participant.Text("state") == "changes_requested"
                 ? PullRequestData.ReviewChangesRequested
-                : Flag(participant, "approved") ? PullRequestData.ReviewApproved : PullRequestData.ReviewPending;
-            if (Text(participant, "role") != "REVIEWER" && status == PullRequestData.ReviewPending)
+                : participant.Flag("approved") ? PullRequestData.ReviewApproved : PullRequestData.ReviewPending;
+            if (participant.Text("role") != "REVIEWER" && status == PullRequestData.ReviewPending)
                 continue;
 
-            var id = Text(participant, "user", "account_id") ?? Text(participant, "user", "uuid") ?? "";
+            var id = participant.Text("user", "account_id") ?? participant.Text("user", "uuid") ?? "";
             if (id != "")
-                reviewers[id] = new PullRequestReviewer(Text(participant, "user", "display_name") ?? "", status);
+                reviewers[id] = new PullRequestReviewer(participant.Text("user", "display_name") ?? "", status);
         }
 
         return reviewers;
     }
-
-    static JsonElement? At(JsonElement element, params string[] path)
-    {
-        foreach (var key in path)
-        {
-            if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty(key, out element))
-                return null;
-        }
-
-        return element.ValueKind == JsonValueKind.Null ? null : element;
-    }
-
-    // A number or a string, as text: the ids of Bitbucket are numbers
-    static string? Text(JsonElement element, params string[] path) => At(element, path) switch
-    {
-        { ValueKind: JsonValueKind.String } text => text.GetString(),
-        { ValueKind: JsonValueKind.Number } number => number.GetRawText(),
-        _ => null,
-    };
-
-    static long? Number(JsonElement element, params string[] path) =>
-        At(element, path) is { ValueKind: JsonValueKind.Number } number && number.TryGetInt64(out var value) ? value : null;
-
-    static bool Flag(JsonElement element, string key) => At(element, key) is { ValueKind: JsonValueKind.True };
-
-    static bool Has(JsonElement element, string key) => At(element, key) is not null;
 }

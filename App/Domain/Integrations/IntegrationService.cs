@@ -1,4 +1,5 @@
 using App.Domain.Integrations.Bitbucket;
+using App.Domain.Integrations.Jira;
 using App.Models;
 using Cube.Data.Sql;
 using Cube.Security;
@@ -76,6 +77,12 @@ public sealed class IntegrationService
         new BitbucketProvider(
             new BitbucketClient(integration.Setting("email")!, Encryption.Decrypt(integration.Credentials)),
             integration.Setting("workspace")!);
+
+    // The account id of the token, known after the first sync
+    public static string? JiraAccountOf(Integration integration) => integration.Setting("account");
+
+    public JiraProvider JiraProviderFor(Integration integration) =>
+        new(new JiraClient(integration.Setting("site")!, integration.Setting("email")!, Encryption.Decrypt(integration.Credentials)));
 
     // Forgets the pull requests closed for longer than the retention
     public void PurgeClosedPullRequests(IntegrationConfiguration configuration)

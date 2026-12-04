@@ -7,6 +7,7 @@ namespace App.Domain.Integrations;
 public sealed class IntegrationEvents(HistoryService history, EventAnnouncer announcer)
 {
     public const string SourceBitbucket = "bitbucket";
+    public const string SourceJira = "jira";
 
     public Task<History> LogPullRequest(PullRequest row, IntegrationChange change, string origin = HistoryService.OriginIntegration, long? user = null) =>
         history.Log(row.Workspace, change.Type, With(new Dictionary<string, object?>
@@ -15,6 +16,15 @@ public sealed class IntegrationEvents(HistoryService history, EventAnnouncer ann
             ["id"] = row.ExternalId,
             ["repository"] = row.Repository,
             ["title"] = row.Title,
+            ["url"] = row.Url,
+        }, change), origin, user);
+
+    public Task<History> LogIssue(JiraIssue row, IntegrationChange change, string origin = HistoryService.OriginIntegration, long? user = null) =>
+        history.Log(row.Workspace, change.Type, With(new Dictionary<string, object?>
+        {
+            ["source"] = SourceJira,
+            ["key"] = row.IssueKey,
+            ["summary"] = row.Summary,
             ["url"] = row.Url,
         }, change), origin, user);
 

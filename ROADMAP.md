@@ -49,13 +49,17 @@ requests, resources, MCP tools and tests.
   `list_beacons`, `create_beacon`, `expire_beacon`), their schedules, and `DeviceHandlerTypes`. The
   `tower_url` of a configuration is read from the request, like the address of the browser socket.
   cube-cs gained `Response.Bytes()` for the archive, which holds a secret and never touches the disk
-- [ ] **Step 8, integrations**: Bitbucket done. `IntegrationService` (encrypted token, another account
-  or workspace forgets the pull requests), `PullRequestSync` (read first, applied in a transaction, the
-  first run as the reference, the pipeline only asked when it can have changed, change detectors in
-  `PullRequestChanges/`), `PullRequestService` and `PullRequestController` (read, search, diff narrowed
-  by path, create, mark ready, comment, resolve, with their MCP tools), `IntegrationController`, the
-  schedule and the purge of closed pull requests. The tests simulate Bitbucket over HTTP
-  (`FakeBitbucket`). Jira remains
+- [x] **Step 8, integrations**: `IntegrationService` (encrypted tokens; another account, workspace or
+  site forgets what it no longer describes) and, for Bitbucket, `PullRequestSync` (read first, applied
+  in a transaction, the first run as the reference, the pipeline only asked when it can have changed,
+  change detectors in `PullRequestChanges/`), `PullRequestService` and `PullRequestController` (read,
+  search, diff narrowed by path, create, mark ready, comment, resolve), the purge of closed pull
+  requests. For Jira, `JiraIssueSync` (the boards of the profiles, the issues of the account announced,
+  subtasks under their parent, an issue with a task kept off the board), `JiraProfileService`,
+  `JiraIssueService` (transitions, tasks, discussion, attachments, worked issues placed by
+  `TimelineSpan`) and `JiraIssueController`, with their MCP tools. Both syncs run every minute; two
+  Jira runs of one integration wait for each other in the process (the PHP used `flock`). The tests
+  simulate Bitbucket and Jira over HTTP (`FakeBitbucket`, `FakeJira`)
 
 ## Steps
 
