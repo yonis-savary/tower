@@ -107,6 +107,8 @@ public sealed class WorkspaceService(
         // What they asked to be notified of here is theirs only
         await NotificationRule.DeleteWhereAsync(ofTheMember);
         await liveHandlers.DeleteAllOf(workspace.Id, userId);
+        // Refused once they are gone, but drawn on the home circuit, and valid again if they came back
+        await ApiToken.DeleteWhereAsync(ofTheMember);
         await PushSubscription.DeleteWhereAsync(ofTheMember);
         await AgendaItemParticipant.Delete()
             .Where("user", userId)

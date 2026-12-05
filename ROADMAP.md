@@ -82,10 +82,18 @@ requests, resources, MCP tools and tests.
   `EventAnnouncer` queues both in `PushQueue` and `LiveHandlerQueue`, except for a beacon that does
   not emit to the workspace. `WorkspaceService.Delete` deletes everything a workspace holds in one
   transaction, then its icon and the files of its images
+- [x] **Step 11, MCP server, API tokens, agent kit**: `ApiTokenService` (a hashed `tower_` value given
+  once, `read` or `write`, an expiry, the use recorded; the token of a member who leaves is deleted),
+  `ApiTokenController`, and `McpServer` on `/mcp` (Streamable HTTP without session nor stream, a
+  bearer token only). A tool is a route marked `[McpTool]`, its input schema read from the OpenAPI
+  description of the route by `McpToolCatalog`, and its call routed in the process as the user of the
+  token by `ApiTokenIdentity`, in a session in memory, under the `mcp` origin, with `mcp.called`
+  signalled to the browsers. The effective right is the narrower of the token and of the
+  `mcp_access` of the workspace. `AgentKitService` serves the guidelines and skills of `Agents/`, one
+  by one and in a zip with the connector
 
 ## Steps
 
-11. **MCP server** and API tokens, agent kit
 12. **Deployment**: Docker image, `docker-compose.yml`, `Makefile`, `Docker/release.sh`, schedules,
     the connector configurations regenerated for the new websocket address
 
@@ -93,8 +101,8 @@ requests, resources, MCP tools and tests.
 
 - **Queues**: the push notifications and the live handlers are queued in the database
   (`DatabaseQueueDriver`) and run by workers of the web process (`WebProcessRunnersConfiguration`),
-  not by `cube:queue` processes of their own. The PHP origin of an agent's live handler version
-  (`mcp`) is tested with the MCP server, at step 11.
+  not by `cube:queue` processes of their own. A live handler version written
+  through an API token has the `mcp` origin.
 
 - **Websocket address**: cube-cs serves the websockets on the HTTP port, not on a port of their
   own (8088). The connector configurations already given out are regenerated at deployment.
