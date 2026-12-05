@@ -92,23 +92,24 @@ cd tower
 cp .env.example .env
 ```
 
-Edit `.env`: give a name to `COMPOSE_PROJECT_NAME`, set the database passwords and a long random `WEBSOCKET_SECRET`, and
-set `UID`/`GID` to your own (`id -u`, `id -g`). Then build, generate the application key and start:
+Edit `.env`: give a name to `COMPOSE_PROJECT_NAME`, set the database passwords, and set `UID`/`GID` to your own
+(`id -u`, `id -g`). Then build, generate the application key and start:
 
 ```sh
 make build
-make exec php do key:generate   # copy the printed key into APP_KEY
+make exec key:generate   # copy the printed key into APP_KEY
+make exec migrate:migrate
 make up
-make exec php do migrate:migrate
 ```
 
-`make exec <command>` runs a command in the PHP container, a one-off one while the stack is stopped. Put a command with
-options in quotes, or `make` reads them as its own: `make exec "php do migrate:rollback --steps=2"`.
+`make exec <command>` runs a Tower command in its container, a one-off one while the stack is stopped, and a shell
+without a command. Put a command with options in quotes, or `make` reads them as its own:
+`make exec "migrate:rollback --steps=2"`. `make exec cube:help` lists them.
 
 Create your account, with its first workspace, and log in at `http://localhost:8081` with the printed password:
 
 ```sh
-make exec php do app:create-user you@example.com
+make exec app:create-user you@example.com
 ```
 
 Registration from the login page is closed unless `REGISTRATION_OPEN=true` in `.env`: on a public instance, anyone
@@ -117,37 +118,48 @@ could then create an account. Otherwise every account is created with this comma
 The instance works in the timezone `APP_TIMEZONE` of `.env` (`Europe/Paris` by default): crons, agenda times and the
 times typed in the frontend are read in it. Dates are stored in UTC.
 
-Devices connect to the WebSocket server on port `8088`. Both ports are set in `.env` (`TOWER_HTTP_PORT`, `TOWER_WEBSOCKET_PORT`).
+One process serves the frontend, the API, the webhooks and the websockets of the devices and browsers, on the port
+`TOWER_HTTP_PORT` of `.env`, and runs the queues and the schedules. Port `8088` (`TOWER_WEBSOCKET_PORT`) leads to it
+too, for the devices configured when the websockets had a server of their own.
 
 Push notifications are optional: generate their keys once, copy them into `.env` (`VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY`, plus a `VAPID_SUBJECT` such as `mailto:you@example.com`), then restart with `make down up`:
 
 ```sh
-make exec php do app:push-keys
+make exec app:push-keys
 ```
 
 In production:
 
 - set `env=prod` in `.env`: in `debug`, an error answers with its stack trace;
-- put both ports behind a TLS reverse proxy, on one domain if you like (the websocket paths are `/devices` and
-  `/workspaces/<id>/devices`), which sends `X-Forwarded-Proto: https` (the session cookie is only marked `Secure` with
-  it) and `Strict-Transport-Security`, and keep ports `8081` and `8088` out of public reach (firewall), since Docker
-  publishes them on every interface;
-- give the proxy's address to `TOWER_WEBSOCKET_URL` (`wss://tower.example.com`) and list your public address in
-  `WEBSOCKET_ALLOWED_ORIGINS`.
+- put Tower behind a TLS reverse proxy that forwards the `Host` header and the websocket upgrades (the websocket
+  paths are `/devices` and `/workspaces/<id>/devices`), sends `X-Forwarded-Proto: https` (the session cookie is only
+  marked `Secure`, and the websocket addresses only `wss://`, with it) and `Strict-Transport-Security`, and keep ports
+  `8081` and `8088` out of public reach (firewall), since Docker publishes them on every interface;
+- list your public address in `WEBSOCKET_ALLOWED_ORIGINS`, and the address of the proxy in `TRUSTED_PROXIES` so that
+  the login throttling counts the address of each client rather than that of the proxy.
 
 Later updates are a single `make deploy`. For 5 minutes after it, `Docker/release.sh` checks `/api/health` in the
 background, and after 3 failed checks in a row repairs what it can:
 
-- a `502`: it restarts nginx;
-- still failing, or a `500`: it empties the caches (`Storage/cube/configuration`, `Storage/Cache`) and restarts the PHP
-  services;
-- still failing: it brings the previous release back (the image `deploy` kept as `<project>-php:previous`, without
+- it empties the cache (`Storage/Cache`) and restarts Tower;
+- still failing: it brings the previous release back (the image `deploy` kept as `<project>-app:previous`, without
   rebuilding), writes `Storage/release-degraded.json`, and the application shows a "degraded mode" notice in its
   navigation bar. The database is not rolled back: the previous release runs on the migrated schema. Fix the cause,
   then run `make deploy` again, which removes that file.
 
 Its log is in `Storage/Logs/release.log`.
+
+### Coming from the PHP release
+
+The database, `Storage/` and `.env` stay. Run `git pull` first, so that `make deploy` is the new one, then
+`make deploy`: it builds the new image, applies the migrations the PHP release did not have, and removes the former
+containers (nginx, php-fpm, websocket, scheduler, push, live-handlers). `WEBSOCKET_SECRET` and `TOWER_WEBSOCKET_URL`
+are no longer read. Everyone logs in again: the sessions are now kept in the database.
+
+The devices keep their configuration: port `8088` still leads to `/devices`. Behind a reverse proxy, point the host the
+devices use for the websockets at Tower, as the application. A configuration downloaded again gives the address of
+the application.
 
 ## Development
 

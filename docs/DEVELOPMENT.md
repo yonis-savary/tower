@@ -1,17 +1,20 @@
 # Development
 
 ```sh
-make dev   # the stack with your code mounted, plus the Vite dev server
-make exec vendor/bin/phpunit   # any command in the PHP container, quoted when it has options
-make sdk   # regenerate the OpenAPI document and the frontend client
+make dev    # the stack with your code mounted (dotnet watch), plus the Vite dev server
+make test   # the test suite, in the .NET SDK image
+make exec "migrate:rollback --steps=2"   # any Tower command, quoted when it has options
+make sdk    # regenerate the OpenAPI document and the frontend client
 ```
 
-The backend is built on [Cube](https://github.com/yonis-savary/cube), a typed PHP 8 framework. The architecture, the
+The backend is built on [cube-cs](https://github.com/yonis-savary/cube-cs), the C# port of
+[Cube](https://github.com/yonis-savary/cube), a submodule in `lib/cube` (`git submodule update --init`). No .NET is
+needed on your machine: the stack and the tests run in its Docker images. The architecture, the
 decisions behind it and what is planned are described in [ARCHITECTURE.md](../ARCHITECTURE.md) (in French).
 
 | Part | Stack |
 |---|---|
-| Backend | PHP 8.5, Cube, MySQL |
+| Backend | C# on .NET 10, cube-cs, MySQL |
 | Frontend | Vue 3, PrimeVue, a client generated from the OpenAPI document |
 | Connector | Python, shipped as a single zipapp |
 | Real time | WebSocket |

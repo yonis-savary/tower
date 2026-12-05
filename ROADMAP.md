@@ -92,10 +92,14 @@ requests, resources, MCP tools and tests.
   `mcp_access` of the workspace. `AgentKitService` serves the guidelines and skills of `Agents/`, one
   by one and in a zip with the connector
 
-## Steps
-
-12. **Deployment**: Docker image, `docker-compose.yml`, `Makefile`, `Docker/release.sh`, schedules,
-    the connector configurations regenerated for the new websocket address
+- [x] **Step 12, deployment**: `Docker/Dockerfile` (the connector, the frontend build, the published
+  binary and `Agents/` on the ASP.NET image; a `dev` target running `dotnet watch`), `docker-compose.yml`
+  reduced to Tower, the sandbox and MySQL (no nginx: the sandbox relays to `http://app:8080`), the
+  `Makefile` (`make exec <command>` runs `App <command>`, `make test` in the SDK image) and
+  `Docker/release.sh` watching the one container. The schedules run in the web process
+  (`WebProcessRunnersConfiguration(scheduler: true)`), `TRUSTED_PROXIES` names the reverse proxy. The
+  connector configurations are not regenerated: port `8088` is published to the HTTP port, where
+  `/devices` now is, and a configuration downloaded again gives the address of the application
 
 ## Decisions
 
@@ -105,7 +109,8 @@ requests, resources, MCP tools and tests.
   through an API token has the `mcp` origin.
 
 - **Websocket address**: cube-cs serves the websockets on the HTTP port, not on a port of their
-  own (8088). The connector configurations already given out are regenerated at deployment.
+  own (8088). The host port 8088 stays published to it, so the configurations already given out
+  keep working.
 - **The `Task` model** keeps its name. `App/GlobalUsings.cs` aliases `Task` to
   `System.Threading.Tasks.Task` and `TaskModel` to `App.Models.Task` everywhere outside
   `App.Models`.

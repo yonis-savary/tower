@@ -1,0 +1,95 @@
+# Production stack : run it through the Makefile (`make build`, `make up`, `make deploy`), which reads
+# this file only. A plain `docker compose up` also reads docker-compose.override.yml : the dev stack.
+services:
+  # The API, the frontend, the websockets of the devices and the browsers, the queues and the schedules, in one process
+  app:
+    image: ${COMPOSE_PROJECT_NAME}-app
+    pull_policy: never # Built here, it exists in no registry
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile
+      target: prod
+      args:
+        UID: ${UID:-1000} # The owner of Storage/ and .env on the host, see .env.example
+        GID: ${GID:-1000}
+    ports:
+      - "${TOWER_HTTP_PORT:-8081}:8080" # Host port of the application, see .env.example
+      # The websockets now share the HTTP port : the devices configured for the former websocket server keep
+      # reaching /devices through its port
+      - "${TOWER_WEBSOCKET_PORT:-8088}:8080"
+    volumes:
+      # The code comes from the image only : `up -d` on a new image serves the new code, no `down` needed
+      - ./Storage:/var/tower/Storage # Persistent Storage
+      - ./.env:/var/tower/.env:ro # Kept out of the image, which would carry your secrets in its layers
+      - sandbox-socket:/run/sandbox # Where the live handlers are sent to run
+    networks:
+      - default
+      - sandbox # The sandbox relays the calls of the live handlers to /mcp
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # Not Tower : it runs the scripts of the users, isolated by nsjail, see Sandbox/README.md
+  sandbox:
+    image: ${COMPOSE_PROJECT_NAME}-sandbox
+    pull_policy: never # Built here, it exists in no registry
+    build:
+      context: .
+      dockerfile: Sandbox/Dockerfile
+    restart: unless-stopped
+    # nsjail builds namespaces, mounts and cgroups for each run ; the entrypoint sets its outbound firewall
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
+      - systempaths=unconfined # Docker masks /proc paths, and the kernel then refuses a fresh /proc to a run
+    cgroup: private
+    read_only: true
+    tmpfs:
+      - /srv/jobs
+      - /tmp
+    environment:
+      SANDBOX_TOKEN: ${SANDBOX_TOKEN:-}
+      SANDBOX_TOWER_URL: http://app:8080 # The relay of the SDK : runs never reach Tower themselves
+    volumes:
+      - sandbox-socket:/run/sandbox
+      - sandbox-pairs:/srv/pairs
+    # Out of the default network : not the database, only Tower and the internet
+    networks:
+      - sandbox
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql:/var/lib/mysql
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql:
+  sandbox-socket:
+  sandbox-pairs:
+
+networks:
+  default:
+  sandbox:

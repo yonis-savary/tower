@@ -44,7 +44,12 @@ public sealed class TowerConfiguration : ConfigurationSource
                 ["Content-Security-Policy"] = "script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
                 // Images of the documentation may come from other sites: they do not learn the page that shows them
                 ["Referrer-Policy"] = "same-origin",
-            });
+            },
+            // The reverse proxy in front of Tower: the address of a request, which the login throttling counts, is
+            // then read in its X-Forwarded-For
+            trustedProxies: Env("TRUSTED_PROXIES") is { Length: > 0 } proxies
+                ? proxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                : []);
 
         var localOrigins = $"http://localhost:{Env("TOWER_VITE_DEV_PORT", "5173")},http://localhost:{Env("TOWER_HTTP_PORT", "8081")}";
         yield return new WebsocketConfiguration(allowedOrigins: Env("WEBSOCKET_ALLOWED_ORIGINS", localOrigins)!.Split(','));
@@ -60,9 +65,9 @@ public sealed class TowerConfiguration : ConfigurationSource
         yield return new SandboxConfiguration(Env("SANDBOX_TOKEN"), Env("SANDBOX_SOCKET", "/run/sandbox/sandbox.sock")!);
 
         // The push notifications and the live handlers are sent from workers of the web process, which share the
-        // items through the database with the other instances
+        // items through the database with the other instances. The schedules run from it too: one container is Tower
         yield return new QueueConfiguration(new DatabaseQueueDriver());
-        yield return new WebProcessRunnersConfiguration(queues: [typeof(PushQueue), typeof(LiveHandlerQueue)]);
+        yield return new WebProcessRunnersConfiguration(queues: [typeof(PushQueue), typeof(LiveHandlerQueue)], scheduler: true);
 
         // Closed: accounts are created with `app:create-user <email>`
         yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "1");

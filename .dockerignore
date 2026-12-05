@@ -1,0 +1,9 @@
+.env
+.git
+Storage
+TestResults
+**/bin
+**/obj
+Frontend/node_modules
+Frontend/dist
+Legacy

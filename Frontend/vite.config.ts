@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': `http://localhost:${projectEnv.TOWER_HTTP_PORT ?? 8081}`,
         '/mcp': `http://localhost:${projectEnv.TOWER_HTTP_PORT ?? 8081}`,
+        // The socket of the browser shares the HTTP port, at the address of the page : this server
+        '^/workspaces/\\d+/devices$': { target: `ws://localhost:${projectEnv.TOWER_HTTP_PORT ?? 8081}`, ws: true },
       },
     },
   }

@@ -1,0 +1,19 @@
+# Development stack, read on top of docker-compose.yml by a plain `docker compose up` (`make dev`) :
+# your project is mounted, and `dotnet watch` rebuilds and restarts Tower on each change.
+services:
+  app:
+    build:
+      target: dev
+    volumes:
+      - .:/var/tower
+      - nuget:/home/tower/.nuget # The packages restored once, kept between two starts
+    # The SDK image has no curl : the dev stack only needs the database to be up
+    healthcheck:
+      disable: true
+
+  mysql:
+    ports:
+      - "127.0.0.1:${TOWER_MYSQL_DEV_PORT:-3306}:3306" # Debug from the host only, never reachable from the network
+
+volumes:
+  nuget:
