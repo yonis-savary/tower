@@ -139,6 +139,44 @@ In production:
 - list your public address in `WEBSOCKET_ALLOWED_ORIGINS`, and the address of the proxy in `TRUSTED_PROXIES` so that
   the login throttling counts the address of each client rather than that of the proxy.
 
+With nginx, for instance (certificates from certbot):
+
+```nginx
+# In the http block, once (for instance /etc/nginx/conf.d/upgrade.conf)
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 443 ssl;
+    server_name tower.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/tower.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/tower.example.com/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    client_max_body_size 20m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # nginx closes a connection silent for 60 s by default, an idle websocket included
+        proxy_read_timeout 1h;
+    }
+}
+```
+
+Without the `Upgrade` and `Connection` headers, nginx hands the websocket handshake to Tower as a plain `GET`, which
+answers with the frontend page: the browser then reports a failed connection, and the network tab shows a `200`
+where a `101 Switching Protocols` was expected. A `403` instead means the origin is missing from
+`WEBSOCKET_ALLOWED_ORIGINS`.
+
 Later updates are a single `make deploy`. For 5 minutes after it, `Docker/release.sh` checks `/api/health` in the
 background, and after 3 failed checks in a row repairs what it can:
 
