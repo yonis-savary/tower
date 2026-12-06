@@ -92,13 +92,13 @@ cd tower
 cp .env.example .env
 ```
 
-Edit `.env`: give a name to `COMPOSE_PROJECT_NAME`, set the database passwords, and set `UID`/`GID` to your own
-(`id -u`, `id -g`). Then build, generate the application key and start:
+Edit `.env`: give a name to `COMPOSE_PROJECT_NAME`, set the database passwords, set `env=prod` on a server, and set
+`UID`/`GID` to your own (`id -u`, `id -g`). Then build, generate the application key and start:
 
 ```sh
 make build
 make exec key:generate   # copy the printed key into APP_KEY
-make exec migrate:migrate
+make exec "migrate:migrate --skip-generation"   # the models come with the sources
 make up
 ```
 

@@ -48,12 +48,14 @@ down:
 # --remove-orphans stops the services a release no longer has
 # Docker/release.sh then watches the release for 5 minutes, in the background so that the session can
 # end : it repairs or rolls back a release that stops answering, see its log in Storage/Logs/release.log
+# --skip-generation : the models are generated and committed in development, the published image has no
+# App.csproj to write them into (migrate:migrate only skips it by itself when env starts with prod)
 deploy: Storage
 	git pull
 	git submodule update --init
 	./Docker/release.sh keep
 	$(MAKE) build
-	$(APP) migrate:migrate
+	$(APP) migrate:migrate --skip-generation
 	$(PROD) up -d --remove-orphans
 	mkdir -p Storage/Logs
 	setsid nohup ./Docker/release.sh watch >> Storage/Logs/release.log 2>&1 < /dev/null &
