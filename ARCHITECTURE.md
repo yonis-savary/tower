@@ -624,7 +624,7 @@ d'appareil ni de connecteur à garder allumé. Onglet Appareils → Live Handler
   workspace, dans un ordre qu'il règle (`position`) : pour un événement, les handlers d'un membre
   tournent l'un après l'autre, dans cet ordre. Retirer le membre ou supprimer le workspace les supprime.
 - **Deux syntaxes.** `json` : `source` est un HandlerJSON, la section `handlers` d'un connecteur,
-  exécuté dans la sandbox **par le moteur du connecteur lui-même** (`Connector/src/__main__.py`,
+  exécuté dans la sandbox **par le moteur du connecteur lui-même** (`Connector/src/tower_connector/core.py`,
   copié dans l'image) ; `HandlerJson` le valide à l'enregistrement avec les contraintes de
   `parse_chain`. `python` : `source` est un script, `config` un objet JSON qui lui est donné.
 - **Message.** Le run reçoit en JSON sur son entrée standard `id` (la ligne d'historique, `null` à la
@@ -850,11 +850,27 @@ Contrainte : seules des dépendances en Python pur peuvent être embarquées, un
 compilée ne serait pas portable d'une architecture à l'autre. `websockets` est en Python pur.
 Python 3.10 minimum.
 
+Les sources sont dans `Connector/src` : `__main__.py`, le point d'entrée de l'archive, et le package
+`tower_connector`. Il sépare `core.py`, le moteur (connexion, handlers, réponses, seul copié dans la
+sandbox des live handlers), `cli.py`, la ligne de commande, et `interface/`, l'affichage dans un
+terminal. Tout est copié dans l'archive à sa construction : le client ne reçoit toujours qu'un fichier.
+
+**Interface.** Dans un terminal (entrée et sortie), le connecteur affiche un robot à gauche et le
+journal dans une fenêtre de taille fixe à droite, qui défile vers le haut. L'affichage tourne dans
+le thread principal à 30 images par seconde et n'attend jamais le connecteur, qui tourne dans un
+thread à lui avec sa propre boucle asyncio : le moteur émet des signaux (`connecting`, `connected`,
+`event`, `busy`, `idle`, `offline`, et `fatal` quand il s'arrête) qu'une file passe à l'affichage, et
+ce qu'il écrit devient le journal. Une machine à états (`interface/engine.py`) choisit l'animation
+du robot : idle (clignements, regards, et de temps en temps un des tricks de `interface/tricks.py`),
+endormi après 30 minutes sans événement, KO pendant une coupure, une grimace figée quand Tower le
+refuse (état final). `--server`, ou une sortie qui n'est pas un terminal (service, redirection),
+garde le journal ligne à ligne sans couleur ; `--demo` joue l'interface sur un Tower simulé.
+
 ### Lancement du connecteur
 
 ```sh
 python3 tower-connector.pyz [config.json] [--handler "<commande>" | --handler-file handlers.json]
-                            [--handler-timeout 60] [--max-jobs 4] [--no-color]
+                            [--handler-timeout 60] [--max-jobs 4] [--server] [--no-color]
 ```
 
 **Configuration.** Un fichier JSON passé en argument, ou embarqué dans un connecteur

@@ -11,13 +11,12 @@ After=graphical-session.target network-online.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json
+ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json --server
 # Plantage ou kill : relancé. Déconnexion depuis Tower ou configuration refusée (code 1) : il reste arrêté
 Restart=on-abnormal
 RestartSec=5
 # Un service ne lit pas ton .bashrc : les commandes de tes handlers doivent être dans ce PATH
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-Environment=NO_COLOR=1
 
 [Install]
 WantedBy=graphical-session.target

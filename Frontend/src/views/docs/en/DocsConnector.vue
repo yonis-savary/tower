@@ -64,6 +64,11 @@ const chained = `
     </li>
     <li>A device offline when an event happens never receives it: Tower keeps nothing waiting.</li>
     <li>
+      Started in a terminal, it shows a robot playing what happens (connection, running handler, connection lost, sleep
+      after 30 minutes without an event) and the log in a window beside it; <kbd>q</kbd> quits it. In a service, or with
+      <code>--server</code>, it simply writes the log line by line.
+    </li>
+    <li>
       When Tower refuses it (revoked configuration) or disconnects it from the Devices page, it stops with exit code 1
       instead of retrying.
     </li>
@@ -88,10 +93,12 @@ const chained = `
       <tr><td><code>--handler-file &lt;file&gt;</code></td><td>handlers read from this JSON file instead of the configuration</td></tr>
       <tr><td><code>--handler-timeout &lt;s&gt;</code></td><td>stops a command running longer (60 by default)</td></tr>
       <tr><td><code>--max-jobs &lt;n&gt;</code></td><td>events handled at the same time (4 by default)</td></tr>
-      <tr><td><code>--no-color</code></td><td>plain output, for system logs (also with <code>NO_COLOR</code>)</td></tr>
+      <tr><td><code>--server</code></td><td>the log line by line, without the interface nor color, for a service. Already the case when the output is not a terminal (systemd, redirection)</td></tr>
+      <tr><td><code>--no-color</code></td><td>no color (also with <code>NO_COLOR</code>)</td></tr>
       <tr><td><code>--once</code></td><td>waits for a single event instead of running handlers: writes it as one JSON line on the standard output, acknowledges it and exits (code <code>0</code>). Everything else goes to the error output</td></tr>
       <tr><td><code>--event &lt;pattern&gt;</code></td><td>with <code>--once</code>: the event to wait for, a pattern as in the subscriptions (<code>probe.*</code>); any event without it</td></tr>
       <tr><td><code>--timeout &lt;s&gt;</code></td><td>with <code>--once</code>: exits with code <code>124</code> when nothing came in time</td></tr>
+      <tr><td><code>--demo</code></td><td>plays the interface over a simulated Tower, without connecting: the keys <code>1</code>-<code>6</code>, <code>s</code>, <code>e</code>, <code>o</code>, <code>c</code> and <code>f</code> trigger each animation</td></tr>
     </tbody>
   </table>
   <p>

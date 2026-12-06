@@ -66,6 +66,11 @@ const chained = `
       Un appareil hors ligne au moment d'un événement ne le reçoit jamais : rien n'est mis en attente côté Tower.
     </li>
     <li>
+      Lancé dans un terminal, il affiche un robot qui joue ce qui se passe (connexion, handler en cours, coupure, veille
+      après 30 minutes sans événement) et le journal dans une fenêtre à côté ; <kbd>q</kbd> le quitte. Dans un service,
+      ou avec <code>--server</code>, il écrit simplement le journal ligne à ligne.
+    </li>
+    <li>
       Si Tower le refuse (configuration révoquée) ou le déconnecte depuis la page Appareils, il s'arrête avec le code 1
       au lieu de réessayer.
     </li>
@@ -91,10 +96,12 @@ const chained = `
       <tr><td><code>--handler-file &lt;fichier&gt;</code></td><td>les handlers lus dans ce fichier JSON plutôt que dans la configuration</td></tr>
       <tr><td><code>--handler-timeout &lt;s&gt;</code></td><td>arrête une commande qui dure plus longtemps (60 par défaut)</td></tr>
       <tr><td><code>--max-jobs &lt;n&gt;</code></td><td>nombre d'événements traités en même temps (4 par défaut)</td></tr>
-      <tr><td><code>--no-color</code></td><td>sortie sans couleur, pour les journaux système (aussi avec <code>NO_COLOR</code>)</td></tr>
+      <tr><td><code>--server</code></td><td>le journal ligne à ligne, sans interface ni couleur, pour un service. C'est déjà le cas quand la sortie n'est pas un terminal (systemd, redirection)</td></tr>
+      <tr><td><code>--no-color</code></td><td>sans couleur (aussi avec <code>NO_COLOR</code>)</td></tr>
       <tr><td><code>--once</code></td><td>attend un seul événement au lieu de lancer des handlers : l'écrit en JSON sur une ligne sur la sortie standard, en accuse réception et s'arrête (code <code>0</code>). Tout le reste part sur la sortie d'erreur</td></tr>
       <tr><td><code>--event &lt;motif&gt;</code></td><td>avec <code>--once</code> : l'événement attendu, un motif comme dans les abonnements (<code>probe.*</code>) ; n'importe lequel sans</td></tr>
       <tr><td><code>--timeout &lt;s&gt;</code></td><td>avec <code>--once</code> : s'arrête avec le code <code>124</code> si rien n'est arrivé à temps</td></tr>
+      <tr><td><code>--demo</code></td><td>joue l'interface sur un Tower simulé, sans se connecter : les touches <code>1</code>-<code>6</code>, <code>s</code>, <code>e</code>, <code>o</code>, <code>c</code> et <code>f</code> déclenchent chaque animation</td></tr>
     </tbody>
   </table>
   <p>

@@ -35,7 +35,7 @@ Unix socket `/run/sandbox/sandbox.sock`, in a volume shared with php-fpm and the
 
 - `pair` names the `/data` directory of the run: one per member and workspace.
 - `language`: `python` runs `source` as a script; `json` runs it as a HandlerJSON with the engine of
-  the connector (`Connector/src/__main__.py`, copied into the image).
+  the connector (`Connector/src/tower_connector/core.py`, copied into the image).
 - `event` reaches the run as JSON on its standard input.
 - `tower_token`, optional: the run gets a socket `/run/tower.sock` relaying `POST /mcp` to
   `SANDBOX_TOWER_URL` with this token added. The token itself never enters the jail.

@@ -23,13 +23,12 @@ Description=Tower connector
 After=network-online.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json --handler-file %h/tower/handlers.json --handler-timeout 1800
+ExecStart=/usr/bin/python3 %h/tower/tower-connector.pyz %h/tower/config.json --handler-file %h/tower/handlers.json --handler-timeout 1800 --server
 # Crash or kill: restarted. Disconnected from Tower or configuration refused (code 1): stays stopped
 Restart=on-abnormal
 RestartSec=5
 # A service does not read your .bashrc: your handlers only find what is in this PATH
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-Environment=NO_COLOR=1
 
 [Install]
 WantedBy=default.target

@@ -21,7 +21,8 @@ COPY Connector/requirements.txt /tmp/connector-requirements.txt
 RUN pip install --no-cache-dir -r /tmp/connector-requirements.txt && rm /tmp/connector-requirements.txt
 
 COPY --from=nsjail /nsjail/nsjail /usr/local/sbin/nsjail
-COPY Connector/src/__main__.py /usr/local/lib/tower/tower_connector.py
+# The engine of the connector runs the JSON handlers (run_handlers.py imports it), without its interface
+COPY Connector/src/tower_connector/__init__.py Connector/src/tower_connector/core.py /usr/local/lib/tower/tower_connector/
 COPY Sandbox/jail/ /usr/local/lib/tower/
 COPY Sandbox/entrypoint.sh Sandbox/server.py /opt/sandbox/
 

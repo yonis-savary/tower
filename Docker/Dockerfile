@@ -1,7 +1,8 @@
 # Tower: one .NET process serves the API, the frontend and the websockets, and runs the queues and the schedules.
 # Built from the root of the repository, with the cube-cs submodule checked out (git submodule update --init)
 
-# Connector zipapp, downloaded from the frontend. No shebang : Tower appends the embedded config to the archive
+# Connector zipapp, downloaded from the frontend: __main__.py and the tower_connector package, with websockets.
+# No shebang : Tower appends the embedded config to the archive
 # The optional C speedups of websockets would tie the archive to this architecture
 FROM python:3.13-alpine AS connector
 
@@ -9,7 +10,8 @@ WORKDIR /build
 
 COPY Connector/ ./
 RUN pip install --no-compile --target app -r requirements.txt \
-    && cp src/__main__.py app/ \
+    && cp -r src/__main__.py src/tower_connector app/ \
+    && find app -name '__pycache__' -prune -exec rm -rf {} + \
     && find app -name '*.so' -delete \
     && rm -rf app/bin app/*.dist-info \
     && python -m zipapp app --compress --output tower-connector.pyz
