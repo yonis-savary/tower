@@ -44,7 +44,7 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
     <ul class="navbar-screens">
       <li v-for="item in screens" :key="item.name">
         <RouterLink
-          v-if="item.name === 'devices'"
+          v-if="item.name === 'automation'"
           :to="item.to"
           class="navbar-screen"
           :title="`${item.label} · ${socketIndicator.label}`"
@@ -153,7 +153,7 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
 
 .navbar-screens {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.25rem;
   margin: 0;
   padding: 0 0 0.75rem;
@@ -165,10 +165,10 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
+  height: 3rem;
   border-radius: var(--p-content-border-radius);
   color: var(--p-text-color);
-  font-size: 1.125rem;
+  font-size: 1.375rem;
   text-decoration: none;
 }
 
