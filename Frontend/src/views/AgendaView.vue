@@ -20,6 +20,7 @@ import { useToast } from 'primevue/usetoast'
 import { listAgendaItems, listAgendaSchedules, listWorkspaceMembers, updateAgendaItem, type ListWorkspaceMembersResponse } from '../client'
 import AgendaItemDialog from '../components/AgendaItemDialog.vue'
 import AgendaScopeDialog from '../components/AgendaScopeDialog.vue'
+import PageMenuPortal from '../components/PageMenuPortal.vue'
 import WorkspaceIcon from '../components/WorkspaceIcon.vue'
 import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore } from '../stores/deviceSocket'
@@ -235,38 +236,40 @@ const options = computed<CalendarOptions>(() => ({
   <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
 
   <div class="agenda-layout">
-    <aside v-show="!phone || optionsOpen" class="side">
-      <Button :label="t('agenda.new')" icon="pi pi-plus" fluid @click="openNew()" />
+    <PageMenuPortal :label="t('agenda.title')" :inline="phone">
+      <aside v-show="!phone || optionsOpen" class="side">
+        <Button :label="t('agenda.new')" icon="pi pi-plus" fluid @click="openNew()" />
 
-      <DatePicker :model-value="focusedDate" inline show-week class="month" @update:model-value="goTo" />
+        <DatePicker :model-value="focusedDate" inline show-week class="month" @update:model-value="goTo" />
 
-      <section v-if="members.length" class="group">
-        <h2 class="group-title">{{ t('agenda.membersLabel', { workspace: store.current?.name }) }}</h2>
-        <label v-for="member in members" :key="member.id" class="option">
-          <Checkbox :model-value="shownMembers.includes(member.id)" binary @update:model-value="toggleMember(member.id, $event)" />
-          <span class="option-label">{{ member.email }}<template v-if="member.id === auth.user?.id"> {{ t('agenda.you') }}</template></span>
-        </label>
-        <small class="hint">{{ t('agenda.membersHint') }}</small>
-      </section>
+        <section v-if="members.length" class="menu-group">
+          <h2 class="menu-group-title">{{ t('agenda.membersLabel', { workspace: store.current?.name }) }}</h2>
+          <label v-for="member in members" :key="member.id" class="menu-option">
+            <Checkbox :model-value="shownMembers.includes(member.id)" binary @update:model-value="toggleMember(member.id, $event)" />
+            <span class="menu-option-label">{{ member.email }}<template v-if="member.id === auth.user?.id"> {{ t('agenda.you') }}</template></span>
+          </label>
+          <small class="hint">{{ t('agenda.membersHint') }}</small>
+        </section>
 
-      <section v-if="workspaces.length > 1" class="group">
-        <h2 class="group-title">{{ t('agenda.workspacesLabel') }}</h2>
-        <label v-for="workspace in workspaces" :key="workspace.id" class="option">
-          <Checkbox :model-value="shownWorkspaces.includes(workspace.id)" binary @update:model-value="toggleWorkspace(workspace.id, $event)" />
-          <span class="swatch" :style="{ background: colorOf(workspace.id) }" aria-hidden="true" />
-          <WorkspaceIcon :icon="workspace.icon" :color="workspace.accent_color" :size="18" />
-          <span class="option-label">{{ workspace.name }}</span>
-        </label>
-      </section>
+        <section v-if="workspaces.length > 1" class="menu-group">
+          <h2 class="menu-group-title">{{ t('agenda.workspacesLabel') }}</h2>
+          <label v-for="workspace in workspaces" :key="workspace.id" class="menu-option">
+            <Checkbox :model-value="shownWorkspaces.includes(workspace.id)" binary @update:model-value="toggleWorkspace(workspace.id, $event)" />
+            <span class="swatch" :style="{ background: colorOf(workspace.id) }" aria-hidden="true" />
+            <WorkspaceIcon :icon="workspace.icon" :color="workspace.accent_color" :size="18" />
+            <span class="menu-option-label">{{ workspace.name }}</span>
+          </label>
+        </section>
 
-      <section class="group">
-        <h2 class="group-title">{{ t('agenda.displayLabel') }}</h2>
-        <label class="option">
-          <ToggleSwitch v-model="showSchedules" />
-          <span class="option-label">{{ t('agenda.showSchedules') }}</span>
-        </label>
-      </section>
-    </aside>
+        <section class="menu-group">
+          <h2 class="menu-group-title">{{ t('agenda.displayLabel') }}</h2>
+          <label class="menu-option">
+            <ToggleSwitch v-model="showSchedules" />
+            <span class="menu-option-label">{{ t('agenda.showSchedules') }}</span>
+          </label>
+        </section>
+      </aside>
+    </PageMenuPortal>
 
     <section class="calendar">
       <header class="toolbar">
@@ -309,7 +312,7 @@ const options = computed<CalendarOptions>(() => ({
 .agenda-layout {
   flex: 1;
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   min-height: 36rem;
 }
@@ -328,41 +331,19 @@ const options = computed<CalendarOptions>(() => ({
 .month :deep(.p-datepicker-panel) {
   width: 100%;
   min-width: 0;
-  padding: 0.5rem;
+  padding: 0.25rem;
+}
+
+/* Eight columns with the week numbers, in the width of the sidebar */
+.month :deep(.p-datepicker-day-cell),
+.month :deep(.p-datepicker-weekday-cell) {
+  padding: 0.0625rem;
 }
 
 .month :deep(.p-datepicker-day) {
-  width: 2rem;
-  height: 2rem;
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.group-title {
-  margin: 0;
-  color: var(--p-text-muted-color);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.option-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.8125rem;
 }
 
 .hint {
@@ -533,8 +514,10 @@ const options = computed<CalendarOptions>(() => ({
 }
 
 @media (max-width: 48rem) {
-  .agenda-layout {
-    grid-template-columns: minmax(0, 1fr);
+  .month :deep(.p-datepicker-day) {
+    width: 2rem;
+    height: 2rem;
+    font-size: inherit;
   }
 
   .toolbar {

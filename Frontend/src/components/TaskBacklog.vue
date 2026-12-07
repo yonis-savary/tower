@@ -10,10 +10,15 @@ import { TOUCH_DRAG } from '../utils/touchDrag'
 import SprintLinks from './SprintLinks.vue'
 import TaskCard from './TaskCard.vue'
 import { useTasksStore, type Sprint, type Task } from '../stores/tasks'
+import { useWorkspaceStore } from '../stores/workspace'
+import { storedIds } from '../utils/storedIds'
 
 const emit = defineEmits<{ open: [task: Task]; create: [sprint: number | null]; notes: [sprint: number | null] }>()
 
 type Section = { sprint: Sprint | null; tasks: Task[] }
+
+// Sprint ids start at 1 : the backlog takes 0 in the list of the folded sections
+const BACKLOG_ID = 0
 
 // A closed sprint can only give its tasks away
 const CLOSED_SPRINT_GROUP = { name: 'tasks-backlog', put: false }
@@ -21,11 +26,22 @@ const CLOSED_SPRINT_GROUP = { name: 'tasks-backlog', put: false }
 const { t } = useI18n()
 const toast = useToast()
 const store = useTasksStore()
+const workspace = useWorkspaceStore()
 
 const showCancelled = ref(false)
 const showClosed = ref(false)
 const sections = ref<Section[]>([])
 const closedSections = ref<Section[]>([])
+const collapsedIds = storedIds(computed(() => `tower.tasks.collapsed.${workspace.current?.id ?? 0}`))
+
+const idOf = (item: Section) => item.sprint?.id ?? BACKLOG_ID
+const isCollapsed = (item: Section) => (collapsedIds.value ?? []).includes(idOf(item))
+
+function toggleCollapsed(item: Section) {
+  const id = idOf(item)
+  const current = collapsedIds.value ?? []
+  collapsedIds.value = current.includes(id) ? current.filter((collapsed) => collapsed !== id) : [...current, id]
+}
 
 const stateLabels: Record<string, string> = { active: 'tasks.sprintActive', planned: 'tasks.sprintPlanned', closed: 'tasks.sprintClosed' }
 
@@ -84,8 +100,13 @@ function notifySprintError() {
   </header>
 
   <section v-for="item in sections" :key="item.sprint?.id ?? 'backlog'" class="panel" :data-section="item.sprint?.name ?? 'backlog'">
-    <header class="section-header">
-      <h2>{{ item.sprint?.name ?? t('tasks.backlog') }}</h2>
+    <header :class="['section-header', { collapsed: isCollapsed(item) }]">
+      <h2>
+        <button type="button" class="section-toggle" :aria-expanded="!isCollapsed(item)" @click="toggleCollapsed(item)">
+          <i :class="['pi', isCollapsed(item) ? 'pi-chevron-right' : 'pi-chevron-down']" aria-hidden="true" />
+          {{ item.sprint?.name ?? t('tasks.backlog') }}
+        </button>
+      </h2>
       <Tag v-if="item.sprint" :value="t(stateLabels[item.sprint.state] ?? '')" :severity="item.sprint.state === 'active' ? 'success' : 'secondary'" />
       <span class="count">{{ item.tasks.length }}</span>
       <span class="section-actions">
@@ -96,6 +117,7 @@ function notifySprintError() {
       </span>
     </header>
     <VueDraggable
+      v-show="!isCollapsed(item)"
       v-model="item.tasks"
       class="task-list"
       group="tasks-backlog"
@@ -109,7 +131,7 @@ function notifySprintError() {
     >
       <TaskCard v-for="task in item.tasks" :key="task.id" :task="task" show-status @open="emit('open', task)" />
     </VueDraggable>
-    <SprintLinks v-if="item.sprint" class="section-links" :links="item.sprint.links" :doc-pages="item.sprint.doc_pages" :sprint="item.sprint.id" />
+    <SprintLinks v-if="item.sprint" v-show="!isCollapsed(item)" class="section-links" :links="item.sprint.links" :doc-pages="item.sprint.doc_pages" :sprint="item.sprint.id" />
   </section>
 
   <section v-if="closedSections.length" class="panel">
@@ -178,6 +200,10 @@ function notifySprintError() {
   margin-bottom: 0.625rem;
 }
 
+.section-header.collapsed {
+  margin-bottom: 0;
+}
+
 .section-header h2 {
   margin: 0;
   font-size: 1rem;
@@ -206,6 +232,7 @@ function notifySprintError() {
   min-height: 2.5rem;
 }
 
+.section-toggle,
 .closed-toggle {
   display: flex;
   align-items: center;
@@ -218,6 +245,10 @@ function notifySprintError() {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+.section-toggle {
+  width: auto;
 }
 
 .closed-list {

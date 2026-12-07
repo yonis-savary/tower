@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
@@ -17,10 +18,15 @@ import {
 import EventFields from '../components/EventFields.vue'
 import EmptyState from '../components/EmptyState.vue'
 import EventCatalog from '../components/EventCatalog.vue'
+import PageMenu from '../components/PageMenu.vue'
+import PageTitle from '../components/PageTitle.vue'
 import QuickActionLauncher from '../components/QuickActionLauncher.vue'
 import { useWorkspaceStore } from '../stores/workspace'
 
 type QuickAction = ListQuickActionsResponse[number]
+
+const TABS = ['quick-actions', 'launch', 'catalog'] as const
+type EventsTab = (typeof TABS)[number]
 
 // Given as values : vue-i18n would read the braces of a message as its own placeholders
 const PARAMETER_EXAMPLES = { parameter: '{{ticket}}', withDefault: '{{env=prod}}' }
@@ -28,6 +34,21 @@ const PARAMETER_EXAMPLES = { parameter: '{{ticket}}', withDefault: '{{env=prod}}
 const { t } = useI18n()
 const toast = useToast()
 const workspace = useWorkspaceStore()
+const route = useRoute()
+const router = useRouter()
+
+// In the address, so that an entry can be linked to and survives a reload
+const tab = computed<EventsTab>({
+  get: () => TABS.find((value) => value === route.query.tab) ?? 'quick-actions',
+  set: (value) => void router.replace({ query: { ...route.query, tab: value } }),
+})
+
+const menu = computed(() => [
+  { value: 'quick-actions' as const, icon: 'pi pi-bolt', label: t('events.quickActionsTitle'), count: actions.value.length },
+  { value: 'launch' as const, icon: 'pi pi-send', label: t('events.manualTitle') },
+  { value: 'catalog' as const, icon: 'pi pi-list', label: t('events.catalog.title') },
+])
+const entry = computed(() => menu.value.find(({ value }) => value === tab.value))
 
 const actions = ref<ListQuickActionsResponse>([])
 const actionsError = ref<string | null>(null)
@@ -118,13 +139,11 @@ async function save() {
 </script>
 
 <template>
-  <h1 class="page-title">{{ t('events.title') }}</h1>
+  <PageTitle :icon="entry?.icon" :label="entry?.label ?? t('events.title')" />
+  <PageMenu v-model="tab" :items="menu" :label="t('events.title')" />
 
-  <div class="panels">
+  <div v-show="tab === 'launch'" class="page-section">
     <section class="panel">
-      <header class="panel-header">
-        <h2>{{ t('events.manualTitle') }}</h2>
-      </header>
       <p class="description">{{ t('events.manualDescription') }}</p>
 
       <form class="event-form manual-form" @submit.prevent="send">
@@ -133,10 +152,11 @@ async function save() {
         <Button class="event-submit" type="submit" :label="t('events.launchButton')" icon="pi pi-bolt" :loading="sending" />
       </form>
     </section>
+  </div>
 
+  <div v-show="tab === 'quick-actions'" class="page-section">
     <section class="panel">
       <header class="panel-header">
-        <h2>{{ t('events.quickActionsTitle') }}</h2>
         <Button :label="t('events.newQuickAction')" icon="pi pi-plus" size="small" @click="openDialog" />
       </header>
 
@@ -167,7 +187,9 @@ async function save() {
     </section>
   </div>
 
-  <EventCatalog />
+  <div v-show="tab === 'catalog'" class="page-section">
+    <EventCatalog />
+  </div>
   <QuickActionLauncher ref="launcher" />
 
   <Dialog
@@ -194,14 +216,7 @@ async function save() {
 </template>
 
 <style scoped>
-.panels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-
 .panel {
-  flex: 1 1 22rem;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -214,15 +229,9 @@ async function save() {
 .panel-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
   margin-bottom: 0.75rem;
-}
-
-.panel-header h2 {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
 }
 
 .panel-error {

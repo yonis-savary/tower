@@ -154,6 +154,7 @@ export default {
     transitionError: 'unknown error.',
     transitionsError: 'The transitions could not be read from Jira.',
     unmapped: 'Outside the board columns',
+    display: 'Display',
     onlyMine: 'My issues only',
     subtasks: 'Subtasks',
     childOf: 'Child of {key}',
@@ -1216,5 +1217,6 @@ export default {
     socketDisconnected: 'Disconnected from the server',
     downloadClient: 'Download the connector',
     logout: 'Log out',
+    account: 'Account',
   },
 } satisfies typeof fr

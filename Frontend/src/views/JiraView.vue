@@ -13,10 +13,12 @@ import { VueDraggable } from 'vue-draggable-plus'
 import { TOUCH_DRAG } from '../utils/touchDrag'
 import EmptyState from '../components/EmptyState.vue'
 import JiraIssueCard from '../components/JiraIssueCard.vue'
+import PageMenuPortal from '../components/PageMenuPortal.vue'
 import { syncJiraIntegration } from '../client'
 import { useJiraStore, type JiraColumn, type JiraIssue, type JiraProfile, type JiraTransition } from '../stores/jira'
 import { useTasksStore } from '../stores/tasks'
 import { useWorkspaceStore } from '../stores/workspace'
+import { useMediaQuery } from '../utils/mediaQuery'
 import { storedFlag } from '../utils/storedFlag'
 
 type Refusal = { issue: JiraIssue; message: string }
@@ -29,6 +31,7 @@ const NO_SPRINT = 'none'
 const SPRINT_STATE_ORDER: Record<string, number> = { active: 0, future: 1 }
 
 const { t } = useI18n()
+const phone = useMediaQuery('(max-width: 48rem)')
 const toast = useToast()
 const router = useRouter()
 const workspace = useWorkspaceStore()
@@ -268,31 +271,45 @@ async function discuss(issue: JiraIssue) {
       size="small"
       @update:model-value="selectProfile"
     />
-    <label class="board-option">
-      <Checkbox v-model="onlyMine" binary />
-      {{ t('jira.onlyMine') }}
-    </label>
-    <label class="board-option">
-      <Checkbox v-model="showSubtasks" binary />
-      {{ t('jira.subtasks') }}
-    </label>
-    <label v-if="workspace.hasSection('merge_requests')" class="board-option">
-      <Checkbox v-model="showPullRequests" binary />
-      {{ t('jira.pullRequests') }}
-    </label>
-    <MultiSelect
-      v-if="sprintOptions.length"
-      v-model="shownSprints"
-      :options="sprintOptions"
-      option-label="label"
-      option-value="value"
-      :placeholder="t('jira.noSprintShown')"
-      :selected-items-label="t('jira.sprintsShown', { count: '{0}' })"
-      :max-selected-labels="2"
-      :aria-label="t('jira.sprints')"
-      class="sprint-select"
-      size="small"
-    />
+    <PageMenuPortal :label="t('nav.jira')" :inline="phone">
+      <section class="menu-group board-options">
+        <h2 v-if="!phone" class="menu-group-title">{{ t('jira.display') }}</h2>
+        <label class="menu-option">
+          <Checkbox v-model="onlyMine" binary />
+          <span class="menu-option-label">{{ t('jira.onlyMine') }}</span>
+        </label>
+        <label class="menu-option">
+          <Checkbox v-model="showSubtasks" binary />
+          <span class="menu-option-label">{{ t('jira.subtasks') }}</span>
+        </label>
+        <label v-if="workspace.hasSection('merge_requests')" class="menu-option">
+          <Checkbox v-model="showPullRequests" binary />
+          <span class="menu-option-label">{{ t('jira.pullRequests') }}</span>
+        </label>
+      </section>
+
+      <!-- A phone keeps the folded list : its header has no room for one line per sprint -->
+      <MultiSelect
+        v-if="phone && sprintOptions.length"
+        v-model="shownSprints"
+        :options="sprintOptions"
+        option-label="label"
+        option-value="value"
+        :placeholder="t('jira.noSprintShown')"
+        :selected-items-label="t('jira.sprintsShown', { count: '{0}' })"
+        :max-selected-labels="2"
+        :aria-label="t('jira.sprints')"
+        class="sprint-select"
+        size="small"
+      />
+      <section v-else-if="sprintOptions.length" class="menu-group">
+        <h2 class="menu-group-title">{{ t('jira.sprints') }}</h2>
+        <label v-for="option in sprintOptions" :key="option.value" class="menu-option" :title="option.label">
+          <Checkbox v-model="shownSprints" :value="option.value" />
+          <span class="menu-option-label">{{ option.label }}</span>
+        </label>
+      </section>
+    </PageMenuPortal>
     <Button :label="t('jira.sync')" icon="pi pi-refresh" severity="secondary" size="small" :loading="syncing" @click="synchronize" />
   </header>
 
@@ -378,11 +395,13 @@ async function discuss(issue: JiraIssue) {
   margin: 0;
 }
 
-.board-option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
+/* Left in the header of a phone : on one line, wrapping, as before the sidebar */
+@media (max-width: 48rem) {
+  .board-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+  }
 }
 
 .sprint-select,

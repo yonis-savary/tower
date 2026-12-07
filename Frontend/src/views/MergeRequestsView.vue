@@ -4,17 +4,14 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
-import Tab from 'primevue/tab'
-import TabList from 'primevue/tablist'
-import TabPanel from 'primevue/tabpanel'
-import TabPanels from 'primevue/tabpanels'
-import Tabs from 'primevue/tabs'
 import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
 import { syncBitbucketIntegration } from '../client'
 import { PULL_REQUEST_ICON } from '../components/AppIcon.vue'
 import EmptyState from '../components/EmptyState.vue'
 import IssueKeyDot from '../components/IssueKeyDot.vue'
+import PageMenu from '../components/PageMenu.vue'
+import PageTitle from '../components/PageTitle.vue'
 import PullRequestTree from '../components/PullRequestTree.vue'
 import { usePullRequestsStore, type PullRequest } from '../stores/pullRequests'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -88,6 +85,11 @@ watch(repositories, (list) => {
   if (!list.some(({ name }) => name === selectedRepository.value)) selectedRepository.value = list[0]?.name ?? ''
 }, { immediate: true })
 
+const repository = computed(() => repositories.value.find(({ name }) => name === selectedRepository.value))
+const REPOSITORY_ICON = 'pi pi-box'
+// The menu names a repository without its workspace, the title in full
+const menu = computed(() => repositories.value.map(({ name, open }) => ({ value: name, icon: REPOSITORY_ICON, label: name.split('/').pop() ?? name, count: open.length })))
+
 function reviewersOf(id: number) {
   return approvals.value.filter(({ pull_request }) => pull_request === id)
 }
@@ -105,7 +107,7 @@ function reviewersTitle(id: number): string {
 
 <template>
   <header class="page-header">
-    <h1 class="page-title">{{ t('nav.mergeRequests') }}</h1>
+    <PageTitle :icon="repository && REPOSITORY_ICON" :label="repository?.name ?? t('nav.mergeRequests')" />
     <Button :label="t('mergeRequests.sync')" icon="pi pi-refresh" severity="secondary" size="small" :loading="syncing" @click="synchronize" />
   </header>
 
@@ -115,72 +117,64 @@ function reviewersTitle(id: number): string {
     </RouterLink>
   </EmptyState>
 
-  <Tabs v-if="repositories.length" v-model:value="selectedRepository" scrollable class="repository-tabs">
-    <TabList>
-      <Tab v-for="repository in repositories" :key="repository.name" :value="repository.name">
-        {{ repository.name }} <span class="tab-count">{{ repository.open.length }}</span>
-      </Tab>
-    </TabList>
-    <TabPanels>
-      <TabPanel v-for="repository in repositories" :key="repository.name" :value="repository.name">
-        <section v-if="repository.open.length" class="panel">
-          <PullRequestTree :pull-requests="repository.open" :approvals="approvals" />
-        </section>
+  <PageMenu v-if="repositories.length" v-model="selectedRepository" :items="menu" :label="t('nav.mergeRequests')" />
+  <template v-if="repository">
+    <section v-if="repository.open.length" class="panel">
+      <PullRequestTree :pull-requests="repository.open" :approvals="approvals" />
+    </section>
 
-        <section v-if="repository.open.length" class="panel">
-          <ul class="pull-requests">
-            <li
-              v-for="{ pullRequest, depth } in repository.rows"
-              :key="pullRequest.id"
-              class="pull-request"
-              :data-depth="depth"
-              :style="{ '--depth': depth }"
-            >
-              <i v-if="depth" class="pi pi-angle-right pull-request-branch" aria-hidden="true" />
-              <div class="pull-request-main">
-                <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot v-if="store.issueKeyOf(pullRequest)" :issue-key="store.issueKeyOf(pullRequest)!" />{{ pullRequest.title }}</a>
-                <small>
-                  <code>{{ pullRequest.source_branch }}</code> → <code>{{ pullRequest.target_branch }}</code>
-                  · {{ pullRequest.author }}
-                </small>
-              </div>
-              <div class="pull-request-meta">
-                <Tag v-if="pullRequest.draft" :value="t('mergeRequests.draft')" severity="secondary" />
-                <span v-if="reviewersOf(pullRequest.id).length" class="meta-item" :title="reviewersTitle(pullRequest.id)">
-                  <i class="pi pi-thumbs-up" aria-hidden="true" />
-                  {{ approvedCount(pullRequest.id) }}/{{ reviewersOf(pullRequest.id).length }}
-                </span>
-                <span class="meta-item" :title="t('mergeRequests.comments')">
-                  <i class="pi pi-comment" aria-hidden="true" /> {{ pullRequest.comment_count }}
-                </span>
-                <i
-                  v-if="pipelineIcons[pullRequest.pipeline_status]"
-                  :class="['pi', pipelineIcons[pullRequest.pipeline_status], `pipeline-${pullRequest.pipeline_status}`]"
-                  role="img"
-                  :aria-label="t(`mergeRequests.pipeline.${pullRequest.pipeline_status}`)"
-                  :title="t(`mergeRequests.pipeline.${pullRequest.pipeline_status}`)"
-                />
-              </div>
-            </li>
-          </ul>
-        </section>
-        <p v-else class="empty">{{ t('mergeRequests.noOpen') }}</p>
+    <section v-if="repository.open.length" class="panel">
+      <ul class="pull-requests">
+        <li
+          v-for="{ pullRequest, depth } in repository.rows"
+          :key="pullRequest.id"
+          class="pull-request"
+          :data-depth="depth"
+          :style="{ '--depth': depth }"
+        >
+          <i v-if="depth" class="pi pi-angle-right pull-request-branch" aria-hidden="true" />
+          <div class="pull-request-main">
+            <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot v-if="store.issueKeyOf(pullRequest)" :issue-key="store.issueKeyOf(pullRequest)!" />{{ pullRequest.title }}</a>
+            <small>
+              <code>{{ pullRequest.source_branch }}</code> → <code>{{ pullRequest.target_branch }}</code>
+              · {{ pullRequest.author }}
+            </small>
+          </div>
+          <div class="pull-request-meta">
+            <Tag v-if="pullRequest.draft" :value="t('mergeRequests.draft')" severity="secondary" />
+            <span v-if="reviewersOf(pullRequest.id).length" class="meta-item" :title="reviewersTitle(pullRequest.id)">
+              <i class="pi pi-thumbs-up" aria-hidden="true" />
+              {{ approvedCount(pullRequest.id) }}/{{ reviewersOf(pullRequest.id).length }}
+            </span>
+            <span class="meta-item" :title="t('mergeRequests.comments')">
+              <i class="pi pi-comment" aria-hidden="true" /> {{ pullRequest.comment_count }}
+            </span>
+            <i
+              v-if="pipelineIcons[pullRequest.pipeline_status]"
+              :class="['pi', pipelineIcons[pullRequest.pipeline_status], `pipeline-${pullRequest.pipeline_status}`]"
+              role="img"
+              :aria-label="t(`mergeRequests.pipeline.${pullRequest.pipeline_status}`)"
+              :title="t(`mergeRequests.pipeline.${pullRequest.pipeline_status}`)"
+            />
+          </div>
+        </li>
+      </ul>
+    </section>
+    <p v-else class="empty">{{ t('mergeRequests.noOpen') }}</p>
 
-        <section v-if="repository.closed.length" class="panel">
-          <h2>{{ t('mergeRequests.closedTitle') }}</h2>
-          <ul class="pull-requests">
-            <li v-for="pullRequest in repository.closed" :key="pullRequest.id" class="pull-request closed-pull-request">
-              <div class="pull-request-main">
-                <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot v-if="store.issueKeyOf(pullRequest)" :issue-key="store.issueKeyOf(pullRequest)!" />{{ pullRequest.title }}</a>
-                <small>{{ pullRequest.author }}</small>
-              </div>
-              <Tag :value="t(`mergeRequests.state.${pullRequest.state}`)" :severity="pullRequest.state === 'merged' ? 'success' : 'secondary'" />
-            </li>
-          </ul>
-        </section>
-      </TabPanel>
-    </TabPanels>
-  </Tabs>
+    <section v-if="repository.closed.length" class="panel">
+      <h2>{{ t('mergeRequests.closedTitle') }}</h2>
+      <ul class="pull-requests">
+        <li v-for="pullRequest in repository.closed" :key="pullRequest.id" class="pull-request closed-pull-request">
+          <div class="pull-request-main">
+            <a :href="pullRequest.url" target="_blank" rel="noopener noreferrer"><IssueKeyDot v-if="store.issueKeyOf(pullRequest)" :issue-key="store.issueKeyOf(pullRequest)!" />{{ pullRequest.title }}</a>
+            <small>{{ pullRequest.author }}</small>
+          </div>
+          <Tag :value="t(`mergeRequests.state.${pullRequest.state}`)" :severity="pullRequest.state === 'merged' ? 'success' : 'secondary'" />
+        </li>
+      </ul>
+    </section>
+  </template>
 </template>
 
 <style scoped>
@@ -195,21 +189,6 @@ function reviewersTitle(id: number): string {
 .page-header .page-title {
   flex: 1 1 auto;
   margin: 0;
-}
-
-.repository-tabs {
-  min-width: 0;
-}
-
-.repository-tabs :deep(.p-tabpanels) {
-  padding: 1rem 0 0;
-  background: transparent;
-}
-
-.tab-count {
-  margin-left: 0.25rem;
-  color: var(--p-text-muted-color);
-  font-weight: 400;
 }
 
 .panel {

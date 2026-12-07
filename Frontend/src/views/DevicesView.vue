@@ -4,15 +4,12 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import Tab from 'primevue/tab'
-import TabList from 'primevue/tablist'
-import TabPanel from 'primevue/tabpanel'
-import TabPanels from 'primevue/tabpanels'
-import Tabs from 'primevue/tabs'
 import DevicesBeacons from '../components/DevicesBeacons.vue'
 import DevicesLiveHandlers from '../components/DevicesLiveHandlers.vue'
 import ConnectDevicePanel from '../components/ConnectDevicePanel.vue'
 import EmptyState from '../components/EmptyState.vue'
+import PageMenu from '../components/PageMenu.vue'
+import PageTitle from '../components/PageTitle.vue'
 import { disconnectDevice } from '../client'
 import { useDeviceSocketStore, type ConnectedDevice } from '../stores/deviceSocket'
 
@@ -32,6 +29,15 @@ const tab = computed<DevicesTab>({
   set: (value) => void router.replace({ query: { ...route.query, tab: value } }),
 })
 
+const menu = computed(() => [
+  { value: 'connected' as const, icon: 'pi pi-desktop', label: t('devices.connectedTab'), count: deviceSocket.activeDevices },
+  { value: 'connect' as const, icon: 'pi pi-download', label: t('devices.connectTab') },
+  { value: 'live-handlers' as const, icon: 'pi pi-code', label: t('devices.liveHandlersTab') },
+  { value: 'beacons' as const, icon: 'pi pi-wifi', label: t('devices.beaconsTab') },
+])
+
+const entry = computed(() => menu.value.find(({ value }) => value === tab.value))
+
 const icons = { desktop: 'pi-desktop', mobile: 'pi-mobile', unknown: 'pi-question-circle' }
 
 function hostname(device: ConnectedDevice): string {
@@ -48,78 +54,69 @@ async function disconnect(device: ConnectedDevice) {
 </script>
 
 <template>
-  <h1 class="page-title">{{ t('devices.title') }}</h1>
+  <PageTitle :icon="entry?.icon" :label="entry?.label ?? t('devices.title')" />
 
-  <Tabs v-model:value="tab" class="devices-tabs">
-    <TabList>
-      <Tab value="connected">{{ t('devices.connectedTab') }}</Tab>
-      <Tab value="connect">{{ t('devices.connectTab') }}</Tab>
-      <Tab value="live-handlers">{{ t('devices.liveHandlersTab') }}</Tab>
-      <Tab value="beacons">{{ t('devices.beaconsTab') }}</Tab>
-    </TabList>
-    <TabPanels>
-      <TabPanel value="connected">
-        <section class="panel">
-          <Message v-if="error" class="dialog-error" severity="error" :closable="false">{{ error }}</Message>
+  <PageMenu v-model="tab" :items="menu" :label="t('devices.title')" />
+  <div v-show="tab === 'connected'" class="page-section">
+    <section class="panel">
+      <Message v-if="error" class="dialog-error" severity="error" :closable="false">{{ error }}</Message>
 
-          <Message v-if="deviceSocket.status === 'disconnected'" severity="warn" :closable="false">
-            {{ t('nav.socketDisconnected') }}
-          </Message>
+      <Message v-if="deviceSocket.status === 'disconnected'" severity="warn" :closable="false">
+        {{ t('nav.socketDisconnected') }}
+      </Message>
 
-          <ul v-else-if="deviceSocket.devices.length" class="devices">
-            <li v-for="device in deviceSocket.devices" :key="device.uuid">
-              <span class="device-icon" role="img" :aria-label="t(`devices.type.${device.type}`)" :title="t(`devices.type.${device.type}`)">
-                <!-- PrimeIcons has no laptop -->
-                <svg v-if="device.type === 'laptop'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4.5" y="5" width="15" height="10.5" rx="1.25" />
-                  <path d="M2 19h20" />
-                </svg>
-                <i v-else :class="['pi', icons[device.type]]" aria-hidden="true" />
-              </span>
+      <ul v-else-if="deviceSocket.devices.length" class="devices">
+        <li v-for="device in deviceSocket.devices" :key="device.uuid">
+          <span class="device-icon" role="img" :aria-label="t(`devices.type.${device.type}`)" :title="t(`devices.type.${device.type}`)">
+            <!-- PrimeIcons has no laptop -->
+            <svg v-if="device.type === 'laptop'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4.5" y="5" width="15" height="10.5" rx="1.25" />
+              <path d="M2 19h20" />
+            </svg>
+            <i v-else :class="['pi', icons[device.type]]" aria-hidden="true" />
+          </span>
 
-              <div class="device-details">
-                <strong>{{ hostname(device) }}</strong>
-                <dl>
-                  <dt>{{ t('devices.field.type') }}</dt>
-                  <dd>{{ t(`devices.type.${device.type}`) }}</dd>
-                  <dt>{{ t('devices.field.config') }}</dt>
-                  <dd>{{ device.access_key }}</dd>
-                  <template v-if="device.user_agent">
-                    <dt>{{ t('devices.field.system') }}</dt>
-                    <dd>{{ device.user_agent }}</dd>
-                  </template>
-                  <dt>{{ t('devices.field.connectedAt') }}</dt>
-                  <dd>{{ d(new Date(device.connected_at), 'short') }}</dd>
-                </dl>
-              </div>
+          <div class="device-details">
+            <strong>{{ hostname(device) }}</strong>
+            <dl>
+              <dt>{{ t('devices.field.type') }}</dt>
+              <dd>{{ t(`devices.type.${device.type}`) }}</dd>
+              <dt>{{ t('devices.field.config') }}</dt>
+              <dd>{{ device.access_key }}</dd>
+              <template v-if="device.user_agent">
+                <dt>{{ t('devices.field.system') }}</dt>
+                <dd>{{ device.user_agent }}</dd>
+              </template>
+              <dt>{{ t('devices.field.connectedAt') }}</dt>
+              <dd>{{ d(new Date(device.connected_at), 'short') }}</dd>
+            </dl>
+          </div>
 
-              <Button
-                class="device-disconnect"
-                :label="t('devices.disconnectButton')"
-                severity="danger"
-                text
-                size="small"
-                @click="disconnect(device)"
-              />
-            </li>
-          </ul>
+          <Button
+            class="device-disconnect"
+            :label="t('devices.disconnectButton')"
+            severity="danger"
+            text
+            size="small"
+            @click="disconnect(device)"
+          />
+        </li>
+      </ul>
 
-          <EmptyState v-else icon="pi pi-desktop" :title="t('devices.emptyTitle')" :hint="t('devices.emptyHint')" compact />
-        </section>
-      </TabPanel>
-      <TabPanel value="connect">
-        <section class="panel">
-          <ConnectDevicePanel />
-        </section>
-      </TabPanel>
-      <TabPanel value="live-handlers">
-        <DevicesLiveHandlers />
-      </TabPanel>
-      <TabPanel value="beacons">
-        <DevicesBeacons />
-      </TabPanel>
-    </TabPanels>
-  </Tabs>
+      <EmptyState v-else icon="pi pi-desktop" :title="t('devices.emptyTitle')" :hint="t('devices.emptyHint')" compact />
+    </section>
+  </div>
+  <div v-show="tab === 'connect'" class="page-section">
+    <section class="panel">
+      <ConnectDevicePanel />
+    </section>
+  </div>
+  <div v-show="tab === 'live-handlers'" class="page-section">
+    <DevicesLiveHandlers />
+  </div>
+  <div v-show="tab === 'beacons'" class="page-section">
+    <DevicesBeacons />
+  </div>
 </template>
 
 <style scoped>
@@ -129,21 +126,6 @@ async function disconnect(device: ConnectedDevice) {
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-content-border-radius);
-}
-
-/* Down to the bottom of the page, so that an empty tab centers its empty state in it */
-.devices-tabs,
-.devices-tabs :deep(.p-tabpanels),
-.devices-tabs :deep(.p-tabpanel) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.devices-tabs :deep(.p-tabpanels) {
-  padding: 1rem 0 0;
-  background: transparent;
 }
 
 .dialog-error {

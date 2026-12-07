@@ -11,7 +11,7 @@ import WorkspaceMenu from './WorkspaceMenu.vue'
 import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
-import { useNavigation, type NavGroup, type NavItem } from '../utils/navigation'
+import { PAGE_MENU_TARGET, useNavigation, type NavGroup, type NavItem } from '../utils/navigation'
 
 // The tab bar holds Home and the first management screens, the "More" sheet everything else
 const TAB_SCREENS = 3
@@ -21,7 +21,7 @@ const workspace = useWorkspaceStore()
 const deviceSocket = useDeviceSocketStore()
 const route = useRoute()
 const { t } = useI18n()
-const { workspaceLabel, home, groups, managementItems, devicesItem, secondaryItems, socketIndicator, logOut } = useNavigation()
+const { workspaceLabel, home, groups, managementItems, devicesItem, accountItems, socketIndicator, logOut } = useNavigation()
 
 const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('workspaceMenu')
 const sheetVisible = ref(false)
@@ -31,7 +31,7 @@ const tabItems = computed<NavItem[]>(() => [home.value, ...tabScreens.value])
 const sheetGroups = computed<NavGroup[]>(() =>
   [
     ...groups.value.map((group) => ({ ...group, items: group.items.filter((item) => !tabScreens.value.includes(item)) })),
-    { name: 'secondary', label: '', items: secondaryItems.value },
+    { name: 'account', label: '', items: accountItems.value },
   ].filter(({ items }) => items.length),
 )
 const sheetItems = computed<NavItem[]>(() => sheetGroups.value.flatMap(({ items }) => items))
@@ -60,6 +60,8 @@ watch(() => route.fullPath, () => (sheetVisible.value = false))
       <span :class="['topbar-socket', `topbar-socket-${deviceSocket.status}`]" :data-socket-status="deviceSocket.status" aria-hidden="true" />
       <span class="topbar-devices-count">{{ deviceSocket.activeDevices }}</span>
     </RouterLink>
+
+    <div :id="PAGE_MENU_TARGET" class="topbar-page-menu" />
   </header>
 
   <nav class="mobile-tabbar" :aria-label="t('nav.label')">
@@ -118,6 +120,7 @@ watch(() => route.fullPath, () => (sheetVisible.value = false))
   top: 0;
   z-index: 10;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   padding: calc(0.5rem + env(safe-area-inset-top)) 0.75rem 0.5rem;
@@ -148,6 +151,24 @@ watch(() => route.fullPath, () => (sheetVisible.value = false))
   background: var(--p-content-hover-background);
 }
 
+
+/* Its own line, from one edge of the screen to the other, scrolling sideways */
+.topbar-page-menu {
+  flex-basis: 100%;
+  margin-inline: -0.75rem;
+  padding: 0.125rem 0.75rem;
+  overflow-x: auto;
+  scroll-padding-inline: 0.75rem;
+  scrollbar-width: none;
+}
+
+.topbar-page-menu:empty {
+  display: none;
+}
+
+.topbar-page-menu::-webkit-scrollbar {
+  display: none;
+}
 
 .topbar-workspace-name {
   min-width: 0;

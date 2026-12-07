@@ -67,6 +67,50 @@ a {
   font-size: 0.9rem;
 }
 
+/* The filters a screen puts in its PageMenuPortal */
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* In line with the entries of a PageMenu, whose labels sit inside a padded button */
+#page-menu .menu-group {
+  padding-inline: 0.75rem;
+}
+
+.menu-group-title {
+  margin: 0;
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.menu-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.menu-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One entry of a PageMenu : down to the bottom of the page, so that an empty one centers its empty state in it */
+.page-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .page-title {
   margin: 0 0 1.25rem;
   font-size: 1.5rem;

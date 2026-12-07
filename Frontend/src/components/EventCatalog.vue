@@ -60,7 +60,6 @@ const shown = computed(() => {
   <section class="panel catalog">
     <header class="panel-header">
       <div>
-        <h2>{{ t('events.catalog.title') }}</h2>
         <p class="description">{{ t('events.catalog.description', { count: entries.length }) }}</p>
       </div>
       <div class="controls">
@@ -100,7 +99,6 @@ const shown = computed(() => {
 
 <style scoped>
 .catalog {
-  margin-top: 1.25rem;
   padding: var(--panel-padding);
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
@@ -113,12 +111,6 @@ const shown = computed(() => {
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 0.75rem;
-}
-
-.panel-header h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
 }
 
 .description,

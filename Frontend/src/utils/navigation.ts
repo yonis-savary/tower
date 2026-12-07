@@ -14,6 +14,9 @@ import { useWorkspaceStore, type WorkspaceSection } from '../stores/workspace'
 export type NavItem = { name: string; label: string; short?: string; icon: string; to: RouteLocationRaw; count?: number; section?: WorkspaceSection }
 export type NavGroup = { name: string; label: string; items: NavItem[] }
 
+// Where a screen teleports the entries of its PageMenu : in the sidebar, or under the top bar of a phone
+export const PAGE_MENU_TARGET = 'page-menu'
+
 // One dialog for the sidebar and the phone navigation : only one of them is mounted at a time
 const workspacesDialogVisible = ref(false)
 
@@ -74,7 +77,6 @@ export function useNavigation() {
       { name: 'tasks', label: t('nav.tasks'), icon: 'pi pi-check-square', to: { name: 'tasks' }, count: remainingTasks.value, section: 'tasks' },
       { name: 'jira', label: t('nav.jira'), icon: 'pi pi-objects-column', to: { name: 'jira' }, count: openIssues.value, section: 'jira' },
       { name: 'merge-requests', label: t('nav.mergeRequests'), short: t('nav.mergeRequestsShort'), icon: PULL_REQUEST_ICON, to: { name: 'merge-requests' }, count: pullRequests.open.length, section: 'merge_requests' },
-      { name: 'documentation', label: t('nav.documentation'), short: t('nav.documentationShort'), icon: 'pi pi-book', to: { name: 'documentation' }, section: 'documentation' },
     ]),
   )
 
@@ -85,10 +87,19 @@ export function useNavigation() {
     ].filter(({ items }) => items.length),
   )
 
-  const secondaryItems = computed<NavItem[]>(() => [
-    { name: 'history', label: t('nav.history'), icon: 'pi pi-history', to: { name: 'history' } },
-    { name: 'help', label: t('nav.help'), icon: 'pi pi-question-circle', to: { name: 'help' } },
-    { name: 'settings', label: t('nav.settings'), icon: 'pi pi-cog', to: { name: 'settings' } },
+  const accountItems = computed<NavItem[]>(() =>
+    shown([
+      { name: 'history', label: t('nav.history'), icon: 'pi pi-history', to: { name: 'history' } },
+      { name: 'documentation', label: t('nav.documentation'), short: t('nav.documentationShort'), icon: 'pi pi-book', to: { name: 'documentation' }, section: 'documentation' },
+      { name: 'help', label: t('nav.help'), icon: 'pi pi-question-circle', to: { name: 'help' } },
+      { name: 'settings', label: t('nav.settings'), icon: 'pi pi-cog', to: { name: 'settings' } },
+    ]),
+  )
+
+  const accountMenuItems = computed<MenuItem[]>(() => [
+    ...accountItems.value.map(({ name, label, icon, to }) => ({ key: name, label, icon, command: () => void router.push(to) })),
+    { separator: true },
+    { key: 'logout', label: t('nav.logout'), icon: 'pi pi-sign-out', command: () => void logOut() },
   ])
 
   const socketIndicator = computed(
@@ -115,7 +126,8 @@ export function useNavigation() {
     connectivityItems,
     managementItems,
     devicesItem,
-    secondaryItems,
+    accountItems,
+    accountMenuItems,
     socketIndicator,
     logOut,
   }

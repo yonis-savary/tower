@@ -152,6 +152,7 @@ export default {
     transitionError: 'erreur inconnue.',
     transitionsError: "Les transitions n'ont pas pu être lues dans Jira.",
     unmapped: 'Hors des colonnes du board',
+    display: 'Affichage',
     onlyMine: 'Mes tickets seulement',
     subtasks: 'Sous-tâches',
     childOf: 'Enfant de {key}',
@@ -1214,5 +1215,6 @@ export default {
     socketDisconnected: 'Déconnecté du serveur',
     downloadClient: 'Télécharger le connecteur',
     logout: 'Se déconnecter',
+    account: 'Compte',
   },
 }

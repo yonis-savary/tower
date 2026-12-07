@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import Badge from 'primevue/badge'
-import Button from 'primevue/button'
+import Menu from 'primevue/menu'
 import AppIcon from './AppIcon.vue'
 import DegradedModeNotice from './DegradedModeNotice.vue'
 import WorkspaceIcon from './WorkspaceIcon.vue'
@@ -11,19 +11,19 @@ import WorkspaceMenu from './WorkspaceMenu.vue'
 import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
-import { useNavigation } from '../utils/navigation'
-import { GLOBAL_SHORTCUTS } from '../utils/globalShortcuts'
+import { PAGE_MENU_TARGET, useNavigation, type NavItem } from '../utils/navigation'
 
 // The navigation of a wide screen : the phones have MobileNav
 const auth = useAuthStore()
 const workspace = useWorkspaceStore()
 const deviceSocket = useDeviceSocketStore()
 const { t } = useI18n()
-const { workspaceLabel, home, groups, secondaryItems, socketIndicator, logOut } = useNavigation()
+const { workspaceLabel, home, groups, accountMenuItems, socketIndicator } = useNavigation()
 
-const shortcuts = computed(() => GLOBAL_SHORTCUTS.filter(({ section }) => !section || workspace.hasSection(section)))
+const screens = computed<NavItem[]>(() => [home.value, ...groups.value.flatMap(({ items }) => items)])
 
 const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('workspaceMenu')
+const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
 </script>
 
 <template>
@@ -36,82 +36,48 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
       @click="workspaceMenu?.toggle($event)"
     >
       <WorkspaceIcon :icon="workspace.current?.icon" :color="workspace.current?.accent_color" />
-      <span class="navbar-text">{{ workspaceLabel }}</span>
-      <i class="pi pi-angle-down navbar-text" aria-hidden="true" />
+      <span class="navbar-workspace-name">{{ workspaceLabel }}</span>
+      <i class="pi pi-angle-down" aria-hidden="true" />
     </button>
     <WorkspaceMenu ref="workspaceMenu" />
 
-    <div class="navbar-main">
-      <RouterLink :to="home.to" class="navbar-item" :title="home.label">
-        <AppIcon :icon="home.icon" />
-        <span class="navbar-text">{{ home.label }}</span>
-      </RouterLink>
+    <ul class="navbar-screens">
+      <li v-for="item in screens" :key="item.name">
+        <RouterLink
+          v-if="item.name === 'devices'"
+          :to="item.to"
+          class="navbar-screen"
+          :title="`${item.label} · ${socketIndicator.label}`"
+          :aria-label="`${item.label} · ${socketIndicator.label}`"
+        >
+          <AppIcon :icon="item.icon" />
+          <Badge v-if="deviceSocket.activeDevices" :value="deviceSocket.activeDevices" severity="secondary" size="small" class="navbar-count" />
+          <span :class="['navbar-socket', `navbar-socket-${deviceSocket.status}`]" :data-socket-status="deviceSocket.status" aria-hidden="true" />
+        </RouterLink>
+        <RouterLink v-else :to="item.to" class="navbar-screen" :title="item.label" :aria-label="item.label">
+          <AppIcon :icon="item.icon" />
+          <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" class="navbar-count" />
+        </RouterLink>
+      </li>
+    </ul>
 
-      <section v-for="group in groups" :key="group.name" class="navbar-group" :aria-labelledby="`navbar-group-${group.name}`">
-        <h2 :id="`navbar-group-${group.name}`">{{ group.label }}</h2>
-        <ul class="navbar-list">
-          <li v-for="item in group.items" :key="item.name">
-            <RouterLink
-              v-if="item.name === 'devices'"
-              :to="item.to"
-              class="navbar-item"
-              :title="`${item.label} · ${socketIndicator.label}`"
-            >
-              <AppIcon :icon="item.icon" />
-              <span class="navbar-text">{{ item.label }}</span>
-              <span class="navbar-devices-state">
-                <i
-                  :class="[socketIndicator.icon, `navbar-socket-${deviceSocket.status}`]"
-                  role="img"
-                  :aria-label="socketIndicator.label"
-                  :data-socket-status="deviceSocket.status"
-                />
-                <Badge :value="deviceSocket.activeDevices" severity="secondary" size="small" />
-              </span>
-            </RouterLink>
-            <RouterLink v-else :to="item.to" class="navbar-item" :title="item.label">
-              <AppIcon :icon="item.icon" />
-              <span class="navbar-text">{{ item.label }}</span>
-              <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" class="navbar-text navbar-count" />
-            </RouterLink>
-          </li>
-        </ul>
-      </section>
-    </div>
-
-    <div class="navbar-secondary">
-      <section v-if="shortcuts.length" class="navbar-shortcuts" :aria-label="t('nav.shortcuts')">
-        <h2>{{ t('nav.shortcuts') }}</h2>
-        <dl>
-          <div v-for="shortcut in shortcuts" :key="shortcut.key">
-            <dt><kbd>{{ shortcut.key.toUpperCase() }}</kbd></dt>
-            <dd>{{ t(shortcut.label) }}</dd>
-          </div>
-        </dl>
-      </section>
-      <ul class="navbar-list">
-        <li v-for="item in secondaryItems" :key="item.name">
-          <RouterLink :to="item.to" class="navbar-item" :title="item.label">
-            <AppIcon :icon="item.icon" />
-            <span class="navbar-text">{{ item.label }}</span>
-          </RouterLink>
-        </li>
-      </ul>
-    </div>
+    <div :id="PAGE_MENU_TARGET" class="navbar-page-menu" />
 
     <DegradedModeNotice />
 
-    <div class="navbar-user">
-      <span class="navbar-text navbar-email" :title="auth.user?.email">{{ auth.user?.email }}</span>
-      <Button
-        icon="pi pi-sign-out"
-        severity="secondary"
-        text
-        :aria-label="t('nav.logout')"
-        :title="t('nav.logout')"
-        @click="logOut"
-      />
-    </div>
+    <button
+      type="button"
+      class="navbar-account"
+      aria-haspopup="true"
+      :aria-label="t('nav.account')"
+      :title="auth.user?.email"
+      @click="accountMenu?.toggle($event)"
+    >
+      <i class="pi pi-user" aria-hidden="true" />
+      <span class="navbar-email">{{ auth.user?.email }}</span>
+      <i class="pi pi-angle-up" aria-hidden="true" />
+    </button>
+    <Menu ref="accountMenu" :model="accountMenuItems" popup />
   </nav>
 </template>
 
@@ -120,7 +86,7 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
   position: sticky;
   top: 0;
   flex: none;
-  width: 17rem;
+  width: 16rem;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -132,30 +98,34 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
 }
 
 .navbar-workspace,
-.navbar-item {
+.navbar-account {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem;
   box-sizing: border-box;
   border: 0;
   border-radius: var(--p-content-border-radius);
   background: transparent;
   color: var(--p-text-color);
   font: inherit;
-  text-decoration: none;
   text-align: left;
   cursor: pointer;
 }
 
 .navbar-workspace {
-  padding: 0.5rem;
   font-weight: 600;
 }
 
+.navbar-workspace .pi,
+.navbar-account .pi {
+  flex: none;
+  color: var(--p-text-muted-color);
+}
 
-.navbar-workspace span.navbar-text {
+.navbar-workspace-name,
+.navbar-email {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -163,140 +133,94 @@ const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('worksp
   white-space: nowrap;
 }
 
+.navbar-email {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
 .navbar-workspace:hover,
-.navbar-item:hover {
+.navbar-account:hover,
+.navbar-screen:hover {
   background: var(--p-content-hover-background);
 }
 
 .navbar-workspace:focus-visible,
-.navbar-item:focus-visible {
+.navbar-account:focus-visible,
+.navbar-screen:focus-visible {
   outline: 2px solid var(--p-primary-color);
   outline-offset: -2px;
 }
 
-.navbar-count {
-  margin-left: auto;
+.navbar-screens {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  list-style: none;
+  border-bottom: 1px solid var(--p-content-border-color);
 }
 
-.navbar-devices-state {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.navbar-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--p-content-border-radius);
+  color: var(--p-text-color);
+  font-size: 1.125rem;
+  text-decoration: none;
 }
 
-.navbar-devices-state i {
-  width: auto;
-  font-size: 0.875rem;
-}
-
-.navbar-socket-connected {
-  color: light-dark(var(--p-green-600), var(--p-green-400));
-}
-
-.navbar-socket-disconnected {
-  color: light-dark(var(--p-red-600), var(--p-red-400));
-}
-
-.navbar-item.router-link-exact-active {
+.navbar-screen.router-link-exact-active {
   background: var(--p-highlight-background);
   color: var(--p-highlight-color);
 }
 
-.navbar-item .app-icon {
-  flex: none;
-  width: 1.25rem;
-  text-align: center;
+.navbar-count {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
 }
 
-.navbar-main {
+.navbar-socket {
+  position: absolute;
+  bottom: 0.3rem;
+  right: 0.3rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--p-text-muted-color);
+  box-shadow: 0 0 0 2px var(--p-content-background);
+}
+
+.navbar-socket-connected {
+  background: light-dark(var(--p-green-600), var(--p-green-400));
+}
+
+.navbar-socket-disconnected {
+  background: light-dark(var(--p-red-600), var(--p-red-400));
+}
+
+.navbar-socket-connecting {
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+.navbar-page-menu {
+  flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
   overflow-y: auto;
 }
 
-.navbar-group h2 {
-  margin: 0 0 0.25rem;
-  padding: 0 0.75rem;
-  color: var(--p-text-muted-color);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.navbar-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.navbar-secondary {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin-top: auto;
-}
-
-.navbar-shortcuts {
-  padding: 0 0.75rem 0.375rem;
-  color: var(--p-text-muted-color);
-  font-size: 0.75rem;
-}
-
-.navbar-shortcuts h2 {
-  margin: 0 0 0.25rem;
-  font-size: inherit;
-  font-weight: 600;
-}
-
-.navbar-shortcuts dl {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-}
-
-.navbar-shortcuts dl > div {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.navbar-shortcuts dd {
-  margin: 0;
-}
-
-.navbar-shortcuts kbd {
-  display: inline-block;
-  min-width: 1.25rem;
-  padding: 0 0.25rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 4px;
-  font-family: inherit;
-  text-align: center;
-}
-
-.navbar-user {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0 0 0.75rem;
+.navbar-account {
+  padding-top: 0.75rem;
   border-top: 1px solid var(--p-content-border-color);
-}
-
-.navbar-email {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--p-text-muted-color);
-  font-size: 0.875rem;
+  border-radius: 0;
 }
 </style>

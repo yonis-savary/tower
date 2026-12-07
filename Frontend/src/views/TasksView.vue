@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Message from 'primevue/message'
-import Tab from 'primevue/tab'
-import TabList from 'primevue/tablist'
-import TabPanel from 'primevue/tabpanel'
-import TabPanels from 'primevue/tabpanels'
-import Tabs from 'primevue/tabs'
+import PageMenu from '../components/PageMenu.vue'
+import PageTitle from '../components/PageTitle.vue'
 import TaskBacklog from '../components/TaskBacklog.vue'
 import TaskBoard from '../components/TaskBoard.vue'
 import TaskDialog from '../components/TaskDialog.vue'
@@ -25,7 +22,13 @@ const jira = useJiraStore()
 const route = useRoute()
 const router = useRouter()
 
-const tab = ref('board')
+const tab = ref<'board' | 'backlog' | 'timeline'>('board')
+const menu = computed(() => [
+  { value: 'board' as const, icon: 'pi pi-th-large', label: t('tasks.board') },
+  { value: 'backlog' as const, icon: 'pi pi-inbox', label: t('tasks.backlog') },
+  { value: 'timeline' as const, icon: 'pi pi-chart-line', label: t('tasks.timeline.tab') },
+])
+const entry = computed(() => menu.value.find(({ value }) => value === tab.value))
 const dialogVisible = ref(false)
 const dialogTask = ref<Task | null>(null)
 const dialogSprint = ref<number | null>(null)
@@ -78,27 +81,19 @@ function takeNotes(sprint: number | null) {
 </script>
 
 <template>
-  <h1 class="page-title">{{ t('nav.tasks') }}</h1>
+  <PageTitle :icon="entry?.icon" :label="entry?.label ?? t('nav.tasks')" />
   <Message v-if="store.failed" class="load-error" severity="error" :closable="false">{{ t('tasks.loadError') }}</Message>
 
-  <Tabs v-model:value="tab" class="tasks-tabs">
-    <TabList>
-      <Tab value="board">{{ t('tasks.board') }}</Tab>
-      <Tab value="backlog">{{ t('tasks.backlog') }}</Tab>
-      <Tab value="timeline">{{ t('tasks.timeline.tab') }}</Tab>
-    </TabList>
-    <TabPanels>
-      <TabPanel value="board">
-        <TaskBoard @open="openTask" @create="createTask" @notes="takeNotes" @backlog="tab = 'backlog'" />
-      </TabPanel>
-      <TabPanel value="backlog">
-        <TaskBacklog @open="openTask" @create="createTask" @notes="takeNotes" />
-      </TabPanel>
-      <TabPanel value="timeline">
-        <TaskTimeline v-if="tab === 'timeline'" @open="openTask" />
-      </TabPanel>
-    </TabPanels>
-  </Tabs>
+  <PageMenu v-model="tab" :items="menu" :label="t('nav.tasks')" />
+  <div v-show="tab === 'board'" class="page-section">
+    <TaskBoard @open="openTask" @create="createTask" @notes="takeNotes" @backlog="tab = 'backlog'" />
+  </div>
+  <div v-show="tab === 'backlog'" class="page-section">
+    <TaskBacklog @open="openTask" @create="createTask" @notes="takeNotes" />
+  </div>
+  <div v-if="tab === 'timeline'" class="page-section">
+    <TaskTimeline @open="openTask" />
+  </div>
 
   <TaskDialog v-model:visible="dialogVisible" :task="dialogTask" :sprint="dialogSprint" />
   <TaskNotesDialog v-model:visible="notesVisible" :sprint="notesSprint" />
@@ -107,20 +102,5 @@ function takeNotes(sprint: number | null) {
 <style scoped>
 .load-error {
   margin-bottom: 1rem;
-}
-
-/* Down to the bottom of the page, so that an empty tab centers its empty state in it */
-.tasks-tabs,
-.tasks-tabs :deep(.p-tabpanels),
-.tasks-tabs :deep(.p-tabpanel) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.tasks-tabs :deep(.p-tabpanels) {
-  padding: 1rem 0 0;
-  background: transparent;
 }
 </style>
