@@ -46,11 +46,13 @@ public partial class Workspace : Model<Workspace>, IModelDescriptor
 
     public HasMany<ApiToken> ApiTokens => HasMany<ApiToken>("apiTokens", "id", "workspace");
 
-    public HasMany<Beacon> Beacons => HasMany<Beacon>("beacons", "id", "workspace");
-
     public HasMany<DocImage> DocImages => HasMany<DocImage>("docImages", "id", "workspace");
 
     public HasMany<DocPage> DocPages => HasMany<DocPage>("docPages", "id", "workspace");
+
+    public HasMany<Flow> Flows => HasMany<Flow>("flows", "id", "workspace");
+
+    public HasMany<FlowSecret> FlowSecrets => HasMany<FlowSecret>("flowSecrets", "id", "workspace");
 
     public HasMany<History> Histories => HasMany<History>("histories", "id", "workspace");
 
@@ -60,23 +62,15 @@ public partial class Workspace : Model<Workspace>, IModelDescriptor
 
     public HasMany<JiraProfile> JiraProfiles => HasMany<JiraProfile>("jiraProfiles", "id", "workspace");
 
-    public HasMany<LiveHandler> LiveHandlers => HasMany<LiveHandler>("liveHandlers", "id", "workspace");
-
-    public HasMany<NotificationRule> NotificationRules => HasMany<NotificationRule>("notificationRules", "id", "workspace");
-
     public HasMany<PullRequest> PullRequests => HasMany<PullRequest>("pullRequests", "id", "workspace");
 
     public HasMany<PushSubscription> PushSubscriptions => HasMany<PushSubscription>("pushSubscriptions", "id", "workspace");
 
     public HasMany<QuickAction> QuickActions => HasMany<QuickAction>("quickActions", "id", "workspace");
 
-    public HasMany<ScheduledEvent> ScheduledEvents => HasMany<ScheduledEvent>("scheduledEvents", "id", "workspace");
-
     public HasMany<Sprint> Sprints => HasMany<Sprint>("sprints", "id", "workspace");
 
     public HasMany<Task> Tasks => HasMany<Task>("tasks", "id", "workspace");
-
-    public HasMany<Webhook> Webhooks => HasMany<Webhook>("webhooks", "id", "workspace");
 
     public HasMany<WorkspaceMember> Members => HasMany<WorkspaceMember>("members", "id", "workspace");
 }

@@ -1,8 +1,8 @@
 using App.Domain.AccessKeys;
 using App.Domain.Documentation;
+using App.Domain.Flows;
 using App.Domain.Integrations;
 using App.Domain.Histories;
-using App.Domain.LiveHandlers;
 using App.Models;
 using Cube.Data;
 using Cube.Data.Models;
@@ -13,13 +13,13 @@ namespace App.Domain.Workspaces;
 public sealed class WorkspaceService(
     Database database,
     AccessKeyService keys,
-    LiveHandlerService liveHandlers,
+    FlowService flows,
     IntegrationService integrations,
     DocumentationService documentation,
     DocumentationImages docImages,
     WorkspaceIconService icons)
 {
-    public static readonly IReadOnlyList<string> Sections = ["tasks", "jira", "merge_requests", "events", "automation", "documentation", "agenda"];
+    public static readonly IReadOnlyList<string> Sections = ["tasks", "jira", "merge_requests", "documentation", "agenda"];
 
     public const int MaxAgendaReminderMinutes = 10080;
 
@@ -104,9 +104,6 @@ public sealed class WorkspaceService(
         // The devices they set up would keep receiving every event of the workspace
         foreach (var key in await keys.CreatedBy(workspace.Id, userId))
             await keys.Revoke(key);
-        // What they asked to be notified of here is theirs only
-        await NotificationRule.DeleteWhereAsync(ofTheMember);
-        await liveHandlers.DeleteAllOf(workspace.Id, userId);
         // Refused once they are gone, but drawn on the home circuit, and valid again if they came back
         await ApiToken.DeleteWhereAsync(ofTheMember);
         await PushSubscription.DeleteWhereAsync(ofTheMember);
@@ -137,24 +134,19 @@ public sealed class WorkspaceService(
             await Sprint.Delete().Where("workspace", id).ExecuteAsync();
             foreach (var integration in await Integration.Select().Where("workspace", id).FetchAsync())
                 await integrations.Delete(integration);
-            await WebhookCall.Delete().Where("webhook", IdsOf(Webhook.Table, id), "IN").ExecuteAsync();
-            await Webhook.Delete().Where("workspace", id).ExecuteAsync();
             await ConfigDownload.Delete().Where("access_key", IdsOf(AccessKey.Table, id), "IN").ExecuteAsync();
             await documentation.DeleteWorkspacePages(id);
             await AgendaItemParticipant.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
             await AgendaItemException.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
             await AgendaItem.Delete().Where("workspace", id).ExecuteAsync();
-            await liveHandlers.DeleteAllOf(id);
+            await flows.DeleteAllOf(id);
 
             await AccessKey.Delete().Where("workspace", id).ExecuteAsync();
             await ApiToken.Delete().Where("workspace", id).ExecuteAsync();
             await QuickAction.Delete().Where("workspace", id).ExecuteAsync();
-            await ScheduledEvent.Delete().Where("workspace", id).ExecuteAsync();
-            await NotificationRule.Delete().Where("workspace", id).ExecuteAsync();
             await PushSubscription.Delete().Where("workspace", id).ExecuteAsync();
             await DocImage.Delete().Where("workspace", id).ExecuteAsync();
             await WorkspaceMember.Delete().Where("workspace", id).ExecuteAsync();
-            await Beacon.Delete().Where("workspace", id).ExecuteAsync();
 
             await Workspace.Delete().Where("id", id).ExecuteAsync();
         });

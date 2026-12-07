@@ -7,7 +7,7 @@ using Cube.Data;
 
 namespace App.Security;
 
-// The tokens a user creates for an agent, one workspace each, and those a live handler reads with during a run.
+// The tokens a user creates for an agent, one workspace each, and those a flow script reads with during a run.
 // Only their hash is stored: the value is given once, at creation
 public sealed class ApiTokenService(WorkspaceService workspaces)
 {
@@ -21,11 +21,11 @@ public sealed class ApiTokenService(WorkspaceService workspaces)
     public Task<(ApiToken Token, string Value)> Create(long user, long workspace, string name, string scope, int? expiresInDays) =>
         Issue(user, workspace, name, scope, expiresInDays is { } days ? DateTime.UtcNow.AddDays(days) : null, null);
 
-    // A read token living as long as one run of the handler, for it to read the workspace through the MCP server
-    public Task<(ApiToken Token, string Value)> CreateForLiveHandler(LiveHandler handler, DateTime expiresAt) =>
-        Issue(handler.User, handler.Workspace, $"Live handler {handler.Name}", ScopeRead, expiresAt, handler.Id);
+    // A read token living as long as one script of the flow, for it to read the workspace through the MCP server
+    public Task<(ApiToken Token, string Value)> CreateForFlow(Flow flow, DateTime expiresAt) =>
+        Issue(flow.User, flow.Workspace, $"Flow {flow.Name}", ScopeRead, expiresAt, flow.Id);
 
-    async Task<(ApiToken Token, string Value)> Issue(long user, long workspace, string name, string scope, DateTime? expiresAt, long? liveHandler)
+    async Task<(ApiToken Token, string Value)> Issue(long user, long workspace, string name, string scope, DateTime? expiresAt, long? flow)
     {
         var value = Prefix + Base64Url.Encode(RandomNumberGenerator.GetBytes(32));
         var token = await new ApiToken
@@ -37,7 +37,7 @@ public sealed class ApiTokenService(WorkspaceService workspaces)
             Scope = scope,
             CreatedAt = DateTime.UtcNow,
             ExpiresAt = expiresAt,
-            LiveHandler = liveHandler,
+            Flow = flow,
         }.SaveAsync();
 
         return (token, value);
@@ -48,7 +48,7 @@ public sealed class ApiTokenService(WorkspaceService workspaces)
         ApiToken.Select()
             .Where("user", user)
             .Where("workspace", workspace)
-            .Where("live_handler", null)
+            .Where("flow", null)
             .Order("id", "DESC")
             .ToBunchAsync();
 
@@ -56,7 +56,7 @@ public sealed class ApiTokenService(WorkspaceService workspaces)
     public Task<Bunch<ApiToken>> ListForWorkspace(long workspace) =>
         ApiToken.Select()
             .Where("workspace", workspace)
-            .Where("live_handler", null)
+            .Where("flow", null)
             .Order("id", "ASC")
             .ToBunchAsync();
 
@@ -65,15 +65,15 @@ public sealed class ApiTokenService(WorkspaceService workspaces)
             .Where("id", id)
             .Where("user", user)
             .Where("workspace", workspace)
-            .Where("live_handler", null)
+            .Where("flow", null)
             .FirstAsync();
 
     public Task Revoke(ApiToken token) => ApiToken.DeleteIdAsync(token.Id);
 
     // Those of a run that never ended, the process stopped in the middle
-    public Task PurgeExpiredLiveHandlerTokens() =>
+    public Task PurgeExpiredFlowTokens() =>
         ApiToken.Delete()
-            .Where("live_handler", null, "<>")
+            .Where("flow", null, "<>")
             .Where("expires_at", DateTime.UtcNow, "<")
             .ExecuteAsync();
 

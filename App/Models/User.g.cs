@@ -37,8 +37,6 @@ public partial class User : Model<User>, IModelDescriptor
 
     public HasMany<ApiToken> ApiTokens => HasMany<ApiToken>("apiTokens", "id", "user");
 
-    public HasMany<Beacon> Beacons => HasMany<Beacon>("beacons", "id", "created_by");
-
     public HasMany<DocImage> DocImages => HasMany<DocImage>("docImages", "id", "user");
 
     public HasMany<DocPage> DocPages => HasMany<DocPage>("docPages", "id", "created_by");
@@ -47,13 +45,11 @@ public partial class User : Model<User>, IModelDescriptor
 
     public HasMany<DocPageVersion> DocPageVersions => HasMany<DocPageVersion>("docPageVersions", "id", "user");
 
+    public HasMany<Flow> Flows => HasMany<Flow>("flows", "id", "user");
+
+    public HasMany<FlowSecret> FlowSecrets => HasMany<FlowSecret>("flowSecrets", "id", "user");
+
     public HasMany<History> Histories => HasMany<History>("histories", "id", "user");
-
-    public HasMany<LiveHandler> LiveHandlers => HasMany<LiveHandler>("liveHandlers", "id", "user");
-
-    public HasMany<LiveHandlerVersion> LiveHandlerVersions => HasMany<LiveHandlerVersion>("liveHandlerVersions", "id", "user");
-
-    public HasMany<NotificationRule> NotificationRules => HasMany<NotificationRule>("notificationRules", "id", "user");
 
     public HasMany<PushSubscription> PushSubscriptions => HasMany<PushSubscription>("pushSubscriptions", "id", "user");
 

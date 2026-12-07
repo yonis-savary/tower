@@ -26,15 +26,12 @@ public sealed class WorkspaceDeletionTest : TowerTestCase
         var pullRequest = PullRequest.Factory().Create(Values(("workspace", workspace), ("integration", bitbucket.Id)));
         var task = TaskModel.Factory().Create(Values(("workspace", workspace), ("sprint", sprint.Id), ("jira_issue", subtask.Id)));
         var history = History.Factory().Create(Values(("workspace", workspace), ("user", user), ("task", task.Id), ("parent", null)));
-        var accessKey = AccessKey.Factory().Create(Values(("workspace", workspace), ("beacon", null)));
-        var webhook = Webhook.Factory().Create(Values(("workspace", workspace), ("beacon", null)));
-        var beaconLine = History.Factory().Create(Values(("workspace", workspace), ("user", user), ("task", null), ("parent", null)));
-        var beacon = Beacon.Factory().Create(Values(("workspace", workspace), ("history", beaconLine.Id), ("created_by", user)));
-        History.Factory().Create(Values(("workspace", workspace), ("parent", beaconLine.Id), ("task", null), ("user", null)));
-        Webhook.Factory().Create(Values(("workspace", workspace), ("beacon", beacon.Id)));
-        AccessKey.Factory().Create(Values(("workspace", workspace), ("beacon", beacon.Id)));
+        var accessKey = AccessKey.Factory().Create(Values(("workspace", workspace)));
+        var parentLine = History.Factory().Create(Values(("workspace", workspace), ("user", user), ("task", null), ("parent", null)));
+        var childLine = History.Factory().Create(Values(("workspace", workspace), ("parent", parentLine.Id), ("task", null), ("user", null)));
+        var flow = Flow.Factory().Create(Values(("workspace", workspace), ("user", user)));
+        var secret = new FlowSecret { Workspace = workspace, Flow = flow.Id, User = user, Name = "token", Value = "x", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }.Save();
         var item = AgendaItem.Factory().Create(Values(("workspace", workspace), ("created_by", user)));
-        var handler = LiveHandler.Factory().Create(Values(("workspace", workspace), ("user", user)));
 
         return
         [
@@ -48,24 +45,20 @@ public sealed class WorkspaceDeletionTest : TowerTestCase
             Of(PullRequestApprovals.Factory().Create(Values(("pull_request", pullRequest.Id)))),
             Of(task),
             Of(history),
-            Of(beacon),
+            Of(childLine),
+            Of(flow),
+            Of(secret),
+            Of(FlowRun.Factory().Create(Values(("flow", flow.Id), ("history", null)))),
             Of(EventDelivery.Factory().Create(Values(("history", history.Id), ("access_key", accessKey.Id)))),
             Of(accessKey),
             Of(ConfigDownload.Factory().Create(Values(("access_key", accessKey.Id)))),
-            Of(webhook),
-            Of(WebhookCall.Factory().Create(Values(("webhook", webhook.Id)))),
-            Of(ApiToken.Factory().Create(Values(("workspace", workspace), ("user", user), ("live_handler", null)))),
+            Of(ApiToken.Factory().Create(Values(("workspace", workspace), ("user", user), ("flow", null)))),
             Of(QuickAction.Factory().Create(Values(("workspace", workspace)))),
-            Of(ScheduledEvent.Factory().Create(Values(("workspace", workspace)))),
-            Of(NotificationRule.Factory().Create(Values(("workspace", workspace), ("user", user)))),
             Of(PushSubscription.Factory().Create(Values(("workspace", workspace), ("user", user)))),
             Of(item),
             Of(AgendaItemParticipant.Factory().Create(Values(("item", item.Id), ("user", user)))),
             Of(AgendaItemException.Factory().Create(Values(("item", item.Id)))),
-            Of(handler),
-            Of(LiveHandlerVersion.Factory().Create(Values(("live_handler", handler.Id), ("user", user)))),
-            Of(LiveHandlerRun.Factory().Create(Values(("live_handler", handler.Id), ("history", null)))),
-            Of(ApiToken.Factory().Create(Values(("workspace", workspace), ("user", user), ("live_handler", handler.Id)))),
+            Of(ApiToken.Factory().Create(Values(("workspace", workspace), ("user", user), ("flow", flow.Id)))),
         ];
     }
 

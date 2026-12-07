@@ -22,7 +22,7 @@ public partial class ApiToken : Model<ApiToken>, IModelDescriptor
         ModelField.Datetime("created_at").NotNull(),
         ModelField.Datetime("last_used_at"),
         ModelField.Datetime("expires_at"),
-        ModelField.Integer("live_handler").References<LiveHandler>("id"));
+        ModelField.Integer("flow").References<Flow>("id"));
 
     public long Id { get => Get<long>("id"); set => Set("id", value); }
 
@@ -42,11 +42,11 @@ public partial class ApiToken : Model<ApiToken>, IModelDescriptor
 
     public DateTime? ExpiresAt { get => Get<DateTime?>("expires_at"); set => Set("expires_at", value); }
 
-    public long? LiveHandler { get => Get<long?>("live_handler"); set => Set("live_handler", value); }
+    public long? Flow { get => Get<long?>("flow"); set => Set("flow", value); }
 
     public HasOne<User> UserRelation => HasOne<User>("_user", "user", "id");
 
     public HasOne<Workspace> WorkspaceRelation => HasOne<Workspace>("_workspace", "workspace", "id");
 
-    public HasOne<LiveHandler> LiveHandlerRelation => HasOne<LiveHandler>("_live_handler", "live_handler", "id");
+    public HasOne<Flow> FlowRelation => HasOne<Flow>("_flow", "flow", "id");
 }

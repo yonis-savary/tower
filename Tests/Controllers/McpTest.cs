@@ -227,30 +227,6 @@ public sealed class McpTest : TowerTestCase
     }
 
     [Fact]
-    public async Task AHandlerWrittenByAnAgentHasTheMcpOrigin()
-    {
-        var user = await LoginAs();
-        await SetMcpAccess(user, "write");
-        var token = (await CreateToken()).GetProperty("value").GetString()!;
-        await LogOut();
-
-        var created = await CallTool(token, "create_live_handler", new
-        {
-            name = "Pipelines",
-            language = "python",
-            source = "print('hello')\n",
-            config = new { },
-            listen = new[] { "pr.*" },
-            enabled = true,
-        });
-        Assert.False(IsError(created), TextOf(created));
-        var handler = JsonDocument.Parse(TextOf(created)).RootElement.GetProperty("id").GetInt64();
-
-        var versions = JsonDocument.Parse(TextOf(await CallTool(token, "list_live_handler_versions", new { handler }))).RootElement;
-        Assert.Equal("mcp", versions[0].GetProperty("origin").GetString());
-    }
-
-    [Fact]
     public async Task ANotificationIsAcceptedAndAGetRefused()
     {
         await LoginAs();

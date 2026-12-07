@@ -1,6 +1,6 @@
 # Sandbox
 
-The service that runs the live handlers (`ARCHITECTURE.md` § Live handlers): each run is a script or
+The service that runs the Script blocks of the flows (`docs/FLOWS.md`): each run is a script or
 a HandlerJSON, run once in an nsjail jail, inside a single Docker container, without the host's
 Docker socket.
 

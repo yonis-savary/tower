@@ -64,10 +64,10 @@ public sealed class TowerConfiguration : ConfigurationSource
         // Shared by the sandbox service and Tower. Empty: live handlers can be written, never run
         yield return new SandboxConfiguration(Env("SANDBOX_TOKEN"), Env("SANDBOX_SOCKET", "/run/sandbox/sandbox.sock")!);
 
-        // The push notifications and the live handlers are sent from workers of the web process, which share the
+        // The live handlers and the flows are run from workers of the web process, which share the
         // items through the database with the other instances. The schedules run from it too: one container is Tower
         yield return new QueueConfiguration(new DatabaseQueueDriver());
-        yield return new WebProcessRunnersConfiguration(queues: [typeof(PushQueue), typeof(LiveHandlerQueue)], scheduler: true);
+        yield return new WebProcessRunnersConfiguration(queues: [typeof(FlowQueue)], scheduler: true);
 
         // Closed: accounts are created with `app:create-user <email>`
         yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "1");

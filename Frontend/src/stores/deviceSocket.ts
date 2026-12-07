@@ -17,11 +17,9 @@ export type ConnectedDevice = {
 export type WorkspaceSignal =
   | { type: 'history.created'; history_type: string; history: number; origin: string; event?: string; source?: number; device?: string }
   | { type: 'delivery.updated'; history: number; device: string; status: string }
-  | { type: 'webhook.refused'; webhook: number }
   | { type: 'mcp.called'; token: number; tool: string; ok: boolean }
-  | { type: 'live_handler.ran'; handler: number; run: number; status: string }
 
-const SIGNALS: string[] = ['history.created', 'delivery.updated', 'webhook.refused', 'mcp.called', 'live_handler.ran']
+const SIGNALS: string[] = ['history.created', 'delivery.updated', 'mcp.called']
 const MAX_RETRY_DELAY_MS = 30_000
 
 export const useDeviceSocketStore = defineStore('deviceSocket', () => {
@@ -71,7 +69,7 @@ export const useDeviceSocketStore = defineStore('deviceSocket', () => {
 
       const message = JSON.parse(frame)
       if (SIGNALS.includes(message.type)) {
-        // A line listed under another one (the events of a beacon) stays out of the screens of the workspace
+        // A line listed under another one stays out of the screens of the workspace
         if (message.type === 'history.created' && message.parent) return
         listeners.forEach((listener) => listener(message))
         return

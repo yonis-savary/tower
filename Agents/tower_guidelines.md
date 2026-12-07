@@ -13,16 +13,15 @@ devices**. Everything belongs to a **workspace**.
   real devices.
 - Everything you do is written in the history under the name of your token.
 - Lists that can grow take filters or pages: narrow them rather than reading everything.
-- Secrets, access management and deletions are never exposed, with one exception: `create_beacon`
-  answers the secrets of the beacon it creates (see below).
+- Secrets, access management and deletions are never exposed.
 
 ## Events
 
 An event has a **type** (`deploy.start`, `task.status_changed`, `probe.hit`…: lowercase words
 separated by dots) and a **payload**, a JSON object. It is written in the history, then sent to the
 connected devices whose configuration listens to it. Events come from the user, quick actions,
-webhooks, schedules, integrations (`pr.*`, `jira.issue.*`), task and sprint changes, and devices
-answering an event (`next`, below).
+flows, integrations (`pr.*`, `jira.issue.*`), task and sprint changes, and devices answering an
+event (`next`, below).
 
 **A device that is not connected when an event is sent never receives it**: Tower keeps no queue
 per device. The history keeps everything: read it to catch up (`list_history`).
@@ -35,7 +34,7 @@ connection itself, so no port has to be opened and it works behind any NAT.
 
 ### Configuration
 
-A configuration (created by the user under *Devices*, or by `create_beacon`) is a JSON file:
+A configuration (created by the user under *Devices*) is a JSON file:
 
 ```json
 {
@@ -125,72 +124,41 @@ To follow a stream of events instead, run the connector **without handler** in t
 watch its output line by line (Claude Code: the `Monitor` tool): each event shows as
 `-> <type> #<delivery> <payload>`.
 
-## Beacons
+## Flows
 
-A beacon is a temporary listening space you open to react to an outside application: its own
-webhooks, its own connector configuration, its own history, for 1 hour to 7 days. Closed by default,
-it can receive workspace events (`receive_workspace`, patterns) or send its own to the workspace
-(`emit_to_workspace`). Use the `tower-beacons` skill.
+A flow is a graph of blocks that **Tower runs itself**, on its server, edited under *Automation →
+Flows*: a trigger (an event matching patterns, a webhook, a schedule) starts it, then the blocks run
+along the white links and read values along the coloured ones. No device and no connector have to be
+running. There is no MCP tool for flows yet: the user writes them in the editor.
 
-## Live handlers
+### The Script block and the `tower` SDK
 
-A live handler is a handler that **Tower runs itself**, in a sandbox on its server, for each event
-of the workspace matching its `listen` patterns: no device, no connector to keep running. Each
-member has their own, in an order they choose; for an event, the handlers of a member run one after
-the other, in that order. Write one when the user wants something to happen on an event without a
-machine of theirs being on.
-
-Tools: `list_live_handlers`, `get_live_handler`, `create_live_handler`, `update_live_handler`,
-`reorder_live_handlers`, `run_live_handler`, `list_live_handler_runs`, `get_live_handler_run`,
-`list_live_handler_versions`, `get_live_handler_version`, `restore_live_handler_version`.
-
-- **Every change is a new version**, applied to the next event: `update_live_handler` takes only the
-  fields to change, `restore_live_handler_version` brings a former version back. Nothing is lost.
-- **Try before you leave it on**: `run_live_handler` runs a handler once with an event of your
-  choice, even paused, and answers the run (`output`, `errors`, `next`). It sends nothing to the
-  devices, and its next events are only reported. Then read the real runs with
-  `list_live_handler_runs` (`status=failed` for the failures) and `get_live_handler_run`.
-- A run lasts 60 seconds at most, with 256 MiB, 32 processes, and the public internet only. One run
-  at a time per member: `run_live_handler` answers 409 while another one is in progress.
-
-### HandlerJSON
-
-`language: "json"`: `source` is the `handlers` section of a connector (see *Handlers* above): event
-patterns mapped to a command, a list of commands, or `{run, response, next}`, with the same
-placeholders. The commands run in the sandbox, without shell: `python3`, `curl`, `jq` and the usual
-Unix tools, with the message as JSON on their standard input. Tower refuses a source the connector
-would refuse, and says why.
-
-### Python and the `tower` SDK
-
-`language: "python"`: `source` is a script, `config` a JSON object of settings for it. The script
-receives the event as JSON on its standard input, and the `tower` module reads it for it:
+The *Script* block runs a Python script in a sandbox: 60 seconds at most, 256 MiB, 32 processes, the
+public internet only, standard library only. The script receives its message as JSON on its standard
+input, and the `tower` module reads it for it:
 
 ```python
 from tower import tower
 
-tower.message       # {"id", "event", "payload", "workspace", "config", "handler": {"id", "name", "version"}, "manual"}
-tower.config        # the config of the handler
+tower.message       # {"id", "event", "payload", "input", "secret", "workspace", "flow": {"id", "name", "node"}, "manual"}
 tower.tools()       # the tools the script may call, with their description
 tower.call("list_tasks")                     # any read tool of the MCP server, its JSON answer decoded
 tower.call("list_jira_issues", mine=True)    # with the arguments of the tool
 tower.call("search_workspace", q="login")
-tower.emit("report.ready", {"todo": 3})      # a next event, sent if the run succeeds
+tower.emit("report.ready", {"todo": 3})      # an event emitted once the script succeeds
 ```
 
+- `input` is the value wired to the block, `secret` the value of the secret chosen on the block (a
+  secret of the flow, or of the workspace, by name); a secret value is masked (`••••`) in the run.
 - **`tower.call()` is how a script reads the workspace**: tasks, sprints, merge requests, Jira
   issues, agenda, documentation, history. It calls the same read tools as you, with a token made
-  for the run, read only, with the rights of the member, that dies with the run. It raises
-  `TowerError` (`from tower import TowerError`) on a refused call, and needs the workspace's *AI agent access (MCP)* to allow
-  reading. A script never writes through Tower: it answers with its output and its next events.
-- What it prints is the output of the run, its error output the errors; an exit code other than 0
-  marks the run failed.
-- `/data` is kept between runs and shared by the member's handlers in this workspace; `/tmp`
-  starts empty. Standard library only.
-
-### Next events
-
-A run that succeeds may send next events (`next` in HandlerJSON, `tower.emit()` in Python): 10 at
-most, never with the type of the event it answers, and a chain of live handlers answering each other
-stops after 5. They are written in the history with the origin `live_handler`, and reach the devices
-and the other handlers like any event.
+  for the script, read only, with the rights of the author of the flow, that dies with it. It raises
+  `TowerError` (`from tower import TowerError`) on a refused call, and needs the workspace's *AI
+  agent access (MCP)* to allow reading. A script never writes through Tower: it answers with its
+  output and the events it emits.
+- What it prints is the `output` of the block, read as JSON in `result`; its error output is
+  `errors`. An exit code other than 0 follows the `failed` link.
+- `/data` is kept between scripts and shared by the flows of the author in this workspace; `/tmp`
+  starts empty.
+- Emitted events: 10 at most, never with the type of the event that started the run, and flows
+  answering each other stop after 5. They are written in the history with the origin `flow`.
