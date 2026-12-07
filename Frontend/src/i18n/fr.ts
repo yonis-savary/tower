@@ -758,6 +758,13 @@ export default {
       message: 'Message',
       secret: 'Secret',
     },
+    catalog: {
+      button: 'Catalogue',
+      search: 'Filtrer les évènements',
+      hint: '{count} évènements connus, de A à Z. Cliquer copie le type.',
+      empty: 'Aucun évènement ne correspond.',
+      copy: 'Copier le type',
+    },
     runs: {
       title: 'Exécutions',
       empty: "Aucune exécution : le flow n'a encore répondu à aucun évènement.",

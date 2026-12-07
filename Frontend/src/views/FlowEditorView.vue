@@ -23,6 +23,7 @@ import EventFields from '../components/EventFields.vue'
 import AppIcon from '../components/AppIcon.vue'
 import FlowEdgeLine from '../components/FlowEdgeLine.vue'
 import FlowSecretsPanel from '../components/FlowSecretsPanel.vue'
+import FlowEventCatalogPanel from '../components/FlowEventCatalogPanel.vue'
 import FlowNodeCard from '../components/FlowNodeCard.vue'
 import {
   CATEGORIES,
@@ -65,7 +66,7 @@ provide(FLOW_CATALOG, catalog)
 
 const workspaceSecrets = ref<FlowSecret[]>([])
 const ownSecrets = ref<FlowSecret[]>([])
-const sidePanel = ref<'runs' | 'secrets'>('runs')
+const sidePanel = ref<'runs' | 'secrets' | 'catalog'>('runs')
 provide(FLOW_SECRETS, computed(() => [...ownSecrets.value, ...workspaceSecrets.value]))
 
 // Typed as is: unwrapping the deep types of Vue Flow exceeds what TypeScript instantiates
@@ -328,7 +329,13 @@ function show(run: FlowRun | null) {
             {{ t('flows.secrets.button') }}
             <span v-if="ownSecrets.length" class="flow-side-count">{{ ownSecrets.length }}</span>
           </button>
+          <button type="button" role="tab" :aria-selected="sidePanel === 'catalog'" :class="{ active: sidePanel === 'catalog' }" @click="sidePanel = 'catalog'">
+            <i class="pi pi-book" aria-hidden="true" />
+            {{ t('flows.catalog.button') }}
+          </button>
         </nav>
+
+        <FlowEventCatalogPanel v-if="sidePanel === 'catalog'" />
 
         <FlowSecretsPanel v-show="sidePanel === 'secrets'" :owner="{ flow: flow.id }" compact @change="ownSecrets = $event" />
 

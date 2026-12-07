@@ -760,6 +760,13 @@ export default {
       message: 'Message',
       secret: 'Secret',
     },
+    catalog: {
+      button: 'Catalog',
+      search: 'Filter events',
+      hint: '{count} known events, from A to Z. Click to copy the type.',
+      empty: 'No event matches.',
+      copy: 'Copy the type',
+    },
     runs: {
       title: 'Runs',
       empty: 'No run: the flow has answered no event yet.',
