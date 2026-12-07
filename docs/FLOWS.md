@@ -1,0 +1,94 @@
+# Flows (POC)
+
+A flow is a graph of nodes that Tower runs on the server, edited under *Automations → Flows*. It
+replaced the schedules, the workspace webhooks, the notification rules and the beacons
+(`M2026_12_07_120000_DropReplacedAutomations`), then the live handlers, whose Python scripts became
+the Script block (`M2026_12_07_130000_ReplaceLiveHandlersWithFlowScripts`).
+
+## Execution model
+
+Execution follows the Blueprint model:
+
+- **Exec pins** (white diamonds) carry the run from node to node. An exec output may reach several
+  nodes, which run in the order of the edges.
+- **Data pins** (coloured) carry values: `text`, `boolean`, `number`, `json`. Any data pin accepts
+  any data pin, and the value is converted when it is read (`FlowValues`).
+- A data input that no edge reaches uses its inline value. Strings of an inline value are templates
+  on the event that started the run: `{event}`, `{workspace}`, `{payload.author.name}`
+  (`EventPlaceholders`).
+- A **function** node (category `value`) is recomputed each time a pin reads it. An **action**
+  node keeps the outputs it set last.
+
+A run stops after 100 steps. A flow cannot answer an event with the same type. Flows answering one
+another stop after 5 links.
+
+## What starts a run
+
+A run starts from a *signal* (`FlowSignal`), and each trigger node says which signals it answers:
+
+| Trigger | Signal | Started by |
+|---|---|---|
+| `event.received` | an event of the workspace whose type matches its patterns | `EventAnnouncer` |
+| `schedule.tick` | every N minutes, hours or days, aligned on the clock of the application timezone; no event is sent | `FlowSchedule`, every minute |
+| `webhook.received` | a `GET` or `POST /api/flow-hooks/{key}`: the query string, then the fields of a JSON body, as payload | `FlowController::Receive`; the 64-character key is written by Tower when the flow is saved, and `flow_hook` indexes it |
+
+Every signal goes through `FlowQueue`, so the request or the loop that produced it is never slowed
+down. A test run from the editor (`POST /api/flows/{id}/runs`) starts from one chosen trigger. Its
+actions only report what they would do.
+
+## Secrets
+
+A secret is a name and an encrypted value (`flow_secret`). It is either **of the workspace**
+(`flow` null) and usable by every flow, or **of one flow**, which wins over a workspace secret of
+the same name. Only its author renames, replaces or deletes a secret. The API never gives a value
+back.
+
+A block that needs a secret declares a `FlowPin.Secret()` setting. The user picks a name there, and
+the value never becomes a data value of the graph, so it cannot be wired into another block:
+
+| Block | Use of its secret |
+|---|---|
+| `action.http` | `{secret}` in the inline url, headers or body |
+| `action.script` | `tower.message['secret']` |
+| `webhook.received` | the call must give it in `X-Tower-Secret`, or sign its body in `X-Hub-Signature-256` / `X-Hub-Signature` (`FlowHookProof`), as GitHub and Bitbucket do; a missing secret refuses every call |
+
+`{secret}` is rendered only in the **inline** values of the node naming the secret. A connected
+value is never rendered, so a payload holding `{secret}` cannot pull the secret out. A server or a
+script may still answer with what it received, so `FlowExecution` masks every secret value of the
+run (`••••`) in the outputs of the nodes and in the messages and errors of the steps.
+
+## Scripts
+
+`action.script` runs Python in the sandbox (`Sandbox/README.md`), one script at a time per author and
+workspace. For each script Tower creates a read token with the rights of the author of the flow
+(`api_token.flow`, hidden from the token list), revoked once the script ends and purged each night
+if a run died before: the sandbox relays the `tower.call()` of the script to `/mcp` with it, so the
+token never enters the jail. A busy sandbox fails the block instead of waiting. The SDK is described
+to agents in `Agents/tower_guidelines.md`.
+
+## Notifications
+
+`action.notify` sends a Web Push notification to the browsers its author enabled in the workspace
+(`PushService.NotifyMember`), tagged `flow-{id}-{node}` so that a new one replaces the previous.
+*Automations → Notifications* only enables a browser.
+
+## Private flows
+
+A private flow is listed and readable by its author alone. It writes no `flow.*` or
+`flow_secret.*` line in the shared history, and the events it emits do not carry its name. Only its
+author makes it private or public.
+
+## Adding a kind of node
+
+Extend `FlowFunction`, `FlowAction` or `FlowTrigger` in `App/Domain/Flows/Nodes/`. The catalog is
+discovered, and `GET /api/flows/catalog` describes the pins to the editor, which draws every node
+from that description. The only work on the frontend side is the labels, `flows.nodes.<type>` and
+`flows.pins.<pin>` in `i18n`. `FlowGraphCheck` refuses at save time any graph a run could not
+trust, and `ProblemOf()` adds the checks of one kind.
+
+## Known limits of the POC
+
+- The frontend calls these routes through `Frontend/src/utils/flows.ts`, not through `sdk.gen.ts`:
+  regenerating the client from the C# OpenAPI document changes unrelated types.
+- The flow webhook has no rate limit or call log.
+- There is no MCP tool and no version history for flows.

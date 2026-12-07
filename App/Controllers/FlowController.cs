@@ -1,0 +1,188 @@
+using App.Domain.Flows;
+using App.Helpers;
+using App.Middlewares;
+using App.Models;
+using App.Queues;
+using App.Requests;
+using App.Resources;
+using Cube.Security;
+using Cube.Web;
+using Cube.Web.Http;
+using Cube.Web.OpenApi.Attributes;
+using Cube.Web.Routing;
+
+namespace App.Controllers;
+
+public sealed class FlowController(
+    Authentication authentication,
+    FlowService flows,
+    FlowSecretService secrets,
+    FlowRunner runner,
+    FlowResource resource,
+    FlowDetailResource detailResource,
+    FlowRunResource runResource) : Controller
+{
+    public override void Routes(Router router)
+    {
+        router.Group("/api/flows", [typeof(IsAuthenticated)], routes: [
+            Route.Get("/", List),
+            Route.Post("/", Create),
+            Route.Get("/catalog", Catalog),
+            Route.Get("/{int:flow}", Read),
+            Route.Put("/{int:flow}", Update),
+            Route.Delete("/{int:flow}", Delete),
+            Route.Get("/{int:flow}/runs", ListRuns),
+            Route.Post("/{int:flow}/runs", Run),
+        ]);
+
+        router.AddRoutes(Route.Post("/api/flow-hooks/{key}", Receive), Route.Get("/api/flow-hooks/{key}", Receive));
+    }
+
+    [Endpoint("List flows", Description = "The flows of the current workspace, by name, without their graph: a private flow is listed to its author alone. `listen` holds the event patterns of their triggers, `last_run` the status of the latest run", OperationId = "listFlows")]
+    [ResourceResponse(typeof(FlowResource), IsArray = true, Description = "The flows")]
+    public async Task<object> List(Request request) => resource.Of(await flows.FlowsOf(await CurrentWorkspaceId(), CurrentUserId(authentication)));
+
+    [Endpoint("Flow node catalog", Description = "Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only; a `secret` setting names a secret of the flow or of the workspace", OperationId = "getFlowCatalog")]
+    [RawResponse(Json = """[{"type": "flow.branch", "category": "control", "inputs": [{"name": "exec", "type": "exec", "default": null, "connectable": true, "options": null}, {"name": "condition", "type": "boolean", "default": false, "connectable": true, "options": null}], "outputs": [{"name": "true", "type": "exec", "default": null, "connectable": true, "options": null}]}]""", Description = "The node kinds, by type")]
+    public object Catalog(Request request) => FlowNodeType.Catalog.Select(type => new
+    {
+        type = type.Type,
+        category = type.Category.ToString().ToLowerInvariant(),
+        inputs = type.Inputs.Select(PinOf),
+        outputs = type.Outputs.Select(PinOf),
+    });
+
+    [Endpoint("Create flow", Description = "Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog. A `private` flow is seen by its author alone", OperationId = "createFlow")]
+    [ResourceResponse(typeof(FlowDetailResource), Status = StatusCode.Created, Description = "The flow")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "node n2 has an unknown type, got action.mail"}""", Description = "An invalid field or graph, or too many flows")]
+    public async Task<Response> Create(FlowRequest request)
+    {
+        var workspace = await CurrentWorkspaceId();
+        if (await flows.CountOf(workspace) >= FlowService.MaxFlows)
+            return Refused($"A workspace holds {FlowService.MaxFlows} flows at most");
+
+        var graph = request.Validated<string>("graph")!;
+        if (FlowGraphCheck.ProblemOf(graph) is { } problem)
+            return Refused(problem);
+
+        var flow = await flows.Create(workspace, CurrentUserId(authentication), request.Validated<string>("name")!, graph, request.Validated<bool?>("enabled") ?? true, request.Validated<bool?>("private") ?? false);
+        return Response.Json(detailResource.Of(flow), StatusCode.Created);
+    }
+
+    [Endpoint("Get flow", Description = "A flow of the current workspace, with its `graph`", OperationId = "getFlow")]
+    [ResourceResponse(typeof(FlowDetailResource), Description = "The flow")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    public async Task<object> Read(Request request, long flow) =>
+        await FindFlow(flow) is { } found ? detailResource.Of(found) : FlowNotFound();
+
+    [Endpoint("Update flow", Description = "Replaces the name, the graph and the state of a flow, applied to the next event. Only its author makes it private or public", OperationId = "updateFlow")]
+    [ResourceResponse(typeof(FlowDetailResource), Description = "The flow")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [RawResponse(Status = StatusCode.Forbidden, Json = """{"error": "Only the author of a flow makes it private or public"}""", Description = "`private` changes on a flow of another member")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "edge n1.then → n2.exec joins a node the flow does not hold"}""", Description = "An invalid field or graph")]
+    public async Task<object> Update(FlowRequest request, long flow)
+    {
+        if (await FindFlow(flow) is not { } found)
+            return FlowNotFound();
+
+        var graph = request.Validated<string>("graph")!;
+        if (FlowGraphCheck.ProblemOf(graph) is { } problem)
+            return Refused(problem);
+
+        var user = CurrentUserId(authentication);
+        var isPrivate = request.Validated<bool?>("private") ?? found.Private;
+        if (isPrivate != found.Private && found.User != user)
+            return Response.Json(new { error = "Only the author of a flow makes it private or public" }, StatusCode.Forbidden);
+
+        var enabled = request.Validated<bool?>("enabled") ?? found.Enabled;
+        return detailResource.Of(await flows.Update(found, user, request.Validated<string>("name")!, graph, enabled, isPrivate));
+    }
+
+    [Endpoint("Delete flow", Description = "Deletes a flow of the current workspace with its runs. The events it emitted stay in the history", OperationId = "deleteFlow")]
+    [NoContentResponse("The flow is deleted")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    public async Task<Response> Delete(Request request, long flow)
+    {
+        if (await FindFlow(flow) is not { } found)
+            return FlowNotFound();
+
+        await flows.Delete(found, CurrentUserId(authentication));
+        return Response.NoContent();
+    }
+
+    [Endpoint("List flow runs", Description = "The latest runs of a flow, newest first, with the steps each went through", OperationId = "listFlowRuns")]
+    [ResourceResponse(typeof(FlowRunResource), IsArray = true, Description = "The runs")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    public async Task<object> ListRuns(Request request, long flow) =>
+        await FindFlow(flow) is { } found ? runResource.Of(await flows.RunsOf(found)) : FlowNotFound();
+
+    [Endpoint("Run flow", Description = "Runs the saved graph of a flow once, now, even when it is paused: from the trigger `node` when given (a schedule or a webhook receives `payload`), else from the event triggers listening to `type`. Its actions report what they would do without doing it", OperationId = "runFlow")]
+    [ResourceResponse(typeof(FlowRunResource), Status = StatusCode.Created, Description = "The run")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    public async Task<Response> Run(RunFlowRequest request, long flow)
+    {
+        if (await FindFlow(flow) is not { } found)
+            return FlowNotFound();
+
+        var run = await runner.RunManually(found, await CurrentWorkspace(authentication), request.Validated<string>("type")!, request.Payload(), request.Validated<string?>("node"));
+        return Response.Json(runResource.Of(run), StatusCode.Created);
+    }
+
+    [Endpoint("Call flow webhook", Description = "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request", OperationId = "callFlowHook")]
+    [RawResponse(Status = StatusCode.Accepted, Json = """{"accepted": true}""", Description = "The flow is queued")]
+    [RawResponse(Status = StatusCode.Unauthorized, Json = """{"error": "Invalid secret or signature"}""", Description = "The trigger names a secret the call does not prove")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Unknown hook"}""", Description = "No webhook trigger has this key, or its flow is paused")]
+    public async Task<Response> Receive(Request request, string key, FlowQueue queue)
+    {
+        if (await flows.FindHook(key) is not { } hook || await Flow.FindAsync(hook.Flow) is not { Enabled: true } flow)
+            return Response.Json(new { error = "Unknown hook" }, StatusCode.NotFound);
+        if (!await IsProven(request, flow, hook))
+            return Response.Json(new { error = "Invalid secret or signature" }, StatusCode.Unauthorized);
+
+        var payload = JsonPayload.Of(HookPayload(request));
+        if (!TriggerEventRequest.IsPayload(payload))
+            return Response.Json(new { error = $"The body must be {TriggerEventRequest.MaxPayloadBytes} bytes at most" }, StatusCode.UnprocessableContent);
+
+        await queue.PushAsync(new QueuedFlowSignal(flow.Workspace, FlowSignalKind.Webhook, "webhook", payload, Flow: flow.Id, Node: hook.Node));
+        return Response.Json(new { accepted = true }, StatusCode.Accepted);
+    }
+
+    // A secret that no longer exists refuses every call rather than opening the hook
+    async Task<bool> IsProven(Request request, Flow flow, FlowHook hook)
+    {
+        if (FlowGraph.Parse(flow.Graph).NodeOf(hook.Node) is not { } node || FlowNodeType.Find(node.Type)!.SecretNameOf(node) is not { } name)
+            return true;
+
+        return await secrets.ValueFor(flow, name) is { } secret && FlowHookProof.Proves(request, secret);
+    }
+
+    static Dictionary<string, object?> HookPayload(Request request)
+    {
+        var payload = new Dictionary<string, object?>(request.Query);
+        if (JsonPayload.IsObject(request.Body))
+        {
+            foreach (var field in JsonPayload.Parse(request.Body).EnumerateObject())
+                payload[field.Name] = field.Value;
+        }
+        else if (request.Body != "")
+            payload["body"] = request.Body;
+
+        return payload;
+    }
+
+    static object PinOf(FlowPin pin) => new
+    {
+        name = pin.Name,
+        type = pin.Type.ToString().ToLowerInvariant(),
+        @default = pin.Default,
+        connectable = pin.Connectable,
+        options = pin.Options,
+        multiline = pin.Multiline,
+    };
+
+    async Task<Flow?> FindFlow(long flow) => await flows.FindVisible(await CurrentWorkspaceId(), flow, CurrentUserId(authentication));
+
+    static Response FlowNotFound() => Response.Json(new { error = "Flow not found" }, StatusCode.NotFound);
+
+    static Response Refused(string error) => Response.Json(new { error }, StatusCode.UnprocessableContent);
+}

@@ -1,0 +1,149 @@
+import type { InjectionKey, Ref } from 'vue'
+import type { Edge, Node } from '@vue-flow/core'
+import { client } from '../client/client.gen'
+
+export type PinType = 'exec' | 'text' | 'boolean' | 'number' | 'json' | 'secret'
+export type NodeCategory = 'trigger' | 'control' | 'value' | 'action'
+
+export type PinDescriptor = { name: string; type: PinType; default: unknown; connectable: boolean; options: string[] | null; multiline: boolean }
+export type NodeDescriptor = { type: string; category: NodeCategory; inputs: PinDescriptor[]; outputs: PinDescriptor[] }
+
+export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown> }
+export type StoredEdge = { source: string; source_pin: string; target: string; target_pin: string }
+export type StoredGraph = { nodes: StoredNode[]; edges: StoredEdge[] }
+
+export type FlowRunStatus = 'succeeded' | 'failed'
+export type FlowSummary = {
+  id: number
+  name: string
+  listen: string[]
+  enabled: boolean
+  private: boolean
+  user: number
+  updated_at: string
+  last_run: { id: number; status: FlowRunStatus; created_at: string } | null
+}
+export type FlowDetail = FlowSummary & { graph: string }
+export type FlowRunStep = { node: string; type: string; next: string | null; message: string | null; error: string | null }
+export type FlowRun = {
+  id: number
+  history: number | null
+  event: string
+  manual: boolean
+  status: FlowRunStatus
+  steps: FlowRunStep[]
+  duration_ms: number
+  created_at: string
+}
+
+// TODO(poc/automation-graph): the generated client comes from the PHP document, regenerating it from the C# one changes
+// unrelated types; these routes move to sdk.gen.ts once the client is generated from C#
+type Refusal = { error?: string }
+type Refusals = { default: Refusal }
+type FlowInput = { name: string; graph: string; enabled: boolean; private: boolean }
+
+export const listFlows = () => client.get<{ 200: FlowSummary[] }, Refusals>({ url: '/api/flows' })
+export const getFlowCatalog = () => client.get<{ 200: NodeDescriptor[] }, Refusals>({ url: '/api/flows/catalog' })
+export const getFlow = (id: number) => client.get<{ 200: FlowDetail }, Refusals>({ url: `/api/flows/${id}` })
+export const createFlow = (body: FlowInput) =>
+  client.post<{ 201: FlowDetail }, Refusals>({ url: '/api/flows', body, headers: { 'Content-Type': 'application/json' } })
+export const updateFlow = (id: number, body: FlowInput) =>
+  client.put<{ 200: FlowDetail }, Refusals>({ url: `/api/flows/${id}`, body, headers: { 'Content-Type': 'application/json' } })
+export const deleteFlow = (id: number) => client.delete<{ 204: void }, Refusals>({ url: `/api/flows/${id}` })
+export const listFlowRuns = (id: number) => client.get<{ 200: FlowRun[] }, Refusals>({ url: `/api/flows/${id}/runs` })
+export const runFlow = (id: number, body: { type: string; payload: Record<string, unknown>; node: string | null }) =>
+  client.post<{ 201: FlowRun }, Refusals>({ url: `/api/flows/${id}/runs`, body, headers: { 'Content-Type': 'application/json' } })
+
+export type FlowSecret = { id: number; name: string; flow: number | null; user: number; author: string | null; updated_at: string }
+
+// A secret belongs to a workspace, shared by its flows, or to one flow
+export type SecretOwner = { workspace: number } | { flow: number }
+
+const secretsUrl = (owner: SecretOwner) => ('flow' in owner ? `/api/flows/${owner.flow}/secrets` : `/api/workspaces/${owner.workspace}/secrets`)
+
+export const listSecrets = (owner: SecretOwner) => client.get<{ 200: FlowSecret[] }, Refusals>({ url: secretsUrl(owner) })
+export const createSecret = (owner: SecretOwner, body: { name: string; value: string }) =>
+  client.post<{ 201: FlowSecret }, Refusals>({ url: secretsUrl(owner), body, headers: { 'Content-Type': 'application/json' } })
+export const updateSecret = (id: number, body: { name: string; value?: string }) =>
+  client.put<{ 200: FlowSecret }, Refusals>({ url: `/api/flow-secrets/${id}`, body, headers: { 'Content-Type': 'application/json' } })
+export const deleteSecret = (id: number) => client.delete<{ 204: void }, Refusals>({ url: `/api/flow-secrets/${id}` })
+
+export const WEBHOOK_TRIGGER = 'webhook.received'
+export const EVENT_TRIGGER = 'event.received'
+
+export const flowHookUrl = (key: string) => `${window.location.origin}/api/flow-hooks/${key}`
+
+const NODE_ICONS: Record<string, string> = {
+  'event.received': 'pi pi-bolt',
+  'schedule.tick': 'pi pi-clock',
+  'webhook.received': 'pi pi-globe',
+  'flow.branch': 'pi pi-directions',
+  'value.field': 'pi pi-search',
+  'value.compare': 'pi pi-equals',
+  'value.logic': 'pi pi-filter',
+  'value.not': 'pi pi-ban',
+  'value.text': 'pi pi-pencil',
+  'value.debug': 'pi pi-eye',
+  'action.emit': 'pi pi-send',
+  'action.notify': 'pi pi-bell',
+  'action.script': 'pi pi-code',
+  'action.http': 'pi pi-external-link',
+}
+
+export const nodeIconOf = (kind: string) => NODE_ICONS[kind] ?? 'pi pi-circle'
+
+export const CATEGORIES: NodeCategory[] = ['trigger', 'control', 'value', 'action']
+
+export const STARTER_GRAPH: StoredGraph = {
+  nodes: [{ id: 'start', type: 'event.received', position: { x: 0, y: 0 }, inputs: { pattern: '*' } }],
+  edges: [],
+}
+
+export type EditorNodeData = { kind: string; inputs: Record<string, unknown>; status: 'ran' | 'failed' | null; message: string | null }
+export type EditorNode = Node<EditorNodeData>
+
+export const EDITOR_NODE_TYPE = 'tower'
+export const EDITOR_EDGE_TYPE = 'tower'
+
+export const FLOW_CATALOG: InjectionKey<Ref<NodeDescriptor[]>> = Symbol('flow-catalog')
+
+export const FLOW_SECRETS: InjectionKey<Ref<FlowSecret[]>> = Symbol('flow-secrets')
+
+export function toEditor(graph: StoredGraph): { nodes: EditorNode[]; edges: Edge[] } {
+  return {
+    nodes: graph.nodes.map((node) => ({
+      id: node.id,
+      type: EDITOR_NODE_TYPE,
+      position: { ...node.position },
+      data: { kind: node.type, inputs: { ...node.inputs }, status: null, message: null },
+    })),
+    edges: graph.edges.map((edge) => editorEdge(edge.source, edge.source_pin, edge.target, edge.target_pin)),
+  }
+}
+
+export function toStored(nodes: EditorNode[], edges: Edge[]): StoredGraph {
+  return {
+    nodes: nodes.map((node) => ({
+      id: node.id,
+      type: node.data!.kind,
+      position: { x: Math.round(node.position.x), y: Math.round(node.position.y) },
+      inputs: node.data!.inputs,
+    })),
+    edges: edges.map((edge) => ({ source: edge.source, source_pin: edge.sourceHandle!, target: edge.target, target_pin: edge.targetHandle! })),
+  }
+}
+
+export function editorEdge(source: string, sourcePin: string, target: string, targetPin: string): Edge {
+  return { id: `${source}.${sourcePin}>${target}.${targetPin}`, source, sourceHandle: sourcePin, target, targetHandle: targetPin }
+}
+
+export function pinOf(catalog: NodeDescriptor[], kind: string, side: 'inputs' | 'outputs', name: string | null | undefined): PinDescriptor | undefined {
+  return catalog.find((descriptor) => descriptor.type === kind)?.[side].find((pin) => pin.name === name)
+}
+
+export function newNodeId(nodes: EditorNode[]): string {
+  const taken = new Set(nodes.map(({ id }) => id))
+  let index = nodes.length + 1
+  while (taken.has(`n${index}`)) index++
+  return `n${index}`
+}
