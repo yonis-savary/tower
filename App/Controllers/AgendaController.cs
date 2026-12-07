@@ -18,7 +18,6 @@ public sealed class AgendaController(
     Authentication authentication,
     WorkspaceService workspaces,
     AgendaService agenda,
-    ScheduleOccurrences occurrences,
     AgendaItemResource resource,
     DateTimeConfiguration dates) : Controller
 {
@@ -28,7 +27,6 @@ public sealed class AgendaController(
             Route.Post("/items", Create),
             Route.Put("/items/{int:item}", Update),
             Route.Delete("/items/{int:item}", Delete),
-            Route.Get("/schedules", Schedules),
         ]);
 
     [Endpoint("List agenda items", Description = "The agenda items overlapping [from, to) (ISO 8601 with their offset, or server time without one ; at most 62 days apart), earliest first, with their participants. A recurring item (`recurrence` set) is listed once per occurrence in the range, with the dates of that occurrence and its `occurrence` day, which names it to `update_agenda_item`. `workspaces` lists the ids to read, separated by commas : the current workspace when left out. `participants` (user ids, separated by commas) keeps the items one of them takes part in, plus those without participants. An agent only reads the workspace of its token", OperationId = "listAgendaItems")]
@@ -92,26 +90,6 @@ public sealed class AgendaController(
 
         await agenda.Delete(found, CurrentUserId(authentication), occurrence, AgendaItemRequest.ScopeOf(request));
         return Response.NoContent();
-    }
-
-    [Endpoint("List schedule occurrences", Description = "The runs of the enabled scheduled events in [from, to) (ISO 8601 with their offset, or server time without one ; at most 62 days apart), earliest first. A schedule running several times an hour gives one `frequent` occurrence a day, at its first run, with its number of `runs` that day", OperationId = "listAgendaSchedules")]
-    [RawResponse(Json = """[{"schedule": 3, "workspace": 1, "name": "Standup", "type": "standup.remind", "at": "2026-11-24T09:00:00+01:00", "frequent": false, "runs": 1}]""", Description = "The occurrences")]
-    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Workspace not found"}""", Description = "The current user is not a member of a listed workspace")]
-    public async Task<object> Schedules(AgendaRangeRequest request)
-    {
-        if (await RequestedWorkspaces(request) is not { } requested)
-            return WorkspaceNotFound();
-
-        return (await occurrences.Between(requested, request.From(), request.To())).Select(occurrence => new
-        {
-            schedule = occurrence.Schedule,
-            workspace = occurrence.Workspace,
-            name = occurrence.Name,
-            type = occurrence.Type,
-            at = occurrence.At,
-            frequent = occurrence.Frequent,
-            runs = occurrence.Runs,
-        }).ToList();
     }
 
     async Task<IReadOnlyList<long>?> RequestedWorkspaces(AgendaRangeRequest request)

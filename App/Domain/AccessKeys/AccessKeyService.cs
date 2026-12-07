@@ -15,12 +15,11 @@ public sealed partial class AccessKeyService
     [GeneratedRegex(@"^[a-z0-9_.*?-]{1,100}$")]
     public static partial Regex ListenPattern();
 
-    // The usable keys of the workspace, newest first, without the keys of the beacons
+    // The usable keys of the workspace, newest first
     public Task<Bunch<AccessKey>> ListFor(long workspace) =>
         AccessKey.Select()
             .Where("workspace", workspace)
             .Where("revoked_at", null)
-            .Where("beacon", null)
             .Order("id", "DESC")
             .ToBunchAsync();
 
@@ -30,8 +29,7 @@ public sealed partial class AccessKeyService
         long? createdBy,
         string name,
         IEnumerable<string>? listen = null,
-        IReadOnlyList<HandlerRule>? handlers = null,
-        long? beacon = null)
+        IReadOnlyList<HandlerRule>? handlers = null)
     {
         var secret = NewSecret();
         var key = await new AccessKey
@@ -43,7 +41,6 @@ public sealed partial class AccessKeyService
             SecretHash = HashSecret(secret),
             Listen = Unique(listen ?? ListenEverything),
             Handlers = HandlerRules.Encode(handlers ?? []),
-            Beacon = beacon,
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
 
@@ -51,7 +48,7 @@ public sealed partial class AccessKeyService
     }
 
     public async Task<AccessKey?> FindUsable(long workspace, long id) =>
-        await AccessKey.FindAsync(id) is { RevokedAt: null, Beacon: null } key && key.Workspace == workspace ? key : null;
+        await AccessKey.FindAsync(id) is { RevokedAt: null } key && key.Workspace == workspace ? key : null;
 
     public Task SetListen(AccessKey key, IEnumerable<string> listen)
     {
@@ -84,8 +81,10 @@ public sealed partial class AccessKeyService
     static string NewSecret() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
     // `*` matches any sequence of characters, dots included, as fnmatch() does
-    public bool Listens(IEnumerable<string> listen, string @event) =>
-        listen.Any(pattern => Regex.IsMatch(@event, "^" + Regex.Escape(pattern).Replace(@"\*", ".*").Replace(@"\?", ".") + "$", RegexOptions.Singleline));
+    public bool Listens(IEnumerable<string> listen, string @event) => listen.Any(pattern => Matches(pattern, @event));
+
+    public static bool Matches(string pattern, string value) =>
+        Regex.IsMatch(value, "^" + Regex.Escape(pattern).Replace(@"\*", ".*").Replace(@"\?", ".") + "$", RegexOptions.Singleline);
 
     // A key stops working with its creator: once disabled, or no longer a member of the workspace
     public async Task<bool> CreatorAllows(AccessKey key)

@@ -1,5 +1,5 @@
 import type { EventInput } from '@fullcalendar/core'
-import type { CreateAgendaItemData, ListAgendaItemsResponse, ListAgendaSchedulesResponse } from '../client'
+import type { CreateAgendaItemData, ListAgendaItemsResponse } from '../client'
 
 export type AgendaItem = ListAgendaItemsResponse[number]
 export type Recurrence = NonNullable<NonNullable<CreateAgendaItemData['body']>['recurrence']>
@@ -11,11 +11,8 @@ export const FREQUENCIES: Frequency[] = ['daily', 'weekly', 'monthly', 'yearly']
 // ISO-8601 days, 1 = Monday
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7]
 // The document reads this answer from an example, which cannot tell that every key is always given
-export type ScheduleOccurrence = Required<ListAgendaSchedulesResponse[number]>
 
 export type AgendaDraft = { start: Date; end: Date; allDay: boolean }
-
-const SCHEDULE_DURATION_MINUTES = 15
 
 export const AGENDA_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6', '#6366f1', '#a855f7', '#ec4899']
 
@@ -76,19 +73,3 @@ export function itemEvent(item: AgendaItem, color: string): EventInput {
   }
 }
 
-export function scheduleEvent(occurrence: ScheduleOccurrence, color: string, frequentTitle: string): EventInput {
-  const start = new Date(occurrence.at)
-  return {
-    id: `schedule:${occurrence.schedule}:${occurrence.at}`,
-    title: occurrence.frequent ? frequentTitle : occurrence.name,
-    start: occurrence.frequent ? occurrence.at.slice(0, 10) : start,
-    end: occurrence.frequent ? undefined : new Date(start.getTime() + SCHEDULE_DURATION_MINUTES * 60_000),
-    allDay: occurrence.frequent,
-    editable: false,
-    textColor: color,
-    borderColor: color,
-    backgroundColor: 'transparent',
-    classNames: ['schedule-occurrence'],
-    extendedProps: { occurrence },
-  }
-}

@@ -14,11 +14,9 @@ public sealed class HistoryService(WorkspaceSignals signals)
     public const string OriginUser = "user";
     public const string OriginDevice = "device";
     public const string OriginIntegration = "integration";
-    public const string OriginWebhook = "webhook";
-    public const string OriginSchedule = "schedule";
     public const string OriginMcp = "mcp";
     public const string OriginAgenda = "agenda";
-    public const string OriginLiveHandler = "live_handler";
+    public const string OriginFlow = "flow";
 
     public const string DeliveryPending = "pending";
     public const string DeliveryRunning = "running";
@@ -123,7 +121,7 @@ public sealed class HistoryService(WorkspaceSignals signals)
             .WithLimit(PageSize)
             .ToBunchAsync();
 
-    // The events sent to the devices: launched by hand, by a quick action, a webhook or a schedule, or brought by an integration
+    // The events sent to the devices: launched by hand, by a quick action or a flow, or brought by an integration
     public Task<Bunch<History>> RecentEvents(long workspace, int limit) =>
         History.Select("eventDeliveries")
             .Where("workspace", workspace)
@@ -167,7 +165,6 @@ public sealed class HistoryService(WorkspaceSignals signals)
             .Where("parent", ExpiredLines(limit), "IN")
             .Execute();
         History.Delete().Where("created_at", limit, "<").Execute();
-        WebhookCall.Delete().Where("created_at", limit, "<").Execute();
     }
 
     static Query<Row> ExpiredLines(DateTime limit) =>

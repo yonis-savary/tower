@@ -21,7 +21,7 @@ public sealed class HistoryController(HistoryService history) : Controller
             Route.Get("/history/{int:line}/deliveries", Deliveries),
         ]);
 
-    [Endpoint("List history", Description = "The history of the current workspace, newest first, by pages of 50 lines. A line with `children` has lines listed under it (the events of a beacon under its creation) : give its id as `parent` to read them", OperationId = "listHistory")]
+    [Endpoint("List history", Description = "The history of the current workspace, newest first, by pages of 50 lines. A line with `children` has lines listed under it : give its id as `parent` to read them", OperationId = "listHistory")]
     [ResourceResponse(typeof(HistoryResource), IsArray = true, Description = "The lines older than `before`, or the latest ones")]
     [McpTool("list_history")]
     public async Task<object> List(ListHistoryRequest request, HistoryResource resource)

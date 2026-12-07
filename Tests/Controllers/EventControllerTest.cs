@@ -29,15 +29,13 @@ public sealed class EventControllerTest : TowerTestCase
         Assert.Empty(await Suggestions());
 
         await CreateAction();
-        (await PostJson("/api/scheduled-events", new { name = "Standup", type = "standup.remind", payload = "{}", cron = "0 9 * * 1-5" })).AssertCreated();
         (await PostJson("/api/events", new { type = "notify.phone", payload = "{}" })).AssertNoContent();
         (await PostJson("/api/events", new { type = "notify.phone", payload = "{}" })).AssertNoContent();
 
         var suggestions = await Suggestions();
-        Assert.Equal(["history", "quick_action", "schedule"], suggestions.Keys.Order());
+        Assert.Equal(["history", "quick_action"], suggestions.Keys.Order());
         Assert.Equal(["notify.phone"], suggestions["history"]);
         Assert.Equal(["backup.run"], suggestions["quick_action"]);
-        Assert.Equal(["standup.remind"], suggestions["schedule"]);
 
         (await Post("/api/auth/logout")).AssertNoContent();
         await LoginAs("grace@tower.test");

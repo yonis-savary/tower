@@ -49,7 +49,7 @@ defineExpose({ load })
   <section v-if="actions.length" class="panel">
     <header class="panel-header">
       <h2>{{ t('events.quickActionsTitle') }}</h2>
-      <Button :label="t('home.manage')" severity="secondary" text size="small" @click="router.push({ name: 'events' })" />
+      <Button :label="t('home.manage')" severity="secondary" text size="small" @click="router.push({ name: 'automation', query: { tab: 'quick-actions' } })" />
     </header>
 
     <ul class="actions">

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import FullCalendar from '@fullcalendar/vue3'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -15,9 +14,8 @@ import Checkbox from 'primevue/checkbox'
 import DatePicker from 'primevue/datepicker'
 import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
-import ToggleSwitch from 'primevue/toggleswitch'
 import { useToast } from 'primevue/usetoast'
-import { listAgendaItems, listAgendaSchedules, listWorkspaceMembers, updateAgendaItem, type ListWorkspaceMembersResponse } from '../client'
+import { listAgendaItems, listWorkspaceMembers, updateAgendaItem, type ListWorkspaceMembersResponse } from '../client'
 import AgendaItemDialog from '../components/AgendaItemDialog.vue'
 import AgendaScopeDialog from '../components/AgendaScopeDialog.vue'
 import PageMenuPortal from '../components/PageMenuPortal.vue'
@@ -25,13 +23,11 @@ import WorkspaceIcon from '../components/WorkspaceIcon.vue'
 import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
-import { addDays, dayOf, itemBody, itemEvent, scheduleEvent, type AgendaDraft, type AgendaItem, type ScheduleOccurrence } from '../utils/agenda'
+import { addDays, dayOf, itemBody, itemEvent, type AgendaDraft, type AgendaItem } from '../utils/agenda'
 import { useMediaQuery } from '../utils/mediaQuery'
-import { storedFlag } from '../utils/storedFlag'
 import { storedIds } from '../utils/storedIds'
 
 const { t, locale } = useI18n()
-const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
 const store = useWorkspaceStore()
@@ -46,7 +42,6 @@ const focusedDate = ref(new Date())
 if (store.workspaces === null) void store.loadWorkspaces()
 
 const workspaces = computed(() => store.workspaces ?? [])
-const showSchedules = storedFlag(ref('tower.agenda.schedules'))
 const selectedWorkspaces = storedIds(ref('tower.agenda.workspaces'))
 const shownWorkspaces = computed(() => {
   const known = (selectedWorkspaces.value ?? []).filter((id) => workspaces.value.some((workspace) => workspace.id === id))
@@ -82,26 +77,18 @@ function toggleMember(id: number, checked: boolean) {
 async function fetchEvents(range: EventSourceFuncArg): Promise<EventInput[]> {
   error.value = null
   const query = { from: range.start.toISOString(), to: range.end.toISOString(), workspaces: shownWorkspaces.value.join(',') }
-  const [items, schedules] = await Promise.all([
-    // Nobody checked : nobody is filtered out
-    listAgendaItems({ query: { ...query, participants: shownMembers.value.join(',') || undefined } }),
-    showSchedules.value ? listAgendaSchedules({ query }) : null,
-  ])
-  if (!items.data || (schedules && !schedules.data)) error.value = t('agenda.loadError')
+  // Nobody checked : nobody is filtered out
+  const items = await listAgendaItems({ query: { ...query, participants: shownMembers.value.join(',') || undefined } })
+  if (!items.data) error.value = t('agenda.loadError')
 
-  return [
-    ...(items.data ?? []).map((item) => itemEvent(item, item.color ?? colorOf(item.workspace))),
-    ...((schedules?.data ?? []) as ScheduleOccurrence[]).map((occurrence) =>
-      scheduleEvent(occurrence, colorOf(occurrence.workspace), t('agenda.frequentSchedule', { name: occurrence.name, runs: occurrence.runs })),
-    ),
-  ]
+  return (items.data ?? []).map((item) => itemEvent(item, item.color ?? colorOf(item.workspace)))
 }
 
 function refetch() {
   calendar.value?.getApi().refetchEvents()
 }
 
-watch([shownWorkspaces, shownMembers, showSchedules], refetch, { deep: true })
+watch([shownWorkspaces, shownMembers], refetch, { deep: true })
 
 const stopListening = socket.onSignal((signal) => {
   if (signal.type === 'history.created' && signal.history_type.startsWith('agenda.item.') && signal.history_type !== 'agenda.item.upcoming') refetch()
@@ -162,11 +149,6 @@ function onSelect(selection: DateSelectArg) {
 
 function onEventClick({ event, jsEvent }: EventClickArg) {
   jsEvent.preventDefault()
-  if (event.extendedProps.occurrence) {
-    void router.push({ name: 'automation', query: { tab: 'schedules' } })
-    return
-  }
-
   editing.value = event.extendedProps.item as AgendaItem
   dialogVisible.value = true
 }
@@ -261,13 +243,6 @@ const options = computed<CalendarOptions>(() => ({
           </label>
         </section>
 
-        <section class="menu-group">
-          <h2 class="menu-group-title">{{ t('agenda.displayLabel') }}</h2>
-          <label class="menu-option">
-            <ToggleSwitch v-model="showSchedules" />
-            <span class="menu-option-label">{{ t('agenda.showSchedules') }}</span>
-          </label>
-        </section>
       </aside>
     </PageMenuPortal>
 
@@ -505,12 +480,6 @@ const options = computed<CalendarOptions>(() => ({
 
 .grid :deep(.recurring .fc-event-title)::before {
   content: '↻ ';
-}
-
-.grid :deep(.schedule-occurrence) {
-  border-width: 1px;
-  border-style: dashed;
-  cursor: pointer;
 }
 
 @media (max-width: 48rem) {

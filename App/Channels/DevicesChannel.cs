@@ -96,8 +96,8 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
         return clean == "" ? null : clean;
     }
 
-    public Task SendEvent(long workspace, long id, string @event, string payload, long? beacon = null) =>
-        Emit(new { type = "event", workspace, id, @event, payload, beacon });
+    public Task SendEvent(long workspace, long id, string @event, string payload) =>
+        Emit(new { type = "event", workspace, id, @event, payload });
 
     public Task DisconnectDevice(long workspace, string uuid, string reason) =>
         Emit(new { type = "disconnect", workspace, uuid, reason });
@@ -130,8 +130,7 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
             return false;
 
         var @event = (string)data["event"]!;
-        var eventBeacon = data["beacon"] is { } beacon ? Convert.ToInt64(beacon) : (long?)null;
-        if (!await Reaches(key, @event, eventBeacon))
+        if (!keys.Listens(key.ListenPatterns, @event))
             return false;
 
         var id = Convert.ToInt64(data["id"]);
@@ -141,22 +140,6 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
 
         await subscriber.Send(new { type = "event", id, delivery = delivery.Id, workspace, @event, payload = JsonHelpers.Parse(payload) });
         return true;
-    }
-
-    // An event reaches the configurations of its own beacon, or of none; a beacon opened to the workspace widens that
-    async Task<bool> Reaches(AccessKey key, string @event, long? eventBeacon)
-    {
-        if (key.Beacon == eventBeacon)
-            return keys.Listens(key.ListenPatterns, @event);
-
-        var isWorkspaceEvent = eventBeacon is null || await Beacon.FindAsync(eventBeacon) is { EmitToWorkspace: true };
-        if (!isWorkspaceEvent)
-            return false;
-        if (key.Beacon is null)
-            return keys.Listens(key.ListenPatterns, @event);
-
-        var keyBeacon = await Beacon.FindAsync(key.Beacon);
-        return keys.Listens(keyBeacon?.ReceiveWorkspacePatterns ?? [], @event);
     }
 
     async Task<bool> Disconnect(ChannelSubscriber subscriber, IReadOnlyDictionary<string, object?> data)

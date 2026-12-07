@@ -60,7 +60,6 @@ public sealed class AgendaTest : TowerTestCase
     {
         (await Get($"/api/agenda/items?{Range}")).AssertUnauthorized();
         (await PostJson("/api/agenda/items", Item())).AssertUnauthorized();
-        (await Get($"/api/agenda/schedules?{Range}")).AssertUnauthorized();
     }
 
     [Fact]
@@ -211,7 +210,6 @@ public sealed class AgendaTest : TowerTestCase
         await LoginAs();
 
         (await Get($"/api/agenda/items?{Range}&workspaces={bobs}")).AssertNotFound();
-        (await Get($"/api/agenda/schedules?{Range}&workspaces={bobs}")).AssertNotFound();
         (await PostJson("/api/agenda/items", Item(new() { ["workspace"] = bobs }))).AssertNotFound();
         (await PutJson($"/api/agenda/items/{Id(item)}", Item(new() { ["title"] = "Mine now" }))).AssertNotFound();
         (await DeleteJson($"/api/agenda/items/{Id(item)}")).AssertNotFound();
@@ -246,37 +244,6 @@ public sealed class AgendaTest : TowerTestCase
         await SetReminder(Workspace(alice), null);
         await agenda.AnnounceUpcomingAt(Paris("2026-12-01 08:50:00"));
         Assert.Equal(1, Upcoming());
-    }
-
-    [Fact]
-    public async Task ScheduleOccurrencesAreGivenForTheRange()
-    {
-        await LoginAs();
-        (await PostJson("/api/scheduled-events", new { name = "Standup", type = "standup.remind", payload = "{}", cron = "30 9 * * 1-5" })).AssertCreated();
-        (await PostJson("/api/scheduled-events", new { name = "Poll", type = "ci.poll", payload = "{}", cron = "*/15 8-17 * * *" })).AssertCreated();
-        (await PostJson("/api/scheduled-events", new { name = "Once", type = "deploy.start", payload = "{}", run_at = "2099-12-01 18:00:00" })).AssertCreated();
-        var off = (await PostJson("/api/scheduled-events", new { name = "Off", type = "off.event", payload = "{}", cron = "0 12 * * *" })).AssertCreated().Json();
-        (await PutJson($"/api/scheduled-events/{Id(off)}", new { name = "Off", type = "off.event", payload = "{}", cron = "0 12 * * *", enabled = false })).AssertOk();
-
-        // From monday 2026-11-30 to wednesday 2026-12-02 excluded
-        var occurrences = (await Get("/api/agenda/schedules?from=2026-11-30%2000:00:00&to=2026-12-02%2000:00:00")).AssertOk().Json().EnumerateArray().ToList();
-
-        var standups = occurrences.Where(occurrence => occurrence.GetProperty("name").GetString() == "Standup").ToList();
-        Assert.Equal(["2026-11-30T09:30", "2026-12-01T09:30"], standups.Select(occurrence => occurrence.GetProperty("at").GetString()![..16]));
-        Assert.False(standups[0].GetProperty("frequent").GetBoolean());
-
-        var polls = occurrences.Where(occurrence => occurrence.GetProperty("name").GetString() == "Poll").ToList();
-        Assert.Equal(2, polls.Count);
-        Assert.True(polls[0].GetProperty("frequent").GetBoolean());
-        Assert.Equal(40, polls[0].GetProperty("runs").GetInt32());
-        Assert.Equal("2026-11-30T08:00", polls[0].GetProperty("at").GetString()![..16]);
-
-        var names = occurrences.Select(occurrence => occurrence.GetProperty("name").GetString()).ToList();
-        Assert.DoesNotContain("Off", names);
-        Assert.DoesNotContain("Once", names);
-
-        var once = (await Get("/api/agenda/schedules?from=2099-11-30%2000:00:00&to=2099-12-02%2000:00:00")).AssertOk().Json();
-        Assert.Contains("Once", once.EnumerateArray().Select(occurrence => occurrence.GetProperty("name").GetString()));
     }
 
     [Fact]

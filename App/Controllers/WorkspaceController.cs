@@ -107,7 +107,7 @@ public sealed class WorkspaceController(
         return resource.Of(updated);
     }
 
-    [Endpoint("Delete workspace", Description = "Deletes a workspace and everything it holds : tasks, sprints, history, integrations, webhooks, access keys, API tokens, members. Only its author can, and not their last workspace", OperationId = "deleteWorkspace")]
+    [Endpoint("Delete workspace", Description = "Deletes a workspace and everything it holds : tasks, sprints, history, integrations, flows, access keys, API tokens, members. Only its author can, and not their last workspace", OperationId = "deleteWorkspace")]
     [NoContentResponse("The workspace is deleted")]
     [RawResponse(Status = StatusCode.Forbidden, Json = """{"error": "Only the author deletes a workspace"}""", Description = "The current user is a member but not the author")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Workspace not found"}""", Description = "The workspace does not exist or the user is not a member of it")]

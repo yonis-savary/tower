@@ -1,0 +1,232 @@
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import Button from 'primevue/button'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Message from 'primevue/message'
+import Textarea from 'primevue/textarea'
+import { useToast } from 'primevue/usetoast'
+import { createQuickAction, deleteQuickAction, listQuickActions, type ListQuickActionsResponse } from '../client'
+import EmptyState from './EmptyState.vue'
+import EventFields from './EventFields.vue'
+import QuickActionLauncher from './QuickActionLauncher.vue'
+import { useWorkspaceStore } from '../stores/workspace'
+
+type QuickAction = ListQuickActionsResponse[number]
+
+// Given as values : vue-i18n would read the braces of a message as its own placeholders
+const PARAMETER_EXAMPLES = { parameter: '{{ticket}}', withDefault: '{{env=prod}}' }
+
+const emit = defineEmits<{ count: [count: number] }>()
+
+const { t } = useI18n()
+const toast = useToast()
+const workspace = useWorkspaceStore()
+
+const actions = ref<ListQuickActionsResponse>([])
+const actionsError = ref<string | null>(null)
+const launcher = ref<InstanceType<typeof QuickActionLauncher> | null>(null)
+
+const dialogVisible = ref(false)
+const newAction = ref({ name: '', description: '', type: '', payload: '' })
+const saving = ref(false)
+const saveError = ref<string | null>(null)
+
+async function loadActions() {
+  const { data } = await listQuickActions()
+  actions.value = data ?? []
+  emit('count', actions.value.length)
+}
+
+watch(() => workspace.current?.id, (id) => { if (id) void loadActions() }, { immediate: true })
+
+async function launch(action: QuickAction) {
+  actionsError.value = null
+
+  const outcome = await launcher.value!.launch(action)
+  if ('launched' === outcome) toast.add({ severity: 'success', summary: t('events.sent', { type: action.type }), life: 3000 })
+  else if ('failed' === outcome) actionsError.value = t('events.launchError')
+}
+
+async function remove(action: QuickAction) {
+  if (!window.confirm(t('events.deleteConfirm', { name: action.name }))) return
+
+  actionsError.value = null
+  const { response } = await deleteQuickAction({ path: { action: action.id } })
+  if (!response?.ok) actionsError.value = t('events.deleteError')
+  await loadActions()
+}
+
+function openDialog() {
+  newAction.value = { name: '', description: '', type: '', payload: '' }
+  saveError.value = null
+  dialogVisible.value = true
+}
+
+async function save() {
+  saving.value = true
+  saveError.value = null
+
+  const { name, description, type, payload } = newAction.value
+  const { response } = await createQuickAction({
+    body: { name: name.trim(), description: description.trim() || null, type: type.trim(), payload: payload.trim() || '{}' },
+  })
+  saving.value = false
+
+  if (!response?.ok) {
+    saveError.value = t('events.invalid')
+    return
+  }
+
+  dialogVisible.value = false
+  await loadActions()
+}
+</script>
+
+<template>
+  <section class="panel">
+    <header class="panel-header">
+      <Button :label="t('events.newQuickAction')" icon="pi pi-plus" size="small" @click="openDialog" />
+    </header>
+
+    <Message v-if="actionsError" class="panel-error" severity="error" :closable="false">{{ actionsError }}</Message>
+
+    <ul v-if="actions.length" class="quick-actions">
+      <li v-for="action in actions" :key="action.id" class="quick-action">
+        <div class="quick-action-identity">
+          <strong>{{ action.name }}</strong>
+          <span v-if="action.description" class="quick-action-description">{{ action.description }}</span>
+          <code>{{ action.type }}</code>
+        </div>
+        <div class="quick-action-buttons">
+          <Button
+            icon="pi pi-trash"
+            severity="secondary"
+            text
+            size="small"
+            :aria-label="t('events.deleteButton')"
+            :title="t('events.deleteButton')"
+            @click="remove(action)"
+          />
+          <Button :label="t('events.launchButton')" icon="pi pi-bolt" size="small" @click="launch(action)" />
+        </div>
+      </li>
+    </ul>
+    <EmptyState v-else icon="pi pi-bolt" :title="t('events.noQuickActionTitle')" :hint="t('events.noQuickActionHint')" compact />
+  </section>
+
+  <QuickActionLauncher ref="launcher" />
+
+  <Dialog v-model:visible="dialogVisible" modal :header="t('events.newQuickAction')" :style="{ width: '32rem', maxWidth: 'calc(100vw - 2rem)' }">
+    <form class="event-form" @submit.prevent="save">
+      <Message v-if="saveError" severity="error" :closable="false">{{ saveError }}</Message>
+      <div class="dialog-field">
+        <label for="quick-action-name">{{ t('events.nameLabel') }}</label>
+        <InputText id="quick-action-name" v-model="newAction.name" maxlength="100" required autofocus fluid />
+      </div>
+      <div class="dialog-field">
+        <label for="quick-action-description">{{ t('events.descriptionLabel') }}</label>
+        <Textarea id="quick-action-description" v-model="newAction.description" maxlength="255" rows="2" auto-resize fluid />
+      </div>
+      <EventFields v-model:type="newAction.type" v-model:payload="newAction.payload" />
+      <small class="parameters-hint">{{ t('events.parametersHint', PARAMETER_EXAMPLES) }}</small>
+      <Button class="event-submit" type="submit" :label="t('events.saveButton')" :loading="saving" />
+    </form>
+  </Dialog>
+</template>
+
+<style scoped>
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--panel-padding);
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel-error {
+  margin-bottom: 0.75rem;
+}
+
+.quick-actions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quick-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.quick-action:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.quick-action:last-child {
+  padding-bottom: 0;
+}
+
+.quick-action-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.quick-action-description {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.quick-action-identity code {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+}
+
+.quick-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.parameters-hint {
+  margin-top: -0.5rem;
+  color: var(--p-text-muted-color);
+}
+
+.dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.event-submit {
+  align-self: flex-end;
+}
+</style>

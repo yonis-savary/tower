@@ -34,7 +34,7 @@ public sealed class EventController(Authentication authentication, EventService 
         return Response.NoContent();
     }
 
-    [Endpoint("Suggest event types", Description = "The event types already used in the current workspace, by source : quick actions (`quick_action`), webhooks (`webhook`), schedules (`schedule`), the next events of the handlers of the device configurations (`device_handler`) and of the HandlerJSON live handlers (`live_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed", OperationId = "suggestEventTypes")]
+    [Endpoint("Suggest event types", Description = "The event types already used in the current workspace, by source : quick actions (`quick_action`), the next events of the handlers of the device configurations (`device_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed", OperationId = "suggestEventTypes")]
     [RawResponse(Json = """[{"source": "quick_action", "types": ["deploy.start", "notify.phone"]}, {"source": "history", "types": ["deploy.start"]}]""", Description = "One entry per source that has types, each type once per source, sorted")]
     [McpTool("suggest_event_types")]
     public async Task<IReadOnlyList<object>> Suggestions(Request request) => await events.SuggestedTypes(await CurrentWorkspaceId());

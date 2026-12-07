@@ -23,8 +23,7 @@ public partial class AccessKey : Model<AccessKey>, IModelDescriptor
         ModelField.Datetime("revoked_at"),
         ModelField.Json("listen").NotNull(),
         ModelField.String("handlers"),
-        ModelField.Integer("created_by").References<User>("id"),
-        ModelField.Integer("beacon").References<Beacon>("id"));
+        ModelField.Integer("created_by").References<User>("id"));
 
     public long Id { get => Get<long>("id"); set => Set("id", value); }
 
@@ -48,13 +47,9 @@ public partial class AccessKey : Model<AccessKey>, IModelDescriptor
 
     public long? CreatedBy { get => Get<long?>("created_by"); set => Set("created_by", value); }
 
-    public long? Beacon { get => Get<long?>("beacon"); set => Set("beacon", value); }
-
     public HasOne<Workspace> WorkspaceRelation => HasOne<Workspace>("_workspace", "workspace", "id");
 
     public HasOne<User> CreatedByRelation => HasOne<User>("_created_by", "created_by", "id");
-
-    public HasOne<Beacon> BeaconRelation => HasOne<Beacon>("_beacon", "beacon", "id");
 
     public HasMany<ConfigDownload> ConfigDownloads => HasMany<ConfigDownload>("configDownloads", "id", "access_key");
 

@@ -13,8 +13,7 @@ namespace App.Controllers;
 public sealed class NotificationController(
     Authentication authentication,
     PushService push,
-    PushSubscriptionResource subscriptionResource,
-    NotificationRuleResource ruleResource) : Controller
+    PushSubscriptionResource subscriptionResource) : Controller
 {
     public override void Routes(Router router) =>
         router.Group("/api", [typeof(IsAuthenticated)], routes: [
@@ -24,11 +23,6 @@ public sealed class NotificationController(
             Route.Post("/push/subscriptions/claim", ClaimBrowser),
             Route.Delete("/push/subscriptions/{int:subscription}", DeleteSubscription),
             Route.Post("/push/subscriptions/{int:subscription}/test", TestSubscription),
-            Route.Get("/notification-rules", ListRules),
-            Route.Post("/notification-rules", CreateRule),
-            Route.Post("/notification-rules/preview", PreviewRule),
-            Route.Put("/notification-rules/{int:rule}", UpdateRule),
-            Route.Delete("/notification-rules/{int:rule}", DeleteRule),
         ]);
 
     [Endpoint("Push configuration", Description = "Whether this server can send push notifications, and the public VAPID key a browser subscribes with", OperationId = "getPushConfiguration")]
@@ -93,70 +87,6 @@ public sealed class NotificationController(
         return Response.NoContent();
     }
 
-    [Endpoint("List notification rules", Description = "The notification rules of the user in the current workspace, oldest first", OperationId = "listNotificationRules")]
-    [ResourceResponse(typeof(NotificationRuleResource), IsArray = true, Description = "The rules")]
-    public async Task<object> ListRules(Request request) =>
-        ruleResource.Of(await push.RulesOf(await CurrentWorkspaceId(), CurrentUserId(authentication)));
-
-    [Endpoint("Create notification rule", Description = "Notifies the browsers of the user of the events of the current workspace matching `listen`. `title` and `body` are templates with placeholders such as {payload.title}, null for the default text", OperationId = "createNotificationRule")]
-    [ResourceResponse(typeof(NotificationRuleResource), Status = StatusCode.Created, Description = "The rule")]
-    public async Task<Response> CreateRule(NotificationRuleRequest request)
-    {
-        var rule = await push.CreateRule(
-            await CurrentWorkspaceId(),
-            CurrentUserId(authentication),
-            request.Validated<string>("name")!,
-            request.Listen(),
-            request.Validated<string?>("title"),
-            request.Validated<string?>("body"));
-
-        return Response.Json(ruleResource.Of(rule), StatusCode.Created);
-    }
-
-    [Endpoint("Preview notification", Description = "The title and the body a rule would give for this event", OperationId = "previewNotification")]
-    [RawResponse(Json = """{"title": "Pipeline failed", "body": "Fix the login form"}""", Description = "The text of the notification")]
-    public async Task<object> PreviewRule(NotificationPreviewRequest request)
-    {
-        var (title, body) = PushService.Content(
-            request.Validated<string?>("title"),
-            request.Validated<string?>("body"),
-            (await CurrentWorkspace()).Name,
-            request.Validated<string>("type")!,
-            request.Validated<string>("payload")!);
-
-        return new { title, body };
-    }
-
-    [Endpoint("Update notification rule", Description = "Changes the events, the text and the state of a rule of the user in the current workspace", OperationId = "updateNotificationRule")]
-    [ResourceResponse(typeof(NotificationRuleResource), Description = "The rule")]
-    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Notification rule not found"}""", Description = "No such rule of the user in the current workspace")]
-    public async Task<object> UpdateRule(UpdateNotificationRuleRequest request, long rule)
-    {
-        if (await push.FindRule(await CurrentWorkspaceId(), CurrentUserId(authentication), rule) is not { } found)
-            return RuleNotFound();
-
-        return ruleResource.Of(await push.UpdateRule(
-            found,
-            request.Validated<string>("name")!,
-            request.Listen(),
-            request.Validated<string?>("title"),
-            request.Validated<string?>("body"),
-            request.Validated<bool>("enabled")));
-    }
-
-    [Endpoint("Delete notification rule", Description = "Deletes a rule of the user in the current workspace", OperationId = "deleteNotificationRule")]
-    [NoContentResponse("The rule is deleted")]
-    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Notification rule not found"}""", Description = "No such rule of the user in the current workspace")]
-    public async Task<Response> DeleteRule(Request request, long rule)
-    {
-        if (await push.FindRule(await CurrentWorkspaceId(), CurrentUserId(authentication), rule) is not { } found)
-            return RuleNotFound();
-
-        await push.DeleteRule(found);
-        return Response.NoContent();
-    }
-
     static Response SubscriptionNotFound() => Response.Json(new { error = "Subscription not found" }, StatusCode.NotFound);
 
-    static Response RuleNotFound() => Response.Json(new { error = "Notification rule not found" }, StatusCode.NotFound);
 }

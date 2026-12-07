@@ -2,30 +2,14 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
-import ToggleSwitch from 'primevue/toggleswitch'
 import { useToast } from 'primevue/usetoast'
-import {
-  createNotificationRule,
-  deleteNotificationRule,
-  deletePushSubscription,
-  listNotificationRules,
-  previewNotification,
-  testPushSubscription,
-  updateNotificationRule,
-  type ListNotificationRulesResponse,
-  type ListPushSubscriptionsResponse,
-} from '../client'
-import EventFields from './EventFields.vue'
-import EventTypeInput from './EventTypeInput.vue'
+import { deletePushSubscription, testPushSubscription, type ListPushSubscriptionsResponse } from '../client'
 import { usePushStore } from '../stores/push'
 import { useWorkspaceStore } from '../stores/workspace'
 import { describeUserAgent } from '../utils/push'
 
-type Rule = ListNotificationRulesResponse[number]
 type Subscription = ListPushSubscriptionsResponse[number]
 
 const { t, d } = useI18n()
@@ -33,43 +17,10 @@ const toast = useToast()
 const push = usePushStore()
 const workspace = useWorkspaceStore()
 
-const rules = ref<ListNotificationRulesResponse>([])
-const loaded = ref(false)
 const error = ref<string | null>(null)
 const switching = ref(false)
 
-// The form serves the creation (`editing` null) and the edition
-const formVisible = ref(false)
-const editing = ref<Rule | null>(null)
-const form = ref({
-  name: '',
-  listen: '',
-  title: '',
-  body: '',
-  // An example event, only for the preview
-  exampleType: '',
-  examplePayload: '',
-})
-const saving = ref(false)
-const formError = ref<string | null>(null)
-const preview = ref<{ title: string; body: string } | null>(null)
-
-// vue-i18n reads braces as its own placeholders : the template examples are given to the messages as parameters
-const TEMPLATE_VARIABLES = '{event}, {workspace}, {payload.title}, {payload.author.name}'
-const DEFAULT_TITLE_TEMPLATE = '{workspace} · {event}'
-const TEMPLATE_MAX_LENGTH = 200
-
-async function loadRules() {
-  error.value = null
-  const { data } = await listNotificationRules()
-  loaded.value = true
-  if (data) rules.value = data
-  else error.value = t('notifications.loadError')
-}
-
-watch(() => workspace.current?.id, (id) => { if (id) void Promise.all([loadRules(), push.loadSubscriptions()]) }, { immediate: true })
-
-// Browsers
+watch(() => workspace.current?.id, (id) => { if (id) void push.loadSubscriptions() }, { immediate: true })
 
 async function enable() {
   switching.value = true
@@ -108,106 +59,6 @@ async function forget(subscription: Subscription) {
   await deletePushSubscription({ path: { subscription: subscription.id } })
   await push.loadSubscriptions()
 }
-
-// Rules
-
-function templateOf(value: string): string | null {
-  return value.trim() || null
-}
-
-function parseListen(value: string): string[] {
-  return value.split(/[\s,]+/).filter(Boolean)
-}
-
-// A type matching the first pattern, for the preview
-function exampleTypeOf(listen: string[]): string {
-  const pattern = listen[0] ?? '*'
-  return pattern === '*' ? 'example' : pattern.replace(/\*/g, 'example').replace(/\?/g, 'x')
-}
-
-function openForm(rule: Rule | null) {
-  editing.value = rule
-  form.value = {
-    name: rule?.name ?? '',
-    listen: rule?.listen.join(' ') ?? '',
-    title: rule?.title ?? '',
-    body: rule?.body ?? '',
-    exampleType: exampleTypeOf(rule?.listen ?? []),
-    examplePayload: '{ "title": "Fix the login form", "author": { "name": "Alice" } }',
-  }
-  formError.value = null
-  preview.value = null
-  formVisible.value = true
-}
-
-function rulePayload() {
-  return {
-    name: form.value.name.trim(),
-    listen: parseListen(form.value.listen),
-    title: templateOf(form.value.title),
-    body: templateOf(form.value.body),
-  }
-}
-
-async function save() {
-  saving.value = true
-  formError.value = null
-
-  const target = editing.value
-  const body = rulePayload()
-  const { response } = target
-    ? await updateNotificationRule({ path: { rule: target.id }, body: { ...body, enabled: target.enabled } })
-    : await createNotificationRule({ body })
-  saving.value = false
-
-  if (!response?.ok) {
-    formError.value = response?.status === 422 ? t('notifications.invalid') : t('notifications.saveError')
-    return
-  }
-
-  formVisible.value = false
-  await loadRules()
-}
-
-async function setEnabled(rule: Rule, enabled: boolean) {
-  error.value = null
-  const { name, listen } = rule
-  const { data } = await updateNotificationRule({ path: { rule: rule.id }, body: { name, listen, title: rule.title, body: rule.body, enabled } })
-  if (!data) error.value = t('notifications.saveError')
-  await loadRules()
-}
-
-async function remove(rule: Rule) {
-  if (!window.confirm(t('notifications.deleteConfirm', { name: rule.name }))) return
-
-  error.value = null
-  const { response } = await deleteNotificationRule({ path: { rule: rule.id } })
-  if (!response?.ok) error.value = t('notifications.deleteError')
-  await loadRules()
-}
-
-// The preview follows the form, a little after each change
-let previewTimer: ReturnType<typeof setTimeout> | undefined
-watch(
-  () => (formVisible.value ? { ...form.value } : null),
-  (values) => {
-    clearTimeout(previewTimer)
-    if (!values) return
-
-    previewTimer = setTimeout(async () => {
-      const { data } = await previewNotification({
-        body: {
-          title: templateOf(values.title),
-          body: templateOf(values.body),
-          type: values.exampleType.trim(),
-          payload: values.examplePayload.trim() || '{}',
-        },
-      })
-      preview.value = data ? { title: data.title ?? '', body: data.body ?? '' } : null
-    }, 300)
-  },
-  { deep: true },
-)
 </script>
 
 <template>
@@ -267,117 +118,6 @@ watch(
       </table>
     </div>
   </section>
-
-  <section class="panel">
-    <header class="panel-header">
-      <div>
-        <h2 class="panel-title">{{ t('notifications.rulesTitle') }}</h2>
-        <p class="description">{{ t('notifications.rulesDescription') }}</p>
-      </div>
-      <Button :label="t('notifications.new')" icon="pi pi-plus" size="small" @click="openForm(null)" />
-    </header>
-
-    <p v-if="loaded && !rules.length" class="muted empty">{{ t('notifications.empty') }}</p>
-
-    <div v-else-if="rules.length" class="table-wrapper">
-      <table class="list">
-        <thead>
-          <tr>
-            <th>{{ t('notifications.enabled') }}</th>
-            <th>{{ t('notifications.nameLabel') }}</th>
-            <th>{{ t('notifications.listenLabel') }}</th>
-            <th>{{ t('notifications.titleLabel') }}</th>
-            <th>{{ t('notifications.bodyLabel') }}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="rule in rules" :key="rule.id" :class="{ disabled: !rule.enabled }">
-            <td>
-              <ToggleSwitch
-                :model-value="rule.enabled"
-                :aria-label="rule.enabled ? t('notifications.disableRule') : t('notifications.enableRule')"
-                @update:model-value="setEnabled(rule, $event)"
-              />
-            </td>
-            <td class="name"><strong>{{ rule.name }}</strong></td>
-            <td>
-              <span class="patterns">
-                <code v-for="pattern in rule.listen" :key="pattern" class="pattern">{{ pattern }}</code>
-              </span>
-            </td>
-            <td :class="{ muted: !rule.title }">{{ rule.title ?? t('notifications.defaultTitle') }}</td>
-            <td :class="{ muted: !rule.body }">{{ rule.body ?? t('notifications.defaultBody') }}</td>
-            <td>
-              <div class="buttons">
-                <Button icon="pi pi-pencil" severity="secondary" text size="small" :aria-label="t('notifications.edit')" :title="t('notifications.edit')" @click="openForm(rule)" />
-                <Button icon="pi pi-trash" severity="secondary" text size="small" :aria-label="t('notifications.deleteButton')" :title="t('notifications.deleteButton')" @click="remove(rule)" />
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <Dialog
-    v-model:visible="formVisible"
-    modal
-    :header="editing ? t('notifications.edit') : t('notifications.new')"
-    :style="{ width: '34rem', maxWidth: 'calc(100vw - 2rem)' }"
-  >
-    <form class="rule-form" @submit.prevent="save">
-      <Message v-if="formError" severity="error" :closable="false">{{ formError }}</Message>
-
-      <div class="field">
-        <label for="rule-name">{{ t('notifications.nameLabel') }}</label>
-        <InputText id="rule-name" v-model="form.name" maxlength="100" required autofocus fluid />
-      </div>
-
-      <div class="field">
-        <label for="rule-listen">{{ t('notifications.listenLabel') }}</label>
-        <EventTypeInput v-model="form.listen" input-id="rule-listen" placeholder="task.* pr.pipeline.failed" list suggest-patterns required />
-        <small>{{ t('notifications.listenHint') }}</small>
-      </div>
-
-      <div class="field">
-        <label for="rule-title">{{ t('notifications.titleLabel') }}</label>
-        <InputText
-          id="rule-title"
-          v-model="form.title"
-          :placeholder="t('notifications.templatePlaceholder', { fallback: DEFAULT_TITLE_TEMPLATE })"
-          :maxlength="TEMPLATE_MAX_LENGTH"
-          fluid
-        />
-      </div>
-
-      <div class="field">
-        <label for="rule-body">{{ t('notifications.bodyLabel') }}</label>
-        <InputText
-          id="rule-body"
-          v-model="form.body"
-          :placeholder="t('notifications.templatePlaceholder', { fallback: t('notifications.defaultBodyFallback') })"
-          :maxlength="TEMPLATE_MAX_LENGTH"
-          fluid
-        />
-        <small>{{ t('notifications.templateHint', { variables: TEMPLATE_VARIABLES }) }}</small>
-      </div>
-
-      <fieldset class="preview">
-        <legend>{{ t('notifications.preview') }}</legend>
-        <EventFields v-model:type="form.exampleType" v-model:payload="form.examplePayload" />
-        <div class="notification" aria-live="polite">
-          <img src="/icon-192.png" alt="" class="notification-icon" />
-          <div class="notification-text">
-            <strong>{{ preview?.title ?? '…' }}</strong>
-            <span>{{ preview ? preview.body : t('notifications.previewUnavailable') }}</span>
-          </div>
-        </div>
-      </fieldset>
-
-      <Button class="form-submit" type="submit" :label="editing ? t('notifications.save') : t('notifications.create')" :loading="saving" />
-    </form>
-  </Dialog>
 </template>
 
 <style scoped>
@@ -417,10 +157,6 @@ watch(
   color: var(--p-text-muted-color);
 }
 
-.empty {
-  font-size: 0.875rem;
-}
-
 .table-wrapper {
   overflow-x: auto;
 }
@@ -449,106 +185,13 @@ watch(
   border-bottom: 0;
 }
 
-.disabled td:not(:first-child):not(:last-child) {
-  opacity: 0.6;
-}
-
-.name {
-  overflow-wrap: anywhere;
-}
-
 .this-browser {
   margin-left: 0.5rem;
-}
-
-.patterns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.pattern {
-  padding: 0.0625rem 0.3125rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
-  font-size: 0.8125rem;
 }
 
 .buttons {
   display: flex;
   justify-content: flex-end;
   gap: 0.125rem;
-}
-
-.rule-form,
-.field,
-.preview {
-  display: flex;
-  flex-direction: column;
-}
-
-.rule-form {
-  gap: 1rem;
-}
-
-.field,
-.preview {
-  gap: 0.375rem;
-}
-
-.field small {
-  color: var(--p-text-muted-color);
-}
-
-.monospace {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.preview {
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0.75rem 1rem 1rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: var(--p-content-border-radius);
-}
-
-.preview legend {
-  padding: 0 0.25rem;
-  color: var(--p-text-muted-color);
-  font-size: 0.875rem;
-}
-
-/* Close to what a system shows : the real look depends on it */
-.notification {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  padding: 0.75rem;
-  background: var(--p-content-hover-background);
-  border-radius: 0.75rem;
-}
-
-.notification-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.5rem;
-}
-
-.notification-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
-
-.form-submit {
-  align-self: flex-end;
-}
-
-@media (max-width: 30rem) {
-  .panel-header {
-    flex-direction: column;
-  }
 }
 </style>

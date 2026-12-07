@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
-import { listAgendaItems, listScheduledEvents, type ListAgendaItemsResponse, type ListScheduledEventsResponse } from '../client'
+import { listAgendaItems, type ListAgendaItemsResponse } from '../client'
 import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore, type WorkspaceSignal } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -31,10 +31,8 @@ const workspace = useWorkspaceStore()
 const socket = useDeviceSocketStore()
 
 const hasAgenda = computed(() => workspace.hasSection('agenda'))
-const hasSchedules = computed(() => workspace.hasSection('automation'))
 
 const items = ref<ListAgendaItemsResponse>([])
-const schedules = ref<ListScheduledEventsResponse>([])
 // null until the first answer ; hidden while nothing is to come
 const filled = defineModel<boolean | null>('filled', { default: null })
 const now = ref(Date.now())
@@ -42,8 +40,7 @@ const ticker = setInterval(() => (now.value = Date.now()), TICK_MS)
 
 const workspaceColor = computed(() => workspace.current?.accent_color ?? 'var(--p-primary-color)')
 
-const entries = computed<Entry[]>(() => [
-  ...items.value
+const entries = computed<Entry[]>(() => items.value
     .filter((item) => new Date(item.ends_at).getTime() > now.value)
     .map((item) => ({
       key: item.occurrence ? `item:${item.id}:${item.occurrence}` : `item:${item.id}`,
@@ -56,21 +53,7 @@ const entries = computed<Entry[]>(() => [
       until: item.all_day ? null : new Date(item.ends_at),
       allDay: item.all_day,
       to: { name: 'agenda' },
-    })),
-  ...schedules.value
-    .filter((schedule) => schedule.run_at !== null && schedule.enabled && new Date(schedule.run_at).getTime() > now.value)
-    .map((schedule) => ({
-      key: `schedule:${schedule.id}`,
-      title: schedule.name,
-      detail: schedule.type,
-      icon: 'pi pi-calendar-clock',
-      color: 'var(--p-primary-color)',
-      at: new Date(schedule.run_at!),
-      until: null,
-      allDay: false,
-      to: { name: 'automation', query: { tab: 'schedules' } },
-    })),
-]
+    }))
   .sort((a, b) => a.at.getTime() - b.at.getTime())
   .slice(0, MAX_ENTRIES))
 
@@ -79,32 +62,28 @@ watch(entries, (list) => { if (filled.value !== null) filled.value = list.length
 async function load() {
   const from = new Date()
   // The same people as the agenda shows by default : the user, and the items nobody takes part in
-  const [itemList, scheduleList] = await Promise.all([
-    hasAgenda.value && workspace.current
-      ? listAgendaItems({
-          query: {
-            from: from.toISOString(),
-            to: addDays(from, AGENDA_DAYS).toISOString(),
-            workspaces: String(workspace.current.id),
-            participants: auth.user ? String(auth.user.id) : undefined,
-          },
-        })
-      : null,
-    hasSchedules.value ? listScheduledEvents() : null,
-  ])
+  const itemList = hasAgenda.value && workspace.current
+    ? await listAgendaItems({
+        query: {
+          from: from.toISOString(),
+          to: addDays(from, AGENDA_DAYS).toISOString(),
+          workspaces: String(workspace.current.id),
+          participants: auth.user ? String(auth.user.id) : undefined,
+        },
+      })
+    : null
   items.value = itemList?.data ?? []
-  schedules.value = scheduleList?.data ?? []
   now.value = Date.now()
   filled.value = entries.value.length > 0
 }
 
-watch(() => [workspace.current?.id, hasAgenda.value, hasSchedules.value], ([id]) => { if (id) void load() }, { immediate: true })
+watch(() => [workspace.current?.id, hasAgenda.value], ([id]) => { if (id) void load() }, { immediate: true })
 
 let reloadTimer: ReturnType<typeof setTimeout> | undefined
 function onSignal(signal: WorkspaceSignal) {
   if (signal.type !== 'history.created') return
   const type = signal.history_type
-  if (!type.startsWith('schedule.') && signal.origin !== 'schedule' && !(type.startsWith('agenda.item.') && type !== 'agenda.item.upcoming')) return
+  if (!type.startsWith('agenda.item.') || type === 'agenda.item.upcoming') return
   clearTimeout(reloadTimer)
   reloadTimer = setTimeout(() => void load(), 300)
 }
@@ -158,8 +137,7 @@ defineExpose({ load })
           <i :class="entry.icon" :style="{ color: entry.color }" aria-hidden="true" />
           <span class="entry-identity">
             <strong>{{ entry.title }}</strong>
-            <code v-if="entry.key.startsWith('schedule:')">{{ entry.detail }}</code>
-            <small v-else-if="entry.detail">{{ entry.detail }}</small>
+            <small v-if="entry.detail">{{ entry.detail }}</small>
           </span>
           <span class="entry-when">
             <time :datetime="entry.at.toISOString()">{{ when(entry) }}</time>

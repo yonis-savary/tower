@@ -92,27 +92,6 @@ public sealed class DevicesChannelTest : CubeTestCase
     }
 
     [Fact]
-    public async Task TheEventOfABeaconReachesOnlyItsOwnKeyUnlessItEmitsToTheWorkspace()
-    {
-        var beacon = CreateBeacon(emitToWorkspace: false);
-        var (beaconDevice, _) = Subscriber(CreateKey(["*"], beacon.Id));
-        var (workspaceDevice, _) = Subscriber(CreateKey(["*"]));
-        await Run(async () =>
-        {
-            await channel.OnSubscribe(beaconDevice);
-            await channel.OnSubscribe(workspaceDevice);
-
-            Assert.True(await channel.Deliver(beaconDevice, EventSignal("probe.hit", beacon.Id)));
-            Assert.False(await channel.Deliver(workspaceDevice, EventSignal("probe.hit", beacon.Id)));
-            Assert.False(await channel.Deliver(beaconDevice, EventSignal("deploy.start")));
-
-            beacon.EmitToWorkspace = true;
-            beacon.Save();
-            Assert.True(await channel.Deliver(workspaceDevice, EventSignal("probe.hit", beacon.Id)));
-        });
-    }
-
-    [Fact]
     public async Task DisconnectingAKeyClosesItsConnectionsWithTheReason()
     {
         var key = CreateKey(["*"]);
@@ -214,7 +193,7 @@ public sealed class DevicesChannelTest : CubeTestCase
         return true;
     });
 
-    AccessKey CreateKey(IReadOnlyList<string> listen, long? beacon = null) => new AccessKey
+    AccessKey CreateKey(IReadOnlyList<string> listen) => new AccessKey
     {
         Workspace = workspace.Id,
         Name = $"key-{Guid.NewGuid():N}",
@@ -222,24 +201,8 @@ public sealed class DevicesChannelTest : CubeTestCase
         SecretHash = AccessKeyService.HashSecret(Secret),
         Listen = listen,
         CreatedBy = user.Id,
-        Beacon = beacon,
         CreatedAt = DateTime.UtcNow,
     }.Save();
-
-    Beacon CreateBeacon(bool emitToWorkspace)
-    {
-        var opened = new History { Workspace = workspace.Id, Type = "beacon.opened", Origin = "user", Details = "{}", CreatedAt = DateTime.UtcNow }.Save();
-        return new Beacon
-        {
-            Workspace = workspace.Id,
-            Name = "probe",
-            History = opened.Id,
-            CreatedBy = user.Id,
-            ExpiresAt = DateTime.UtcNow.AddHours(1),
-            CreatedAt = DateTime.UtcNow,
-            EmitToWorkspace = emitToWorkspace,
-        }.Save();
-    }
 
     static Request HandshakeOf(AccessKey key, string secret = Secret) => new("GET", "/devices", headers: new Dictionary<string, string>
     {
@@ -255,10 +218,10 @@ public sealed class DevicesChannelTest : CubeTestCase
         return (new ChannelSubscriber(channel, "/devices", new Dictionary<string, string>(), HandshakeOf(key), socket), socket);
     }
 
-    WebsocketSignal EventSignal(string @event, long? beacon = null)
+    WebsocketSignal EventSignal(string @event)
     {
         var line = new History { Workspace = workspace.Id, Type = "event.triggered", Origin = "user", Details = $$$"""{"event":"{{{@event}}}","payload":{}}""", CreatedAt = DateTime.UtcNow }.Save();
-        return Signal(new { type = "event", workspace = workspace.Id, id = line.Id, @event, payload = """{"branch": "main"}""", beacon });
+        return Signal(new { type = "event", workspace = workspace.Id, id = line.Id, @event, payload = """{"branch": "main"}""" });
     }
 
     static WebsocketSignal Signal(object data) =>

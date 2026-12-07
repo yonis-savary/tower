@@ -33,7 +33,6 @@ const error = ref<string | null>(null)
 const openLine = ref<number | null>(null)
 const deliveries = ref<ListEventDeliveriesResponse | null>(null)
 
-// The lines grouped under another one (the events of a beacon), through ?parent=<id>
 const parent = computed(() => Number(route.query.parent) || undefined)
 
 async function load(reset: boolean) {
