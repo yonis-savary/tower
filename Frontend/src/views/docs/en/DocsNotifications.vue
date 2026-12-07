@@ -41,48 +41,12 @@ VAPID_SUBJECT=mailto:you@example.com
     button, then <em>Add to Home Screen</em>. Open Tower from that icon, then enable the notifications.
   </p>
 
-  <h3>Rules</h3>
-  <ul>
-    <li>
-      A rule is yours only, in one workspace: each member chooses what they receive. Leaving a workspace deletes your rules of
-      that workspace.
-    </li>
-    <li>
-      Its patterns have the syntax of the device configurations (see
-      <a href="#" @click.prevent="$emit('open', 'events')">Events</a>): <code>task.*</code>, <code>pr.pipeline.failed</code>,
-      <code>*</code> for everything, 20 at most.
-    </li>
-    <li>An event matching several of your rules sends one notification per rule.</li>
-    <li>A new notification of the same rule and the same event type replaces the previous one.</li>
-  </ul>
-
-  <h3>Title and body</h3>
+  <h3>Sending a notification</h3>
   <p>
-    The title and the body are templates, with the same variables as the connector handlers, for instance
-    <code>{payload.count} new tasks by {payload.author.name}</code>.
+    A notification is sent by the <strong>Notify</strong> block of a flow, to the browsers of the flow's author. Its title and
+    body take the same values as the other blocks (<code>{event}</code>, <code>{workspace}</code>, the linked outputs). A
+    click on the notification opens Tower on the event's line, in the History.
   </p>
-  <table>
-    <thead><tr><th>Variable</th><th>Gives</th></tr></thead>
-    <tbody>
-      <tr><td><code>{event}</code></td><td>the type of the event</td></tr>
-      <tr><td><code>{workspace}</code></td><td>the name of the workspace</td></tr>
-      <tr><td><code>{payload.title}</code></td><td>a field of the payload, nested fields with dots (<code>{payload.author.name}</code>); an object or a list is written as JSON</td></tr>
-      <tr><td><code>{payload}</code></td><td>the whole payload, as JSON</td></tr>
-    </tbody>
-  </table>
-  <ul>
-    <li>
-      A field of the payload always starts with <code>payload.</code>: <code>{title}</code> is not a variable and stays as
-      written, write <code>{payload.title}</code>.
-    </li>
-    <li>A variable without a value (missing or null field, unknown name) stays as written, as in the connector.</li>
-    <li>
-      A field left empty, or a template that only gives blanks, takes the default text: the name of the workspace and the
-      type of the event for the title; <code>payload.title</code>, or else a summary of the payload, for the body.
-    </li>
-    <li>The title is cut at 100 characters, the body at 300. The preview of the form shows the result with an example event.</li>
-  </ul>
-  <p>A click on the notification opens Tower on the line of the event, in the History.</p>
 
   <h3>Server setup</h3>
   <p>Notifications go through Web Push: without VAPID keys, the Notifications tab does not show.</p>
@@ -91,8 +55,7 @@ VAPID_SUBJECT=mailto:you@example.com
   <ul>
     <li>Changing the keys invalidates every enabled browser: each one must be enabled again.</li>
     <li>
-      Web Push requires HTTPS, except on <code>localhost</code>. Notifications are sent by the <code>push</code> service of
-      <code>docker-compose.yml</code>; a notification older than an hour is no longer delivered.
+      Web Push requires HTTPS, except on <code>localhost</code>. A notification older than an hour is no longer delivered.
     </li>
   </ul>
 </template>

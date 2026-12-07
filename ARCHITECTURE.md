@@ -78,15 +78,14 @@ intégrations et, à terme, jobs et runs IA appartiennent tous à **un** workspa
 - Un workspace peut avoir plusieurs membres, et un utilisateur peut être membre de plusieurs
   workspaces. Tous les membres ont les mêmes droits sur le workspace, sauf sa suppression, réservée à
   son auteur (`workspace.author`) ; il n'y a pas de rôles.
-- Un workspace choisit ses **sections** parmi `tasks`, `jira`, `merge_requests`, `events`, `automation`
-  (planifications, webhooks, notifications), `documentation` et `agenda` (toutes pour un workspace jamais configuré ; un workspace déjà
-  configuré reçoit une nouvelle section décochée). Une section décochée est seulement
-  masquée : elle quitte la navbar et les Paramètres, et son adresse renvoie à l'accueil, mais ses données, ses
-  synchronisations et ses événements continuent. Accueil, Historique, Paramètres et
-  les appareils (avec les live handlers et les beacons) sont toujours là. Une section retirée de la
-  liste disparaît à la lecture d'un workspace qui l'avait gardée (`WorkspaceService::sectionsOf`).
-  Dans la fenêtre du workspace, les sections sont rangées en deux colonnes, Connectivité et Management,
-  dans l'ordre de la navbar (`SECTION_GROUPS`).
+- Un workspace choisit ses **sections** parmi `tasks`, `jira`, `merge_requests`, `documentation` et
+  `agenda` (toutes pour un workspace jamais configuré ; un workspace déjà configuré reçoit une nouvelle
+  section décochée). Une section décochée est seulement masquée : elle quitte la navbar et les
+  Paramètres, et son adresse renvoie à l'accueil, mais ses données, ses synchronisations et ses
+  événements continuent. Accueil, Automatisations (appareils, configurations, notifications, flows,
+  quick-actions, lancement d'un événement), Historique et Paramètres sont toujours là. Une section
+  retirée de la liste, comme `automation` ou `events`, disparaît à la lecture d'un workspace qui l'avait
+  gardée (`WorkspaceService::sectionsOf`).
 - Un workspace peut avoir une couleur (`accent_color`, `#rrggbb`) : quand il est le workspace
   courant, la page porte une bordure de cette couleur à gauche (sur un téléphone, elle souligne la barre du haut), et la barre du navigateur mobile
   la prend (`<meta name="theme-color">`) ; sans couleur, rien, et la barre garde le bleu de Tower.
@@ -111,8 +110,8 @@ intégrations et, à terme, jobs et runs IA appartiennent tous à **un** workspa
   workspace se supprime plutôt. Quitter le workspace courant fait retomber sur un autre.
 - Seul l'auteur supprime un workspace, après en avoir retapé le nom, et jamais le dernier dont il
   est membre. Tout ce que le workspace contient part avec lui, pour tous ses membres : tâches,
-  sprints, historique, intégrations, webhooks, clés d'accès, tokens API, règles et abonnements push,
-  agenda.
+  sprints, historique, intégrations, flows et leurs secrets, clés d'accès, tokens API, abonnements
+  push, agenda.
   Ceux qui l'avaient sélectionné retombent sur un autre. Aucun outil MCP ne l'expose.
 
 ### Tâches et sprints
@@ -290,12 +289,8 @@ récurrence facultative.
   chaque minute (`App/Schedules/agenda.php`) et lance `agenda.item.upcoming`, d'`origin` `agenda`,
   pour chaque élément qui commence ce nombre de minutes plus tard, avec `minutes` en plus dans
   le payload. Un élément d'une journée entière n'a pas d'heure, donc pas de rappel. **Rien n'est
-  rattrapé**, comme pour les planifications. Une règle de notification sur ce type en fait une
-  notification push ; elle part à tous ceux qui ont la règle, pas seulement aux participants.
-- **Planifications dans l'agenda** : `GET /api/agenda/schedules` donne les déclenchements des
-  planifications actives sur la période. Le cron est parcouru champ par champ (les jours, puis
-  leurs heures et leurs minutes), jamais minute par minute ; une planification qui part plusieurs
-  fois dans l'heure donne un seul déclenchement `frequent` par jour, avec son nombre de `runs`.
+  rattrapé.** Un flow qui écoute ce type peut en faire une notification push (bloc Notifier),
+  envoyée à l'auteur du flow, pas aux participants.
 - **Couleur** : un élément prend la couleur de son workspace, ou la sienne (`#rrggbb`). Le
   formulaire propose une palette fixe de dix couleurs (`AGENDA_COLORS`, côté front), précédée d'un
   cercle vide pour « aucune couleur » ; l'API accepte toute couleur `#rrggbb`, pour un agent.
@@ -347,16 +342,16 @@ en haut de la page, le champ déjà actif.
 ### Historique
 
 Toute action notable écrit une ligne dans la table `history` : `workspace`, `type`,
-`origin` (`user`, `device`, `integration`, `webhook`, `schedule`, `mcp`, `agenda`, `live_handler`, plus tard `agent`), l'utilisateur à l'origine s'il
+`origin` (`user`, `device`, `integration`, `flow`, `mcp`, `agenda`, plus tard `agent` ; `webhook`, `schedule` et `live_handler` sur les lignes d'avant les flows), l'utilisateur à l'origine s'il
 y en a un, la tâche concernée s'il y en a une, et des `details` en JSON. Les lignes sont
 écrites par `HistoryService::log()`.
 
 **Lignes regroupées.** Une ligne peut en regrouper d'autres (`history.parent`) : le mécanisme est
-générique, les beacons en sont le premier usage (§ Beacons). L'historique du workspace, les
+générique. L'historique du workspace, les
 événements récents et les suggestions de types ne listent que les lignes sans parent ; une ligne
 parente indique son nombre d'enfants (`children`), qui se lisent avec `GET /api/history?parent=<id>`
 (écran Historique, `?parent=<id>`). Le signal `history.created` d'une ligne enfant porte son
-`parent`, et le front l'ignore : rien ne bouge à l'accueil ni dans le circuit. Une ligne part avec
+`parent`, et le front l'ignore : rien ne bouge à l'accueil. Une ligne part avec
 son parent à la purge, même plus jeune.
 
 | Type                          | Quand                                               |
@@ -367,22 +362,19 @@ son parent à la purge, même plus jeune.
 | `sprint.created`, `sprint.opened`, `sprint.closed` |                                |
 | `sprint.link_added`, `sprint.link_updated`, `sprint.link_removed` | `link` : libellé, ou adresse |
 | `sprint.doc_page_added`, `sprint.doc_page_removed` | `page` : titre de la page de doc |
-| `event.triggered`             | événement lancé à la main, par une quick-action, un webhook ou une planification, ou en réponse d'un appareil ou d'un live handler (`answering`) |
+| `event.triggered`             | événement lancé à la main, par une quick-action ou un flow, ou en réponse d'un appareil (`answering`) |
 | `pr.*`                        | changements vus par une intégration de forge (voir § Synchronisation et diff) |
 | `jira.issue.*`                | changements vus par l'intégration Jira, et transitions faites depuis Tower |
 | `device.connected`, `device.disconnected` | connexions des appareils                |
 | `key.created`, `key.revoked`  | création et révocation d'une configuration          |
 | `key.handlers_updated`, `key.secret_rotated` | handlers modifiés, nouveau secret ; les deux changent le secret |
-| `webhook.created`, `webhook.enabled`, `webhook.disabled`, `webhook.deleted`, `webhook.secret_regenerated` | gestion des webhooks |
-| `schedule.created`, `schedule.enabled`, `schedule.disabled`, `schedule.deleted` | gestion des planifications |
+| `flow.created`, `flow.updated`, `flow.enabled`, `flow.disabled`, `flow.deleted` | gestion des flows, sauf les flows privés (voir `docs/FLOWS.md`) |
+| `flow_secret.created`, `flow_secret.updated`, `flow_secret.deleted` | gestion des secrets des flows, sans leur valeur |
 | `token.created`, `token.revoked` | création et révocation d'un jeton d'agent (voir § Serveur MCP) |
 | `agenda.item.created`, `agenda.item.updated`, `agenda.item.deleted` | éléments de l'agenda (`title`, `item`) |
 | `agenda.item.upcoming`        | rappel avant un élément (`title`, `item`, `minutes`), voir § Agenda |
 | `user.logged_in`, `user.login_failed` | connexion par mot de passe, réussie ou refusée (`email`), écrite dans chaque workspace du compte ; un refus n'a pas d'auteur, et un email inconnu n'écrit rien. Après 5 échecs sur un compte depuis une adresse, ou 50 depuis une adresse, la connexion répond 429 sans rien écrire, avec un `Retry-After` tant que ces échecs pèsent dans la fenêtre glissante de 15 minutes (`LoginThrottle`, sur le `RateLimiter` de Cube) |
 | `doc.page.created`, `doc.page.updated`, `doc.page.moved`, `doc.page.archived`, `doc.page.restored`, `doc.page.deleted` | pages de la documentation (`title`, `page`, `version` ; `sub_pages` pour un archivage, un désarchivage ou une suppression) |
-| `beacon.created`              | ouverture d'un beacon (`name`, `expires_at`) : la ligne parente de ses événements |
-| `beacon.expired`              | expiration d'un beacon (`name`, `manual`), ligne enfant du beacon |
-| `live_handler.created`, `live_handler.updated`, `live_handler.enabled`, `live_handler.disabled`, `live_handler.restored`, `live_handler.deleted` | gestion des live handlers (`name`, `version`), voir § Live handlers |
 
 Les lignes `task.*`, `sprint.*` et `event.triggered` sont aussi envoyées aux appareils
 connectés comme des événements du même type (voir § Événements), comme les lignes `pr.*`,
@@ -393,8 +385,9 @@ lignes postérieures à son dernier run.
 
 ### Rétention
 
-Une tâche planifiée quotidienne supprime les lignes d'historique et leurs livraisons, ainsi que
-les traces d'appels des webhooks et les runs des live handlers, plus anciennes que **31 jours** (configuration PHP, `HistoryConfiguration`). Une autre supprime
+Une tâche planifiée quotidienne supprime les lignes d'historique et leurs livraisons
+plus anciennes que **31 jours** (configuration PHP, `HistoryConfiguration`) ; un flow ne garde que ses
+50 derniers runs. Une autre supprime
 les merge requests fermées depuis plus de **30 jours**, une autre les versions de pages de documentation de plus de **31 jours**. Les tâches, les sprints et l'état
 courant des intégrations ne sont jamais supprimés par ce nettoyage.
 
@@ -471,7 +464,7 @@ lance pour chaque événement, construit dans un formulaire du front plutôt qu'
 Un événement a un type (`deploy.start`, `task.created`…) et un payload, objet JSON. Il est
 produit :
 
-- à la main, depuis l'écran Événements, ou par une **quick-action** (événement prédéfini du
+- à la main, depuis Automatisations → Lancer un événement, ou par une **quick-action** (événement prédéfini du
   workspace, lancé en un clic) ; son payload peut avoir des paramètres, `{{nom}}` ou
   `{{nom=défaut}}`, dont chaque lancement demande les valeurs (`values` de
   `POST /api/quick-actions/{id}/trigger`, `parameters` dans la liste). Le remplacement se fait
@@ -479,8 +472,8 @@ produit :
   elle doit être du JSON ; le résultat doit être un objet JSON, sinon `422`. À la création, le
   payload doit donner un objet JSON une fois chaque paramètre remplacé par `null`, et un
   paramètre n'a qu'une valeur par défaut ;
-- par l'appel d'un **webhook** du workspace (voir § Webhooks) ;
-- par une **planification** du workspace (voir § Planifications) ;
+- par un **flow** (bloc Émettre un évènement), lui-même déclenché par un événement, un webhook ou une
+  planification (voir § Flows) ;
 - par une ligne d'historique `task.*` ou `sprint.*`.
 
 L'événement est d'abord écrit dans l'historique, puis envoyé au processus WebSocket, qui le
@@ -493,169 +486,45 @@ Un événement envoyé depuis une transaction ne part qu'une fois celle-ci valid
 WebSocket écrit la livraison contre la ligne d'historique, qui doit déjà être visible.
 
 **Suggestions de types.** Chaque champ qui demande un type d'événement (lancement manuel,
-quick-action, planification, exemple d'une règle) ou une liste de types et de motifs (événements
-d'un webhook, motifs d'une règle de notification, écoute d'une configuration) propose des
+quick-action, bloc d'un flow) ou une liste de types et de motifs (écoute d'une configuration) propose des
 suggestions en cours de frappe (`EventTypeInput`, sur l'`AutoComplete` de PrimeVue). Dans une
 liste, seul le mot sous le curseur est complété, et les types déjà présents sont écartés.
 
 - Les événements de Tower viennent du front : les types de l'historique envoyés aux appareils,
   plus `ai.discuss`, sans ceux d'une section absente du workspace.
 - Ceux du workspace viennent de `GET /api/events/suggestions`, par source : quick-actions,
-  webhooks, planifications, `next` des handlers des configurations et des live handlers HandlerJSON
+  `next` des handlers des configurations
   (sauf un type construit avec une variable, connu seulement à l'arrivée), et les 200 dernières lignes `event.triggered`. Chaque source est une
   classe qui implémente `EventTypeSource`, trouvée par découverte : ajouter une source, c'est
   ajouter un fichier.
 - Les champs de motifs proposent aussi `*` et chaque préfixe des types connus (`pr.*`,
   `pr.pipeline.*`).
 - Un type présent dans plusieurs groupes n'apparaît que dans le premier : motifs, Tower,
-  quick-actions, webhooks, planifications, handlers des appareils, live handlers, lancés récemment.
-- **Catalogue** (écran Événements) : les mêmes types réunis, par ordre alphabétique, chacun avec
-  sa signification quand Tower l'envoie et les sources qui le déclarent, filtrables. Une case, cochée
-  par défaut, masque ceux que seul Tower envoie.
+  quick-actions, handlers des appareils, lancés récemment.
+### Flows
 
-### Webhooks
+Les flows remplacent les webhooks du workspace, les planifications, les règles de notification et
+les beacons : un graphe de blocs, déclenché par un événement, un webhook (`/api/flow-hooks/{key}`,
+avec un secret ou une signature) ou une planification, qui lance des événements, des scripts, des
+appels HTTP ou des notifications push. Modèle d'exécution, secrets et flows privés :
+`docs/FLOWS.md`.
 
-Un webhook est une adresse qu'un service externe (CI, forge, domotique…) appelle pour lancer des
-événements vers les appareils du workspace. C'est la seule entrée de Tower appelée de l'extérieur
-sans session.
+### Scripts des flows
 
-- Il a un nom, un `uuid` (son adresse : `POST /api/hooks/<uuid>`), un secret et une liste de
-  types d'événements (1 à 20, types exacts, sans motif). Chaque appel accepté les lance tous, dans
-  l'ordre, avec le corps de l'appel pour payload : un objet JSON de 32 Kio au plus, `{}` si le
-  corps est vide.
-- Le secret (`whsec_…`, 256 bits) n'est affiché qu'à la création ou à sa régénération, qui
-  invalide l'ancien aussitôt. Il est **chiffré** en base avec `APP_KEY`, et non haché : vérifier
-  une signature demande le secret lui-même.
-- L'appel s'authentifie par l'en-tête `X-Tower-Secret`, ou par une signature HMAC-SHA256 du corps
-  dans `X-Hub-Signature-256` ou `X-Hub-Signature` (`sha256=<hex>`), comme l'envoient GitHub et
-  Bitbucket. Comparaison en temps constant.
-- Un webhook est **sécurisé** par défaut. On peut le créer sans secret, pour des tests ou pour un
-  service qui ne sait pas envoyer d'en-tête : l'adresse seule le déclenche alors, comme les
-  webhooks entrants de Slack ou Discord (l'uuid porte 122 bits aléatoires). Ce choix se fait à la
-  création et ne change plus ; un webhook non sécurisé n'a pas de secret à régénérer, et la liste
-  le signale par un cadenas ouvert.
-- Un webhook s'active et se désactive depuis le front. Désactivé, il garde son adresse et son
-  secret mais refuse les appels.
-- Chaque événement lancé est une ligne `event.triggered` d'`origin` `webhook`, avec le nom du
-  webhook dans ses `details`, envoyée aux appareils comme un événement manuel.
-- **Traces.** Chaque appel à une adresse connue est gardé (table `webhook_call`) : statut, IP,
-  `User-Agent`, date, et le corps, seulement pour un appel authentifié (un inconnu ne remplit pas
-  la base). Ils sont purgés avec l'historique (31 jours) et supprimés avec leur webhook ; les
-  événements déjà lancés restent dans l'historique.
+Le bloc **Script** d'un flow lance un script Python que **Tower exécute lui-même**, dans une sandbox
+sur son serveur : pas d'appareil ni de connecteur à garder allumé. Il remplace les live handlers
+(tables supprimées par `M2026_12_07_130000_ReplaceLiveHandlersWithFlowScripts`).
 
-| Statut         | Réponse | Sens                                              |
-|----------------|---------|---------------------------------------------------|
-| `accepted`     | 204     | événements lancés                                 |
-| `unauthorized` | 401     | secret ou signature absent ou faux                |
-| `disabled`     | 403     | webhook désactivé (vérifié après l'authentification) |
-| `invalid`      | 422     | corps qui n'est pas un objet JSON, ou trop gros   |
-| `expired`      | 410     | webhook d'un beacon expiré (voir § Beacons)       |
-| `throttled`    | 429     | webhook d'un beacon appelé plus de 60 fois par minute |
-
-Une adresse inconnue répond 404 et n'est pas tracée.
-
-### Beacons
-
-Un beacon est un espace d'écoute temporaire qu'un agent ouvre pour réagir à une application
-extérieure : une sonde posée dans une application Laravel appelle Tower pendant une session de
-debug, et Claude écoute sur le poste du développeur.
-
-```
-application ──POST──▶ webhook du beacon ──▶ événement du beacon ──▶ configuration du beacon ──▶ connecteur local
-                                                   ▲                                                   │
-                                                   └──────────────── next (dans le beacon) ◀───────────┘
-```
-
-- **Création par l'agent** (`create_beacon`, en écriture) : un nom, une durée de **1 à 168 heures**,
-  et 1 à 5 webhooks (nom et types d'événements, comme un webhook du workspace). Tower crée ses
-  webhooks (`webhook.beacon`) et **sa propre configuration** (`access_key.beacon`, écoute `*`, sans
-  handler), et rend une seule fois le chemin et le secret de chaque webhook, et le `config.json`
-  du connecteur. C'est la seule route MCP qui rend des secrets : ils sont créés pour le beacon, ne
-  donnent accès qu'à son périmètre et expirent avec lui. Au plus **5 beacons actifs** par workspace.
-- **Périmètre fermé par défaut.** L'annonce d'un événement porte son beacon (`EventAnnouncer::announce`) :
-  `DevicesChannel::deliverEvent` ne le livre qu'aux configurations de ce beacon, et un événement
-  du workspace qu'aux configurations sans beacon. Les motifs d'écoute s'appliquent ensuite. Les
-  événements d'un beacon ne partent ni en notification push, ni vers les live handlers.
-- **Ouverture au workspace**, choisie à la création, chaque sens à part :
-  - `receive_workspace` (`beacon.receive_workspace`, liste de motifs, `null` fermé) : sa
-    configuration reçoit aussi les événements du workspace qui correspondent à ces motifs, par
-    exemple le `test.b` qu'un live handler envoie en réponse à `test.a`. Rien de nouveau n'est exposé :
-    un agent lit déjà l'historique. Un `next` en réponse à l'un d'eux reste dans le beacon.
-  - `emit_to_workspace` (booléen, faux par défaut) : ses événements, appels de ses webhooks et `next`
-    de son connecteur, partent aussi vers le workspace : configurations sans beacon, beacons qui
-    reçoivent le workspace, notifications push et live handlers. Ils restent rangés sous la ligne du
-    beacon dans l'historique. C'est le sens sensible : un agent peut ainsi injecter des événements
-    dans le workspace par un webhook qu'il a lui-même créé.
-  Les deux options sont écrites dans la ligne `beacon.created` et affichées dans Appareils → Beacons.
-- **Handlers locaux.** Le handler est écrit sur le poste, dans la configuration téléchargée :
-  Tower n'envoie toujours aucune commande à un appareil (§ Décisions).
-- **`next`** : un événement renvoyé par une configuration de beacon reste dans le beacon (même
-  parent, même périmètre), et n'est plus déclenché une fois le beacon expiré.
-- **Historique** : `beacon.created` est la ligne parente, chaque événement et l'expiration en
-  sont les enfants (§ Historique, lignes regroupées).
-- **Expiration** à l'échéance (tâche chaque minute, `App/Schedules/beacons.php`), ou avant, à la
-  main (`expire_beacon`, ou Appareils → Beacons). La configuration est révoquée et ses connecteurs
-  déconnectés ; les webhooks répondent `410` (statut `expired`) dès l'échéance, sans attendre la
-  tâche. Un beacon ne se prolonge pas et ne se rouvre pas.
-- **Débit** : 60 appels par minute et par webhook de beacon, au-delà `429` (statut `throttled`,
-  `WebhookRateLimiter`, un `RateLimiter` de Cube).
-- Ses webhooks et sa configuration n'apparaissent ni dans l'écran Webhooks ni dans les
-  configurations, et leurs routes de gestion répondent 404. Son connecteur connecté apparaît
-  parmi les appareils, sous le nom « Beacon <nom> ».
-- **Purge** avec l'historique : un beacon créé il y a plus de 31 jours est supprimé avec ses
-  lignes, ses webhooks et sa configuration.
-- **Front** : Appareils → Beacons liste les beacons (échéance, état, nombre d'événements, lien
-  vers leur historique) et en expire un. Rien ne s'y crée.
-
-### Live handlers
-
-Un live handler est un handler que **Tower lance lui-même**, dans une sandbox sur son serveur, pour
-chaque événement du workspace qui correspond à ses motifs (`listen`, comme une configuration) : pas
-d'appareil ni de connecteur à garder allumé. Onglet Appareils → Live Handlers, et outils MCP.
-
-```
-événement ──▶ EventAnnouncer ──▶ LiveHandlerQueue ──▶ LiveHandlerRunner ──socket unix──▶ sandbox (nsjail)
-                                                           │                                │
-                                     live_handler_run ◀────┘◀──── sortie, erreurs, next ◀────┘
-                                                                              SDK ──relais──▶ nginx /mcp
-```
-
-- **Personnels et ordonnés.** Chaque membre a les siens (`live_handler.user`), 50 au plus par
-  workspace, dans un ordre qu'il règle (`position`) : pour un événement, les handlers d'un membre
-  tournent l'un après l'autre, dans cet ordre. Retirer le membre ou supprimer le workspace les supprime.
-- **Deux syntaxes.** `json` : `source` est un HandlerJSON, la section `handlers` d'un connecteur,
-  exécuté dans la sandbox **par le moteur du connecteur lui-même** (`Connector/src/tower_connector/core.py`,
-  copié dans l'image) ; `HandlerJson` le valide à l'enregistrement avec les contraintes de
-  `parse_chain`. `python` : `source` est un script, `config` un objet JSON qui lui est donné.
-- **Message.** Le run reçoit en JSON sur son entrée standard `id` (la ligne d'historique, `null` à la
-  main), `event`, `payload`, `workspace`, `config`, `handler` (`id`, `name`, `version`) et `manual`.
-- **SDK `tower`** (module Python présent dans la sandbox) : `tower.message`, `tower.config`,
-  `tower.call(outil, **arguments)` pour les outils MCP de lecture, `tower.tools()`,
-  `tower.emit(type, payload)` pour un événement suivant. Pour chaque run, Tower crée un **jeton
-  éphémère** en lecture (`api_token.live_handler`), avec les droits du membre, invisible dans la
-  liste des jetons et révoqué à la fin du run (purgé chaque jour s'il reste). Le jeton **n'entre
-  jamais dans le jail** : le serveur de la sandbox ouvre pour le run un socket unix qui relaie
-  `POST /mcp` vers Tower en ajoutant le jeton, 100 appels au plus. L'accès MCP du workspace
-  s'applique : bloqué, le SDK est refusé.
-- **Versions.** Chaque changement de `name`, `language`, `source`, `config` ou `listen` crée une
-  version (`live_handler_version`, les 50 dernières), avec son origine (`user` ou `mcp`) ; restaurer
-  une version en crée une nouvelle. Pause et reprise (`enabled`) ne créent pas de version.
-- **Runs.** Chaque run est gardé (`live_handler_run`) : statut (`succeeded`, `failed`, `timeout`,
-  `killed`, `unavailable` quand la sandbox n'a pas pu le lancer), code de sortie, sortie et erreurs
-  (64 Ko chacune), événements suivants, durée, version. Signal `live_handler.ran` vers les navigateurs.
-- **À la main.** `POST /api/live-handlers/<id>/runs` lance un handler avec un événement choisi, même
-  en pause, et répond le run : rien ne part aux appareils et ses événements suivants sont seulement
-  rapportés. Il répond 409 quand un run du membre est en cours.
-- **Événements suivants.** Seulement si le run réussit, 10 au plus, jamais du type de l'événement
-  auquel il répond, et une chaîne de live handlers qui se répondent s'arrête après 5
-  (`EventService::MAX_LIVE_HANDLER_CHAIN`) : le calcul tourne sur le serveur de Tower. Origine
-  `live_handler` dans l'historique, avec `handler` et `answering`.
-- **Les événements d'un beacon** ne lancent aucun live handler, sauf s'il émet vers le workspace.
-- **File.** Un seul worker (`live-handlers`, `LiveHandlerQueue`) lance les runs l'un après l'autre ; un
-  membre occupé (run à la main en cours) ou une sandbox pleine remet l'événement dans la file une
-  seconde plus tard, sans bloquer le worker (`RetryLater` de Cube) : la nouvelle livraison saute les
-  handlers qui ont déjà un run pour cette ligne d'historique. Après 30 tentatives, le run est
-  `unavailable`.
+- **SDK `tower`** (module Python présent dans la sandbox) : `tower.message`, `tower.call(outil,
+  **arguments)` pour les outils MCP de lecture, `tower.tools()`, `tower.emit(type, payload)` pour un
+  événement émis si le script réussit. Pour chaque script, Tower crée un **jeton éphémère** en
+  lecture (`api_token.flow`), avec les droits de l'auteur du flow, invisible dans la liste des jetons
+  et révoqué à la fin du script (purgé chaque nuit s'il reste). Le jeton **n'entre jamais dans le
+  jail** : le serveur de la sandbox ouvre un socket unix qui relaie `POST /mcp` vers Tower en
+  ajoutant le jeton, 100 appels au plus. L'accès MCP du workspace s'applique : bloqué, le SDK est
+  refusé.
+- Un script à la fois par auteur et par workspace ; une sandbox occupée fait échouer le bloc.
+- Détails, sorties du bloc et secrets : `docs/FLOWS.md`.
 
 **Sandbox** (`Sandbox/`, service `sandbox`, voir `Sandbox/README.md`). Un service Docker sans PHP,
 sans `.env` ni accès à la base, qui isole chaque run avec nsjail : son propre espace de PID, le
@@ -663,8 +532,7 @@ système en lecture seule, `/data` persistant et propre au membre dans ce worksp
 256 Mio, 32 processus, 0,5 CPU, 60 secondes. Il n'atteint qu'Internet : un pare-feu posé au
 démarrage refuse les plages privées (base, autres conteneurs, hôte) à tout autre que son serveur.
 Il répond sur un socket unix d'un volume partagé avec php-fpm et le worker, derrière un jeton
-(`SANDBOX_TOKEN`) ; sans jeton, les live handlers s'écrivent mais ne tournent pas, et le front
-l'indique (`GET /api/live-handlers/sandbox`).
+(`SANDBOX_TOKEN`) ; sans jeton, le bloc Script échoue.
 
 ### Kit agent
 
@@ -676,35 +544,13 @@ noms suffit : `AgentKitService` les découvre.
 
 - `tower_guidelines.md` : Tower, l'accès MCP, les événements, et le fonctionnement complet d'un
   connecteur (configuration, connexion et protocole, handlers, `--once`), pour qu'un agent écrive
-  lui-même les handlers dont l'utilisateur a besoin, et les live handlers avec leur SDK `tower`.
-- `tower-beacons` : ouvrir un beacon, poser la sonde, écouter, lire l'historique, expirer.
+  lui-même les handlers dont l'utilisateur a besoin, et les scripts des flows avec leur SDK `tower`.
 - Aide → **Agent Skills** : chaque fichier, et le zip `tower-agent-kit.zip` (`GET /api/agent-kit/archive`),
   qui ajoute `tower-connector.pyz` quand il est construit dans l'image. Le zip est la seule route
   du kit **sans session** : il ne contient aucun secret, et le bouton *Commande* donne une ligne
   `curl` + `unzip` qui installe ou met à jour le kit (guidelines et skills `tower` dans
   `~/.claude`, connecteur dans `~/tower`), à relancer telle quelle.
 - En MCP : `list_agent_kit` et `get_agent_kit_file` (Markdown, rendu comme texte à l'agent).
-
-### Planifications
-
-Une planification lance un événement (type et payload, comme une quick-action) à heure fixe.
-
-- Elle est **régulière** (chaque minute, toutes les N minutes, chaque heure, toutes les N heures
-  à l'heure pile — N parmi 2, 3, 4, 6, 8, 12, pour garder le même écart la nuit —, chaque jour, certains
-  jours de la semaine, chaque mois) ou **ponctuelle** (une date et une heure). Le front traduit ce choix en expression cron, seule
-  stockée (`cron`) et seule lue pour la relire en formulaire ; une expression donnée par l'API sous
-  une autre forme s'édite telle quelle.
-- Un cron n'a pas d'année : une planification ponctuelle garde aussi sa date complète (`run_at`),
-  donnée par l'API à la place du cron, qui en est déduit. Elle doit être à venir.
-- Une tâche Cube tourne **chaque minute** (`App/Schedules/scheduled-events.php`) et lance les
-  planifications actives dont le cron correspond à la minute courante (`CronExpression::matches`),
-  à l'heure du serveur. Une ponctuelle ne part qu'à sa minute exacte puis se désactive.
-- **Rien n'est rattrapé.** Un déclenchement manqué (scheduler arrêté, run précédent encore en
-  cours) est perdu ; une ponctuelle dont la date est passée sans déclenchement est désactivée. Une
-  ponctuelle passée ne se réactive qu'en lui donnant une nouvelle date.
-- Chaque événement lancé est une ligne `event.triggered` d'`origin` `schedule`, avec le nom de la
-  planification dans ses `details`. « Lancer maintenant » part comme un événement manuel et ne
-  touche pas à la planification.
 
 ### Notifications push
 
@@ -718,22 +564,15 @@ connecteur. Le périmètre détaillé est dans `ROADMAP/notification.md`.
   navigateur est revendiqué (`POST /api/push/subscriptions/claim`) : ce qu'un autre utilisateur y
   avait activé est supprimé. Retirer un membre supprime ses navigateurs de ce workspace. Sur iOS,
   seulement dans la PWA ajoutée à l'écran d'accueil.
-- Une **règle** (`notification_rule`) appartient à un membre dans un workspace : un nom, des motifs
-  (syntaxe des configurations), un titre et un corps. Ce sont des modèles avec les variables des
-  handlers du connecteur (`{event}`, `{workspace}` — ici le nom du workspace —, `{payload}`,
-  `{payload.author.name}`) ; une variable sans valeur reste écrite telle quelle, et un modèle nul
-  ou qui ne donne que du vide prend le texte par défaut. Une notification par
-  règle qui correspond, à tous les navigateurs que son utilisateur a activés dans ce workspace.
-- Tout événement passe par `EventAnnouncer::announce()` : envoi aux appareils, et
-  `PushQueue` quand une règle active existe dans le workspace. Le worker `push`
-  (`cube:queue`) relit les règles, vérifie l'adhésion, et envoie (`TTL` 1 h, `Urgency: high`,
-  `tag` par règle et type d'événement ; grande icône : l'image téléversée du workspace s'il en a une (son adresse publique, dans `icon`),
+- Une notification part du bloc **Notifier** d'un flow (`action.notify`), pendant son run
+  (`FlowQueue`), vers tous les navigateurs que l'auteur du flow a activés dans ce workspace
+  (`PushService.NotifyMember`, `TTL` 1 h, `Urgency: high`, `tag` par flow et par bloc ; grande icône : l'image téléversée du workspace s'il en a une (son adresse publique, dans `icon`),
   sinon le logo, `icon-192.png` ; icône de la barre
   d'état : `badge-96.png`, le logo-mark blanc sur fond transparent, car Android n'en garde que la
   transparence). `404`/`410` supprime l'abonnement ; `429`, `5xx` et
   une erreur réseau sont réessayés 3 fois au plus.
-- Clés VAPID dans `.env` (`php do app:push-keys`) ; sans elles, l'onglet est masqué et rien
-  n'est mis en file. Retirer un membre supprime ses règles du workspace.
+- Clés VAPID dans `.env` (`php do app:push-keys`) ; sans elles, l'onglet est masqué et le
+  bloc Notifier n'envoie rien.
 
 ### Livraisons et réponses
 
@@ -852,7 +691,7 @@ Python 3.10 minimum.
 
 Les sources sont dans `Connector/src` : `__main__.py`, le point d'entrée de l'archive, et le package
 `tower_connector`. Il sépare `core.py`, le moteur (connexion, handlers, réponses, seul copié dans la
-sandbox des live handlers), `cli.py`, la ligne de commande, et `interface/`, l'affichage dans un
+sandbox, pour les scripts HandlerJSON), `cli.py`, la ligne de commande, et `interface/`, l'affichage dans un
 terminal. Tout est copié dans l'archive à sa construction : le client ne reçoit toujours qu'un fichier.
 
 **Interface.** Dans un terminal (entrée et sortie), le connecteur affiche un robot à gauche et le
@@ -974,9 +813,9 @@ python3 tower-connector.pyz config.json --once [--event "probe.*"] [--timeout 60
   part sur la sortie d'erreur : la sortie standard ne porte que l'événement.
 - Un événement envoyé pendant que le connecteur ne tourne pas est perdu, comme pour tout
   appareil hors ligne. Entre deux écoutes, l'historique rattrape ce qui a été manqué
-  (`list_history`, avec `parent` pour un beacon).
+  (`list_history`).
 - Lancé en tâche de fond par un agent (Claude Code), la fin du processus réveille l'agent avec
-  l'événement : c'est le moyen de brancher un beacon de bout en bout. Pour une écoute continue,
+  l'événement. Pour une écoute continue,
   le connecteur sans handler, suivi ligne à ligne (outil `Monitor`), fait la même chose sans
   s'arrêter.
 
@@ -1332,9 +1171,7 @@ l'utilisateur, merge requests ouvertes.
 | Workspace          | tout en haut : sélecteur du workspace courant, avec une dernière option « Gérer mes workspaces » |
 | Accueil            |                                                                    |
 | *Connectivité*     |                                                                    |
-| Appareils          | toujours là, avec l'état de la connexion et le nombre d'appareils, voir ci-dessous |
-| Événements         | section `events` : lancement manuel et quick-actions               |
-| Automatisations    | section `automation` : planifications, webhooks, notifications     |
+| Automatisations    | toujours là, avec l'état de la connexion et le nombre d'appareils, voir ci-dessous |
 | *Management*       |                                                                    |
 | Agenda             | section `agenda` : agenda de tous les workspaces de l'utilisateur  |
 | Tâches             | section `tasks` : tableau et backlog                               |
@@ -1347,73 +1184,47 @@ l'utilisateur, merge requests ouvertes.
 
 ### Indicateur Appareils
 
-Toujours présent dans la navbar, en tête de Connectivité. Il affiche l'état de la connexion temps réel du navigateur
-et le nombre d'appareils connectés au workspace, mis à jour en direct.
+L'entrée Automatisations de la navbar, en tête de Connectivité, porte l'état de la connexion temps
+réel du navigateur et le nombre d'appareils connectés au workspace, mis à jour en direct ; sur
+téléphone, la barre du haut le montre aussi et mène à l'onglet Appareils.
 
-Un clic ouvre la **page des appareils** (`/connected-devices` : `/devices` est le chemin WebSocket des
-connecteurs, souvent derrière le même domaine), à quatre onglets, l'onglet choisi dans l'adresse (`?tab=`) : les deux
-ci-dessous, puis **Live Handlers** et **Beacons**. *Appareils connectés* : pour chaque
-appareil, une icône de son type, son nom de machine, sa configuration, son système, l'heure de
-connexion et un bouton **Déconnecter**. *Connecter un appareil* : voir ci-dessous.
+Automatisations (`/automation`, `?tab=` ; `/connected-devices` y renvoie : `/devices` est le chemin
+WebSocket des connecteurs) range ses onglets en deux groupes. *Connectivité* : **Appareils** (pour
+chaque appareil, une icône de son type, son nom de machine, sa configuration, son système, l'heure de
+connexion et un bouton **Déconnecter**), **Configurations** (voir § Connecter un appareil),
+**Notifications** (activation des navigateurs, si les clés VAPID sont en place), **Flows**.
+*Évènements* : **Quick-actions** et **Lancer un évènement**. Les secrets partagés par les flows d'un
+workspace sont dans Mes workspaces → Secrets.
 
 **(prévu, avec les jobs)** Une couleur selon l'état du workspace (job en attente d'un choix
 d'appareil, job échoué, job en cours), et dans la modale les jobs en attente d'un choix et
 les jobs échoués récents.
 
-### Circuit
+### Signaux du workspace
 
-Le premier bloc de l'accueil dessine le workspace comme un circuit électronique, dans un SVG
-écrit à la main (`HomeFlow`, placement dans `utils/flowLayout.ts`). Il n'est monté qu'à partir
-de 64rem de large : ni affiché ni abonné aux signaux sur mobile.
-
-- **Puces** : Tower au centre ; à gauche les sources, par catégorie (Interface, Agents IA : un
-  jeton du workspace par puce, de tous les membres, Intégrations, Webhooks, Planifications **régulières** : une ponctuelle n'est pas une puce, l'accueil la liste à part, Agenda : une puce « Rappel » quand la section est active et le délai réglé ; une catégorie vide ne prend pas de place) ; à droite les sorties :
-  les appareils **actuellement connectés** (WebSocket) et les règles de notification de
-  l'utilisateur (Push, si les clés VAPID sont en place). Au-dessus de Tower, une seule puce « N live handlers »
-  réunit ceux de l'utilisateur, avec le nombre d'actifs : ils reçoivent et envoient des événements, d'où
-  une piste verticale vers Tower. Chaque puce a une LED : verte, grise si
-  désactivée ; pour un appareil, la couleur de sa dernière livraison pendant 4 s.
-- **Pistes** : horizontales, biseautées à 45°, verticales. La piste qui monte ou descend le plus
-  tourne au plus près de Tower, ce qui évite tout croisement.
-- **En direct**, une piste s'illumine en vert pendant une seconde, comme le témoin d'activité :
-  celle de la source à chaque événement envoyé aux appareils (la source vient de l'origine du
-  signal), puis celles des règles dont un motif correspond ; celle d'un appareil en bleu quand sa
-  livraison part, en vert quand il répond, en rouge s'il échoue ; en rouge celle d'un webhook dont
-  l'appel est refusé ; celle d'un agent à chaque appel d'outil, en rouge s'il échoue (l'évènement
-  qu'il lance n'allume pas en plus la puce Interface) ; celle des live handlers en bleu quand un
-  événement que l'un d'eux écoute part, en vert ou en rouge selon le résultat de chaque run (la LED le garde
-  4 s), et en vert pour chaque événement suivant qu'ils envoient.
-- Au-delà de **12 puces** (Tower exclue), le circuit reste affiché mais statique, avec un message
-  qui l'explique : animer chaque événement coûterait trop cher.
-- Un clic sur une puce ouvre son écran (Jira, Merge Requests, Webhooks, Automatisations, Agenda, Paramètres → Agents IA).
-- Le bloc se replie sur son titre ; le choix est gardé dans le navigateur. Replié, le circuit
-  n'est pas dessiné et rien n'est animé.
-
-Les signaux du workspace portent ce qu'il faut pour cela : `history.created` (`history_type`,
-`history`, `origin`, et pour un événement `event` et l'id du webhook ou de la planification en
-`source`), `delivery.updated` (`history`, `device` : la connexion, `status`), `webhook.refused`
-(`webhook`), `mcp.called` (`token`, `tool`, `ok`), `live_handler.ran` (`handler`, `run`, `status`).
+Les navigateurs reçoivent les signaux du workspace sur leur WebSocket : `history.created` (`history_type`,
+`history`, `origin`, et pour un événement `event` et l'id du flow en
+`source`), `delivery.updated` (`history`, `device` : la connexion, `status`), `mcp.called` (`token`, `tool`, `ok`).
 
 ### Écrans
 
 | Écran              | Contenu                                                              |
 |--------------------|----------------------------------------------------------------------|
-| Accueil            | sur écran large, en premier et sur toute la largeur, le **circuit** (voir § Circuit) ; puis les sprints en cours, les quick-actions, le bloc **À venir** et les derniers événements. À venir mêle, du plus proche au plus lointain et huit au plus : les éléments de l'agenda du workspace courant sur sept jours, en cours ou à venir, où l'utilisateur participe ou sans participant (comme l'agenda par défaut), avec leur couleur ; et les planifications ponctuelles activées et pas encore passées. Chaque ligne donne sa date, le délai restant (ou « en cours ») et mène à l'Agenda ou aux Automatisations ; le bloc disparaît quand il n'y a rien |
+| Accueil            | les sprints en cours, les quick-actions, le bloc **À venir** et les derniers événements. À venir mêle, du plus proche au plus lointain et huit au plus : les éléments de l'agenda du workspace courant sur sept jours, en cours ou à venir, où l'utilisateur participe ou sans participant (comme l'agenda par défaut), avec leur couleur. Chaque ligne donne sa date, le délai restant (ou « en cours ») et mène à l'Agenda ; le bloc disparaît quand il n'y a rien |
 | Tâches             | onglet Tableau (un kanban de cinq colonnes par sprint actif, repliable, choix gardé dans le navigateur par workspace ; une tâche se glisse d'un sprint actif à l'autre ; annulées à part) et onglet Backlog (sprints ouverts et planifiés, backlog, sprints clôturés repliés) ; fiche de tâche avec son historique |
-| Événements         | deux cartes côte à côte, l'une sous l'autre quand la place manque : lancer un événement (type et payload JSON) ; créer, lancer et supprimer des quick-actions |
-| Automatisations    | onglets, choisi dans l'adresse (`?tab=`) ; onglet **Planifications** : tableau des planifications : interrupteur actif/inactif (bloqué pour une ponctuelle passée), nom, événement, fréquence en clair, dernier déclenchement ; création et modification (nom, événement, régulière avec sa fréquence ou ponctuelle avec sa date), lancement immédiat, suppression ; rechargé quand un événement est lancé ; onglet **Webhooks** (`/webhooks` y renvoie) : tableau des webhooks : interrupteur actif/inactif, cadenas ouvert pour un webhook non sécurisé, adresse à copier, événements, dernier appel ; création (nom, événements, sécurisé ou non, avec un avertissement) et modification (nom, événements), régénération du secret, suppression ; secret affiché une fois avec un exemple `curl` ; modale des appels (statut, IP, `User-Agent`, corps), par pages de 50 |
+| Automatisations    | voir § Indicateur Appareils pour les onglets. **Flows** : liste, création, ouverture dans l'éditeur (voir `docs/FLOWS.md`), qui a à droite un panneau à onglets : ses exécutions et ses propres secrets |
 | Merge Requests     | bouton « Synchroniser » (lit Bitbucket aussitôt, comme celui de l'écran Jira pour Jira, puis recharge la liste ; une erreur de synchronisation s'affiche en toast) ; un onglet par dépôt : graphique en arbre des merge requests ouvertes, puis leur liste (approbations, commentaires, brouillon, pipeline), puis celles du dépôt fermées récemment |
 | Historique         | tableau compact des lignes du workspace (une ligne chacune : type, détail tronqué, date ; un bloc par ligne sur téléphone), les plus récentes d'abord, par pages de 50 ; pour une ligne envoyée aux appareils, les livraisons avec statut, code de sortie et réponse |
 | Paramètres         | onglets verticaux à gauche, contenu à droite, onglet choisi dans l'adresse (`?tab=`) : **Compte** (changement de mot de passe) ; **Interface** (langue : auto, français ou anglais ; thème : auto, clair ou sombre ; pastille de couleur devant la clé des tickets Jira, une couleur par clé tirée d'un hash, activée par défaut (aussi devant une merge request dont le titre ou la branche porte une clé en majuscules) ; gardés dans le navigateur, appliqués sans recharger) ; intégrations Bitbucket et Jira, chacune affichée si sa section est active : workspace ou site, e-mail, token, synchronisation, profils Jira (board, nom, filtre JQL ; ajout, modification, suppression, chacun suivi d'une synchronisation), état de la dernière synchronisation ; bloc « Vider une section », toujours visible, qui supprime d'un coup l'intégration Jira ou Bitbucket et ses données |
 | Jira               | tickets non terminés d'un profil, choisi dans une liste, avec la pastille de leur assigné, ou seulement les siens, en kanban avec les colonnes de son board ; transition par glisser-déposer, ouverture dans Jira, création de tâche ; option « Merge requests » (gardée dans le navigateur par workspace, proposée avec la section `merge_requests`) : au bas de chaque carte, une ligne par merge request ouverte du ticket (clé Jira dans la branche ou le titre) avec son numéro en lien externe, son nombre d'approbations et l'état de son pipeline, en vert (réussi), rouge (en échec) ou bleu (en cours, en attente, aucun) |
 | Documentation      | section du workspace, à l'adresse `/docs` (`?page=`) : à gauche, la recherche (titre et contenu) et le bouton « + » d'une nouvelle page, puis « Filtres supplémentaires », repliés par défaut avec le nombre de filtres actifs (tag, pages archivées), puis l'arborescence ; à droite, la page rendue avec ses tags, son dernier auteur, le bouton « Modifier » et un menu des autres actions (sous-page, historique, télécharger le `.md` de ce qui est affiché — la page ou la version lue —, archiver ou désarchiver, supprimer pour son créateur et l'auteur du workspace). L'édition montre le Markdown et son aperçu côte à côte ; une image s'ajoute par bouton ou par collage. L'historique est un volet des versions (auteur, jeton, date) : en choisir une l'affiche à la place de la page. Rechargée quand une page change (signal `history.created`), sauf pendant une édition. Sur téléphone, la page remplace la liste |
-| Agenda             | section du workspace, à l'adresse `/agenda`, chargée à la demande (FullCalendar). À gauche, un panneau (replié derrière un bouton « Options » sur téléphone) : « Nouvel élément », un mois avec les numéros de semaine où un clic sur un jour y amène l'agenda, les membres du workspace courant à cocher pour voir leur emploi du temps (soi-même par défaut, choix gardé par workspace dans le navigateur ; personne de coché : tout), une case par workspace de l'utilisateur (le courant par défaut, choix gardé dans le navigateur), l'interrupteur des planifications. À droite, l'agenda : vues mois, semaine (par défaut sur écran large) et jour (par défaut sur téléphone) ; chaque élément prend la couleur de son workspace. Glisser-déposer pour changer le jour ou l'heure, étirer pour changer la durée ; sélectionner une plage ou « Nouvel élément » ouvre le formulaire (workspace, titre, couleur, journée entière, dates, répétition, participants, lien, description). Une occurrence d'un élément récurrent porte ↻ ; la modifier, la déplacer ou la supprimer demande d'abord la portée (cette occurrence, celle-ci et les suivantes, toutes). Interrupteur « Afficher les planifications » : leurs déclenchements, en pointillés et en lecture seule, mènent aux Automatisations. Rechargé quand un élément du workspace courant change (signal `history.created`) |
+| Agenda             | section du workspace, à l'adresse `/agenda`, chargée à la demande (FullCalendar). À gauche, un panneau (replié derrière un bouton « Options » sur téléphone) : « Nouvel élément », un mois avec les numéros de semaine où un clic sur un jour y amène l'agenda, les membres du workspace courant à cocher pour voir leur emploi du temps (soi-même par défaut, choix gardé par workspace dans le navigateur ; personne de coché : tout), une case par workspace de l'utilisateur (le courant par défaut, choix gardé dans le navigateur). À droite, l'agenda : vues mois, semaine (par défaut sur écran large) et jour (par défaut sur téléphone) ; chaque élément prend la couleur de son workspace. Glisser-déposer pour changer le jour ou l'heure, étirer pour changer la durée ; sélectionner une plage ou « Nouvel élément » ouvre le formulaire (workspace, titre, couleur, journée entière, dates, répétition, participants, lien, description). Une occurrence d'un élément récurrent porte ↻ ; la modifier, la déplacer ou la supprimer demande d'abord la portée (cette occurrence, celle-ci et les suivantes, toutes). Rechargé quand un élément du workspace courant change (signal `history.created`) |
 | Aide / API         | à l'adresse `/help`, onglets verticaux comme les Paramètres, page choisie dans l'adresse (`?page=`) : accueil, événements envoyés aux appareils (enveloppe du message, variables d'environnement, chaque type avec ses champs et des exemples de payload), lancer le connecteur en service sous Linux (systemd), et sur un serveur sans écran (service détaché des sessions par le lingering, handlers en fichier, délai des handlers, commande root autorisée par sudo, dépannage). Les blocs de code sont colorés (highlight.js, avec seulement les langages utilisés) et ont un bouton pour copier leur contenu brut. Chaque page existe en français et en anglais (`views/docs/fr/`, `views/docs/en/`) ; la version de la langue active est affichée, le français sert de repli |
-| Mes workspaces     | modale ouverte par « Gérer mes workspaces » : liste et création à gauche ; à droite, le workspace choisi en trois onglets, chacun enregistré à part : **Général** (nom, couleur, passage sur ce workspace), **Fonctionnalités** (sections, accès MCP, rappel de l'agenda), **Membres** (liste, ajout par e-mail, retrait, départ) |
+| Mes workspaces     | modale ouverte par « Gérer mes workspaces » : liste et création à gauche ; à droite, le workspace choisi en onglets, chacun enregistré à part : **Général** (nom, couleur, passage sur ce workspace), **Fonctionnalités** (sections, accès MCP, rappel de l'agenda), **Membres** (liste, ajout par e-mail, retrait, départ), **Secrets** (les secrets partagés par les flows du workspace : seul leur auteur les modifie, la valeur n'est jamais relue), **Suppression** pour son auteur |
 
 ### Connecter un appareil
 
-Second onglet de la page des appareils :
+Onglet Configurations d'Automatisations :
 
 - deux boutons :
   - **Télécharger le connecteur** : `tower-connector.pyz`, à lancer avec un fichier de
@@ -1443,15 +1254,11 @@ Conventions Cube : tables au singulier (le modèle généré porte le nom de la 
 | `sprint_link`     | `sprint`, `label`, `url`, `created_at`                                    |
 | `sprint_doc_page` | `sprint`, `page` (unique ensemble), `created_at`                          |
 | `history`         | `workspace`, `type`, `origin`, `user`, `task`, `parent` (ligne qui la regroupe), `details`, `created_at` |
-| `beacon`          | `workspace`, `name`, `history` (sa ligne parente, sans clé étrangère : les deux purges tournent sans ordre), `created_by`, `expires_at`, `expired_at`, `created_at` |
 | `event_delivery`  | `history`, `access_key`, `connection_uuid`, `hostname`, `payload`, `status`, `exit_code`, `response`, `responded_at` |
-| `access_key`      | configurations : `workspace`, `created_by`, `name`, `client_id`, `secret_hash`, `listen`, `beacon`, `created_at`, `last_used_at`, `revoked_at` |
+| `access_key`      | configurations : `workspace`, `created_by`, `name`, `client_id`, `secret_hash`, `listen`, `created_at`, `last_used_at`, `revoked_at` |
 | `quick_action`    | `workspace`, `name`, `type`, `payload`, `created_at`                      |
-| `webhook`         | `workspace`, `name`, `uuid`, `secured`, `secret` (chiffré, nul si non sécurisé), `events` (JSON), `enabled`, `beacon`, `created_at`, `last_called_at` |
-| `webhook_call`    | `webhook`, `status`, `ip`, `user_agent`, `payload`, `created_at`          |
 | `push_subscription` | `workspace`, `user`, `endpoint` (unique avec `workspace`), `p256dh`, `auth`, `content_encoding`, `user_agent`, `created_at`, `last_success_at` |
-| `notification_rule` | `workspace`, `user`, `name`, `listen` (JSON), `title` et `body` (modèles, nuls : texte par défaut), `enabled`, `created_at` |
-| `scheduled_event` | `workspace`, `name`, `type`, `payload`, `cron`, `run_at` (ponctuelle seulement), `enabled`, `last_run_at`, `created_at` |
+| `flow`, `flow_hook`, `flow_run`, `flow_secret` | voir `docs/FLOWS.md`                          |
 | `integration`     | `workspace`, `type`, `settings` (JSON), `credentials` (chiffré), `last_synced_at`, `last_error` |
 | `pull_request`    | `workspace`, `integration`, `external_id`, `repository`, branches source et cible, `source_commit`, `url`, `title`, `author`, `state`, `draft`, `comment_count`, `pipeline_status`, `synced_at` |
 | `pull_request_approvals` | `pull_request`, `external_user_id`, `display_name`, `status`        |
@@ -1468,13 +1275,13 @@ Conventions Cube : tables au singulier (le modèle généré porte le nom de la 
 ## 7. API
 
 - **API utilisateur** (consommée par le front Vue) : inscription et connexion, workspaces,
-  tâches et sprints, configurations, appareils, événements, quick-actions et planifications, intégrations,
+  tâches et sprints, configurations, appareils, événements, quick-actions, flows, intégrations,
   merge requests, historique. Décrite en OpenAPI (`php do make:openapi`), client front généré
   (`npm run api:generate`). Chaque requête est limitée au workspace courant de
   l'utilisateur, sauf celles de l'agenda, qui atteignent tous ses workspaces (voir § Agenda).
 - **API appareil** : la connexion WebSocket `/devices`, authentifiée par la configuration.
-- **Webhooks** : `POST /api/hooks/<uuid>`, authentifié par le secret du webhook, ou par son
-  adresse seule pour un webhook non sécurisé.
+- **Webhooks des flows** : `GET` ou `POST /api/flow-hooks/<key>`, authentifié par le secret choisi
+  sur le déclencheur (voir `docs/FLOWS.md`).
 - **Serveur MCP** : `/mcp`, authentifié par un jeton d'agent, voir ci-dessous.
 
 ### Serveur MCP
@@ -1529,7 +1336,7 @@ fichier. Plutôt que des plugins Python : le connecteur reste un transport gén�
 commandes sont exécutées sans shell, et Tower ne les envoie jamais à l'exécution : le prendre
 en main ne permet pas d'exécuter autre chose que ce que l'appareil a accepté.
 
-**Live handlers exécutés par Tower, dans une sandbox.** Exception assumée à « Tower ne définit
+**Scripts des flows exécutés par Tower, dans une sandbox.** Exception assumée à « Tower ne définit
 jamais la commande exécutée » : sur les appareils des utilisateurs, rien ne change ; sur le serveur
 de Tower, les commandes et scripts écrits dans Tower tournent, mais dans une sandbox dont le
 périmètre est celui du membre (ses données de `/data`, la lecture du workspace avec ses droits,
@@ -1537,8 +1344,8 @@ Internet public). Une prise de contrôle de Tower donne alors une exécution dan
 sur l'hôte. Isolation par nsjail dans un conteneur plutôt que par un conteneur par run : aucun
 socket Docker n'est donné à un service (ce serait root sur l'hôte), au prix de droits élargis sur le
 seul conteneur `sandbox`, qui ne contient rien d'intéressant. Un jail jetable par run plutôt
-qu'un processus permanent par membre : rien ne tourne sans événement, et éditer un handler
-s'applique au suivant sans rien redémarrer.
+qu'un processus permanent par membre : rien ne tourne sans événement, et éditer un flow
+s'applique au script suivant sans rien redémarrer.
 
 **Livraison écrite avant l'envoi, réponse asynchrone.** L'identifiant de la livraison voyage
 avec l'événement ; la réponse peut arriver après une reconnexion et n'est acceptée que de la
@@ -1579,8 +1386,8 @@ sont pas suivis, pour ne pas alourdir chaque passage.
 
 **Intégrations par polling et diff.** Tower interroge les outils externes plutôt que de
 recevoir leurs webhooks : pas d'exposition à des appels entrants, et un seul mécanisme pour
-tous les outils. Les webhooks de Tower sont une entrée générique, définie par l'utilisateur, qui
-ne fait que lancer des événements : ils ne remplacent pas ce polling.
+tous les outils. Les webhooks des flows sont une entrée générique, définie par l'utilisateur : ils
+ne remplacent pas ce polling.
 
 ### Ouvertes
 

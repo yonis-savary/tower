@@ -8,10 +8,9 @@ import {
   type ListWorkspacesResponse,
 } from '../client'
 
-export type WorkspaceSection = 'tasks' | 'jira' | 'merge_requests' | 'events' | 'automation' | 'documentation' | 'agenda'
+export type WorkspaceSection = 'tasks' | 'jira' | 'merge_requests' | 'documentation' | 'agenda'
 // In the order of the navigation
 export const SECTION_GROUPS = {
-  connectivity: ['events', 'automation'],
   management: ['agenda', 'tasks', 'jira', 'merge_requests', 'documentation'],
 } satisfies Record<string, WorkspaceSection[]>
 export const WORKSPACE_SECTIONS: WorkspaceSection[] = Object.values(SECTION_GROUPS).flat()

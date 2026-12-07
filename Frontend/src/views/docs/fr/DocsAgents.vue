@@ -95,22 +95,16 @@ const token = 'tower_…'
       <tr><td><code>comment_pull_request</code>, <code>resolve_pull_request_thread</code></td><td>écriture : commenter une merge request avec le compte Bitbucket de l'intégration (commentaire général, sur un fichier ou une ligne, ou réponse à un commentaire avec <code>parent</code>), résoudre un fil ou le rouvrir ; le token demande le scope <code>write:pullrequest:bitbucket</code></td></tr>
       <tr><td><code>list_history</code>, <code>list_event_deliveries</code></td><td>l'historique du workspace, les appareils qu'un évènement a touchés ; une ligne avec des <code>children</code> regroupe d'autres lignes, lues avec <code>parent</code></td></tr>
       <tr><td><code>list_agent_kit</code>, <code>get_agent_kit_file</code></td><td>les guidelines et skills de Tower (voir <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>), lus en Markdown</td></tr>
-      <tr><td><code>list_beacons</code></td><td>les beacons du workspace, actifs ou expirés : leurs webhooks, leur échéance, le nombre d'évènements reçus et la ligne d'historique qui les regroupe</td></tr>
-      <tr><td><code>create_beacon</code>, <code>expire_beacon</code></td><td>écriture : ouvrir un beacon de 1 à 168 heures, avec ses webhooks et sa configuration de connecteur, qui ne reçoit que ses évènements sauf si le beacon est ouvert au workspace (<code>receive_workspace</code> : les évènements du workspace qui correspondent à des motifs, <code>emit_to_workspace</code> : ses évènements partent vers le workspace) ; l'expirer avant son échéance</td></tr>
-      <tr><td><code>suggest_event_types</code>, <code>list_quick_actions</code>, <code>list_scheduled_events</code></td><td>les types d'évènements connus, les quick-actions, les planifications</td></tr>
+      <tr><td><code>suggest_event_types</code>, <code>list_quick_actions</code></td><td>les types d'évènements connus et les quick-actions</td></tr>
       <tr><td><code>trigger_event</code>, <code>trigger_quick_action</code></td><td>écriture : lancer un évènement vers les appareils ; une quick-action prend les valeurs de ses <code>parameters</code> dans <code>values</code></td></tr>
-      <tr><td><code>list_live_handlers</code>, <code>get_live_handler</code>, <code>list_live_handler_versions</code>, <code>get_live_handler_version</code></td><td>les live handlers de l'utilisateur dans leur ordre de lancement, l'un d'eux avec sa source et sa config, ses versions et l'une d'elles complète</td></tr>
-      <tr><td><code>list_live_handler_runs</code>, <code>get_live_handler_run</code></td><td>les runs d'un live handler, 50 à la fois (filtrables par statut), puis un run avec toute sa sortie, ses erreurs et ses évènements suivants</td></tr>
-      <tr><td><code>create_live_handler</code>, <code>update_live_handler</code>, <code>reorder_live_handlers</code>, <code>restore_live_handler_version</code>, <code>run_live_handler</code></td><td>écriture : créer un live handler (HandlerJSON ou Python), le modifier ou le mettre en pause (chaque modification est une nouvelle version), régler leur ordre, revenir à une version, en lancer un à la main avec un évènement au choix, sans rien envoyer aux appareils</td></tr>
       <tr><td><code>list_doc_pages</code>, <code>get_doc_page</code></td><td>les pages de la documentation sans leur contenu (filtrables : recherche, tag, archivées), puis une page en Markdown avec sa version</td></tr>
       <tr><td><code>list_doc_page_versions</code>, <code>get_doc_page_version</code>, <code>get_doc_image</code></td><td>les versions d'une page gardées 31 jours et leurs auteurs, une version complète, une image de la documentation : elle arrive comme une image</td></tr>
       <tr><td><code>create_doc_page</code>, <code>update_doc_page</code>, <code>edit_doc_page</code>, <code>upload_doc_image</code></td><td>écriture : créer une page, la modifier en entier (titre, contenu, tags, parent, archivage), remplacer quelques passages, envoyer une image en base64. Avec la version lue, un changement fait entre-temps est refusé plutôt qu'écrasé</td></tr>
     </tbody>
   </table>
   <p>
-    Rien ne touche aux secrets ni aux accès (configurations, webhooks, intégrations, membres) et rien ne supprime, sauf
-    <code>create_beacon</code> : il rend les secrets des webhooks et de la configuration qu'il vient de créer pour le beacon,
-    qui n'ouvrent que son périmètre et expirent avec lui. Voir
+    Rien ne touche aux secrets ni aux accès (configurations, secrets des flows, intégrations, membres) et rien ne supprime.
+    Voir
     <a href="#" @click.prevent="$emit('open', 'events')">Évènements</a> pour ce que reçoivent les appareils.
   </p>
 

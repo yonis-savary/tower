@@ -11,8 +11,8 @@ public interface ISearchSource
     // Where its results come in the answer, the lowest first
     int Position { get; }
 
-    // The section of the workspace showing it: a hidden section is not searched
-    string Section { get; }
+    // The section of the workspace showing it: a hidden section is not searched. Null: always searched
+    string? Section { get; }
 
     Task<IReadOnlyList<SearchResult>> Search(long workspace, string text, int limit);
 }
@@ -23,7 +23,7 @@ public abstract class SearchSource<TModel> : ISearchSource where TModel : Model<
 
     public abstract int Position { get; }
 
-    public abstract string Section { get; }
+    public abstract string? Section { get; }
 
     // `pattern` is ready for LIKE
     protected abstract Query<TModel> Matching(long workspace, string pattern);

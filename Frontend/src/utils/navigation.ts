@@ -59,17 +59,13 @@ export function useNavigation() {
 
   const home = computed<NavItem>(() => ({ name: 'home', label: t('nav.home'), icon: 'pi pi-home', to: { name: 'home' } }))
 
-  const devicesItem = computed<NavItem>(() => ({ name: 'devices', label: t('nav.devices'), icon: 'pi pi-desktop', to: { name: 'devices' } }))
+  // Always there: it holds the devices, which carry the state of the connection
+  const automationItem = computed<NavItem>(() => ({ name: 'automation', label: t('nav.automation'), icon: PLUG_ICON, to: { name: 'automation' } }))
+  const devicesTo: RouteLocationRaw = { name: 'automation', query: { tab: 'devices' } }
 
   const shown = (items: NavItem[]) => items.filter(({ section }) => !section || workspace.hasSection(section))
 
-  const connectivityItems = computed<NavItem[]>(() =>
-    shown([
-      devicesItem.value,
-      { name: 'events', label: t('nav.events'), icon: 'pi pi-bolt', to: { name: 'events' }, section: 'events' },
-      { name: 'automation', label: t('nav.automation'), icon: PLUG_ICON, to: { name: 'automation' }, section: 'automation' },
-    ]),
-  )
+  const connectivityItems = computed<NavItem[]>(() => [automationItem.value])
 
   const managementItems = computed<NavItem[]>(() =>
     shown([
@@ -125,7 +121,8 @@ export function useNavigation() {
     groups,
     connectivityItems,
     managementItems,
-    devicesItem,
+    automationItem,
+    devicesTo,
     accountItems,
     accountMenuItems,
     socketIndicator,

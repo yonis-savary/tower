@@ -21,7 +21,7 @@ defineEmits<{ open: [page: DocPage] }>()
 
   <h3>Pour commencer</h3>
   <ol>
-    <li>Ouvre la page <strong>Appareils</strong>, onglet <em>Connecter un appareil</em>.</li>
+    <li>Ouvre <strong>Automatisations</strong>, onglet <em>Configurations</em>.</li>
     <li>Télécharge le connecteur.</li>
     <li>Crée une configuration : elle donne le fichier qui identifie l'appareil auprès de Tower.</li>
     <li>Lance le connecteur avec ce fichier, à la main ou <a href="#" @click.prevent="$emit('open', 'linux-service')">en service</a>.</li>
@@ -38,8 +38,8 @@ defineEmits<{ open: [page: DocPage] }>()
       avec quelles données.
     </li>
     <li>
-      <a href="#" @click.prevent="$emit('open', 'webhooks')">Webhooks</a> : faire lancer des événements par GitHub,
-      Bitbucket, ta CI ou un script, avec un secret ou une signature.
+      <strong>Automatisations</strong> : des flows en graphe, déclenchés par un événement, un webhook (GitHub, Bitbucket, ta
+      CI, un script) ou une planification, qui lancent des événements, des scripts, des appels HTTP ou des notifications.
     </li>
     <li>
       <a href="#" @click.prevent="$emit('open', 'integrations')">Intégrations</a> : brancher Jira et Bitbucket, quel token

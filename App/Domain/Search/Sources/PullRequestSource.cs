@@ -10,7 +10,7 @@ public sealed class PullRequestSource : SearchSource<PullRequest>
 
     public override int Position => 10;
 
-    public override string Section => "merge_requests";
+    public override string? Section => "merge_requests";
 
     protected override Query<PullRequest> Matching(long workspace, string pattern) =>
         PullRequest.Select()

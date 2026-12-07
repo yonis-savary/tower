@@ -3,7 +3,7 @@ import Badge from 'primevue/badge'
 import AppIcon from './AppIcon.vue'
 import PageMenuPortal from './PageMenuPortal.vue'
 
-defineProps<{ items: { value: T; icon: string; label: string; count?: number }[]; label: string }>()
+defineProps<{ items: { value: T; icon: string; label: string; count?: number; group?: string }[]; label: string }>()
 const selected = defineModel<T>({ required: true })
 
 // In the scrolling row of a phone, the chosen entry comes into view
@@ -16,19 +16,20 @@ function select(value: T, event: MouseEvent) {
 <template>
   <PageMenuPortal :label="label">
     <nav class="page-menu" :aria-label="label">
-      <button
-        v-for="item in items"
-        :key="item.value"
-        type="button"
-        :class="['page-menu-item', { selected: item.value === selected }]"
-        :aria-current="item.value === selected ? 'page' : undefined"
-        :title="item.label"
-        @click="select(item.value, $event)"
-      >
-        <AppIcon :icon="item.icon" />
-        <span class="page-menu-label">{{ item.label }}</span>
-        <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" />
-      </button>
+      <template v-for="(item, index) in items" :key="item.value">
+        <span v-if="item.group && item.group !== items[index - 1]?.group" class="page-menu-group">{{ item.group }}</span>
+        <button
+          type="button"
+          :class="['page-menu-item', { selected: item.value === selected }]"
+          :aria-current="item.value === selected ? 'page' : undefined"
+          :title="item.label"
+          @click="select(item.value, $event)"
+        >
+          <AppIcon :icon="item.icon" />
+          <span class="page-menu-label">{{ item.label }}</span>
+          <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" />
+        </button>
+      </template>
     </nav>
   </PageMenuPortal>
 </template>
@@ -38,6 +39,19 @@ function select(value: T, event: MouseEvent) {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
+}
+
+.page-menu-group {
+  padding: 0.75rem 0.75rem 0.25rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.page-menu-group:first-child {
+  padding-top: 0;
 }
 
 .page-menu-item {
@@ -84,6 +98,10 @@ function select(value: T, event: MouseEvent) {
 
 /* A phone : one row of pills under the top bar, which scrolls it sideways */
 @media (max-width: 48rem) {
+  .page-menu-group {
+    display: none;
+  }
+
   .page-menu {
     flex-direction: row;
     gap: 0.375rem;

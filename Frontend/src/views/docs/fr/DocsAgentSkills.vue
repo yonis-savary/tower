@@ -19,8 +19,8 @@ const once = 'python3 tower-connector.pyz config.json --once --event "probe.*" -
 <template>
   <h2>Agent Skills</h2>
   <p class="lead">
-    Des guidelines et des skills qui préparent un agent à travailler avec Tower : comment marchent les événements et les
-    connecteurs, et comment ouvrir un beacon de bout en bout.
+    Des guidelines qui préparent un agent à travailler avec Tower : comment marchent les événements et les
+    connecteurs.
   </p>
 
   <h3>Le kit</h3>
@@ -29,11 +29,6 @@ const once = 'python3 tower-connector.pyz config.json --once --event "probe.*" -
       <strong>Guidelines</strong> (<code>tower_*.md</code>) : à charger en permanence. Ce qu'est Tower, comment s'y connecter
       en MCP, et comment un connecteur se connecte, reçoit les événements et lance ses handlers. Un agent peut ainsi écrire
       ses propres handlers à la volée : Tower n'en fournit plus.
-    </li>
-    <li>
-      <strong>Skills</strong> (<code>skills/tower-*/SKILL.md</code>) : chargés par l'agent quand la tâche s'y prête.
-      <code>tower-beacons</code> ouvre un beacon, pose la sonde dans l'application, écoute, lit l'historique et expire le
-      beacon.
     </li>
     <li>Le zip contient aussi le <strong>connecteur</strong>, dont l'agent a besoin pour écouter.</li>
   </ul>

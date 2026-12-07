@@ -84,16 +84,16 @@ machinectl shell me@
       needs root, allow that single command (see below).
     </li>
     <li>
-      It reconnects on its own when the network or Tower goes down, and only stops when you disconnect it from the Devices
-      page, or when Tower refuses its configuration (revoked, for instance): it then exits with code <code>1</code>, and
+      It reconnects on its own when the network or Tower goes down, and only stops when you disconnect it from Automation →
+      Devices, or when Tower refuses its configuration (revoked, for instance): it then exits with code <code>1</code>, and
       the service leaves it stopped.
     </li>
   </ul>
 
   <h3>1. Copy the files</h3>
   <p>
-    Downloading the connector needs you to be logged in to Tower: download it from your computer (Devices page,
-    <em>Connect a device</em> tab), create a configuration for this server, then copy both files. The configuration holds
+    Downloading the connector needs you to be logged in to Tower: download it from your computer (Automation →
+    <em>Configurations</em>), create a configuration for this server, then copy both files. The configuration holds
     the secret: it must be readable by you only.
   </p>
   <CodeBlock :code="copy" language="bash" />

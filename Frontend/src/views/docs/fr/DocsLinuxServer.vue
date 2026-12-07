@@ -84,7 +84,7 @@ machinectl shell moi@
       action qui demande root, autorise cette seule commande (voir plus bas).
     </li>
     <li>
-      Il se reconnecte seul quand le réseau ou Tower tombe, et ne s'arrête que si tu le déconnectes depuis la page
+      Il se reconnecte seul quand le réseau ou Tower tombe, et ne s'arrête que si tu le déconnectes depuis Automatisations →
       Appareils, ou si Tower refuse sa configuration (révoquée par exemple) : il sort alors avec le code <code>1</code>, et
       le service le laisse arrêté.
     </li>
@@ -92,8 +92,8 @@ machinectl shell moi@
 
   <h3>1. Copier les fichiers</h3>
   <p>
-    Le téléchargement du connecteur demande d'être connecté à Tower : télécharge-le depuis ton poste (page Appareils,
-    onglet <em>Connecter un appareil</em>), crée une configuration pour ce serveur, puis copie les deux fichiers. La
+    Le téléchargement du connecteur demande d'être connecté à Tower : télécharge-le depuis ton poste (Automatisations →
+    <em>Configurations</em>), crée une configuration pour ce serveur, puis copie les deux fichiers. La
     configuration contient le secret : elle ne doit être lisible que par toi.
   </p>
   <CodeBlock :code="copy" language="bash" />

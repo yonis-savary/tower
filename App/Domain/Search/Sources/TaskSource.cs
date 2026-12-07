@@ -11,7 +11,7 @@ public sealed class TaskSource : SearchSource<TaskModel>
 
     public override int Position => 30;
 
-    public override string Section => "tasks";
+    public override string? Section => "tasks";
 
     protected override Query<TaskModel> Matching(long workspace, string pattern) =>
         TaskModel.Select()

@@ -92,22 +92,15 @@ const token = 'tower_…'
       <tr><td><code>comment_pull_request</code>, <code>resolve_pull_request_thread</code></td><td>write: comment a merge request with the Bitbucket account of the integration (general comment, on a file or a line, or a reply to a comment with <code>parent</code>), resolve a thread or reopen it; the token needs the <code>write:pullrequest:bitbucket</code> scope</td></tr>
       <tr><td><code>list_history</code>, <code>list_event_deliveries</code></td><td>the workspace history, the devices an event reached; a line with <code>children</code> groups other lines, read with <code>parent</code></td></tr>
       <tr><td><code>list_agent_kit</code>, <code>get_agent_kit_file</code></td><td>Tower's guidelines and skills (see <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>), read as Markdown</td></tr>
-      <tr><td><code>list_beacons</code></td><td>the beacons of the workspace, active or expired: their webhooks, their expiry, the number of events received and the history line grouping them</td></tr>
-      <tr><td><code>create_beacon</code>, <code>expire_beacon</code></td><td>write: open a beacon for 1 to 168 hours, with its webhooks and its connector configuration, which only receives its events unless the beacon is opened to the workspace (<code>receive_workspace</code>: workspace events matching patterns, <code>emit_to_workspace</code>: its events reach the workspace); expire it before its time</td></tr>
-      <tr><td><code>suggest_event_types</code>, <code>list_quick_actions</code>, <code>list_scheduled_events</code></td><td>the known event types, the quick actions, the schedules</td></tr>
+      <tr><td><code>suggest_event_types</code>, <code>list_quick_actions</code></td><td>the known event types and the quick actions</td></tr>
       <tr><td><code>trigger_event</code>, <code>trigger_quick_action</code></td><td>write: send an event to the devices; a quick action takes the values of its <code>parameters</code> in <code>values</code></td></tr>
-      <tr><td><code>list_live_handlers</code>, <code>get_live_handler</code>, <code>list_live_handler_versions</code>, <code>get_live_handler_version</code></td><td>the live handlers of the user in their running order, one of them with its source and config, its versions and one of them whole</td></tr>
-      <tr><td><code>list_live_handler_runs</code>, <code>get_live_handler_run</code></td><td>the runs of a live handler, 50 at a time (filterable by status), then one run with its whole output, errors and next events</td></tr>
-      <tr><td><code>create_live_handler</code>, <code>update_live_handler</code>, <code>reorder_live_handlers</code>, <code>restore_live_handler_version</code>, <code>run_live_handler</code></td><td>write: create a live handler (HandlerJSON or Python), change it or pause it (each change is a new version), set their order, bring back a version, run one by hand with an event of your choice, without sending anything to the devices</td></tr>
       <tr><td><code>list_doc_pages</code>, <code>get_doc_page</code></td><td>the documentation pages without their content (filterable: search, tag, archived), then a page in Markdown with its version</td></tr>
       <tr><td><code>list_doc_page_versions</code>, <code>get_doc_page_version</code>, <code>get_doc_image</code></td><td>the versions of a page kept for 31 days and their authors, a full version, an image of the documentation: it comes as an image</td></tr>
       <tr><td><code>create_doc_page</code>, <code>update_doc_page</code>, <code>edit_doc_page</code>, <code>upload_doc_image</code></td><td>write: create a page, rewrite it (title, content, tags, parent, archiving), replace a few passages, send an image in base64. Given the version read, a change made in the meantime is refused rather than overwritten</td></tr>
     </tbody>
   </table>
   <p>
-    Nothing touches secrets or access (configurations, webhooks, integrations, members) and nothing deletes, except
-    <code>create_beacon</code>: it answers the secrets of the webhooks and configuration it just made for the beacon,
-    which only open its own scope and expire with it. See
+    Nothing touches secrets or access (configurations, flow secrets, integrations, members) and nothing deletes. See
     <a href="#" @click.prevent="$emit('open', 'events')">Events</a> for what the devices receive.
   </p>
 

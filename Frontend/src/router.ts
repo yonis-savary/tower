@@ -2,8 +2,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from './components/AppLayout.vue'
 import AutomationView from './views/AutomationView.vue'
 import { useAuthStore } from './stores/auth'
-import DevicesView from './views/DevicesView.vue'
-import EventsView from './views/EventsView.vue'
 import HelpView from './views/HelpView.vue'
 import HistoryView from './views/HistoryView.vue'
 import HomeView from './views/HomeView.vue'
@@ -23,11 +21,12 @@ const router = createRouter({
       children: [
         { path: '', name: 'home', component: HomeView, meta: { title: 'nav.home' } },
         { path: 'tasks', name: 'tasks', component: TasksView, meta: { title: 'nav.tasks', section: 'tasks' } },
-        { path: 'events', name: 'events', component: EventsView, meta: { title: 'nav.events', section: 'events' } },
-        { path: 'automation', name: 'automation', component: AutomationView, meta: { title: 'nav.automation', section: 'automation' } },
-        { path: 'webhooks', redirect: { name: 'automation', query: { tab: 'webhooks' } } },
+        { path: 'events', redirect: { name: 'automation', query: { tab: 'quick-actions' } } },
+        { path: 'automation', name: 'automation', component: AutomationView, meta: { title: 'nav.automation' } },
+        // Loaded on demand : Vue Flow is only needed here
+        { path: 'automation/flows/:id', name: 'flow-editor', component: () => import('./views/FlowEditorView.vue'), meta: { title: 'nav.automation' } },
         // Not /devices : that path is the websocket of the connectors, often behind the same domain
-        { path: 'connected-devices', name: 'devices', component: DevicesView, meta: { title: 'nav.devices' } },
+        { path: 'connected-devices', redirect: { name: 'automation', query: { tab: 'devices' } } },
         { path: 'history', name: 'history', component: HistoryView, meta: { title: 'nav.history' } },
         { path: 'jira', name: 'jira', component: JiraView, meta: { title: 'nav.jira', section: 'jira' } },
         { path: 'merge-requests', name: 'merge-requests', component: MergeRequestsView, meta: { title: 'nav.mergeRequests', section: 'merge_requests' } },

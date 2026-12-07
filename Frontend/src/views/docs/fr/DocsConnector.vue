@@ -71,14 +71,14 @@ const chained = `
       ou avec <code>--server</code>, il écrit simplement le journal ligne à ligne.
     </li>
     <li>
-      Si Tower le refuse (configuration révoquée) ou le déconnecte depuis la page Appareils, il s'arrête avec le code 1
+      Si Tower le refuse (configuration révoquée) ou le déconnecte depuis Automatisations → Appareils, il s'arrête avec le code 1
       au lieu de réessayer.
     </li>
   </ul>
 
   <h3>Le lancer</h3>
   <p>
-    La page <strong>Appareils</strong>, onglet <em>Connecter un appareil</em>, crée une <strong>configuration</strong>. Elle
+    L'onglet <strong>Automatisations → Configurations</strong> crée une <strong>configuration</strong>. Elle
     se télécharge de deux façons : un fichier <code>config.json</code> à passer au connecteur, ou un
     <strong>client préconfiguré</strong> qui l'embarque et se lance sans argument. Pour l'installer depuis le terminal de
     l'appareil, <em>Télécharger depuis un terminal</em> donne une commande <code>curl</code> : le lien ne sert qu'une fois et
@@ -118,7 +118,7 @@ const chained = `
   <h3>Choisir les événements reçus</h3>
   <p>
     Une configuration n'envoie à ses appareils que les événements qu'elle <strong>écoute</strong> : 20 motifs au plus, réglés
-    dans la page Appareils, <code>*</code> à la création. <code>*</code> correspond à n'importe quelle suite de caractères,
+    dans Automatisations → Configurations, <code>*</code> à la création. <code>*</code> correspond à n'importe quelle suite de caractères,
     points compris : <code>task.*</code>, <code>pr.pipeline.*</code>, <code>jira.issue.status_changed</code>. Une liste vide
     ne reçoit rien. Ce filtre s'applique côté Tower : un événement non écouté n'apparaît même pas dans la console du
     connecteur.
@@ -133,7 +133,7 @@ const chained = `
   <CodeBlock :code="config" language="json" filename="config.json" />
   <p>
     Plutôt que d'écrire ce JSON à la main, tu peux le construire dans Tower : <strong>Configurer les handlers</strong> à la
-    création d'une configuration, ou dans le détail de la configuration ensuite, sur la page <strong>Appareils</strong>. Un formulaire par handler
+    création d'une configuration, ou dans le détail de la configuration ensuite, dans <strong>Automatisations → Configurations</strong>. Un formulaire par handler
     donne son motif, ses commandes, sa réponse et ses événements suivants, et vérifie tout ce que le connecteur refuserait.
     Tower les écrit dans le fichier téléchargé : il ne les envoie jamais à un appareil. Les enregistrer donne donc un
     nouveau secret à la configuration, et il faut remplacer le fichier sur chaque appareil.

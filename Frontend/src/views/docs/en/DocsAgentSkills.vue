@@ -19,8 +19,7 @@ const once = 'python3 tower-connector.pyz config.json --once --event "probe.*" -
 <template>
   <h2>Agent Skills</h2>
   <p class="lead">
-    Guidelines and skills that prepare an agent to work with Tower: how events and connectors work, and how to wire a
-    beacon end to end.
+    Guidelines that prepare an agent to work with Tower: how events and connectors work.
   </p>
 
   <h3>The kit</h3>
@@ -29,11 +28,6 @@ const once = 'python3 tower-connector.pyz config.json --once --event "probe.*" -
       <strong>Guidelines</strong> (<code>tower_*.md</code>): always loaded. What Tower is, how to reach it through MCP, and
       how a connector connects, receives events and runs its handlers. An agent can then write its own handlers on the
       fly: Tower no longer ships one.
-    </li>
-    <li>
-      <strong>Skills</strong> (<code>skills/tower-*/SKILL.md</code>): loaded by the agent when the task calls for them.
-      <code>tower-beacons</code> opens a beacon, places the probe in the application, listens, reads the history and
-      expires the beacon.
     </li>
     <li>The zip also holds the <strong>connector</strong>, which the agent needs to listen.</li>
   </ul>

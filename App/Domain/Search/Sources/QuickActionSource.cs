@@ -9,7 +9,7 @@ public sealed class QuickActionSource : SearchSource<QuickAction>
 
     public override int Position => 50;
 
-    public override string Section => "events";
+    public override string? Section => null;
 
     protected override Query<QuickAction> Matching(long workspace, string pattern) =>
         QuickAction.Select()

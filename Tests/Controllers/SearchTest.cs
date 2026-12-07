@@ -54,7 +54,7 @@ public sealed class SearchTest : TowerTestCase
         Fill(workspace, user.Id);
         (await PutJson($"/api/workspaces/{workspace}", new { name = "Pro", accent_color = (string?)null, sections = new[] { "tasks", "documentation" } })).AssertOk();
 
-        Assert.Equal(["task", "doc_page"], TypesOf(await Search("login")));
+        Assert.Equal(["task", "quick_action", "doc_page"], TypesOf(await Search("login")));
     }
 
     [Fact]

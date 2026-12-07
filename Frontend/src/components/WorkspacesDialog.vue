@@ -26,6 +26,7 @@ import {
   updateWorkspace,
   type ListWorkspaceMembersResponse,
 } from '../client'
+import FlowSecretsPanel from './FlowSecretsPanel.vue'
 import TowerLogo from './TowerLogo.vue'
 import { useAuthStore } from '../stores/auth'
 import { MCP_ACCESSES, SECTION_GROUPS, WORKSPACE_SECTIONS, useWorkspaceStore, type McpAccess, type WorkspaceSection } from '../stores/workspace'
@@ -37,7 +38,7 @@ const auth = useAuthStore()
 const store = useWorkspaceStore()
 
 const selectedId = ref<number | null>(null)
-const tab = ref<'general' | 'features' | 'members' | 'deletion'>('general')
+const tab = ref<'general' | 'features' | 'members' | 'secrets' | 'deletion'>('general')
 const members = ref<ListWorkspaceMembersResponse>([])
 const name = ref('')
 const color = ref<string | null>(null)
@@ -271,6 +272,7 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
             <Tab value="general">{{ t('workspaces.tabs.general') }}</Tab>
             <Tab value="features">{{ t('workspaces.tabs.features') }}</Tab>
             <Tab value="members">{{ t('workspaces.tabs.members') }}</Tab>
+            <Tab value="secrets">{{ t('workspaces.tabs.secrets') }}</Tab>
             <Tab v-if="isAuthor" value="deletion">{{ t('workspaces.tabs.deletion') }}</Tab>
           </TabList>
           <TabPanels>
@@ -390,6 +392,10 @@ function removeMember(member: ListWorkspaceMembersResponse[number]) {
                 </ul>
                 <small class="hint">{{ t('workspaces.membersHint') }}</small>
               </div>
+            </TabPanel>
+
+            <TabPanel value="secrets" class="tab-panel">
+              <FlowSecretsPanel v-if="tab === 'secrets'" :owner="{ workspace: selected.id }" />
             </TabPanel>
 
             <TabPanel v-if="isAuthor" value="deletion" class="tab-panel">

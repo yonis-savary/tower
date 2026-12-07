@@ -21,7 +21,7 @@ const workspace = useWorkspaceStore()
 const deviceSocket = useDeviceSocketStore()
 const route = useRoute()
 const { t } = useI18n()
-const { workspaceLabel, home, groups, managementItems, devicesItem, accountItems, socketIndicator, logOut } = useNavigation()
+const { workspaceLabel, home, groups, managementItems, devicesTo, accountItems, socketIndicator, logOut } = useNavigation()
 
 const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('workspaceMenu')
 const sheetVisible = ref(false)
@@ -55,7 +55,7 @@ watch(() => route.fullPath, () => (sheetVisible.value = false))
     </button>
     <WorkspaceMenu ref="workspaceMenu" />
 
-    <RouterLink :to="devicesItem.to" class="topbar-devices" :title="`${t('nav.devices')} · ${socketIndicator.label}`" :aria-label="`${t('nav.devices')} · ${socketIndicator.label}`">
+    <RouterLink :to="devicesTo" class="topbar-devices" :title="`${t('nav.devices')} · ${socketIndicator.label}`" :aria-label="`${t('nav.devices')} · ${socketIndicator.label}`">
       <i class="pi pi-desktop" aria-hidden="true" />
       <span :class="['topbar-socket', `topbar-socket-${deviceSocket.status}`]" :data-socket-status="deviceSocket.status" aria-hidden="true" />
       <span class="topbar-devices-count">{{ deviceSocket.activeDevices }}</span>

@@ -69,14 +69,14 @@ const chained = `
       <code>--server</code>, it simply writes the log line by line.
     </li>
     <li>
-      When Tower refuses it (revoked configuration) or disconnects it from the Devices page, it stops with exit code 1
+      When Tower refuses it (revoked configuration) or disconnects it from Automation → Devices, it stops with exit code 1
       instead of retrying.
     </li>
   </ul>
 
   <h3>Running it</h3>
   <p>
-    The <strong>Devices</strong> page, <em>Connect a device</em> tab, creates a <strong>configuration</strong>. It downloads
+    The <strong>Automation → Configurations</strong> tab creates a <strong>configuration</strong>. It downloads
     two ways: a <code>config.json</code> file to give the connector, or a <strong>preconfigured client</strong> embedding it,
     which runs without any argument. To install it from the device's terminal, <em>Download from a terminal</em> gives a
     <code>curl</code> command: the link works once and expires after 15 minutes.
@@ -114,8 +114,8 @@ const chained = `
 
   <h3>Choosing the events received</h3>
   <p>
-    A configuration only sends its devices the events it <strong>listens</strong> to: up to 20 patterns, set in the Devices
-    page, <code>*</code> when created. <code>*</code> matches any sequence of characters, dots included:
+    A configuration only sends its devices the events it <strong>listens</strong> to: up to 20 patterns, set in Automation →
+    Configurations, <code>*</code> when created. <code>*</code> matches any sequence of characters, dots included:
     <code>task.*</code>, <code>pr.pipeline.*</code>, <code>jira.issue.status_changed</code>. An empty list receives nothing.
     This filter applies on Tower's side: an event not listened to does not even show in the connector's console.
   </p>
@@ -129,7 +129,7 @@ const chained = `
   <CodeBlock :code="config" language="json" filename="config.json" />
   <p>
     Rather than writing this JSON by hand, you can build it in Tower: <strong>Configure handlers</strong> when creating a
-    configuration, or in the details of the configuration afterwards, on the <strong>Devices</strong> page. A form per handler gives its pattern, its
+    configuration, or in the details of the configuration afterwards, in <strong>Automation → Configurations</strong>. A form per handler gives its pattern, its
     commands, its answer and its next events, and checks everything the connector would refuse. Tower writes them into the
     downloaded file: it never sends them to a device. Saving them therefore gives the configuration a new secret, and the
     file must be replaced on each device.
@@ -224,7 +224,7 @@ const chained = `
     </li>
     <li>
       An unknown key in the object (<code>reponse</code> for instance) makes the file invalid: the previous version is kept
-      and the connector says so. It needs an up-to-date connector, downloaded again from the Devices page.
+      and the connector says so. It needs an up-to-date connector, downloaded again from Automation → Configurations.
     </li>
     <li>
       The server administrator can turn chaining off in <code>cube.php</code>:

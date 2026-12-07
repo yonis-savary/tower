@@ -10,7 +10,7 @@ public sealed class JiraIssueSource : SearchSource<JiraIssue>
 
     public override int Position => 20;
 
-    public override string Section => "jira";
+    public override string? Section => "jira";
 
     protected override Query<JiraIssue> Matching(long workspace, string pattern) =>
         JiraIssue.Select()

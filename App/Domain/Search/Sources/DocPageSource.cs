@@ -9,7 +9,7 @@ public sealed class DocPageSource : SearchSource<DocPage>
 
     public override int Position => 60;
 
-    public override string Section => "documentation";
+    public override string? Section => "documentation";
 
     protected override Query<DocPage> Matching(long workspace, string pattern) =>
         DocPage.Select()
