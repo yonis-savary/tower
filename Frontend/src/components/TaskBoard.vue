@@ -200,6 +200,8 @@ async function close(sprint: Sprint) {
 .board {
   display: grid;
   grid-template-columns: repeat(5, minmax(12rem, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  max-height: 100vh;
   gap: 0.75rem;
   overflow-x: auto;
   padding-bottom: 0.5rem;
@@ -209,6 +211,7 @@ async function close(sprint: Sprint) {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   padding: 0.625rem;
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
@@ -233,6 +236,7 @@ async function close(sprint: Sprint) {
   flex-direction: column;
   gap: 0.5rem;
   min-height: 6rem;
+  overflow-y: auto;
 }
 
 .cancelled {
