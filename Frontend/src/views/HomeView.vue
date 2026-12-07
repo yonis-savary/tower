@@ -5,7 +5,6 @@ import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
 import EmptyState from '../components/EmptyState.vue'
 import HomeActivity from '../components/HomeActivity.vue'
-import HomeFlow from '../components/HomeFlow.vue'
 import HomeQuickActions from '../components/HomeQuickActions.vue'
 import HomeUpcoming from '../components/HomeUpcoming.vue'
 import HomeTaskBoard from '../components/HomeTaskBoard.vue'
@@ -15,7 +14,6 @@ import { useJiraStore } from '../stores/jira'
 import { useTasksStore, type Task } from '../stores/tasks'
 import { useWorkspaceStore } from '../stores/workspace'
 import { EVENT_TYPE } from '../utils/historyLine'
-import { useMediaQuery } from '../utils/mediaQuery'
 
 // A burst of signals (a sync, a task move) reloads once
 const RELOAD_DELAY_MS = 300
@@ -27,15 +25,11 @@ const jira = useJiraStore()
 const socket = useDeviceSocketStore()
 
 const activity = ref<InstanceType<typeof HomeActivity> | null>(null)
-// The flow diagram needs the width of a desktop screen : it is not even mounted below
-const desktop = useMediaQuery('(min-width: 64rem)')
 const dialogVisible = ref(false)
 const dialogTask = ref<Task | null>(null)
 
 const showTasks = computed(() => workspace.hasSection('tasks'))
-const showQuickActions = computed(() => workspace.hasSection('events'))
-const showUpcoming = computed(() => workspace.hasSection('agenda') || workspace.hasSection('automation'))
-const showActivity = computed(() => workspace.hasSection('events') || workspace.hasSection('automation'))
+const showUpcoming = computed(() => workspace.hasSection('agenda'))
 
 // Each block hides itself while empty : null until it has loaded
 const filled = ref<{ tasks: boolean | null; quickActions: boolean | null; upcoming: boolean | null; activity: boolean | null }>({
@@ -47,9 +41,9 @@ const filled = ref<{ tasks: boolean | null; quickActions: boolean | null; upcomi
 const isEmpty = computed(() => {
   const shown = [
     showTasks.value && filled.value.tasks,
-    showQuickActions.value && filled.value.quickActions,
+    filled.value.quickActions,
     showUpcoming.value && filled.value.upcoming,
-    showActivity.value && filled.value.activity,
+    filled.value.activity,
   ]
   return !shown.includes(null) && !shown.includes(true)
 })
@@ -84,8 +78,7 @@ function onSignal(signal: WorkspaceSignal) {
     return
   }
 
-  // delivery.updated, webhook.refused
-  reloadActivity()
+  if (signal.type === 'delivery.updated') reloadActivity()
 }
 
 const stopListening = socket.onSignal(onSignal)
@@ -107,7 +100,6 @@ function openTask(task: Task) {
 <template>
   <h1 class="page-title">{{ t('nav.home') }}</h1>
 
-  <HomeFlow v-if="desktop" class="home-flow" />
 
   <EmptyState v-if="isEmpty" icon="pi pi-home" :title="t('home.emptyTitle')" :hint="t('home.emptyHint')">
     <RouterLink v-if="showTasks" v-slot="{ navigate }" :to="{ name: 'tasks' }" custom>
@@ -121,13 +113,13 @@ function openTask(task: Task) {
   <div class="home">
     <HomeTaskBoard v-if="showTasks" v-model:filled="filled.tasks" @open="openTask" />
 
-    <div v-if="showQuickActions || showUpcoming || showActivity" class="home-row">
+    <div class="home-row">
       <!-- What can be launched, and what will launch itself -->
-      <div v-if="(showQuickActions && filled.quickActions !== false) || (showUpcoming && filled.upcoming !== false)" class="home-side">
-        <HomeQuickActions v-if="showQuickActions" v-model:filled="filled.quickActions" />
+      <div v-if="filled.quickActions !== false || (showUpcoming && filled.upcoming !== false)" class="home-side">
+        <HomeQuickActions v-model:filled="filled.quickActions" />
         <HomeUpcoming v-if="showUpcoming" v-model:filled="filled.upcoming" />
       </div>
-      <HomeActivity v-if="showActivity" ref="activity" v-model:filled="filled.activity" />
+      <HomeActivity ref="activity" v-model:filled="filled.activity" />
     </div>
   </div>
 
@@ -135,10 +127,6 @@ function openTask(task: Task) {
 </template>
 
 <style scoped>
-.home-flow {
-  margin-bottom: 1.25rem;
-}
-
 .home {
   display: flex;
   flex-direction: column;
