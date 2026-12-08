@@ -1072,6 +1072,7 @@ export default {
     management: 'Management',
     more: 'More',
     label: 'Main navigation',
+    resize: 'Resize the navigation (double-click to reset)',
     shortcuts: 'Shortcuts',
     workspace: 'Workspace',
     manageWorkspaces: 'Manage my workspaces',

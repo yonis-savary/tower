@@ -1070,6 +1070,7 @@ export default {
     management: 'Management',
     more: 'Plus',
     label: 'Navigation principale',
+    resize: 'Redimensionner la navigation (double-clic pour réinitialiser)',
     shortcuts: 'Raccourcis',
     workspace: 'Workspace',
     manageWorkspaces: 'Gérer mes workspaces',

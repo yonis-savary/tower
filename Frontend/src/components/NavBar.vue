@@ -12,6 +12,7 @@ import { useAuthStore } from '../stores/auth'
 import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
 import { PAGE_MENU_TARGET, useNavigation, type NavItem } from '../utils/navigation'
+import { storedNumber } from '../utils/storedNumber'
 
 // The navigation of a wide screen : the phones have MobileNav
 const auth = useAuthStore()
@@ -24,10 +25,34 @@ const screens = computed<NavItem[]>(() => [home.value, ...groups.value.flatMap((
 
 const workspaceMenu = useTemplateRef<InstanceType<typeof WorkspaceMenu>>('workspaceMenu')
 const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
+
+const DEFAULT_WIDTH = 256
+const MIN_WIDTH = 224
+const MAX_WIDTH = 560
+const KEYBOARD_STEP = 16
+
+const width = storedNumber('tower.navbar.width', DEFAULT_WIDTH, MIN_WIDTH, MAX_WIDTH)
+
+function startResize(event: PointerEvent) {
+  const handle = event.currentTarget as HTMLElement
+  const startX = event.clientX
+  const startWidth = width.value
+  handle.setPointerCapture(event.pointerId)
+
+  const move = (moved: PointerEvent) => (width.value = startWidth + moved.clientX - startX)
+  const stop = () => {
+    handle.removeEventListener('pointermove', move)
+    handle.removeEventListener('pointerup', stop)
+    handle.removeEventListener('pointercancel', stop)
+  }
+  handle.addEventListener('pointermove', move)
+  handle.addEventListener('pointerup', stop)
+  handle.addEventListener('pointercancel', stop)
+}
 </script>
 
 <template>
-  <nav class="navbar" :aria-label="t('nav.label')">
+  <nav class="navbar" :style="{ width: `${width}px` }" :aria-label="t('nav.label')">
     <button
       type="button"
       class="navbar-workspace"
@@ -78,6 +103,22 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
       <i class="pi pi-angle-up" aria-hidden="true" />
     </button>
     <Menu ref="accountMenu" :model="accountMenuItems" popup />
+
+    <div
+      class="navbar-resize"
+      role="separator"
+      tabindex="0"
+      aria-orientation="vertical"
+      :aria-label="t('nav.resize')"
+      :title="t('nav.resize')"
+      :aria-valuenow="width"
+      :aria-valuemin="MIN_WIDTH"
+      :aria-valuemax="MAX_WIDTH"
+      @pointerdown.prevent="startResize"
+      @dblclick="width = DEFAULT_WIDTH"
+      @keydown.left.prevent="width -= KEYBOARD_STEP"
+      @keydown.right.prevent="width += KEYBOARD_STEP"
+    />
   </nav>
 </template>
 
@@ -86,7 +127,6 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
   position: sticky;
   top: 0;
   flex: none;
-  width: 16rem;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -216,6 +256,24 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+.navbar-resize {
+  position: absolute;
+  top: 0;
+  right: -0.25rem;
+  bottom: 0;
+  z-index: 1;
+  width: 0.5rem;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.navbar-resize:hover,
+.navbar-resize:focus-visible,
+.navbar-resize:active {
+  outline: none;
+  background: linear-gradient(to right, transparent 0.1875rem, var(--p-primary-color) 0.1875rem, var(--p-primary-color) 0.3125rem, transparent 0.3125rem);
 }
 
 .navbar-account {
