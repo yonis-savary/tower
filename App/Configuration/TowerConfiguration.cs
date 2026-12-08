@@ -54,7 +54,7 @@ public sealed class TowerConfiguration : ConfigurationSource
         var localOrigins = $"http://localhost:{Env("TOWER_VITE_DEV_PORT", "5173")},http://localhost:{Env("TOWER_HTTP_PORT", "8081")}";
         yield return new WebsocketConfiguration(allowedOrigins: Env("WEBSOCKET_ALLOWED_ORIGINS", localOrigins)!.Split(','));
 
-        yield return new SessionConfiguration(store: new DatabaseSessionStore());
+        yield return new SessionConfiguration(store: new DatabaseSessionStore(lifetime: TimeSpan.FromMinutes(int.Parse(Env("SESSION_LIFETIME", "120")!))));
 
         yield return new AuthenticationConfiguration(new ActiveUserAuthentication());
 
