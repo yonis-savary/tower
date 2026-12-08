@@ -70,6 +70,9 @@ to agents in `Agents/tower_guidelines.md`.
 
 `action.notify` sends a Web Push notification to the browsers its author enabled in the workspace
 (`PushService.NotifyMember`), tagged `flow-{id}-{node}` so that a new one replaces the previous.
+A click opens its `url`: an `http(s)` address, or a path of Tower starting with `/`. Any other value
+fails the block, so that a payload cannot slip a `javascript:` link in. Left empty, the click opens the
+history line of the event that started the run.
 *Automations → Notifications* only enables a browser.
 
 ## Private flows

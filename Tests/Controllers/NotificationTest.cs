@@ -38,7 +38,7 @@ public sealed class NotificationTest : TowerTestCase
         PutJson("/api/push/subscriptions", new { endpoint, keys = new { p256dh = "abc", auth = "abc" }, content_encoding = contentEncoding });
 
     // An event received, then a notification to the author of the flow
-    async Task<JsonElement> CreateNotifyingFlow(string pattern = "*", string title = "{workspace} · {event}", string message = "") =>
+    async Task<JsonElement> CreateNotifyingFlow(string pattern = "*", string title = "{workspace} · {event}", string message = "", string url = "") =>
         (await PostJson("/api/flows", new
         {
             name = "Notify",
@@ -47,7 +47,7 @@ public sealed class NotificationTest : TowerTestCase
                 nodes = new object[]
                 {
                     new { id = "start", type = "event.received", position = new { x = 0, y = 0 }, inputs = new { pattern } },
-                    new { id = "notify", type = "action.notify", position = new { x = 0, y = 0 }, inputs = new { title, message } },
+                    new { id = "notify", type = "action.notify", position = new { x = 0, y = 0 }, inputs = new { title, message, url } },
                 },
                 edges = new object[] { new { source = "start", source_pin = "then", target = "notify", target_pin = "exec" } },
             }),
@@ -255,6 +255,21 @@ public sealed class NotificationTest : TowerTestCase
         Assert.Equal("prod", message["body"]);
         Assert.Equal($"flow-{flow}-notify", message["tag"]);
         Assert.Matches($@"^/history\?workspace={workspace}&line=\d+$", (string)message["url"]!);
+    }
+
+    [Fact]
+    public async Task ANotificationOpensTheAddressItIsGiven()
+    {
+        await LoginAs();
+        await Subscribe();
+        var flow = IdOf(await CreateNotifyingFlow("pr.*", url: "{payload.link}"));
+
+        await Trigger("pr.opened", new { link = "https://bitbucket.org/team/api/pull-requests/42" });
+        await Trigger("pr.updated", new { link = "javascript:alert(1)" });
+        await ProcessQueue();
+
+        Assert.Equal("https://bitbucket.org/team/api/pull-requests/42", (string)Assert.Single(sender.Sent).Message["url"]!);
+        Assert.Equal("failed", (await Get($"/api/flows/{flow}/runs")).AssertOk().Json()[0].GetProperty("status").GetString());
     }
 
     [Fact]
