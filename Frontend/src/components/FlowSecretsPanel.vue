@@ -5,6 +5,7 @@ import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
 import Password from 'primevue/password'
+import { useToast } from 'primevue/usetoast'
 import { useAuthStore } from '../stores/auth'
 import { createSecret, deleteSecret, listSecrets, updateSecret, type FlowSecret, type SecretOwner } from '../utils/flows'
 
@@ -12,6 +13,7 @@ const props = defineProps<{ owner: SecretOwner; compact?: boolean }>()
 const emit = defineEmits<{ change: [secrets: FlowSecret[]] }>()
 
 const { t, d } = useI18n()
+const toast = useToast()
 const auth = useAuthStore()
 
 const secrets = ref<FlowSecret[]>([])
@@ -44,6 +46,21 @@ function openForm(secret: FlowSecret | null) {
   value.value = ''
   error.value = null
   formVisible.value = true
+}
+
+// 32 bytes in hex: as strong as an HMAC-SHA256 key, and safe in a header, a URL or a JSON body unescaped
+function generate() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  value.value = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+async function copyValue() {
+  try {
+    await navigator.clipboard.writeText(value.value)
+    toast.add({ severity: 'success', summary: t('flows.secrets.valueCopied'), life: 3000 })
+  } catch {
+    toast.add({ severity: 'error', summary: t('flows.secrets.copyError'), life: 4000 })
+  }
 }
 
 async function submit() {
@@ -89,6 +106,8 @@ async function remove(secret: FlowSecret) {
         toggle-mask
         :input-props="{ autocomplete: 'new-password' }"
       />
+      <Button type="button" icon="pi pi-refresh" severity="secondary" text rounded :aria-label="t('flows.secrets.generate')" :title="t('flows.secrets.generate')" @click="generate" />
+      <Button type="button" icon="pi pi-copy" severity="secondary" text rounded :disabled="!value" :aria-label="t('flows.secrets.copyValue')" :title="t('flows.secrets.copyValue')" @click="copyValue" />
       <Button type="submit" :label="editing ? t('flows.save') : t('flows.secrets.add')" :loading="sending" :disabled="!name.trim() || (!editing && !value)" />
       <Button type="button" :label="t('flows.cancel')" severity="secondary" text @click="formVisible = false" />
     </form>
