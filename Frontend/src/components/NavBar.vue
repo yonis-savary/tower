@@ -50,12 +50,12 @@ const accountMenu = useTemplateRef<InstanceType<typeof Menu>>('accountMenu')
           :title="`${item.label} · ${socketIndicator.label}`"
           :aria-label="`${item.label} · ${socketIndicator.label}`"
         >
-          <AppIcon :icon="item.icon" />
+          <AppIcon :icon="item.icon" even />
           <Badge v-if="deviceSocket.activeDevices" :value="deviceSocket.activeDevices" severity="secondary" size="small" class="navbar-count" />
           <span :class="['navbar-socket', `navbar-socket-${deviceSocket.status}`]" :data-socket-status="deviceSocket.status" aria-hidden="true" />
         </RouterLink>
         <RouterLink v-else :to="item.to" class="navbar-screen" :title="item.label" :aria-label="item.label">
-          <AppIcon :icon="item.icon" />
+          <AppIcon :icon="item.icon" even />
           <Badge v-if="item.count" :value="item.count" severity="secondary" size="small" class="navbar-count" />
         </RouterLink>
       </li>

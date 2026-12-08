@@ -3,16 +3,36 @@
 export const PULL_REQUEST_ICON = 'pull-request'
 export const PLUG_ICON = 'plug'
 const DRAWN_ICONS = [PULL_REQUEST_ICON, PLUG_ICON]
+
+// The share of its em box each icon inks on its longest side, measured in Chrome: `even` scales an icon to the largest
+const INKED_SHARE: Record<string, number> = {
+  'pi pi-home': 0.89,
+  'pi pi-calendar': 0.93,
+  'pi pi-check-square': 0.88,
+  'pi pi-objects-column': 0.88,
+  'pi pi-history': 0.86,
+  'pi pi-book': 0.88,
+  'pi pi-question-circle': 0.92,
+  'pi pi-cog': 0.89,
+  [PULL_REQUEST_ICON]: 0.833,
+  [PLUG_ICON]: 0.917,
+}
+const LARGEST_SHARE = Math.max(...Object.values(INKED_SHARE))
 </script>
 
 <script setup lang="ts">
-defineProps<{ icon: string }>()
+import { computed } from 'vue'
+
+const props = defineProps<{ icon: string; even?: boolean }>()
+
+const style = computed(() => (props.even && INKED_SHARE[props.icon] ? { fontSize: `${LARGEST_SHARE / INKED_SHARE[props.icon]!}em` } : undefined))
 </script>
 
 <template>
   <svg
     v-if="DRAWN_ICONS.includes(icon)"
     class="app-icon app-icon-svg"
+    :style="style"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -36,7 +56,7 @@ defineProps<{ icon: string }>()
       <path d="M12 17v2a3 3 0 0 0 3 3h3" />
     </template>
   </svg>
-  <i v-else :class="['app-icon', icon]" aria-hidden="true" />
+  <i v-else :class="['app-icon', icon]" :style="style" aria-hidden="true" />
 </template>
 
 <style scoped>
