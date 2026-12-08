@@ -47,7 +47,8 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
         await keys.MarkUsed(key);
 
         var uuid = Guid.NewGuid().ToString();
-        await subscriber.Send(new { type = "connection", uuid });
+        var workspace = (await Workspace.FindAsync(key.Workspace))!;
+        await subscriber.Send(new { type = "connection", uuid, workspace = workspace.Id, workspace_name = workspace.Name });
 
         var device = Describe(subscriber.Request, key.Name, uuid);
         await ConnectedDevices.Instance.Add(subscriber.Id, key.Workspace, device);

@@ -64,7 +64,7 @@ The connector opens one WebSocket on `tower_url`, with these headers:
 
 Messages are JSON objects:
 
-- from Tower: `{"type": "connection", "uuid": …}` when connected;
+- from Tower: `{"type": "connection", "uuid": …, "workspace": <id>, "workspace_name": "…"}` when connected;
   `{"type": "event", "id": <history line>, "delivery": <id>, "workspace": <id>, "event": "<type>", "payload": {…}}`;
   `{"type": "disconnect", "reason": …}`, after which the connector stops for good;
 - to Tower: `{"type": "response", "delivery": <id>, "status": "running" | "received" | "succeeded" | "failed", "exit_code": …, "output": "…", "next": [{"type": "…", "payload": {…}}]}`.

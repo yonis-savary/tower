@@ -43,7 +43,7 @@ ANSI = re.compile(r"\033\[[0-9;?]*[A-Za-z]")
 # ----------------------------------------------------------------------------------- background
 
 class Signal(typing.NamedTuple):
-    kind: str  # a state signal (connecting, connected, event, busy, idle, offline, fatal), or log
+    kind: str  # a state signal (connecting, connected, event, busy, idle, offline, fatal), log, or workspace
     text: str = ""
 
 
@@ -131,6 +131,7 @@ async def simulate(bus: Bus) -> None:
         bus.post("connecting", "connecting to wss://tower.example/connector")
         await asyncio.sleep(random.uniform(1, 2.5))
         bus.post("connected", "-> Connected to Tower, connection 5f0c…")
+        bus.post("workspace", "Demo")
 
         while True:
             await asyncio.sleep(random.uniform(3, 9))
@@ -219,7 +220,7 @@ class Terminal:
             self.previous = frame
 
 
-def log_window(terminal: Terminal, log: typing.Iterable[str], width: int, height: int) -> list[str]:
+def log_window(terminal: Terminal, log: typing.Iterable[str], width: int, height: int, workspace: str = "") -> list[str]:
     """A framed window of fixed size : long lines wrap, and once it is full the oldest lines go up
     and out, the last one always on the bottom row."""
     inner = width - 4
@@ -230,7 +231,8 @@ def log_window(terminal: Terminal, log: typing.Iterable[str], width: int, height
     shown = wrapped[-(height - 2):]
     shown = [("", "")] * (height - 2 - len(shown)) + shown
 
-    title = " Tower connector "
+    title = f" Tower connector - {workspace} " if workspace else " Tower connector "
+    title = title if len(title) <= width - 4 else title[: width - 6] + "… "
     border = lambda text: terminal.paint(text, LOG_BORDER)  # noqa: E731
     rows = [border("╭─") + terminal.paint(title, BOLD) + border("─" * (width - 3 - len(title)) + "╮")]
     rows += [border("│ ") + terminal.paint(text.ljust(inner), style) + border(" │") for text, style in shown]
@@ -238,13 +240,13 @@ def log_window(terminal: Terminal, log: typing.Iterable[str], width: int, height
     return rows
 
 
-def compose(terminal: Terminal, machine: StateMachine, log: typing.Iterable[str], size: os.terminal_size) -> list[str]:
+def compose(terminal: Terminal, machine: StateMachine, log: typing.Iterable[str], size: os.terminal_size, workspace: str = "") -> list[str]:
     left = Canvas(robot.WIDTH, robot.HEIGHT).draw(machine.layers()).rows(terminal.paint)
     left += ["", " " + terminal.paint("●", STATE_STYLES.get(machine.name, "")) + " " + terminal.paint(machine.name, BOLD) + "  " + terminal.paint(machine.state.label, DIM)]
 
     # The window keeps its size ; it only shrinks when the terminal is too narrow for it
     width = min(LOG_WIDTH, size.columns - robot.WIDTH - GAP)
-    right = log_window(terminal, log, width, robot.HEIGHT) if width >= 20 else []
+    right = log_window(terminal, log, width, robot.HEIGHT, workspace) if width >= 20 else []
 
     rows = []
     for index in range(max(len(left), len(right))):
@@ -258,12 +260,16 @@ def play(bus: Bus, color: bool, debug: bool) -> int:
     """The screen loop, until q or Ctrl+C. 1 once the connector stopped (fatal), 0 otherwise."""
     machine = robot.machine()
     log: collections.deque[str] = collections.deque(maxlen=LOG_LINES)
+    workspace = ""
 
     try:
         with Terminal(color) as terminal:
             last = time.monotonic()
             while True:
                 for signal in bus.drain():
+                    if signal.kind == "workspace":
+                        workspace = signal.text
+                        continue
                     machine.dispatch(signal.kind)
                     if signal.text:
                         log.append(signal.text)
@@ -271,7 +277,7 @@ def play(bus: Bus, color: bool, debug: bool) -> int:
                 now = time.monotonic()
                 machine.update(now - last)
                 last = now
-                terminal.render(compose(terminal, machine, log, shutil.get_terminal_size()))
+                terminal.render(compose(terminal, machine, log, shutil.get_terminal_size(), workspace))
 
                 key = terminal.key(1 / FPS - (time.monotonic() - now))
                 if key in ("q", "Q"):

@@ -437,6 +437,8 @@ class Connector:
         match message.get("type"):
             case "connection":
                 self.signal("connected")
+                if message.get("workspace_name"):
+                    self.signal("workspace", message["workspace_name"])
                 self.console.incoming(f"Connected to Tower, connection {message['uuid']}")
                 print(file=self.console.stream, flush=True)
             case "disconnect":

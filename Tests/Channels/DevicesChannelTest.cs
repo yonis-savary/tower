@@ -42,13 +42,15 @@ public sealed class DevicesChannelTest : CubeTestCase
     }
 
     [Fact]
-    public async Task AConnectedDeviceIsToldItsConnectionAndLogged()
+    public async Task AConnectedDeviceIsToldItsConnectionAndWorkspaceAndLogged()
     {
         var (subscriber, socket) = Subscriber(CreateKey(["*"]));
 
         await Run(() => channel.OnSubscribe(subscriber));
 
-        Assert.Equal("connection", socket.Sent.Single()["type"]);
+        var connection = socket.Sent.Single();
+        Assert.Equal("connection", connection["type"]);
+        Assert.Equal("Tower", connection["workspace_name"]);
         var line = History.Select().Where("type", "device.connected").First()!;
         Assert.Equal("device", line.Origin);
         Assert.Contains("\"hostname\":\"laptop-of-ada\"", line.Details);
