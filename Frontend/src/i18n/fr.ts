@@ -802,9 +802,11 @@ export default {
     catalog: {
       button: 'Catalogue',
       search: 'Filtrer les évènements',
-      hint: '{count} évènements connus, de A à Z. Cliquer copie le type.',
+      hint: '{count} évènements connus, de A à Z. Ouvrir un évènement montre son payload.',
       empty: 'Aucun évènement ne correspond.',
       copy: 'Copier le type',
+      example: 'Voir un exemple de payload',
+      noExample: "Pas d'exemple : le payload est celui que choisit son émetteur",
     },
     runs: {
       title: 'Exécutions',

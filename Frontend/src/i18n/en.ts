@@ -804,9 +804,11 @@ export default {
     catalog: {
       button: 'Catalog',
       search: 'Filter events',
-      hint: '{count} known events, from A to Z. Click to copy the type.',
+      hint: '{count} known events, from A to Z. Open one to see its payload.',
       empty: 'No event matches.',
       copy: 'Copy the type',
+      example: 'Show an example payload',
+      noExample: "No example: the payload is the one its sender chose",
     },
     runs: {
       title: 'Runs',

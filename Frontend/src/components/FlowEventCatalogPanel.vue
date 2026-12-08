@@ -6,8 +6,10 @@ import { SUGGESTION_SOURCES, useEventSuggestionsStore, type SuggestionSource } f
 import { useWorkspaceStore } from '../stores/workspace'
 import { TOWER_EVENT_TYPES, sectionOf } from '../utils/eventTypes'
 import { historyLabel } from '../utils/historyLine'
+import { exampleOf } from '../utils/eventExamples'
+import CodeBlock from './CodeBlock.vue'
 
-type Entry = { type: string; label: string | null; sources: ('tower' | SuggestionSource)[] }
+type Entry = { type: string; label: string | null; sources: ('tower' | SuggestionSource)[]; example: string | null }
 
 const { t, te } = useI18n()
 const workspace = useWorkspaceStore()
@@ -15,6 +17,7 @@ const store = useEventSuggestionsStore()
 
 const query = ref('')
 const copied = ref<string | null>(null)
+const opened = ref<string | null>(null)
 
 onMounted(() => void store.load())
 watch(() => workspace.current?.id, () => void store.load())
@@ -23,7 +26,7 @@ watch(() => workspace.current?.id, () => void store.load())
 const entries = computed<Entry[]>(() => {
   const byType = new Map<string, Entry>()
   const add = (type: string, source: Entry['sources'][number]) => {
-    const entry = byType.get(type) ?? { type, label: null, sources: [] }
+    const entry = byType.get(type) ?? { type, label: null, sources: [], example: exampleOf(type) }
     if (!entry.sources.includes(source)) entry.sources.push(source)
     byType.set(type, entry)
   }
@@ -47,6 +50,10 @@ const shown = computed(() => {
   return search ? entries.value.filter(({ type, label }) => type.toLowerCase().includes(search) || !!label?.toLowerCase().includes(search)) : entries.value
 })
 
+function toggle(type: string) {
+  opened.value = opened.value === type ? null : type
+}
+
 async function copy(type: string) {
   await navigator.clipboard.writeText(type)
   copied.value = type
@@ -63,16 +70,29 @@ async function copy(type: string) {
     <p v-if="shown.length === 0" class="flow-catalog-hint">{{ t('flows.catalog.empty') }}</p>
     <ul>
       <li v-for="entry in shown" :key="entry.type">
-        <button type="button" :title="t('flows.catalog.copy')" @click="copy(entry.type)">
-          <span class="flow-catalog-type">
-            <code>{{ entry.type }}</code>
-            <i v-if="copied === entry.type" class="pi pi-check" aria-hidden="true" />
-          </span>
-          <span v-if="entry.label" class="flow-catalog-label">{{ entry.label }}</span>
-          <span class="flow-catalog-sources">
-            <span v-for="source in entry.sources" :key="source" :class="['flow-catalog-source', source]">{{ t(`eventSuggestions.${source}`) }}</span>
-          </span>
-        </button>
+        <div class="flow-catalog-entry">
+          <button
+            type="button"
+            class="flow-catalog-main"
+            :disabled="!entry.example"
+            :aria-expanded="entry.example ? opened === entry.type : undefined"
+            :title="entry.example ? t('flows.catalog.example') : t('flows.catalog.noExample')"
+            @click="toggle(entry.type)"
+          >
+            <span class="flow-catalog-type">
+              <i v-if="entry.example" :class="['pi', opened === entry.type ? 'pi-chevron-down' : 'pi-chevron-right']" aria-hidden="true" />
+              <code>{{ entry.type }}</code>
+            </span>
+            <span v-if="entry.label" class="flow-catalog-label">{{ entry.label }}</span>
+            <span class="flow-catalog-sources">
+              <span v-for="source in entry.sources" :key="source" :class="['flow-catalog-source', source]">{{ t(`eventSuggestions.${source}`) }}</span>
+            </span>
+          </button>
+          <button type="button" class="card-action flow-catalog-copy" :aria-label="t('flows.catalog.copy')" :title="t('flows.catalog.copy')" @click="copy(entry.type)">
+            <i :class="['pi', copied === entry.type ? 'pi-check' : 'pi-copy']" aria-hidden="true" />
+          </button>
+        </div>
+        <CodeBlock v-if="entry.example && opened === entry.type" :code="entry.example" language="json" filename="payload" class="flow-catalog-example" />
       </li>
     </ul>
   </section>
@@ -100,12 +120,16 @@ ul {
   list-style: none;
 }
 
-li button {
+.flow-catalog-entry {
+  position: relative;
+}
+
+.flow-catalog-main {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   width: 100%;
-  padding: 0.375rem 0.5rem;
+  padding: 0.375rem 2rem 0.375rem 0.5rem;
   border: 0;
   border-radius: var(--p-content-border-radius);
   background: none;
@@ -115,22 +139,35 @@ li button {
   cursor: pointer;
 }
 
-li button:hover {
+.flow-catalog-main:disabled {
+  cursor: default;
+}
+
+.flow-catalog-main:hover {
   background: var(--p-content-hover-background);
+}
+
+.flow-catalog-copy {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+}
+
+.flow-catalog-example {
+  margin: 0.25rem 0 0.5rem;
 }
 
 .flow-catalog-type {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
+  gap: 0.375rem;
   font-size: 0.8125rem;
   word-break: break-all;
 }
 
 .flow-catalog-type .pi {
-  color: var(--p-primary-color);
-  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.625rem;
 }
 
 .flow-catalog-label {

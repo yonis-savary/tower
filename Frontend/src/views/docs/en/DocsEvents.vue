@@ -1,51 +1,10 @@
 <script setup lang="ts">
 import CodeBlock from '../../../components/CodeBlock.vue'
+import EventPayloadExamples from '../../../components/EventPayloadExamples.vue'
 import type { DocPage } from '../pages'
 
 defineEmits<{ open: [page: DocPage] }>()
 
-const taskExample = `
-{
-  "task": 42,
-  "title": "Prepare the demo",
-  "status": "in_review",
-  "sprint": 7,
-  "from": "in_progress",
-  "to": "in_review"
-}
-`
-
-const jiraExample = `
-{
-  "source": "jira",
-  "key": "PLAT-12",
-  "summary": "Fix the login",
-  "url": "https://team.atlassian.net/browse/PLAT-12",
-  "from": "In Progress",
-  "to": "In Review",
-  "from_category": "in_progress",
-  "to_category": "in_progress"
-}
-`
-
-const discussExample = `
-{
-  "source": "jira",
-  "key": "PLAT-12",
-  "url": "https://team.atlassian.net/browse/PLAT-12",
-  "summary": "Fix the login",
-  "project": "Platform",
-  "issue_type": "Bug",
-  "priority": "High",
-  "status": "In Progress",
-  "sprint": "Sprint 4",
-  "assignee": "Alice",
-  "reporter": "Bob",
-  "labels": ["auth"],
-  "description": "h2. Steps\\n...",
-  "comments": [{ "author": "Bob", "created": "2026-11-10T10:00:00.000+0100", "body": "Seen in production" }]
-}
-`
 const quickActionExample = `
 {
   "title": "Deploy {{env=prod}}",
@@ -69,6 +28,11 @@ const quickActionExample = `
     each event.
   </p>
 
+  <p>
+    A flow receives the same <code>payload</code>, on the output of its <em>Event received</em> block. In the flow editor,
+    the <em>Catalog</em> section shows the example of each event below.
+  </p>
+
   <h3>Tasks</h3>
   <p>
     Always present: <code>task</code> (id), <code>title</code>, <code>status</code> and <code>sprint</code> (id,
@@ -84,7 +48,7 @@ const quickActionExample = `
       <tr><td><code>task.sprint_changed</code></td><td>it moves to another sprint</td><td><code>from</code>, <code>to</code>: sprint names, <code>null</code> for the backlog</td></tr>
     </tbody>
   </table>
-  <CodeBlock :code="taskExample" language="json" filename="task.status_changed" />
+  <EventPayloadExamples :types="['task.created', 'task.updated', 'task.status_changed', 'task.sprint_changed']" />
 
   <h3>Sprints</h3>
   <p><code>sprint</code> (id) and <code>name</code>.</p>
@@ -98,6 +62,8 @@ const quickActionExample = `
       <tr><td><code>sprint.doc_page_added</code>, <code>sprint.doc_page_removed</code></td><td>a doc page is linked to the sprint or removed from it; <code>page</code>: its title</td></tr>
     </tbody>
   </table>
+
+<EventPayloadExamples :types="['sprint.created', 'sprint.opened', 'sprint.closed', 'sprint.link_added', 'sprint.link_updated', 'sprint.link_removed', 'sprint.doc_page_added', 'sprint.doc_page_removed']" />
 
   <h3>Merge requests</h3>
   <p>
@@ -121,6 +87,8 @@ const quickActionExample = `
     </tbody>
   </table>
 
+<EventPayloadExamples :types="['pr.opened', 'pr.merged', 'pr.declined', 'pr.pipeline.failed', 'pr.pipeline.succeeded', 'pr.review.approved', 'pr.review.changes_requested', 'pr.commented', 'pr.pushed', 'pr.ready', 'pr.retargeted']" />
+
   <h3>Jira issues</h3>
   <p>
     Always present: <code>source</code> (<code>jira</code>), <code>key</code>, <code>summary</code> and <code>url</code>.
@@ -140,7 +108,39 @@ const quickActionExample = `
     </tbody>
   </table>
   <p>The categories are <code>todo</code>, <code>in_progress</code> or <code>done</code>.</p>
-  <CodeBlock :code="jiraExample" language="json" filename="jira.issue.status_changed" />
+  <EventPayloadExamples :types="['jira.issue.assigned', 'jira.issue.done', 'jira.issue.unassigned', 'jira.issue.status_changed', 'jira.issue.sprint_changed', 'jira.issue.priority_changed', 'jira.issue.updated']" />
+
+  <h3>Agenda</h3>
+  <p>
+    The item: <code>item</code> (id), <code>title</code>, <code>starts_at</code>, <code>ends_at</code>,
+    <code>all_day</code>, <code>link</code>, <code>color</code>, <code>recurrence</code> (<code>null</code> for a single
+    item) and <code>participants</code> (<code>id</code>, <code>email</code>; empty when it concerns everyone).
+  </p>
+  <table>
+    <thead><tr><th>Event</th><th>When</th><th>Extra fields</th></tr></thead>
+    <tbody>
+      <tr><td><code>agenda.item.created</code></td><td>an item is created</td><td></td></tr>
+      <tr><td><code>agenda.item.updated</code></td><td>it is edited</td><td>for one occurrence or the following ones of a series: <code>series</code> (id of the series), <code>occurrence</code> (day), <code>scope</code></td></tr>
+      <tr><td><code>agenda.item.deleted</code></td><td>it is deleted</td><td>for one occurrence or the following ones: <code>occurrence</code>, <code>scope</code></td></tr>
+      <tr><td><code>agenda.item.upcoming</code></td><td>it starts soon, as set by the reminder of the workspace; never for an all-day item</td><td><code>minutes</code>, and <code>occurrence</code> for a recurring item</td></tr>
+    </tbody>
+  </table>
+  <p>The scopes are <code>occurrence</code> and <code>following</code>.</p>
+<EventPayloadExamples :types="['agenda.item.created', 'agenda.item.updated', 'agenda.item.deleted', 'agenda.item.upcoming']" />
+
+  <h3>Sign-ins</h3>
+  <p>
+    <code>user</code> (id) and <code>email</code>, sent to every workspace of the account. <code>user.login_failed</code>
+    is only sent when the address is the one of an account.
+  </p>
+  <table>
+    <thead><tr><th>Event</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>user.logged_in</code></td><td>someone signs in</td></tr>
+      <tr><td><code>user.login_failed</code></td><td>a sign-in fails on an existing account</td></tr>
+    </tbody>
+  </table>
+<EventPayloadExamples :types="['user.logged_in', 'user.login_failed']" />
 
   <h3>AI discussion</h3>
   <p>
@@ -148,7 +148,7 @@ const quickActionExample = `
     issue is read from Jira at that moment; the description and the last 20 comments are in Jira wiki text. A handler
     listening to it can, for instance, open a Claude Code session with this content.
   </p>
-  <CodeBlock :code="discussExample" language="json" filename="ai.discuss" />
+  <EventPayloadExamples :types="['ai.discuss']" />
 
   <h3>Events triggered by hand</h3>
   <p>
