@@ -1,26 +1,25 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { storedFlag } from '../utils/storedFlag'
+import { useId } from 'vue'
 
-// `storageKey` keeps the section open or closed from one visit to the next
-const props = defineProps<{ title: string; icon: string; storageKey: string; count?: number }>()
+// The parent opens one section at a time: in a column of bounded height, the open one takes what the headers leave
+defineProps<{ title: string; icon: string; open: boolean; count?: number }>()
+const emit = defineEmits<{ toggle: [] }>()
 
-const closed = storedFlag(computed(() => `tower.collapsed.${props.storageKey}`))
 const bodyId = useId()
 </script>
 
 <template>
-  <section class="collapsible">
+  <section :class="['collapsible', { open }]">
     <header class="collapsible-header">
-      <button type="button" class="collapsible-toggle" :aria-expanded="!closed" :aria-controls="bodyId" @click="closed = !closed">
-        <i :class="['pi', closed ? 'pi-chevron-right' : 'pi-chevron-down', 'collapsible-chevron']" aria-hidden="true" />
+      <button type="button" class="collapsible-toggle" :aria-expanded="open" :aria-controls="bodyId" @click="emit('toggle')">
+        <i :class="['pi', open ? 'pi-chevron-down' : 'pi-chevron-right', 'collapsible-chevron']" aria-hidden="true" />
         <i :class="icon" aria-hidden="true" />
         <span class="collapsible-title">{{ title }}</span>
         <span v-if="count" class="collapsible-count">{{ count }}</span>
       </button>
-      <slot v-if="!closed" name="actions" />
+      <slot v-if="open" name="actions" />
     </header>
-    <div v-show="!closed" :id="bodyId" class="collapsible-body">
+    <div v-show="open" :id="bodyId" class="collapsible-body">
       <slot />
     </div>
   </section>
@@ -29,12 +28,19 @@ const bodyId = useId()
 <style scoped>
 .collapsible {
   display: flex;
+  flex: none;
   flex-direction: column;
-  gap: 0.375rem;
+  min-height: 0;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.collapsible.open {
+  flex: 1;
 }
 
 .collapsible-header {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 0.25rem;
 }
@@ -51,8 +57,10 @@ const bodyId = useId()
   background: none;
   color: var(--p-text-color);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   cursor: pointer;
 }
 
@@ -78,12 +86,16 @@ const bodyId = useId()
   color: var(--p-text-muted-color);
   font-size: 0.75rem;
   font-weight: 500;
+  text-transform: none;
 }
 
 .collapsible-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.375rem;
-  padding: 0 0.25rem;
+  min-height: 0;
+  padding: 0.25rem 0.25rem 0.5rem;
+  overflow-y: auto;
 }
 </style>

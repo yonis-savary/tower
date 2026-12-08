@@ -28,6 +28,7 @@ import FlowNodeCard from '../components/FlowNodeCard.vue'
 import CollapsibleSection from '../components/CollapsibleSection.vue'
 import PageMenuPortal from '../components/PageMenuPortal.vue'
 import { useMediaQuery } from '../utils/mediaQuery'
+import { storedChoice } from '../utils/storedChoice'
 import { isTyping } from '../utils/globalShortcuts'
 import {
   CATEGORIES,
@@ -54,6 +55,7 @@ import {
   type FlowDetail,
   type FlowRun,
   type FlowSecret,
+  type NodeCategory,
   type NodeDescriptor,
   type StoredGraph,
 } from '../utils/flows'
@@ -73,6 +75,18 @@ provide(FLOW_CATALOG, catalog)
 const workspaceSecrets = ref<FlowSecret[]>([])
 const ownSecrets = ref<FlowSecret[]>([])
 const phone = useMediaQuery('(max-width: 48rem)')
+
+const SECTIONS = ['runs', 'secrets', 'catalog'] as const
+const openCategory = storedChoice('tower.flow-editor.category', CATEGORIES, 'trigger')
+const CATEGORY_ICONS: Record<NodeCategory, string> = {
+  trigger: 'pi pi-bolt',
+  control: 'pi pi-directions',
+  value: 'pi pi-calculator',
+  action: 'pi pi-send',
+  tower: 'pi pi-server',
+}
+const openSection = storedChoice('tower.flow-editor.section', SECTIONS, 'runs')
+const toggleSection = (section: (typeof SECTIONS)[number]) => (openSection.value = openSection.value === section ? null : section)
 provide(FLOW_SECRETS, computed(() => [...ownSecrets.value, ...workspaceSecrets.value]))
 
 // Typed as is: unwrapping the deep types of Vue Flow exceeds what TypeScript instantiates
@@ -200,15 +214,27 @@ async function onPaste(event: ClipboardEvent) {
 
 const onCut = (event: ClipboardEvent) => onCopy(event, true)
 
+// The gap of the dotted background: a node held with Ctrl lands on its dots
+const GRID = 20
+const snapping = ref(false)
+const followCtrl = (event: KeyboardEvent) => (snapping.value = event.ctrlKey)
+const stopSnapping = () => (snapping.value = false)
+
 onMounted(() => {
   document.addEventListener('copy', onCopy)
   document.addEventListener('cut', onCut)
   document.addEventListener('paste', onPaste)
+  window.addEventListener('keydown', followCtrl)
+  window.addEventListener('keyup', followCtrl)
+  window.addEventListener('blur', stopSnapping)
 })
 onBeforeUnmount(() => {
   document.removeEventListener('copy', onCopy)
   document.removeEventListener('cut', onCut)
   document.removeEventListener('paste', onPaste)
+  window.removeEventListener('keydown', followCtrl)
+  window.removeEventListener('keyup', followCtrl)
+  window.removeEventListener('blur', stopSnapping)
 })
 
 function pinsOf(connection: Connection | Edge) {
@@ -340,8 +366,15 @@ function show(run: FlowRun | null) {
 
     <div v-if="flow" class="flow-editor-body">
       <aside class="flow-editor-palette" :aria-label="t('flows.palette')">
-        <section v-for="group in palette" :key="group.category">
-          <h3>{{ t(`flows.categories.${group.category}`) }}</h3>
+        <CollapsibleSection
+          v-for="group in palette"
+          :key="group.category"
+          :title="t(`flows.categories.${group.category}`)"
+          :icon="CATEGORY_ICONS[group.category]"
+          :open="openCategory === group.category"
+          :count="group.types.length"
+          @toggle="openCategory = openCategory === group.category ? null : group.category"
+        >
           <button
             v-for="descriptor in group.types"
             :key="descriptor.type"
@@ -352,7 +385,7 @@ function show(run: FlowRun | null) {
             <AppIcon :icon="nodeIconOf(descriptor.type)" class="flow-palette-icon" />
             {{ kindLabel(descriptor.type) }}
           </button>
-        </section>
+        </CollapsibleSection>
         <p class="flow-editor-hint">{{ t('flows.hint') }}</p>
       </aside>
 
@@ -362,7 +395,9 @@ function show(run: FlowRun | null) {
         class="flow-editor-canvas"
         :is-valid-connection="isValidConnection"
         :delete-key-code="['Backspace', 'Delete']"
-        :multi-selection-key-code="['Shift', 'Control', 'Meta']"
+        :multi-selection-key-code="['Shift', 'Meta']"
+        :snap-to-grid="snapping"
+        :snap-grid="[GRID, GRID]"
         @connect="connect"
       >
         <template #node-tower="nodeProps">
@@ -371,15 +406,15 @@ function show(run: FlowRun | null) {
         <template #edge-tower="edgeProps">
           <FlowEdgeLine v-bind="edgeProps" />
         </template>
-        <Background :gap="20" />
+        <Background :gap="GRID" />
         <Controls />
       </VueFlow>
 
     </div>
 
-    <PageMenuPortal v-if="flow" :label="t('automation.tabs.flows')" :inline="phone">
+    <PageMenuPortal v-if="flow" :label="t('automation.tabs.flows')" :inline="phone" fill>
       <div class="flow-editor-menu">
-        <CollapsibleSection :title="t('flows.runs.title')" icon="pi pi-history" storage-key="flow-editor.runs">
+        <CollapsibleSection :title="t('flows.runs.title')" icon="pi pi-history" :open="openSection === 'runs'" @toggle="toggleSection('runs')">
           <template #actions>
             <Button icon="pi pi-refresh" text rounded size="small" :aria-label="t('flows.runs.refresh')" :title="t('flows.runs.refresh')" @click="loadRuns" />
           </template>
@@ -406,11 +441,11 @@ function show(run: FlowRun | null) {
           </ol>
         </CollapsibleSection>
 
-        <CollapsibleSection :title="t('flows.secrets.button')" icon="pi pi-key" storage-key="flow-editor.secrets" :count="ownSecrets.length">
+        <CollapsibleSection :title="t('flows.secrets.button')" icon="pi pi-key" :open="openSection === 'secrets'" :count="ownSecrets.length" @toggle="toggleSection('secrets')">
           <FlowSecretsPanel :owner="{ flow: flow.id }" compact @change="ownSecrets = $event" />
         </CollapsibleSection>
 
-        <CollapsibleSection :title="t('flows.catalog.button')" icon="pi pi-book" storage-key="flow-editor.catalog">
+        <CollapsibleSection :title="t('flows.catalog.button')" icon="pi pi-book" :open="openSection === 'catalog'" @toggle="toggleSection('catalog')">
           <FlowEventCatalogPanel />
         </CollapsibleSection>
       </div>
@@ -444,7 +479,7 @@ function show(run: FlowRun | null) {
   flex: 1;
   flex-direction: column;
   gap: 0.75rem;
-  min-height: calc(100dvh - 3rem);
+  height: calc(100dvh - 3rem);
 }
 
 .flow-editor-bar {
@@ -485,6 +520,7 @@ function show(run: FlowRun | null) {
   display: grid;
   flex: 1;
   grid-template-columns: 12rem 1fr;
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-content-border-radius);
@@ -494,26 +530,23 @@ function show(run: FlowRun | null) {
 .flow-editor-palette {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: 0.75rem;
-  overflow-y: auto;
+  min-height: 0;
+  padding: 0.5rem;
+  overflow: hidden;
   background: var(--p-content-background);
   border-right: 1px solid var(--p-content-border-color);
 }
 
 .flow-editor-menu {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 0.75rem;
+  min-height: 0;
 }
 
-h3 {
-  margin: 0.5rem 0 0.25rem;
-  color: var(--p-text-muted-color);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.flow-editor-palette > .flow-editor-hint {
+  flex: none;
+  padding: 0 0.25rem;
 }
 
 .flow-palette-item {
@@ -558,7 +591,6 @@ h3 {
 }
 
 .flow-editor-canvas {
-  min-height: 32rem;
   background: light-dark(var(--p-surface-50), var(--p-surface-950));
 }
 
@@ -680,4 +712,16 @@ h3 {
 :deep(.flow-edge.pin-boolean path) { stroke: var(--p-red-600); }
 :deep(.flow-edge.pin-number path) { stroke: var(--p-green-500); }
 :deep(.flow-edge.pin-json path) { stroke: var(--p-sky-500); }
+
+/* On a phone the page sections follow the canvas: the page scrolls instead */
+@media (max-width: 48rem) {
+  .flow-editor {
+    height: auto;
+    min-height: calc(100dvh - 3rem);
+  }
+
+  .flow-editor-body {
+    grid-template-rows: minmax(32rem, 1fr);
+  }
+}
 </style>

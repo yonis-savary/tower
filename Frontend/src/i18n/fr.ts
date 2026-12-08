@@ -704,7 +704,7 @@ export default {
     copyUrl: 'Copier l’URL',
     urlOnSave: 'URL créée à l’enregistrement',
     palette: 'Nœuds',
-    hint: 'Clique sur un nœud pour l’ajouter, tire d’une broche à l’autre pour les relier. Le × d’un lien le supprime, Alt+clic sur une broche coupe ses liens. Maj+clic ajoute un nœud à la sélection ; Ctrl+C, Ctrl+X et Ctrl+V la copient, la coupent et la collent, dans ce flow ou un autre ; Suppr la retire.',
+    hint: 'Clique sur un nœud pour l’ajouter, tire d’une broche à l’autre pour les relier. Le × d’un lien le supprime, Alt+clic sur une broche coupe ses liens. Maj+clic ajoute un nœud à la sélection, Ctrl maintenu pendant un déplacement l’aligne sur la grille ; Ctrl+C, Ctrl+X et Ctrl+V la copient, la coupent et la collent, dans ce flow ou un autre ; Suppr la retire.',
     categories: {
       trigger: 'Déclencheurs',
       control: 'Contrôle',

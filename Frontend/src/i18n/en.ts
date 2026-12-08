@@ -706,7 +706,7 @@ export default {
     copyUrl: 'Copy the URL',
     urlOnSave: 'URL created on save',
     palette: 'Nodes',
-    hint: 'Click a node to add it, drag from one pin to another to link them. The × of a link deletes it, Alt+click on a pin breaks its links. Shift+click adds a node to the selection; Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste it, in this flow or another one; Delete removes it.',
+    hint: 'Click a node to add it, drag from one pin to another to link them. The × of a link deletes it, Alt+click on a pin breaks its links. Shift+click adds a node to the selection, Ctrl held while moving aligns it on the grid; Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste it, in this flow or another one; Delete removes it.',
     categories: {
       trigger: 'Triggers',
       control: 'Control',
