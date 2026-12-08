@@ -49,13 +49,12 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
     {
         var minute = Instant.ToMinute(moment);
         var localMinute = dates.ToApplicationTime(minute).DateTime;
-        var schedule = (ScheduleTick)FlowNodeType.Find(ScheduleTick.TypeName)!;
         var payload = JsonPayload.Of(new { at = dates.ToApplicationTime(minute) });
 
         var due = new List<QueuedFlowSignal>();
         foreach (var flow in await flows.EnabledFlows())
         {
-            foreach (var node in FlowGraph.Parse(flow.Graph).Nodes.Where(node => node.Type == ScheduleTick.TypeName && schedule.IsDue(node, localMinute)))
+            foreach (var node in FlowGraph.Parse(flow.Graph).Nodes.Where(node => FlowNodeType.Find(node.Type) is ScheduledTrigger schedule && schedule.IsDue(node, localMinute)))
                 due.Add(new QueuedFlowSignal(flow.Workspace, FlowSignalKind.Schedule, "schedule", payload, Flow: flow.Id, Node: node.Id));
         }
 
@@ -98,7 +97,7 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
             Event = signal.Name,
             Manual = manual,
             Status = succeeded ? StatusSucceeded : StatusFailed,
-            Steps = JsonPayload.Of(execution.Steps.Select(step => new { node = step.Node, type = step.Type, next = step.Next, message = step.Message, error = step.Error })),
+            Steps = JsonPayload.Of(execution.Steps.Select(step => new { node = step.Node, type = step.Type, next = step.Next, message = step.Message, error = step.Error, duration_ms = step.DurationMs })),
             DurationMs = clock.ElapsedMilliseconds,
             CreatedAt = DateTime.UtcNow,
         };

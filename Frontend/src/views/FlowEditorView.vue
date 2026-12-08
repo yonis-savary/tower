@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute } from 'vue-router'
 import { VueFlow, useVueFlow, type Connection, type Edge } from '@vue-flow/core'
@@ -25,6 +25,10 @@ import FlowEdgeLine from '../components/FlowEdgeLine.vue'
 import FlowSecretsPanel from '../components/FlowSecretsPanel.vue'
 import FlowEventCatalogPanel from '../components/FlowEventCatalogPanel.vue'
 import FlowNodeCard from '../components/FlowNodeCard.vue'
+import CollapsibleSection from '../components/CollapsibleSection.vue'
+import PageMenuPortal from '../components/PageMenuPortal.vue'
+import { useMediaQuery } from '../utils/mediaQuery'
+import { isTyping } from '../utils/globalShortcuts'
 import {
   CATEGORIES,
   EDITOR_EDGE_TYPE,
@@ -32,6 +36,7 @@ import {
   EVENT_TRIGGER,
   FLOW_CATALOG,
   FLOW_SECRETS,
+  copiedNodes,
   editorEdge,
   getFlow,
   getFlowCatalog,
@@ -39,6 +44,7 @@ import {
   listSecrets,
   newNodeId,
   nodeIconOf,
+  pastedNodes,
   pinOf,
   runFlow,
   toEditor,
@@ -57,7 +63,7 @@ const route = useRoute()
 const toast = useToast()
 const auth = useAuthStore()
 const workspace = useWorkspaceStore()
-const { screenToFlowCoordinate, fitView, updateNodeData } = useVueFlow()
+const { screenToFlowCoordinate, fitView, updateNodeData, getSelectedNodes, addSelectedNodes, removeSelectedNodes, findNode } = useVueFlow()
 
 const flowId = computed(() => Number(route.params.id))
 const flow = ref<FlowDetail | null>(null)
@@ -66,7 +72,7 @@ provide(FLOW_CATALOG, catalog)
 
 const workspaceSecrets = ref<FlowSecret[]>([])
 const ownSecrets = ref<FlowSecret[]>([])
-const sidePanel = ref<'runs' | 'secrets' | 'catalog'>('runs')
+const phone = useMediaQuery('(max-width: 48rem)')
 provide(FLOW_SECRETS, computed(() => [...ownSecrets.value, ...workspaceSecrets.value]))
 
 // Typed as is: unwrapping the deep types of Vue Flow exceeds what TypeScript instantiates
@@ -139,7 +145,7 @@ watch(() => [flowId.value, workspace.current?.id] as const, ([, workspaceId]) =>
 
 function kindLabel(kind: string): string {
   const key = `flows.nodes.${kind.replaceAll('.', '_')}`
-  return te(key) ? t(key) : kind
+  return te(key) ? t(key) : (catalog.value.find(({ type }) => type === kind)?.title ?? kind)
 }
 
 function addNode(descriptor: NodeDescriptor) {
@@ -154,6 +160,56 @@ function addNode(descriptor: NodeDescriptor) {
     },
   ]
 }
+
+// Each paste of the same copy lands a step further, so that the copies do not cover each other
+const PASTE_STEP = 40
+let pastes = 0
+
+const selectedIds = () => new Set(getSelectedNodes.value.map(({ id }) => id))
+
+// Text selected in the page, or a field being typed in, keeps the browser's own copy and paste
+function leavesClipboardToPage(event: ClipboardEvent): boolean {
+  return isTyping(event.target) || isTyping(document.activeElement) || (window.getSelection()?.toString() ?? '') !== ''
+}
+
+function onCopy(event: ClipboardEvent, cut = false) {
+  const ids = selectedIds()
+  if (ids.size === 0 || leavesClipboardToPage(event)) return
+
+  event.preventDefault()
+  event.clipboardData?.setData('text/plain', copiedNodes(nodes.value, edges.value, ids))
+  pastes = 0
+  if (!cut) return
+
+  nodes.value = nodes.value.filter(({ id }) => !ids.has(id))
+  edges.value = edges.value.filter((edge) => !ids.has(edge.source) && !ids.has(edge.target))
+}
+
+async function onPaste(event: ClipboardEvent) {
+  if (leavesClipboardToPage(event)) return
+  const pasted = pastedNodes(event.clipboardData?.getData('text/plain') ?? '', nodes.value, PASTE_STEP * ++pastes)
+  if (!pasted) return
+
+  event.preventDefault()
+  nodes.value = [...nodes.value, ...pasted.nodes]
+  edges.value = [...edges.value, ...pasted.edges.map(styled)]
+  await nextTick()
+  removeSelectedNodes(getSelectedNodes.value)
+  addSelectedNodes(pasted.nodes.map(({ id }) => findNode(id)).filter((node) => node !== undefined))
+}
+
+const onCut = (event: ClipboardEvent) => onCopy(event, true)
+
+onMounted(() => {
+  document.addEventListener('copy', onCopy)
+  document.addEventListener('cut', onCut)
+  document.addEventListener('paste', onPaste)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('copy', onCopy)
+  document.removeEventListener('cut', onCut)
+  document.removeEventListener('paste', onPaste)
+})
 
 function pinsOf(connection: Connection | Edge) {
   const source = nodes.value.find(({ id }) => id === connection.source)
@@ -306,6 +362,7 @@ function show(run: FlowRun | null) {
         class="flow-editor-canvas"
         :is-valid-connection="isValidConnection"
         :delete-key-code="['Backspace', 'Delete']"
+        :multi-selection-key-code="['Shift', 'Control', 'Meta']"
         @connect="connect"
       >
         <template #node-tower="nodeProps">
@@ -318,31 +375,14 @@ function show(run: FlowRun | null) {
         <Controls />
       </VueFlow>
 
-      <aside class="flow-editor-runs">
-        <nav class="flow-side-tabs" role="tablist">
-          <button type="button" role="tab" :aria-selected="sidePanel === 'runs'" :class="{ active: sidePanel === 'runs' }" @click="sidePanel = 'runs'">
-            <i class="pi pi-history" aria-hidden="true" />
-            {{ t('flows.runs.title') }}
-          </button>
-          <button type="button" role="tab" :aria-selected="sidePanel === 'secrets'" :class="{ active: sidePanel === 'secrets' }" @click="sidePanel = 'secrets'">
-            <i class="pi pi-key" aria-hidden="true" />
-            {{ t('flows.secrets.button') }}
-            <span v-if="ownSecrets.length" class="flow-side-count">{{ ownSecrets.length }}</span>
-          </button>
-          <button type="button" role="tab" :aria-selected="sidePanel === 'catalog'" :class="{ active: sidePanel === 'catalog' }" @click="sidePanel = 'catalog'">
-            <i class="pi pi-book" aria-hidden="true" />
-            {{ t('flows.catalog.button') }}
-          </button>
-        </nav>
+    </div>
 
-        <FlowEventCatalogPanel v-if="sidePanel === 'catalog'" />
-
-        <FlowSecretsPanel v-show="sidePanel === 'secrets'" :owner="{ flow: flow.id }" compact @change="ownSecrets = $event" />
-
-        <template v-if="sidePanel === 'runs'">
-          <header>
-            <Button icon="pi pi-refresh" text rounded size="small" :aria-label="t('flows.runs.refresh')" @click="loadRuns" />
-          </header>
+    <PageMenuPortal v-if="flow" :label="t('automation.tabs.flows')" :inline="phone">
+      <div class="flow-editor-menu">
+        <CollapsibleSection :title="t('flows.runs.title')" icon="pi pi-history" storage-key="flow-editor.runs">
+          <template #actions>
+            <Button icon="pi pi-refresh" text rounded size="small" :aria-label="t('flows.runs.refresh')" :title="t('flows.runs.refresh')" @click="loadRuns" />
+          </template>
           <p v-if="runs.length === 0" class="flow-editor-hint">{{ t('flows.runs.empty') }}</p>
           <button
             v-for="run in runs"
@@ -354,18 +394,27 @@ function show(run: FlowRun | null) {
             <i :class="run.status === 'succeeded' ? 'pi pi-check-circle run-ok' : 'pi pi-times-circle run-failed'" aria-hidden="true" />
             <span class="flow-run-event">{{ run.event }}</span>
             <Tag v-if="run.manual" :value="t('flows.runs.manual')" severity="secondary" />
-            <span class="flow-run-date">{{ d(new Date(run.created_at), 'short') }}</span>
+            <span class="flow-run-date">{{ d(new Date(run.created_at), 'short') }} · {{ t('flows.runs.duration', { ms: run.duration_ms }) }}</span>
           </button>
           <ol v-if="shownRun" class="flow-run-steps">
             <li v-for="(step, index) in shownRun.steps" :key="index" :class="{ failed: step.error }">
               <strong>{{ kindLabel(step.type) }}</strong>
               <span v-if="step.next"> → {{ step.next }}</span>
+              <span v-if="step.duration_ms !== undefined" class="flow-run-duration">{{ t('flows.runs.duration', { ms: step.duration_ms }) }}</span>
               <div v-if="step.message || step.error" class="flow-run-message">{{ step.error ?? step.message }}</div>
             </li>
           </ol>
-        </template>
-      </aside>
-    </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection :title="t('flows.secrets.button')" icon="pi pi-key" storage-key="flow-editor.secrets" :count="ownSecrets.length">
+          <FlowSecretsPanel :owner="{ flow: flow.id }" compact @change="ownSecrets = $event" />
+        </CollapsibleSection>
+
+        <CollapsibleSection :title="t('flows.catalog.button')" icon="pi pi-book" storage-key="flow-editor.catalog">
+          <FlowEventCatalogPanel />
+        </CollapsibleSection>
+      </div>
+    </PageMenuPortal>
 
     <Dialog v-model:visible="testVisible" :header="t('flows.test.title')" modal :style="{ width: '32rem' }">
       <form class="flow-test-form" @submit.prevent="test">
@@ -435,71 +484,27 @@ function show(run: FlowRun | null) {
 .flow-editor-body {
   display: grid;
   flex: 1;
-  grid-template-columns: 12rem 1fr 20rem;
+  grid-template-columns: 12rem 1fr;
   min-height: 0;
   border: 1px solid var(--p-content-border-color);
   border-radius: var(--p-content-border-radius);
   overflow: hidden;
 }
 
-.flow-editor-palette,
-.flow-editor-runs {
+.flow-editor-palette {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
   padding: 0.75rem;
   overflow-y: auto;
   background: var(--p-content-background);
-}
-
-.flow-editor-palette {
   border-right: 1px solid var(--p-content-border-color);
 }
 
-.flow-editor-runs {
-  border-left: 1px solid var(--p-content-border-color);
-}
-
-.flow-side-tabs {
+.flow-editor-menu {
   display: flex;
-  gap: 0.25rem;
-  margin: -0.25rem 0 0.25rem;
-  border-bottom: 1px solid var(--p-content-border-color);
-}
-
-.flow-side-tabs button {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.25rem;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--p-text-muted-color);
-  font: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-.flow-side-tabs button.active {
-  border-bottom-color: var(--p-primary-color);
-  color: var(--p-text-color);
-  font-weight: 600;
-}
-
-.flow-side-count {
-  padding: 0 0.375rem;
-  border-radius: 999px;
-  background: var(--p-content-hover-background);
-  font-size: 0.75rem;
-}
-
-.flow-editor-runs > header {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 h3 {
@@ -544,6 +549,7 @@ h3 {
 .flow-palette-item.category-trigger { --category: var(--p-red-500); }
 .flow-palette-item.category-value { --category: var(--p-green-600); }
 .flow-palette-item.category-action { --category: var(--p-blue-500); }
+.flow-palette-item.category-tower { --category: var(--p-purple-500); }
 
 .flow-editor-hint {
   margin: 0.5rem 0 0;
@@ -612,6 +618,16 @@ h3 {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.flow-run-duration {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-run-steps .flow-run-duration {
+  margin-left: 0.375rem;
 }
 
 .flow-run-date {

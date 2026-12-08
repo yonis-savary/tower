@@ -51,6 +51,8 @@ public sealed class FlowController(
     {
         type = type.Type,
         category = type.Category.ToString().ToLowerInvariant(),
+        title = type.Title,
+        description = type.Description,
         inputs = type.Inputs.Select(PinOf),
         outputs = type.Outputs.Select(PinOf),
     });

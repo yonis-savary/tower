@@ -16,7 +16,7 @@ export const GLOBAL_SHORTCUTS: GlobalShortcut[] = [
   { key: NOTES_SHORTCUT, label: 'tasks.notes.open', section: 'tasks' },
 ]
 
-function isTyping(target: EventTarget | null): boolean {
+export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   return target.isContentEditable || target.closest('input, textarea, select, [role="dialog"]') !== null
 }

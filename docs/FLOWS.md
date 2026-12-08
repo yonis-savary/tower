@@ -30,6 +30,7 @@ A run starts from a *signal* (`FlowSignal`), and each trigger node says which si
 |---|---|---|
 | `event.received` | an event of the workspace whose type matches its patterns | `EventAnnouncer` |
 | `schedule.tick` | every N minutes, hours or days, aligned on the clock of the application timezone; no event is sent | `FlowSchedule`, every minute |
+| `schedule.daily` | at a time of the application timezone, on the days of the week that are ticked (Monday to Friday by default); no event is sent | `FlowSchedule`, every minute |
 | `webhook.received` | a `GET` or `POST /api/flow-hooks/{key}`: the query string, then the fields of a JSON body, as payload | `FlowController::Receive`; the 64-character key is written by Tower when the flow is saved, and `flow_hook` indexes it |
 
 Every signal goes through `FlowQueue`, so the request or the loop that produced it is never slowed
@@ -65,6 +66,28 @@ workspace. For each script Tower creates a read token with the rights of the aut
 if a run died before: the sandbox relays the `tower.call()` of the script to `/mcp` with it, so the
 token never enters the jail. A busy sandbox fails the block instead of waiting. The SDK is described
 to agents in `Agents/tower_guidelines.md`.
+
+An **async** script does not hold the run: the block pushes it to `ScriptQueue`, which has a loop of its
+own, and goes on at once by `then`, with no output. The queue keeps the name of the secret, never its
+value, which is read again when the script runs. The events the script emits are still sent; a refusal,
+a busy sandbox or a failed script is only logged.
+
+## Tower blocks
+
+`TowerToolFamily` gives one block per **read** tool of the MCP server (`tower.list_tasks`,
+`tower.search_workspace`...), in the *Tower* category: each argument of the tool is a pin, left out of
+the call while empty, and `result` holds the answer, as JSON when it is. The block calls the tool in
+the process, with a token of the author of the flow (the same as a script), and needs the workspace's
+*AI agent access (MCP)* to be open, as a script does. A kind built from data comes from an
+`IFlowNodeFamily`, and names itself (`Title`, `Description`) since the frontend has no label for it.
+
+Writing tools are not offered yet: a flow listening to `task.*` that creates a task would answer its own
+event without end, since the chain of flows (5 at most) only counts the events flows emit.
+
+## Runs
+
+A run keeps its duration, and each of its steps its own (`duration_ms`): the time of an action holds
+the functions it read.
 
 ## Notifications
 

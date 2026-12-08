@@ -1,3 +1,4 @@
+using Cube.Core;
 using Cube.Data;
 
 namespace App.Domain.Flows;
@@ -8,20 +9,42 @@ public enum FlowNodeCategory
     Control,
     Value,
     Action,
+    Tower,
 }
 
-// Kinds hold no state: one discovered instance serves every node of its kind
+// Kinds of nodes described by data, such as one per MCP tool: the family builds them, discovery does not
+public interface IFlowNodeFamily
+{
+    IReadOnlyList<FlowNodeType> Types { get; }
+}
+
+// Kinds hold no state: one discovered instance serves every node of its kind. A kind built from data takes it in its
+// constructor, and comes from its family
 public abstract class FlowNodeType
 {
-    static readonly Lazy<IReadOnlyList<FlowNodeType>> catalog = new(() => [.. Bunch.FromExtends<FlowNodeType>().SortBy(type => type.Type)]);
+    static readonly Lazy<IReadOnlyDictionary<string, FlowNodeType>> discovered = new(() =>
+        Autoloader.ClassesThatExtends<FlowNodeType>()
+            .Where(type => type.GetConstructor(System.Type.EmptyTypes) is not null)
+            .Select(type => (FlowNodeType)Activator.CreateInstance(type)!)
+            .ToDictionary(kind => kind.Type));
 
-    public static IReadOnlyList<FlowNodeType> Catalog => catalog.Value;
+    static readonly Lazy<IReadOnlyList<IFlowNodeFamily>> families = new(() => [.. Bunch.FromImplements<IFlowNodeFamily>()]);
 
-    public static FlowNodeType? Find(string type) => Catalog.FirstOrDefault(candidate => candidate.Type == type);
+    // A family is read again each time: its data may not be ready when the catalog is first asked for
+    public static IReadOnlyList<FlowNodeType> Catalog =>
+        [.. discovered.Value.Values.Concat(families.Value.SelectMany(family => family.Types)).OrderBy(kind => kind.Type, StringComparer.Ordinal)];
+
+    public static FlowNodeType? Find(string type) =>
+        discovered.Value.GetValueOrDefault(type) ?? families.Value.SelectMany(family => family.Types).FirstOrDefault(kind => kind.Type == type);
 
     public abstract string Type { get; }
 
     public abstract FlowNodeCategory Category { get; }
+
+    // A kind built from data names itself: the frontend has no label for it
+    public virtual string? Title => null;
+
+    public virtual string? Description => null;
 
     public virtual IReadOnlyList<FlowPin> Inputs => [];
 

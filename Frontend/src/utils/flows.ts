@@ -3,10 +3,18 @@ import type { Edge, Node } from '@vue-flow/core'
 import { client } from '../client/client.gen'
 
 export type PinType = 'exec' | 'text' | 'boolean' | 'number' | 'json' | 'secret'
-export type NodeCategory = 'trigger' | 'control' | 'value' | 'action'
+export type NodeCategory = 'trigger' | 'control' | 'value' | 'action' | 'tower'
 
 export type PinDescriptor = { name: string; type: PinType; default: unknown; connectable: boolean; options: string[] | null; multiline: boolean }
-export type NodeDescriptor = { type: string; category: NodeCategory; inputs: PinDescriptor[]; outputs: PinDescriptor[] }
+// `title` and `description` name a kind built from data, such as an MCP tool, which has no label of its own
+export type NodeDescriptor = {
+  type: string
+  category: NodeCategory
+  title: string | null
+  description: string | null
+  inputs: PinDescriptor[]
+  outputs: PinDescriptor[]
+}
 
 export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown> }
 export type StoredEdge = { source: string; source_pin: string; target: string; target_pin: string }
@@ -24,7 +32,7 @@ export type FlowSummary = {
   last_run: { id: number; status: FlowRunStatus; created_at: string } | null
 }
 export type FlowDetail = FlowSummary & { graph: string }
-export type FlowRunStep = { node: string; type: string; next: string | null; message: string | null; error: string | null }
+export type FlowRunStep = { node: string; type: string; next: string | null; message: string | null; error: string | null; duration_ms?: number }
 export type FlowRun = {
   id: number
   history: number | null
@@ -76,6 +84,7 @@ export const flowHookUrl = (key: string) => `${window.location.origin}/api/flow-
 const NODE_ICONS: Record<string, string> = {
   'event.received': 'pi pi-bolt',
   'schedule.tick': 'pi pi-clock',
+  'schedule.daily': 'pi pi-calendar',
   'webhook.received': 'pi pi-globe',
   'flow.branch': 'pi pi-directions',
   'value.field': 'pi pi-search',
@@ -84,15 +93,22 @@ const NODE_ICONS: Record<string, string> = {
   'value.not': 'pi pi-ban',
   'value.text': 'pi pi-pencil',
   'value.debug': 'pi pi-eye',
+  'value.object': 'pi pi-box',
+  'value.string': 'pi pi-align-left',
+  'value.math': 'pi pi-calculator',
+  'value.date': 'pi pi-calendar-clock',
+  'value.select': 'pi pi-arrow-right-arrow-left',
   'action.emit': 'pi pi-send',
   'action.notify': 'pi pi-bell',
   'action.script': 'pi pi-code',
   'action.http': 'pi pi-external-link',
 }
 
-export const nodeIconOf = (kind: string) => NODE_ICONS[kind] ?? 'pi pi-circle'
+export const TOWER_NODE_PREFIX = 'tower.'
 
-export const CATEGORIES: NodeCategory[] = ['trigger', 'control', 'value', 'action']
+export const nodeIconOf = (kind: string) => NODE_ICONS[kind] ?? (kind.startsWith(TOWER_NODE_PREFIX) ? 'pi pi-server' : 'pi pi-circle')
+
+export const CATEGORIES: NodeCategory[] = ['trigger', 'control', 'value', 'action', 'tower']
 
 export const STARTER_GRAPH: StoredGraph = {
   nodes: [{ id: 'start', type: 'event.received', position: { x: 0, y: 0 }, inputs: { pattern: '*' } }],
@@ -141,7 +157,39 @@ export function pinOf(catalog: NodeDescriptor[], kind: string, side: 'inputs' | 
   return catalog.find((descriptor) => descriptor.type === kind)?.[side].find((pin) => pin.name === name)
 }
 
-export function newNodeId(nodes: EditorNode[]): string {
+// Copied nodes travel as text, so that they can be pasted in another flow or another tab
+const CLIPBOARD_MARK = 'tower_flow_nodes'
+
+export function copiedNodes(nodes: EditorNode[], edges: Edge[], ids: Set<string>): string {
+  const inner = edges.filter((edge) => ids.has(edge.source) && ids.has(edge.target))
+  return JSON.stringify({ [CLIPBOARD_MARK]: 1, ...toStored(nodes.filter(({ id }) => ids.has(id)), inner) })
+}
+
+export function pastedNodes(text: string, existing: EditorNode[], offset: number): { nodes: EditorNode[]; edges: Edge[] } | null {
+  let copied: Partial<StoredGraph> & { [CLIPBOARD_MARK]?: number }
+  try {
+    copied = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (copied?.[CLIPBOARD_MARK] !== 1 || !Array.isArray(copied.nodes) || !Array.isArray(copied.edges)) return null
+
+  const taken: { id: string }[] = [...existing]
+  const ids = new Map<string, string>()
+  const nodes = copied.nodes.map((node) => {
+    const id = newNodeId(taken)
+    ids.set(node.id, id)
+    taken.push({ id })
+    return { ...node, id, position: { x: node.position.x + offset, y: node.position.y + offset } }
+  })
+  const edges = copied.edges
+    .filter((edge) => ids.has(edge.source) && ids.has(edge.target))
+    .map((edge) => ({ ...edge, source: ids.get(edge.source)!, target: ids.get(edge.target)! }))
+
+  return toEditor({ nodes, edges })
+}
+
+export function newNodeId(nodes: { id: string }[]): string {
   const taken = new Set(nodes.map(({ id }) => id))
   let index = nodes.length + 1
   while (taken.has(`n${index}`)) index++

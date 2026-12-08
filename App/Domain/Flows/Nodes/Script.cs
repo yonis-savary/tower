@@ -1,12 +1,17 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using App.Domain.Events;
 using App.Helpers;
+using App.Models;
+using App.Queues;
 using App.Sandbox;
+using App.Security;
 
 namespace App.Domain.Flows.Nodes;
 
 // A Python script run in the sandbox: it reads {event, payload, input, secret, workspace, flow} on its standard input,
-// `result` is its standard output read as JSON, and what it sends with `tower.emit()` is emitted
+// `result` is its standard output read as JSON, and what it sends with `tower.emit()` is emitted. An `async` script is
+// queued instead: the run goes on at once, without its outputs
 public sealed class Script : FlowAction
 {
     public const string Failed = "failed";
@@ -20,6 +25,7 @@ public sealed class Script : FlowAction
         FlowPin.Code("source", "import json\nfrom tower import tower\n\nprint(json.dumps(tower.message['input']))\n"),
         FlowPin.Json("input"),
         FlowPin.Secret(),
+        FlowPin.BooleanSetting("async"),
     ];
 
     protected override IReadOnlyList<FlowPin> DataOutputs => [FlowPin.Text("output"), FlowPin.Json("result"), FlowPin.Text("errors")];
@@ -29,19 +35,28 @@ public sealed class Script : FlowAction
     public override async Task<string?> Execute(FlowStep step)
     {
         var run = step.Run;
-        var message = new Dictionary<string, object?>
-        {
-            ["id"] = run.Line?.Id,
-            ["event"] = run.Event,
-            ["payload"] = run.Payload,
-            ["input"] = await step.Value("input"),
-            ["secret"] = run.SecretOf(step.Node),
-            ["workspace"] = run.Workspace.Id,
-            ["flow"] = new { id = run.Flow.Id, name = run.Flow.Name, node = step.Node.Id },
-            ["manual"] = run.Manual,
-        };
+        var (source, input) = (await step.Text("source"), await step.Value("input"));
 
-        var result = await RunInSandbox(run, await step.Text("source"), message);
+        if (await step.Boolean("async"))
+        {
+            // The secret is read again when the script runs: the queue never holds its value
+            await Inject<ScriptQueue>().PushAsync(new QueuedScript(
+                run.Flow.Id, run.Workspace.Id, step.Node.Id, run.Line?.Id, run.Event, JsonPayload.Of(run.Payload), JsonPayload.Of(input), source,
+                FlowNodeType.Find(step.Node.Type)!.SecretNameOf(step.Node), run.Manual));
+            step.Note("started in the background");
+            return Then;
+        }
+
+        var message = MessageOf(run.Line?.Id, run.Event, run.Payload, input, run.SecretOf(step.Node), run.Workspace.Id, run.Flow, step.Node.Id, run.Manual);
+        SandboxRun result;
+        try
+        {
+            result = await RunInSandbox(run.Sandbox, run.Tokens, run.Flow, run.Workspace.Id, source, message);
+        }
+        catch (SandboxBusy busy)
+        {
+            throw new FlowNodeFailure($"the sandbox is busy: {busy.Message}");
+        }
 
         step.Output("output", JsonValue.Create(result.Output));
         step.Output("errors", JsonValue.Create(result.Errors));
@@ -52,42 +67,53 @@ public sealed class Script : FlowAction
             return Failed;
         }
 
-        foreach (var next in result.Next.Take(Events.EventService.MaxNextEvents))
-            await Emit(step, next);
+        if (!run.Manual && await Emit(run.Events, run.Flow, run.Line, result.Next) is { } refusal)
+            throw new FlowNodeFailure(refusal);
 
         step.Note(Last(result.Output));
         return Then;
     }
 
+    public static Dictionary<string, object?> MessageOf(long? line, string @event, JsonNode? payload, JsonNode? input, string? secret, long workspace, Flow flow, string node, bool manual) => new()
+    {
+        ["id"] = line,
+        ["event"] = @event,
+        ["payload"] = payload,
+        ["input"] = input,
+        ["secret"] = secret,
+        ["workspace"] = workspace,
+        ["flow"] = new { id = flow.Id, name = flow.Name, node },
+        ["manual"] = manual,
+    };
+
     // The sandbox runs one script at a time for each user in each workspace. The token never enters the jail: the
     // sandbox relays the MCP calls of the script, adding it
-    static async Task<SandboxRun> RunInSandbox(FlowExecution run, string source, object message)
+    public static async Task<SandboxRun> RunInSandbox(SandboxClient sandbox, ApiTokenService tokens, Flow flow, long workspace, string source, object message)
     {
         var expiresAt = DateTime.UtcNow.AddSeconds(SandboxConfiguration.Resolve().TimeoutSeconds + TokenMarginSeconds);
-        var (token, value) = await run.Tokens.CreateForFlow(run.Flow, expiresAt);
+        var (token, value) = await tokens.CreateForFlow(flow, expiresAt);
         try
         {
-            return await run.Sandbox.Run($"u{run.Flow.User}-w{run.Workspace.Id}", "python", source, message, value);
-        }
-        catch (SandboxBusy busy)
-        {
-            throw new FlowNodeFailure($"the sandbox is busy: {busy.Message}");
+            return await sandbox.Run($"u{flow.User}-w{workspace}", "python", source, message, value);
         }
         finally
         {
-            await run.Tokens.Revoke(token);
+            await tokens.Revoke(token);
         }
     }
 
-    static async Task Emit(FlowStep step, JsonElement next)
+    // The first refusal stops the events that follow it
+    public static async Task<string?> Emit(EventService events, Flow flow, History? line, IEnumerable<JsonElement> next)
     {
-        var type = next.TryGetProperty("type", out var given) && given.ValueKind == JsonValueKind.String ? given.GetString()! : "";
-        var payload = next.TryGetProperty("payload", out var values) && values.ValueKind == JsonValueKind.Object ? JsonPayload.Of(values) : "{}";
-        if (step.Run.Manual)
-            return;
+        foreach (var emitted in next.Take(EventService.MaxNextEvents))
+        {
+            var type = emitted.TryGetProperty("type", out var given) && given.ValueKind == JsonValueKind.String ? given.GetString()! : "";
+            var payload = emitted.TryGetProperty("payload", out var values) && values.ValueKind == JsonValueKind.Object ? JsonPayload.Of(values) : "{}";
+            if (await events.TriggerFromFlow(flow, line, type, payload) is { } refusal)
+                return refusal;
+        }
 
-        if (await step.Run.Events.TriggerFromFlow(step.Run.Flow, step.Run.Line, type, payload) is { } refusal)
-            throw new FlowNodeFailure(refusal);
+        return null;
     }
 
     static JsonNode? ResultOf(string output)

@@ -107,21 +107,27 @@ public sealed class McpServer(McpToolCatalog catalog, ApiTokenService tokens, Wo
         if (parameters.ValueKind != JsonValueKind.Object || !parameters.TryGetProperty("name", out var nameElement) || nameElement.ValueKind != JsonValueKind.String)
             return Error(id, InvalidParams, "tools/call needs the name of a tool");
 
-        var name = nameElement.GetString()!;
-        if ((await ToolsOf(token)).FirstOrDefault(tool => tool.Name == name) is not { } tool)
-            return Error(id, InvalidParams, $"Unknown tool {name}");
-
         var arguments = parameters.TryGetProperty("arguments", out var given) && given.ValueKind == JsonValueKind.Object
             ? given.EnumerateObject().ToDictionary(argument => argument.Name, argument => argument.Value)
             : [];
+
+        var (result, refusal) = await CallTool(token, nameElement.GetString()!, arguments, request);
+        return result is not null ? Result(id, result) : Error(id, InvalidParams, refusal!);
+    }
+
+    // The result of the tool, or why it was not called: `request` gives the headers and the address of the caller
+    public async Task<(JsonObject? Result, string? Refusal)> CallTool(ApiToken token, string name, Dictionary<string, JsonElement> arguments, Request request)
+    {
+        if ((await ToolsOf(token)).FirstOrDefault(tool => tool.Name == name) is not { } tool)
+            return (null, $"Unknown tool {name}");
         if (tool.Slugs.FirstOrDefault(slug => !arguments.ContainsKey(slug)) is { } missing)
-            return Error(id, InvalidParams, $"The tool {name} needs the argument {missing}");
+            return (null, $"The tool {name} needs the argument {missing}");
 
         var called = RequestFor(tool, arguments, request);
         var response = await ApiTokenIdentity.ActAs(token, () => Invoke(called));
         await signals.Send(token.Workspace, WorkspaceSignals.McpCalled, new Dictionary<string, object?> { ["token"] = token.Id, ["tool"] = name, ["ok"] = response.IsOk });
 
-        return Result(id, ResultOf(response, called.Path));
+        return (ResultOf(response, called.Path), null);
     }
 
     async Task<Response> Invoke(Request called)

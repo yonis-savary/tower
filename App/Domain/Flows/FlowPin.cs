@@ -36,6 +36,8 @@ public sealed record FlowPin(
 
     public static FlowPin Boolean(string name, bool fallback = false) => new(name, FlowPinType.Boolean, fallback);
 
+    public static FlowPin BooleanSetting(string name, bool fallback = false) => new(name, FlowPinType.Boolean, fallback, Connectable: false);
+
     public static FlowPin Number(string name, double fallback = 0) => new(name, FlowPinType.Number, fallback);
 
     public static FlowPin Json(string name, JsonNode? fallback = null) => new(name, FlowPinType.Json, fallback);

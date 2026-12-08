@@ -33,7 +33,7 @@ const connected = computed(() => new Set(edges.value.filter((edge) => edge.targe
 const jsonDrafts = ref<Record<string, string>>({})
 const jsonErrors = ref<Record<string, boolean>>({})
 
-const title = computed(() => labelOr(`flows.nodes.${props.data.kind.replaceAll('.', '_')}`, props.data.kind))
+const title = computed(() => labelOr(`flows.nodes.${props.data.kind.replaceAll('.', '_')}`, descriptor.value?.title ?? props.data.kind))
 
 function labelOr(key: string, fallback: string): string {
   return te(key) ? t(key) : fallback
@@ -90,7 +90,7 @@ function isInline(pin: PinDescriptor): boolean {
   <div :class="['flow-node', `category-${descriptor?.category}`, { selected, [`status-${data.status}`]: data.status }]">
     <header class="flow-node-header">
       <AppIcon :icon="nodeIconOf(data.kind)" class="flow-node-icon" />
-      <span class="flow-node-title">{{ title }}</span>
+      <span class="flow-node-title" :title="descriptor?.description ?? undefined">{{ title }}</span>
       <i v-if="data.status === 'failed'" class="pi pi-times-circle" aria-hidden="true" />
       <i v-else-if="data.status === 'ran'" class="pi pi-check-circle" aria-hidden="true" />
     </header>
@@ -223,6 +223,7 @@ function isInline(pin: PinDescriptor): boolean {
 .category-control { --category: var(--p-surface-500); }
 .category-value { --category: var(--p-green-600); }
 .category-action { --category: var(--p-blue-500); }
+.category-tower { --category: var(--p-purple-500); }
 
 .flow-node-header {
   display: flex;

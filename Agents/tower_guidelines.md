@@ -173,5 +173,9 @@ tower.emit("report.ready", {"todo": 3})      # an event emitted once the script 
   `errors`. An exit code other than 0 follows the `failed` link.
 - `/data` is kept between scripts and shared by the flows of the author in this workspace; `/tmp`
   starts empty.
+- With **Async** ticked, the run goes on at once without waiting for the script, and the block gives
+  no output: only the events it emits count.
+- Without a script, the *Tower* blocks read the workspace too: one block per read tool, its arguments
+  as fields, its answer in `result`.
 - Emitted events: 10 at most, never with the type of the event that started the run, and flows
   answering each other stop after 5. They are written in the history with the origin `flow`.

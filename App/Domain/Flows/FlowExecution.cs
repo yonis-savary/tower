@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using App.Domain.Events;
@@ -9,7 +10,7 @@ using App.Security;
 
 namespace App.Domain.Flows;
 
-public sealed record FlowRunStep(string Node, string Type, string? Next, string? Message, string? Error);
+public sealed record FlowRunStep(string Node, string Type, string? Next, string? Message, string? Error, long DurationMs);
 
 public sealed class FlowNodeFailure(string message) : Exception(message);
 
@@ -63,8 +64,9 @@ public sealed class FlowExecution(
     public async Task<bool> Run(FlowNode start, FlowTrigger trigger)
     {
         var step = new FlowStep(this, start);
+        var clock = Stopwatch.StartNew();
         var next = trigger.Start(step);
-        Record(start, next, step.Message, null);
+        Record(start, next, step.Message, null, clock);
 
         try
         {
@@ -114,8 +116,8 @@ public sealed class FlowExecution(
         _ => value?.DeepClone(),
     };
 
-    void Record(FlowNode node, string? next, string? message, string? error) =>
-        steps.Add(new FlowRunStep(node.Id, node.Type, next, message is null ? null : Mask(message), error is null ? null : Mask(error)));
+    void Record(FlowNode node, string? next, string? message, string? error, Stopwatch clock) =>
+        steps.Add(new FlowRunStep(node.Id, node.Type, next, message is null ? null : Mask(message), error is null ? null : Mask(error), clock.ElapsedMilliseconds));
 
     async Task Follow(FlowNode node, string? pin)
     {
@@ -133,18 +135,19 @@ public sealed class FlowExecution(
     async Task<string?> Execute(FlowNode node, FlowAction action)
     {
         var step = new FlowStep(this, node);
+        var clock = Stopwatch.StartNew();
         try
         {
             if (steps.Count >= MaxSteps)
                 throw new FlowNodeFailure($"the run stopped after {MaxSteps} steps: an exec edge may loop back");
 
             var next = await action.Execute(step);
-            Record(node, next, step.Message, null);
+            Record(node, next, step.Message, null, clock);
             return next;
         }
         catch (FlowNodeFailure failure)
         {
-            Record(node, null, step.Message, failure.Message);
+            Record(node, null, step.Message, failure.Message, clock);
             throw;
         }
     }
@@ -157,10 +160,11 @@ public sealed class FlowExecution(
         try
         {
             var step = new FlowStep(this, node);
+            var clock = Stopwatch.StartNew();
             await function.Evaluate(step);
             // A function that notes something is traced like an action: it shows in the run where it was read
             if (step.Message is not null)
-                Record(node, null, step.Message, null);
+                Record(node, null, step.Message, null, clock);
         }
         finally
         {
