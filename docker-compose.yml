@@ -22,10 +22,10 @@ services:
       # The code comes from the image only : `up -d` on a new image serves the new code, no `down` needed
       - ./Storage:/var/tower/Storage # Persistent Storage
       - ./.env:/var/tower/.env:ro # Kept out of the image, which would carry your secrets in its layers
-      - sandbox-socket:/run/sandbox # Where the live handlers are sent to run
+      - sandbox-socket:/run/sandbox # Where the flow scripts are sent to run
     networks:
       - default
-      - sandbox # The sandbox relays the calls of the live handlers to /mcp
+      - sandbox # The sandbox relays the calls of the flow scripts to /mcp
     healthcheck:
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/health"]
       interval: 30s
