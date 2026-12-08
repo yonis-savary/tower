@@ -509,6 +509,8 @@ avec un secret ou une signature) ou une planification, qui lance des événement
 appels HTTP ou des notifications push. Modèle d'exécution, secrets et flows privés :
 `docs/FLOWS.md`.
 
+- Outils MCP : lecture, création, modification et test d'un flow, noms de ses secrets. Pas de suppression, pas de gestion des secrets.
+
 ### Scripts des flows
 
 Le bloc **Script** d'un flow lance un script Python que **Tower exécute lui-même**, dans une sandbox

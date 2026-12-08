@@ -1,5 +1,6 @@
 using App.Domain.Flows;
 using App.Helpers;
+using App.Mcp;
 using App.Middlewares;
 using App.Models;
 using App.Queues;
@@ -40,10 +41,12 @@ public sealed class FlowController(
 
     [Endpoint("List flows", Description = "The flows of the current workspace, by name, without their graph: a private flow is listed to its author alone. `listen` holds the event patterns of their triggers, `last_run` the status of the latest run", OperationId = "listFlows")]
     [ResourceResponse(typeof(FlowResource), IsArray = true, Description = "The flows")]
+    [McpTool("list_flows")]
     public async Task<object> List(Request request) => resource.Of(await flows.FlowsOf(await CurrentWorkspaceId(), CurrentUserId(authentication)));
 
     [Endpoint("Flow node catalog", Description = "Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only; a `secret` setting names a secret of the flow or of the workspace", OperationId = "getFlowCatalog")]
     [RawResponse(Json = """[{"type": "flow.branch", "category": "control", "inputs": [{"name": "exec", "type": "exec", "default": null, "connectable": true, "options": null}, {"name": "condition", "type": "boolean", "default": false, "connectable": true, "options": null}], "outputs": [{"name": "true", "type": "exec", "default": null, "connectable": true, "options": null}]}]""", Description = "The node kinds, by type")]
+    [McpTool("get_flow_catalog")]
     public object Catalog(Request request) => FlowNodeType.Catalog.Select(type => new
     {
         type = type.Type,
@@ -55,6 +58,7 @@ public sealed class FlowController(
     [Endpoint("Create flow", Description = "Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog. A `private` flow is seen by its author alone", OperationId = "createFlow")]
     [ResourceResponse(typeof(FlowDetailResource), Status = StatusCode.Created, Description = "The flow")]
     [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "node n2 has an unknown type, got action.mail"}""", Description = "An invalid field or graph, or too many flows")]
+    [McpTool("create_flow", write: true)]
     public async Task<Response> Create(FlowRequest request)
     {
         var workspace = await CurrentWorkspaceId();
@@ -72,6 +76,7 @@ public sealed class FlowController(
     [Endpoint("Get flow", Description = "A flow of the current workspace, with its `graph`", OperationId = "getFlow")]
     [ResourceResponse(typeof(FlowDetailResource), Description = "The flow")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [McpTool("get_flow")]
     public async Task<object> Read(Request request, long flow) =>
         await FindFlow(flow) is { } found ? detailResource.Of(found) : FlowNotFound();
 
@@ -80,6 +85,7 @@ public sealed class FlowController(
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
     [RawResponse(Status = StatusCode.Forbidden, Json = """{"error": "Only the author of a flow makes it private or public"}""", Description = "`private` changes on a flow of another member")]
     [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "edge n1.then → n2.exec joins a node the flow does not hold"}""", Description = "An invalid field or graph")]
+    [McpTool("update_flow", write: true)]
     public async Task<object> Update(FlowRequest request, long flow)
     {
         if (await FindFlow(flow) is not { } found)
@@ -113,12 +119,14 @@ public sealed class FlowController(
     [Endpoint("List flow runs", Description = "The latest runs of a flow, newest first, with the steps each went through", OperationId = "listFlowRuns")]
     [ResourceResponse(typeof(FlowRunResource), IsArray = true, Description = "The runs")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [McpTool("list_flow_runs")]
     public async Task<object> ListRuns(Request request, long flow) =>
         await FindFlow(flow) is { } found ? runResource.Of(await flows.RunsOf(found)) : FlowNotFound();
 
     [Endpoint("Run flow", Description = "Runs the saved graph of a flow once, now, even when it is paused: from the trigger `node` when given (a schedule or a webhook receives `payload`), else from the event triggers listening to `type`. Its actions report what they would do without doing it", OperationId = "runFlow")]
     [ResourceResponse(typeof(FlowRunResource), Status = StatusCode.Created, Description = "The run")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [McpTool("run_flow", write: true)]
     public async Task<Response> Run(RunFlowRequest request, long flow)
     {
         if (await FindFlow(flow) is not { } found)

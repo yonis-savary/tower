@@ -1,5 +1,6 @@
 using App.Domain.Flows;
 using App.Domain.Workspaces;
+using App.Mcp;
 using App.Middlewares;
 using App.Models;
 using App.Requests;
@@ -34,6 +35,7 @@ public sealed class FlowSecretController(
     [Endpoint("List workspace flow secrets", Description = "The secrets every flow of a workspace of the current user may use, by name, without their value", OperationId = "listWorkspaceFlowSecrets")]
     [ResourceResponse(typeof(FlowSecretResource), IsArray = true, Description = "The secrets")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Workspace not found"}""", Description = "A workspace the user is not a member of")]
+    [McpTool("list_workspace_flow_secrets")]
     public async Task<object> ListOfWorkspace(Request request, long workspace) =>
         await IsMember(workspace) ? resource.Of(await secrets.SecretsOfWorkspace(workspace)) : WorkspaceNotFound();
 
@@ -47,6 +49,7 @@ public sealed class FlowSecretController(
     [Endpoint("List flow secrets", Description = "The secrets of one flow, by name, without their value: they win over the secrets of the workspace of the same name", OperationId = "listFlowSecrets")]
     [ResourceResponse(typeof(FlowSecretResource), IsArray = true, Description = "The secrets")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [McpTool("list_flow_secrets")]
     public async Task<object> ListOfFlow(Request request, long flow) =>
         await FindFlow(flow) is { } found ? resource.Of(await secrets.SecretsOf(found)) : FlowNotFound();
 
@@ -117,7 +120,7 @@ public sealed class FlowSecretController(
 
     async Task<Flow?> FindFlow(long flow) => await flows.FindVisible(await CurrentWorkspaceId(), flow, CurrentUserId(authentication));
 
-    Task<bool> IsMember(long workspace) => workspaces.IsMember(CurrentUserId(authentication), workspace);
+    async Task<bool> IsMember(long workspace) => (await workspaces.ReachableIds(CurrentUserId(authentication))).Contains(workspace);
 
     static Response NameTaken(Flow? flow, string name) =>
         Refused(flow is null ? $"A secret of the workspace is already named {name}" : $"A secret of this flow is already named {name}");

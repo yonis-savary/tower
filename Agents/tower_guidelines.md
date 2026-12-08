@@ -129,7 +129,20 @@ watch its output line by line (Claude Code: the `Monitor` tool): each event show
 A flow is a graph of blocks that **Tower runs itself**, on its server, edited under *Automation →
 Flows*: a trigger (an event matching patterns, a webhook, a schedule) starts it, then the blocks run
 along the white links and read values along the coloured ones. No device and no connector have to be
-running. There is no MCP tool for flows yet: the user writes them in the editor.
+running.
+
+### Writing a flow
+
+- `get_flow_catalog` describes every kind of block and its pins. `exec` pins carry the run, data pins
+  carry values, and a pin that is not `connectable` is a setting, given inline only.
+- `create_flow` and `update_flow` take `graph` as a **JSON string**:
+  `{"nodes": [{"id", "type", "position": {"x", "y"}, "inputs": {"<pin>": <inline value>}}], "edges": [{"source", "source_pin", "target", "target_pin"}]}`.
+  `update_flow` replaces the name and the graph: read the flow with `get_flow` first. Tower refuses a graph a run could not trust and says why.
+- A `secret` setting takes the name of a secret: `list_flow_secrets` and `list_workspace_flow_secrets`
+  give the names, never the values. Only the user creates a secret.
+- `run_flow` runs the saved graph once as a test: actions only report what they would do, but a
+  Script block really runs. Read the result with `list_flow_runs`.
+- Deleting a flow stays with the user, in the editor.
 
 ### The Script block and the `tower` SDK
 

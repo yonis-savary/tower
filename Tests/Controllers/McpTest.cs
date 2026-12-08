@@ -252,4 +252,51 @@ public sealed class McpTest : TowerTestCase
 
         Assert.StartsWith("# Tower", TextOf(await CallTool(token, "get_agent_kit_file", new { name = "tower_guidelines" })));
     }
+
+    [Fact]
+    public async Task AnAgentWritesAFlowButNeverDeletesIt()
+    {
+        var user = await LoginAs();
+        await SetMcpAccess(user, "write");
+        var token = (await CreateToken()).GetProperty("value").GetString()!;
+        await LogOut();
+
+        Assert.DoesNotContain("delete_flow", await ToolNames(token));
+        Assert.Contains("action.emit", TextOf(await CallTool(token, "get_flow_catalog")));
+
+        var graph = JsonSerializer.Serialize(new
+        {
+            nodes = new object[]
+            {
+                new { id = "start", type = "event.received", position = new { x = 0, y = 0 }, inputs = new { pattern = "pr.*" } },
+                new { id = "emit", type = "action.emit", position = new { x = 0, y = 0 }, inputs = new { type = "deploy.requested" } },
+            },
+            edges = new object[] { new { source = "start", source_pin = "then", target = "emit", target_pin = "exec" } },
+        });
+        var created = await CallTool(token, "create_flow", new { name = "Deploys", graph });
+        Assert.False(IsError(created));
+        var flow = JsonDocument.Parse(TextOf(created)).RootElement.GetProperty("id").GetInt64();
+
+        Assert.False(IsError(await CallTool(token, "update_flow", new { flow, name = "Deploys on PR", graph, enabled = false })));
+        Assert.Contains("Deploys on PR", TextOf(await CallTool(token, "get_flow", new { flow })));
+        Assert.False((await Flow.FindAsync(flow))!.Enabled);
+        Assert.False(IsError(await CallTool(token, "run_flow", new { flow, type = "pr.opened" })));
+        Assert.False(IsError(await CallTool(token, "list_flow_runs", new { flow })));
+        Assert.True(IsError(await CallTool(token, "create_flow", new { name = "Broken", graph = "{\"nodes\": [{\"id\": \"n1\", \"type\": \"action.mail\"}]}" })));
+    }
+
+    [Fact]
+    public async Task ATokenOnlyListsTheFlowSecretsOfItsWorkspace()
+    {
+        var user = await LoginAs();
+        await SetMcpAccess(user, "write");
+        var workspace = WorkspaceOf(user).Id;
+        var other = (await PostJson("/api/workspaces", new { name = "Perso" })).AssertCreated().Json().GetProperty("id").GetInt64();
+        (await PutJson("/api/workspaces/current", new { workspace })).AssertOk();
+        var token = (await CreateToken()).GetProperty("value").GetString()!;
+        await LogOut();
+
+        Assert.False(IsError(await CallTool(token, "list_workspace_flow_secrets", new { workspace })));
+        Assert.True(IsError(await CallTool(token, "list_workspace_flow_secrets", new { workspace = other })));
+    }
 }

@@ -78,6 +78,13 @@ A private flow is listed and readable by its author alone. It writes no `flow.*`
 `flow_secret.*` line in the shared history, and the events it emits do not carry its name. Only its
 author makes it private or public.
 
+## Agents
+
+The MCP server gives agents `list_flows`, `get_flow`, `get_flow_catalog`, `list_flow_runs`,
+`list_flow_secrets`, `list_workspace_flow_secrets`, and the write tools `create_flow`, `update_flow`
+and `run_flow`. Deleting a flow and managing secrets stay with the user. A token only reaches the
+secrets of its own workspace.
+
 ## Adding a kind of node
 
 Extend `FlowFunction`, `FlowAction` or `FlowTrigger` in `App/Domain/Flows/Nodes/`. The catalog is
@@ -91,4 +98,4 @@ trust, and `ProblemOf()` adds the checks of one kind.
 - The frontend calls these routes through `Frontend/src/utils/flows.ts`, not through `sdk.gen.ts`:
   regenerating the client from the C# OpenAPI document changes unrelated types.
 - The flow webhook has no rate limit or call log.
-- There is no MCP tool and no version history for flows.
+- There is no version history for flows.
