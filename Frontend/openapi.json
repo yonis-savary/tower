@@ -14589,7 +14589,7 @@
     "/api/workspaces/current/socket": {
       "get": {
         "summary": "Workspace socket",
-        "description": "The websocket URL following the devices of the current workspace; the session opens it",
+        "description": "The path of the websocket following the devices of the current workspace; the session opens it on the host and with the scheme of its page",
         "operationId": "getWorkspaceSocket",
         "responses": {
           "401": {
@@ -14608,13 +14608,13 @@
             }
           },
           "200": {
-            "description": "The URL to open",
+            "description": "The path to open",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "url": {
+                    "path": {
                       "type": "string"
                     }
                   }

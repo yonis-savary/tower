@@ -50,7 +50,7 @@ public sealed class TowerConfiguration : ConfigurationSource
                 // Images of the documentation may come from other sites: they do not learn the page that shows them
                 ["Referrer-Policy"] = "same-origin",
             },
-            // Required behind a reverse proxy: only its X-Forwarded-Proto makes the websocket address wss://, only its X-Forwarded-For names the client
+            // Required behind a reverse proxy: only its X-Forwarded-Proto puts wss:// in a connector configuration, only its X-Forwarded-For names the client
             trustedProxies: Env("TRUSTED_PROXIES") is { Length: > 0 } proxies
                 ? proxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 : [],

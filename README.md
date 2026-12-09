@@ -149,11 +149,12 @@ In production:
 - set `env=prod` in `.env`: in `debug`, an error answers with its stack trace;
 - put Tower behind a TLS reverse proxy that forwards the `Host` header and the websocket upgrades (the websocket
   paths are `/devices` and `/workspaces/<id>/devices`), sends `X-Forwarded-Proto: https` (the session cookie is only
-  marked `Secure`, and the websocket addresses only `wss://`, with it) and `Strict-Transport-Security`, and keep ports
+  marked `Secure`, and the address of the connector configurations only `wss://`, with it) and `Strict-Transport-Security`, and keep ports
   `8081` and `8088` out of public reach (firewall), since Docker publishes them on every interface;
 - list your public address in `WEBSOCKET_ALLOWED_ORIGINS`, and the address of the proxy in `TRUSTED_PROXIES`: Tower
-  reads `X-Forwarded-Proto` and `X-Forwarded-For` from it alone, so without it the browsers get a `ws://` address
-  their HTTPS page refuses to open, and the login throttling counts the address of the proxy for every client.
+  reads `X-Forwarded-Proto` and `X-Forwarded-For` from it alone, so without it the connector configurations get a
+  `ws://` address, and the login throttling counts the address of the proxy for every client. The browser opens its
+  websocket on the address of its page whatever this setting.
 
 With nginx, for instance (certificates from certbot):
 

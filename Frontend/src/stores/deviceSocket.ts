@@ -24,6 +24,11 @@ const MAX_RETRY_DELAY_MS = 30_000
 // About two minutes of attempts with the backoff, then the page gives up until it is reloaded
 const MAX_RETRIES = 8
 
+// The page knows its own scheme, which Tower only learns behind a reverse proxy it trusts
+function socketUrl(path: string): string {
+  return `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}${path}`
+}
+
 export const useDeviceSocketStore = defineStore('deviceSocket', () => {
   const status = ref<SocketStatus>('disconnected')
   const devices = ref<ConnectedDevice[]>([])
@@ -60,12 +65,11 @@ export const useDeviceSocketStore = defineStore('deviceSocket', () => {
   async function open(attempt: number): Promise<void> {
     status.value = 'connecting'
 
-    // Asked again on each attempt : the URL holds a token valid for a minute
     const { data } = await getWorkspaceSocket()
     if (attempt !== generation) return
-    if (!data?.url) return scheduleRetry(attempt)
+    if (!data?.path) return scheduleRetry(attempt)
 
-    const opened = new WebSocket(data.url)
+    const opened = new WebSocket(socketUrl(data.path))
     socket = opened
 
     opened.onmessage = ({ data: frame }) => {

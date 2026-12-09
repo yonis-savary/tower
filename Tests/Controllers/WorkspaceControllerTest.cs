@@ -47,13 +47,11 @@ public sealed class WorkspaceControllerTest : TowerTestCase
     }
 
     [Fact]
-    public async Task TheSocketOfTheCurrentWorkspaceIsOnTheSameHost()
+    public async Task TheSocketOfTheCurrentWorkspaceIsAPathOfThePage()
     {
         var workspace = WorkspaceOf(await LoginAs());
 
-        var url = (await Send(new Request("GET", "/api/workspaces/current/socket", headers: new Dictionary<string, string> { ["Host"] = "tower.test", ["Cookie"] = CookieHeader() }, cookies: Cookies))).AssertOk().Json().GetProperty("url").GetString();
-
-        Assert.Equal($"ws://tower.test/workspaces/{workspace.Id}/devices", url);
+        (await Get("/api/workspaces/current/socket")).AssertOk().AssertJson(new { path = $"/workspaces/{workspace.Id}/devices" });
     }
 
     [Fact]
@@ -102,6 +100,4 @@ public sealed class WorkspaceControllerTest : TowerTestCase
 
         (await Delete($"/api/workspaces/{workspace.Id}")).AssertConflict();
     }
-
-    string CookieHeader() => string.Join("; ", Cookies.Select(cookie => $"{cookie.Key}={cookie.Value}"));
 }

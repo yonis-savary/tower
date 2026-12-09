@@ -1288,7 +1288,7 @@ export const selectWorkspace = <ThrowOnError extends boolean = false>(options: O
 /**
  * Workspace socket
  *
- * The websocket URL following the devices of the current workspace; the session opens it
+ * The path of the websocket following the devices of the current workspace; the session opens it on the host and with the scheme of its page
  */
 export const getWorkspaceSocket = <ThrowOnError extends boolean = false>(options?: Options<GetWorkspaceSocketData, ThrowOnError>): RequestResult<GetWorkspaceSocketResponses, GetWorkspaceSocketErrors, ThrowOnError> => (options?.client ?? client).get<GetWorkspaceSocketResponses, GetWorkspaceSocketErrors, ThrowOnError>({ url: '/api/workspaces/current/socket', ...options });
 

@@ -58,16 +58,15 @@ public sealed class WorkspaceController(
             ? resource.Of(workspace)
             : Response.Json(new { error = "No workspace" }, StatusCode.NotFound);
 
-    [Endpoint("Workspace socket", Description = "The websocket URL following the devices of the current workspace; the session opens it", OperationId = "getWorkspaceSocket")]
-    [RawResponse(Json = """{"url": "wss://tower.example.com/workspaces/1/devices"}""", Description = "The URL to open")]
+    [Endpoint("Workspace socket", Description = "The path of the websocket following the devices of the current workspace; the session opens it on the host and with the scheme of its page", OperationId = "getWorkspaceSocket")]
+    [RawResponse(Json = """{"path": "/workspaces/1/devices"}""", Description = "The path to open")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "No workspace"}""", Description = "The user belongs to no workspace")]
     public async Task<object> Socket(Request request)
     {
         if (await workspaces.Current(CurrentUserId(authentication)) is not { } workspace)
             return Response.Json(new { error = "No workspace" }, StatusCode.NotFound);
 
-        var scheme = request.IsSecure ? "wss" : "ws";
-        return new { url = $"{scheme}://{request.GetHeader("Host")}{devicesChannel.GetPath(workspace.Id)}" };
+        return new { path = devicesChannel.GetPath(workspace.Id) };
     }
 
     [Endpoint("Select workspace", Description = "Changes the workspace of the current session", OperationId = "selectWorkspace")]

@@ -5879,10 +5879,10 @@ export type GetWorkspaceSocketError = GetWorkspaceSocketErrors[keyof GetWorkspac
 
 export type GetWorkspaceSocketResponses = {
     /**
-     * The URL to open
+     * The path to open
      */
     200: {
-        url?: string;
+        path?: string;
     };
 };
 
