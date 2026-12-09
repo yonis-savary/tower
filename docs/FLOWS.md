@@ -16,7 +16,9 @@ Execution follows the Blueprint model:
 - A data input that no edge reaches uses its inline value. Strings of an inline value are templates
   on the event that started the run: `{event}`, `{workspace}`, `{payload.author.name}`
   (`EventPlaceholders`). `{payload.branch:main}` reads `main` when the field is missing or null; a
-  default holds no brace, and only a payload field takes one. A few inputs take no inline value and are read only when an edge reaches
+  default holds no brace, and only a payload field takes one. In a `json` pin a template is a JSON string,
+  written between quotes (`"{payload.branch:main}"`): unquoted, the editor reads `{…}` as an object being
+  typed and keeps the last value that parsed. A few inputs take no inline value and are read only when an edge reaches
   them, such as the default value of *Payload field*: without it, a missing field fails the run
   (a field set to `null` is a value).
 - A node may carry a `comment`, text of 2000 characters at most that only the editor shows.

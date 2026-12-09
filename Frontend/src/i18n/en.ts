@@ -665,7 +665,7 @@ export default {
     },
   },
   flows: {
-    description: "A flow reacts to the events of the workspace: a trigger listens to event types, then nodes run one after the other along the white links (execution) and read values along the colored ones (data). In a text field, {'{event}'}, {'{workspace}'} and {'{payload.field}'} are replaced with the values of the event; {'{payload.field:default}'} gives the value of a missing field.",
+    description: "A flow reacts to the events of the workspace: a trigger listens to event types, then nodes run one after the other along the white links (execution) and read values along the colored ones (data). In a text field, {'{event}'}, {'{workspace}'} and {'{payload.field}'} are replaced with the values of the event; {'{payload.field:default}'} gives the value of a missing field. In a JSON field, a template is written between quotes, as a string: \"{'{payload.field}'}\".",
     new: 'New flow',
     newName: 'New flow',
     emptyTitle: 'No flow',
