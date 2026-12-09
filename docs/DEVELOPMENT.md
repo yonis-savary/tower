@@ -2,7 +2,7 @@
 
 ```sh
 make dev    # the stack with your code mounted (dotnet watch), plus the Vite dev server
-make test   # the test suite, in the .NET SDK image
+make test   # the test suite, in the .NET SDK image; GitHub Actions runs it on every push to main
 make exec "migrate:rollback --steps=2"   # any Tower command, quoted when it has options
 make sdk    # regenerate the OpenAPI document and the frontend client, in the .NET SDK image (no stack needed)
 ```
