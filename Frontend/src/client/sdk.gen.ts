@@ -567,14 +567,14 @@ export const runFlow = <ThrowOnError extends boolean = false>(options: Options<R
 /**
  * Call flow webhook
  *
- * Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request
+ * Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. The payload weighs 1 MiB at most. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request
  */
 export const callFlowHookGet = <ThrowOnError extends boolean = false>(options: Options<CallFlowHookGetData, ThrowOnError>): RequestResult<CallFlowHookGetResponses, CallFlowHookGetErrors, ThrowOnError> => (options.client ?? client).get<CallFlowHookGetResponses, CallFlowHookGetErrors, ThrowOnError>({ url: '/api/flow-hooks/{key}', ...options });
 
 /**
  * Call flow webhook
  *
- * Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request
+ * Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. The payload weighs 1 MiB at most. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request
  */
 export const callFlowHookPost = <ThrowOnError extends boolean = false>(options: Options<CallFlowHookPostData, ThrowOnError>): RequestResult<CallFlowHookPostResponses, CallFlowHookPostErrors, ThrowOnError> => (options.client ?? client).post<CallFlowHookPostResponses, CallFlowHookPostErrors, ThrowOnError>({ url: '/api/flow-hooks/{key}', ...options });
 

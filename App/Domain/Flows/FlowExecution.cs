@@ -29,6 +29,7 @@ public sealed class FlowExecution(
 {
     public const int MaxSteps = 100;
     public const string Masked = "••••";
+    public const int MaxStepTextLength = 16384;
 
     readonly Dictionary<(string Node, string Pin), JsonNode?> outputs = [];
     readonly List<FlowRunStep> steps = [];
@@ -117,7 +118,17 @@ public sealed class FlowExecution(
     };
 
     void Record(FlowNode node, string? next, string? message, string? error, Stopwatch clock) =>
-        steps.Add(new FlowRunStep(node.Id, node.Type, next, message is null ? null : Mask(message), error is null ? null : Mask(error), clock.ElapsedMilliseconds));
+        steps.Add(new FlowRunStep(node.Id, node.Type, next, Kept(message), Kept(error), clock.ElapsedMilliseconds));
+
+    // Masked before it is cut, so that a cut never leaves part of a secret; a webhook payload may weigh 1 MiB
+    string? Kept(string? text)
+    {
+        if (text is null)
+            return null;
+
+        var masked = Mask(text);
+        return masked.Length > MaxStepTextLength ? masked[..MaxStepTextLength] + "…" : masked;
+    }
 
     async Task Follow(FlowNode node, string? pin)
     {

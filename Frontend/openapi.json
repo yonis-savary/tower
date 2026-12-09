@@ -6225,7 +6225,7 @@
     "/api/flow-hooks/{key}": {
       "post": {
         "summary": "Call flow webhook",
-        "description": "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as \u0060body\u0060. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=\u003CHMAC-SHA256\u003E). The flow runs out of the request",
+        "description": "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as \u0060body\u0060. The payload weighs 1 MiB at most. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=\u003CHMAC-SHA256\u003E). The flow runs out of the request",
         "operationId": "callFlowHookPost",
         "parameters": [
           {
@@ -6287,7 +6287,7 @@
       },
       "get": {
         "summary": "Call flow webhook",
-        "description": "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as \u0060body\u0060. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=\u003CHMAC-SHA256\u003E). The flow runs out of the request",
+        "description": "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as \u0060body\u0060. The payload weighs 1 MiB at most. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=\u003CHMAC-SHA256\u003E). The flow runs out of the request",
         "operationId": "callFlowHookGet",
         "parameters": [
           {

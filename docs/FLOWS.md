@@ -34,10 +34,10 @@ A run starts from a *signal* (`FlowSignal`), and each trigger node says which si
 | `event.received` | an event of the workspace whose type matches its patterns | `EventAnnouncer` |
 | `schedule.tick` | every N minutes, hours or days, aligned on the clock of the application timezone; no event is sent | `FlowSchedule`, every minute |
 | `schedule.daily` | at a time of the application timezone, on the days of the week that are ticked (Monday to Friday by default); no event is sent | `FlowSchedule`, every minute |
-| `webhook.received` | a `GET` or `POST /api/flow-hooks/{key}`: the query string, then the fields of a JSON body, as payload | `FlowController::Receive`; the 64-character key is written by Tower when the flow is saved, and `flow_hook` indexes it |
+| `webhook.received` | a `GET` or `POST /api/flow-hooks/{key}`: the query string, then the fields of a JSON body, as payload | `FlowController::Receive`; the 64-character key is written by Tower when the flow is saved, and `flow_hook` indexes it. The payload weighs 1 MiB at most, the 16 KiB of an event being too little for a forge |
 
 Every signal goes through `FlowQueue`, so the request or the loop that produced it is never slowed
-down. A test run from the editor (`POST /api/flows/{id}/runs`) starts from one chosen trigger. Its
+down. A step of a run keeps the first 16 384 characters of its message and its error. A test run from the editor (`POST /api/flows/{id}/runs`) starts from one chosen trigger. Its
 actions only report what they would do.
 
 ## Secrets

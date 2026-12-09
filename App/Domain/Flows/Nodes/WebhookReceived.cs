@@ -1,3 +1,6 @@
+using System.Text;
+using App.Helpers;
+
 namespace App.Domain.Flows.Nodes;
 
 // Starts the flow when its URL, /api/flow-hooks/{key}, is called: `key` is written by Tower when the flow is saved. With
@@ -5,6 +8,11 @@ namespace App.Domain.Flows.Nodes;
 public sealed class WebhookReceived : FlowTrigger
 {
     public const string TypeName = "webhook.received";
+
+    // Well above the events of Tower: a forge sends a whole pull request or push, often over 16 KiB
+    public const int MaxPayloadBytes = 1024 * 1024;
+
+    public static bool IsPayload(string payload) => Encoding.UTF8.GetByteCount(payload) <= MaxPayloadBytes && JsonPayload.IsObject(payload);
 
     public override string Type => TypeName;
 

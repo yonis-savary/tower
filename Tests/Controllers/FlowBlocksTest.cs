@@ -66,6 +66,47 @@ public sealed class FlowBlocksTest : TowerTestCase
     }
 
     [Fact]
+    public async Task AWebhookTakesThePayloadOfAForgeUpToOneMebibyte()
+    {
+        await LoginAs();
+        var flow = await CreateFlow(Graph(
+            new { id = "start", type = "webhook.received" },
+            new { id = "action", type = "action.emit", inputs = new { type = "hook.called", payload = new { title = "{payload.pull_request.title}" } } }));
+        var key = HookKeyOf(flow);
+        var pullRequest = new { title = "Hotfix", body = new string('b', 200_000) };
+
+        (await PostJson($"/api/flow-hooks/{key}", new { action = "opened", pull_request = pullRequest })).AssertStatus(StatusCode.Accepted);
+        (await PostJson($"/api/flow-hooks/{key}", new { body = new string('b', WebhookReceived.MaxPayloadBytes) })).AssertUnprocessableContent();
+        await ProcessQueue();
+
+        var emitted = Assert.Single(await FlowEvents());
+        Assert.Equal("Hotfix", emitted.GetProperty("payload").GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task ARunKeepsTheStartOfALongValue()
+    {
+        await LoginAs();
+        var flow = await CreateFlow(new
+        {
+            nodes = new object[]
+            {
+                new { id = "start", type = "webhook.received" },
+                new { id = "action", type = "action.notify" },
+                new { id = "body", type = "value.field", inputs = new { path = "body" } },
+                new { id = "debug", type = "value.debug" },
+            },
+            edges = new object[] { Edge("start", "then", "action", "exec"), Edge("body", "value", "debug", "value"), Edge("debug", "value", "action", "message") },
+        });
+
+        (await PostJson($"/api/flow-hooks/{HookKeyOf(flow)}", new { body = new string('b', 100_000) })).AssertStatus(StatusCode.Accepted);
+        await ProcessQueue();
+
+        var debug = (await LastRun(flow)).GetProperty("steps").EnumerateArray().First(step => step.GetProperty("node").GetString() == "debug");
+        Assert.Equal(FlowExecution.MaxStepTextLength + 1, debug.GetProperty("message").GetString()!.Length);
+    }
+
+    [Fact]
     public async Task AWebhookCalledByGetReadsTheQueryString()
     {
         await LoginAs();

@@ -28,6 +28,8 @@ LANGUAGES = {
 PAIR_PATTERN = re.compile(r'[a-z0-9][a-z0-9-]{0,62}')
 ENV_NAME_PATTERN = re.compile(r'[A-Z_][A-Z0-9_]{0,63}')
 REQUEST_LIMIT = 256 * 1024
+# A run receives the payload of its event, up to 1 MiB for a flow webhook, then the input of its block
+RUN_REQUEST_LIMIT = 4 * 1024 * 1024
 SOURCE_LIMIT = 64 * 1024
 OUTPUT_LIMIT = 64 * 1024
 MAX_NEXT_EVENTS = 10
@@ -361,8 +363,8 @@ class SandboxHandler(BaseHTTPRequestHandler):
             return self.answer(401, {'error': 'missing or invalid bearer token'})
 
         length = int(self.headers.get('Content-Length') or 0)
-        if length > REQUEST_LIMIT:
-            return self.answer(413, {'error': f'body of {length} bytes exceeds {REQUEST_LIMIT}'})
+        if length > RUN_REQUEST_LIMIT:
+            return self.answer(413, {'error': f'body of {length} bytes exceeds {RUN_REQUEST_LIMIT}'})
 
         try:
             request = parse_run_request(json.loads(self.rfile.read(length) or b'{}'))

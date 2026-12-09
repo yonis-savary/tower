@@ -1,4 +1,5 @@
 using App.Domain.Flows;
+using App.Domain.Flows.Nodes;
 using App.Helpers;
 using App.Mcp;
 using App.Middlewares;
@@ -183,7 +184,7 @@ public sealed class FlowController(
         return Response.Json(runResource.Of(run), StatusCode.Created);
     }
 
-    [Endpoint("Call flow webhook", Description = "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request", OperationId = "callFlowHook")]
+    [Endpoint("Call flow webhook", Description = "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. The payload weighs 1 MiB at most. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request", OperationId = "callFlowHook")]
     [RawResponse(Status = StatusCode.Accepted, Json = """{"accepted": true}""", Description = "The flow is queued")]
     [RawResponse(Status = StatusCode.Unauthorized, Json = """{"error": "Invalid secret or signature"}""", Description = "The trigger names a secret the call does not prove")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Unknown hook"}""", Description = "No webhook trigger has this key, or its flow is paused")]
@@ -195,8 +196,8 @@ public sealed class FlowController(
             return Response.Json(new { error = "Invalid secret or signature" }, StatusCode.Unauthorized);
 
         var payload = JsonPayload.Of(HookPayload(request));
-        if (!TriggerEventRequest.IsPayload(payload))
-            return Response.Json(new { error = $"The body must be {TriggerEventRequest.MaxPayloadBytes} bytes at most" }, StatusCode.UnprocessableContent);
+        if (!WebhookReceived.IsPayload(payload))
+            return Response.Json(new { error = $"The body must be {WebhookReceived.MaxPayloadBytes} bytes at most" }, StatusCode.UnprocessableContent);
 
         await queue.PushAsync(new QueuedFlowSignal(flow.Workspace, FlowSignalKind.Webhook, "webhook", payload, Flow: flow.Id, Node: hook.Node));
         return Response.Json(new { accepted = true }, StatusCode.Accepted);
