@@ -29,6 +29,13 @@ import InterfaceSettings from '../components/InterfaceSettings.vue'
 import JiraProfilesSettings from '../components/JiraProfilesSettings.vue'
 import { PULL_REQUEST_ICON } from '../components/AppIcon.vue'
 import SideTabs from '../components/SideTabs.vue'
+import {
+  deleteGitHubIntegration,
+  getGitHubIntegration,
+  saveGitHubIntegration,
+  syncGitHubIntegration,
+  type GitHubIntegration,
+} from '../utils/github'
 import { useJiraStore } from '../stores/jira'
 import { usePullRequestsStore } from '../stores/pullRequests'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -38,7 +45,7 @@ const workspace = useWorkspaceStore()
 const route = useRoute()
 const router = useRouter()
 
-type SettingsTab = 'account' | 'interface' | 'agents' | 'bitbucket' | 'jira' | 'clear'
+type SettingsTab = 'account' | 'interface' | 'agents' | 'bitbucket' | 'github' | 'jira' | 'clear'
 
 const tabs = computed(() =>
   [
@@ -46,6 +53,7 @@ const tabs = computed(() =>
     { value: 'interface' as const, icon: 'pi pi-palette', label: t('settings.tabs.interface') },
     { value: 'agents' as const, icon: 'pi pi-sparkles', label: t('settings.tabs.agents') },
     { value: 'bitbucket' as const, icon: PULL_REQUEST_ICON, label: t('settings.tabs.bitbucket'), shown: workspace.hasSection('merge_requests') },
+    { value: 'github' as const, icon: 'pi pi-github', label: t('settings.tabs.github'), shown: workspace.hasSection('merge_requests') },
     { value: 'jira' as const, icon: 'pi pi-objects-column', label: t('settings.tabs.jira'), shown: workspace.hasSection('jira') },
     { value: 'clear' as const, icon: 'pi pi-trash', label: t('settings.tabs.clear') },
   ].filter(({ shown }) => shown !== false),
@@ -65,6 +73,11 @@ const loaded = ref(false)
 const busy = ref(false)
 const error = ref<string | null>(null)
 
+const gitHub = ref<GitHubIntegration | null>(null)
+const gitHubForm = ref({ owner: '', token: '' })
+const gitHubBusy = ref(false)
+const gitHubError = ref<string | null>(null)
+
 const jira = ref<GetJiraIntegrationResponse | null>(null)
 const jiraForm = ref({ site: '', email: '', token: '' })
 const jiraTab = ref<'connection' | 'profiles'>('connection')
@@ -76,6 +89,7 @@ function syncStatusOf(syncedAt: string | null | undefined): string {
 }
 
 const syncStatus = computed(() => syncStatusOf(integration.value?.last_synced_at))
+const gitHubSyncStatus = computed(() => syncStatusOf(gitHub.value?.last_synced_at))
 const jiraSyncStatus = computed(() => syncStatusOf(jira.value?.last_synced_at))
 
 function show(found: GetBitbucketIntegrationResponse | null) {
@@ -85,6 +99,11 @@ function show(found: GetBitbucketIntegrationResponse | null) {
     email: found?.email ?? '',
     token: '',
   }
+}
+
+function showGitHub(found: GitHubIntegration | null) {
+  gitHub.value = found
+  gitHubForm.value = { owner: found?.owner ?? '', token: '' }
 }
 
 function showJira(found: GetJiraIntegrationResponse | null) {
@@ -97,9 +116,11 @@ async function load() {
   // The form stays hidden meanwhile : the answer would erase what is being typed
   loaded.value = false
   error.value = null
+  gitHubError.value = null
   jiraError.value = null
-  const [bitbucket, jiraIntegration] = await Promise.all([getBitbucketIntegration(), getJiraIntegration(), jiraStore.load()])
+  const [bitbucket, github, jiraIntegration] = await Promise.all([getBitbucketIntegration(), getGitHubIntegration(), getJiraIntegration(), jiraStore.load()])
   show(bitbucket.data ?? null)
+  showGitHub(github.data ?? null)
   showJira(jiraIntegration.data ?? null)
   loaded.value = true
 }
@@ -146,6 +167,46 @@ async function remove() {
     await pullRequests.load()
   }
   else error.value = t('settings.bitbucket.deleteError')
+}
+
+async function synchronizeGitHub() {
+  gitHubBusy.value = true
+  gitHubError.value = null
+
+  const { data } = await syncGitHubIntegration()
+  gitHubBusy.value = false
+
+  if (data) gitHub.value = data
+  else gitHubError.value = t('settings.github.syncError')
+}
+
+async function saveGitHub() {
+  gitHubBusy.value = true
+  gitHubError.value = null
+
+  const { owner, token } = gitHubForm.value
+  const { data, error: refusal } = await saveGitHubIntegration({ owner: owner.trim(), token: token || undefined })
+  gitHubBusy.value = false
+
+  if (!data) {
+    gitHubError.value = refusal?.error ?? t('settings.github.saveError')
+    return
+  }
+
+  showGitHub(data)
+  await synchronizeGitHub()
+}
+
+async function removeGitHub() {
+  if (!window.confirm(t('settings.github.deleteConfirm'))) return
+
+  gitHubError.value = null
+  const { response } = await deleteGitHubIntegration()
+  if (response?.ok) {
+    showGitHub(null)
+    await pullRequests.load()
+  }
+  else gitHubError.value = t('settings.bitbucket.deleteError')
 }
 
 async function synchronizeJira() {
@@ -240,6 +301,43 @@ async function removeJira() {
       </form>
     </section>
 
+    <section v-if="tab === 'github'" class="panel">
+      <h2>{{ t('settings.github.title') }}</h2>
+      <p class="description">{{ t('settings.github.description') }}</p>
+
+      <Message v-if="gitHubError" class="panel-message" severity="error" :closable="false">{{ gitHubError }}</Message>
+      <Message v-if="gitHub?.last_error" class="panel-message" severity="warn" :closable="false">{{ gitHub.last_error }}</Message>
+
+      <form v-if="loaded" class="settings-form" @submit.prevent="saveGitHub">
+        <div class="field">
+          <label for="github-owner">{{ t('settings.github.owner') }}</label>
+          <InputText id="github-owner" v-model="gitHubForm.owner" placeholder="mon-organisation" required fluid />
+          <small>{{ t('settings.github.ownerHint') }}</small>
+        </div>
+        <div class="field">
+          <label for="github-token">{{ t('settings.github.token') }}</label>
+          <Password
+            v-model="gitHubForm.token"
+            input-id="github-token"
+            :feedback="false"
+            :required="!gitHub"
+            :placeholder="gitHub ? t('settings.bitbucket.tokenKeep') : ''"
+            :input-props="{ autocomplete: 'new-password' }"
+            toggle-mask
+            fluid
+          />
+          <small>{{ t('settings.github.tokenHint') }}</small>
+        </div>
+
+        <div class="actions">
+          <small v-if="gitHub" class="sync-status">{{ t('settings.github.account', { account: gitHub.account }) }} · {{ gitHubSyncStatus }}</small>
+          <Button v-if="gitHub" :label="t('settings.bitbucket.delete')" severity="danger" text @click="removeGitHub" />
+          <Button v-if="gitHub" :label="t('settings.bitbucket.sync')" icon="pi pi-refresh" severity="secondary" :loading="gitHubBusy" @click="synchronizeGitHub" />
+          <Button type="submit" :label="t('settings.bitbucket.save')" :loading="gitHubBusy" />
+        </div>
+      </form>
+    </section>
+
     <section v-if="tab === 'jira'" class="panel">
       <h2>{{ t('settings.jira.title') }}</h2>
       <p class="description">{{ t('settings.jira.description') }}</p>
@@ -305,6 +403,7 @@ async function removeJira() {
       <div class="clear-actions">
         <Button :label="t('settings.clear.jira')" icon="pi pi-trash" severity="danger" outlined :disabled="!jira" @click="removeJira" />
         <Button :label="t('settings.clear.mergeRequests')" icon="pi pi-trash" severity="danger" outlined :disabled="!integration" @click="remove" />
+        <Button :label="t('settings.clear.github')" icon="pi pi-trash" severity="danger" outlined :disabled="!gitHub" @click="removeGitHub" />
       </div>
     </section>
   </SideTabs>

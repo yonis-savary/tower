@@ -1,4 +1,5 @@
 using App.Domain.Integrations;
+using App.Requests.Rules;
 using Cube.Web.Http;
 using Cube.Web.Http.Rules;
 
@@ -11,6 +12,7 @@ public sealed class SearchPullRequestsRequest : Request
 
     public override Rule GetRules() => Param.Object(new()
     {
+        [ForgeSource.Key] = ForgeSource.Param(),
         ["branch"] = Param.String().Optional(),
         ["state"] = Param.String().InArray(PullRequestData.States).Optional(),
         ["limit"] = Param.Integer().WithValueCondition(

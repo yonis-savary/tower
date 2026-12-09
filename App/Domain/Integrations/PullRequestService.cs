@@ -23,55 +23,67 @@ public sealed partial class PullRequestService(
             ? await integrations.ProviderFor(integration).PullRequestContent(pullRequest.Repository, pullRequest.ExternalId)
             : null;
 
-    // `repository` is its slug in the forge workspace of the integration. Null without integration, or when the forge
-    // does not know it
-    public Task<PullRequestContent?> RepositoryContent(long workspace, string repository, string number) =>
-        InRepository(workspace, repository, (provider, fullName, _) => provider.PullRequestContent(fullName, number), null);
+    public async Task<PullRequestOutcome<Integration>> Forge(long workspace, string? source)
+    {
+        var forges = await integrations.Forges(workspace);
+        if (source is not null)
+            return forges.FirstOrDefault(forge => forge.Type == source) is { } named ? named : PullRequestRefusal.Missing($"No {source} integration in this workspace");
 
-    public Task<IReadOnlyList<PullRequestData>?> Search(long workspace, string repository, string? branch, string state, int limit) =>
-        InRepository(workspace, repository, (provider, fullName, _) => provider.SearchPullRequests(fullName, branch, state, limit), null);
+        return forges.Count switch
+        {
+            0 => PullRequestRefusal.Missing("No forge integration in this workspace: set up Bitbucket or GitHub in the settings"),
+            1 => forges[0],
+            _ => new PullRequestRefusal($"This workspace has several forges: give source, one of {string.Join(", ", forges.Select(forge => forge.Type))}"),
+        };
+    }
+
+    // `repository` is its slug in the account of the forge. Null when the forge does not know it
+    public Task<PullRequestContent?> RepositoryContent(Integration forge, string repository, string number) =>
+        integrations.ProviderFor(forge).PullRequestContent(IntegrationService.RepositoryOf(forge, repository), number);
+
+    public Task<IReadOnlyList<PullRequestData>?> Search(Integration forge, string repository, string? branch, string state, int limit) =>
+        integrations.ProviderFor(forge).SearchPullRequests(IntegrationService.RepositoryOf(forge, repository), branch, state, limit);
 
     // `path` keeps the files at this path, or under this directory
-    public async Task<string?> Diff(long workspace, string repository, string number, string? path = null)
+    public async Task<string?> Diff(Integration forge, string repository, string number, string? path = null)
     {
-        var diff = await InRepository(workspace, repository, (provider, fullName, _) => provider.PullRequestDiff(fullName, number), null);
+        var diff = await integrations.ProviderFor(forge).PullRequestDiff(IntegrationService.RepositoryOf(forge, repository), number);
         return diff is null || path is null ? diff : OnlyPath(diff, path);
     }
 
     // `targetBranch` null for the main branch of the repository
-    public Task<PullRequestOutcome<PullRequestContent>> Create(long workspace, long user, string repository, string title, string sourceBranch, string? targetBranch, string description, bool draft) =>
-        InRepository(workspace, repository, async (provider, fullName, integration) =>
-        {
-            var created = await provider.CreatePullRequest(fullName, title, sourceBranch, targetBranch, description, draft);
-            if (created.Value is { } content)
-                await sync.Follow(integration, content.PullRequest, user);
+    public async Task<PullRequestOutcome<PullRequestContent>> Create(Integration forge, long user, string repository, string title, string sourceBranch, string? targetBranch, string description, bool draft)
+    {
+        var created = await integrations.ProviderFor(forge).CreatePullRequest(IntegrationService.RepositoryOf(forge, repository), title, sourceBranch, targetBranch, description, draft);
+        if (created.Value is { } content)
+            await sync.Follow(forge, content.PullRequest, user);
 
-            return created;
-        }, PullRequestRefusal.Missing("Repository not found"));
+        return created;
+    }
 
-    public Task<PullRequestOutcome<PullRequestData>> MarkReady(long workspace, long user, string repository, string number) =>
-        InRepository(workspace, repository, async (provider, fullName, _) =>
-        {
-            var marked = await provider.MarkPullRequestReady(fullName, number);
-            if (marked.Value is { } current)
-                await Record(workspace, user, current, ready, row => row.Draft = current.Draft);
+    public async Task<PullRequestOutcome<PullRequestData>> MarkReady(Integration forge, long user, string repository, string number)
+    {
+        var marked = await integrations.ProviderFor(forge).MarkPullRequestReady(IntegrationService.RepositoryOf(forge, repository), number);
+        if (marked.Value is { } current)
+            await Record(forge, user, current, ready, row => row.Draft = current.Draft);
 
-            return marked;
-        }, PullRequestRefusal.Missing());
+        return marked;
+    }
 
-    public Task<PullRequestOutcome<PullRequestComment>> Comment(long workspace, long user, string repository, string number, string body, string? parent, string? path, long? line) =>
-        InRepository(workspace, repository, async (provider, fullName, _) =>
-        {
-            var posted = await provider.CommentPullRequest(fullName, number, body, parent, path, line);
-            if (posted.Value is not null)
-                await CountComment(provider, workspace, user, fullName, number);
+    public async Task<PullRequestOutcome<PullRequestComment>> Comment(Integration forge, long user, string repository, string number, string body, string? parent, string? path, long? line)
+    {
+        var provider = integrations.ProviderFor(forge);
+        var fullName = IntegrationService.RepositoryOf(forge, repository);
+        var posted = await provider.CommentPullRequest(fullName, number, body, parent, path, line);
+        if (posted.Value is not null)
+            await CountComment(provider, forge, user, fullName, number);
 
-            return posted;
-        }, PullRequestRefusal.Missing());
+        return posted;
+    }
 
     // `comment` is the first comment of the thread. Null once done
-    public Task<PullRequestRefusal?> ResolveThread(long workspace, string repository, string number, string comment, bool resolved) =>
-        InRepository(workspace, repository, (provider, fullName, _) => provider.ResolveThread(fullName, number, comment, resolved), PullRequestRefusal.Missing());
+    public Task<PullRequestRefusal?> ResolveThread(Integration forge, string repository, string number, string comment, bool resolved) =>
+        integrations.ProviderFor(forge).ResolveThread(IntegrationService.RepositoryOf(forge, repository), number, comment, resolved);
 
     public static object CommentPayload(PullRequestComment comment) => new
     {
@@ -86,10 +98,10 @@ public sealed partial class PullRequestService(
     };
 
     // `unresolved` keeps only the comments of the threads still open
-    public async Task<Dictionary<string, object?>> ContentPayload(long workspace, PullRequestContent content, bool unresolved = false)
+    public async Task<Dictionary<string, object?>> ContentPayload(long forge, PullRequestContent content, bool unresolved = false)
     {
         var comments = unresolved ? content.Comments.Where(comment => !comment.Resolved) : content.Comments;
-        var payload = SummaryPayload(content.PullRequest, await StoredIds(workspace, content.PullRequest.Repository));
+        var payload = SummaryPayload(content.PullRequest, await StoredIds(forge, content.PullRequest.Repository));
         payload["description"] = content.Description;
         payload["files"] = content.Files?.Select(file => new
         {
@@ -105,12 +117,12 @@ public sealed partial class PullRequestService(
     }
 
     // Of one repository
-    public async Task<List<Dictionary<string, object?>>> SearchPayload(long workspace, IReadOnlyList<PullRequestData> pullRequests)
+    public async Task<List<Dictionary<string, object?>>> SearchPayload(long forge, IReadOnlyList<PullRequestData> pullRequests)
     {
         if (pullRequests.Count == 0)
             return [];
 
-        var stored = await StoredIds(workspace, pullRequests[0].Repository);
+        var stored = await StoredIds(forge, pullRequests[0].Repository);
         return [.. pullRequests.Select(pullRequest =>
         {
             var payload = SummaryPayload(pullRequest, stored);
@@ -120,19 +132,19 @@ public sealed partial class PullRequestService(
         })];
     }
 
-    async Task CountComment(IPullRequestProvider provider, long workspace, long user, string fullName, string number)
+    async Task CountComment(IPullRequestProvider provider, Integration forge, long user, string fullName, string number)
     {
-        if (await FindStored(workspace, fullName, number) is null)
+        if (await FindStored(forge, fullName, number) is null)
             return;
 
         if (await provider.PullRequest(fullName, number) is { } current)
-            await Record(workspace, user, current, commented, row => row.CommentCount = current.CommentCount);
+            await Record(forge, user, current, commented, row => row.CommentCount = current.CommentCount);
     }
 
     // Only the field changed from Tower is stored: the next sync still announces what others changed meanwhile
-    async Task Record(long workspace, long user, PullRequestData current, IPullRequestChangeDetector detector, Action<PullRequest> store)
+    async Task Record(Integration forge, long user, PullRequestData current, IPullRequestChangeDetector detector, Action<PullRequest> store)
     {
-        if (await FindStored(workspace, current.Repository, current.ExternalId) is not { } row)
+        if (await FindStored(forge, current.Repository, current.ExternalId) is not { } row)
             return;
 
         var changes = detector.Detect(row.ToState(new Dictionary<string, PullRequestReviewer>()), new PullRequestState(current, row.PipelineStatus));
@@ -141,12 +153,12 @@ public sealed partial class PullRequestService(
 
         var lines = new List<History>();
         foreach (var change in changes)
-            lines.Add(await integrationEvents.LogPullRequest(row, change, HistoryService.OriginUser, user));
+            lines.Add(await integrationEvents.LogPullRequest(forge, row, change, HistoryService.OriginUser, user));
         await integrationEvents.Announce(lines);
     }
 
-    static Task<PullRequest?> FindStored(long workspace, string fullName, string number) =>
-        PullRequest.FindWhereAsync(new Dictionary<string, object?> { ["workspace"] = workspace, ["repository"] = fullName, ["external_id"] = number });
+    static Task<PullRequest?> FindStored(Integration forge, string fullName, string number) =>
+        PullRequest.FindWhereAsync(new Dictionary<string, object?> { ["integration"] = forge.Id, ["repository"] = fullName, ["external_id"] = number });
 
     // `id` is null when Tower does not follow it
     static Dictionary<string, object?> SummaryPayload(PullRequestData pullRequest, IReadOnlyDictionary<string, long> stored) => new()
@@ -164,23 +176,14 @@ public sealed partial class PullRequestService(
     };
 
     // Stored ids by external id
-    static async Task<IReadOnlyDictionary<string, long>> StoredIds(long workspace, string repository)
+    static async Task<IReadOnlyDictionary<string, long>> StoredIds(long forge, string repository)
     {
         var rows = await PullRequest.Select()
-            .Where("workspace", workspace)
+            .Where("integration", forge)
             .Where("repository", repository)
             .FetchAsync();
 
         return rows.ToDictionary(row => row.ExternalId, row => row.Id);
-    }
-
-    // Always inside the forge workspace of the integration; `withoutIntegration` is the answer without one
-    async Task<T> InRepository<T>(long workspace, string repository, Func<IPullRequestProvider, string, Integration, Task<T>> read, T withoutIntegration)
-    {
-        if (await integrations.FindBitbucket(workspace) is not { } integration)
-            return withoutIntegration;
-
-        return await read(integrations.ProviderFor(integration), $"{integration.Setting("workspace")}/{repository}", integration);
     }
 
     // Keeps the sections of a unified diff whose file, before or after, is at this path or under it

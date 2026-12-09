@@ -42,7 +42,7 @@ defineEmits<{ open: [page: DocPage] }>()
       schedule, that launch events, scripts, HTTP calls or notifications.
     </li>
     <li>
-      <a href="#" @click.prevent="$emit('open', 'integrations')">Integrations</a>: plugging in Jira and Bitbucket, which token
+      <a href="#" @click.prevent="$emit('open', 'integrations')">Integrations</a>: plugging in Jira, Bitbucket and GitHub, which token
       to create and what Tower reads.
     </li>
     <li>

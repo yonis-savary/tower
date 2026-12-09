@@ -6,12 +6,12 @@ defineEmits<{ open: [page: DocPage] }>()
 
 <template>
   <h2>Integrations</h2>
-  <p class="lead">Plugging Jira Cloud and Bitbucket Cloud into a workspace, and what Tower reads from them.</p>
+  <p class="lead">Plugging Jira Cloud, Bitbucket Cloud and GitHub into a workspace, and what Tower reads from them.</p>
 
   <h3>What to know</h3>
   <ul>
     <li>
-      Each integration is set in <strong>Settings</strong>, Jira or Bitbucket tab, shown when the matching section is
+      Each integration is set in <strong>Settings</strong>, Jira, Bitbucket or GitHub tab, shown when the matching section is
       checked in the workspace.
     </li>
     <li>
@@ -86,6 +86,21 @@ defineEmits<{ open: [page: DocPage] }>()
     <li>Tower reads the <strong>open merge requests you authored</strong> in this workspace, across all repositories.</li>
     <li>For each: pipeline, approvals and requested changes, comments, target branch, last commit.</li>
     <li>A closed merge request stays shown 30 days, then it is removed from Tower.</li>
+  </ul>
+
+  <h3>GitHub</h3>
+  <table>
+    <thead><tr><th>Field</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Owner</td><td>the user or organization whose repositories agents read and change by their name alone: <code>github.com/&lt;owner&gt;/…</code></td></tr>
+      <tr><td>Token</td><td>a personal access token made in <em>Settings → Developer settings</em> of GitHub. <strong>Fine-grained</strong>: read access to pull requests, contents, commit statuses and checks, plus write access to pull requests for an agent to open and comment merge requests; or <strong>classic</strong> with the <code>repo</code> scope. Tower checks it on saving and shows its account</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Tower reads the <strong>open pull requests you authored</strong>, in <strong>any</strong> repository, not only those of the owner.</li>
+    <li>For each: pipeline (checks and commit statuses of the last commit), approvals and requested changes, comments, target branch, last commit.</li>
+    <li>A pull request closed without being merged is <em>declined</em>. Only comments on a file or a line form threads that can be resolved.</li>
+    <li>With Bitbucket and GitHub both set up, an agent names the forge of a repository with <code>source</code>.</li>
   </ul>
 
   <h3>Removing an integration</h3>

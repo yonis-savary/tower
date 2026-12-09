@@ -24,11 +24,11 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
 
     public async Task SyncAll()
     {
-        var bitbucketIntegrations = await Integration.Select()
-            .Where("type", IntegrationService.TypeBitbucket)
+        var forges = await Integration.Select()
+            .Where("type", IntegrationService.ForgeTypes)
             .FetchAsync();
 
-        foreach (var integration in bitbucketIntegrations)
+        foreach (var integration in forges)
             await Sync(integration);
     }
 
@@ -45,7 +45,7 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         }
         catch (Exception exception)
         {
-            Logger.Instance.LogError(exception, "The sync of the Bitbucket integration {Integration} failed", integration.Id);
+            Logger.Instance.LogError(exception, "The sync of the {Type} integration {Integration} failed", integration.Type, integration.Id);
             integration.LastError = exception.Message.Length > MaxErrorLength ? exception.Message[..MaxErrorLength] : exception.Message;
         }
 
@@ -67,7 +67,7 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         // Pending: the next sync reads the pipeline the forge starts on opening
         var row = await Store(integration, null, pullRequest, PullRequestData.PipelinePending);
         await StoreReviewers(row, pullRequest);
-        await events.Announce([await events.LogPullRequest(row, new IntegrationChange("pr.opened"), HistoryService.OriginUser, user)]);
+        await events.Announce([await events.LogPullRequest(integration, row, new IntegrationChange("pr.opened"), HistoryService.OriginUser, user)]);
     }
 
     async Task<ForgeReading> Read(Integration integration, IPullRequestProvider provider)
@@ -125,7 +125,7 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
 
             if (logChanges)
                 foreach (var change in found)
-                    lines.Add(await events.LogPullRequest(saved, change));
+                    lines.Add(await events.LogPullRequest(integration, saved, change));
         }
 
         foreach (var (row, final) in reading.Closed)
@@ -142,7 +142,7 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
             }
 
             if (logChanges)
-                lines.Add(await events.LogPullRequest(saved, Closing(final)));
+                lines.Add(await events.LogPullRequest(integration, saved, Closing(final)));
         }
 
         return lines;

@@ -67,7 +67,7 @@ const quickActionExample = `
 
   <h3>Merge requests</h3>
   <p>
-    Toujours présents : <code>source</code> (<code>bitbucket</code>), <code>id</code>, <code>repository</code>,
+    Toujours présents : <code>source</code> (<code>bitbucket</code> ou <code>github</code>), <code>id</code>, <code>repository</code>,
     <code>title</code> et <code>url</code>. Ces événements viennent de la synchronisation, toutes les 5 minutes.
   </p>
   <table>

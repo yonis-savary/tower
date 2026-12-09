@@ -19,7 +19,7 @@
 
 ## Why Tower
 
-Your work is scattered: tasks in one tool, tickets in Jira, merge requests in Bitbucket, and a laptop, a desktop and a
+Your work is scattered: tasks in one tool, tickets in Jira, merge requests in Bitbucket or GitHub, and a laptop, a desktop and a
 server that each need to do something when one of those changes.
 
 Tower brings them together. It follows your tools, keeps a timeline of everything that happens, and sends **events** to
@@ -36,7 +36,7 @@ Everything below is scoped to a **workspace**: separate *work* from *home*, each
 - **Tasks** and **sprints**, on a board and a backlog, written in bulk from free **notes** (one line, one task), and a
   **timeline** of what was worked on over a period
 - Your **Jira** boards, as profiles narrowed by an optional JQL filter, with **transitions by drag and drop**
-- Your **Bitbucket** merge requests, as a **tree of stacked branches**
+- Your **Bitbucket** and **GitHub** merge requests, as a **tree of stacked branches**
 - **Documentation**: Markdown pages with **Mermaid diagrams**, images and their past versions
 - A shared **agenda**, with recurring items and participants
 - **Events** launched by hand or as **quick actions**, and sent to your **devices**

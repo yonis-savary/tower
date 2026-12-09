@@ -18,12 +18,12 @@ abordera.
                 │        │                 │                    │          │
                 │        ▼                 ▼                    ▼          │
                 │  Bus d'appareils    Intégrations         Agent IA        │
-                │  (événements,       (Bitbucket, Jira)    (prévu)         │
-                │   livraisons)                                            │
+                │  (événements,       (Bitbucket, GitHub,  (prévu)         │
+                │   livraisons)        Jira)                               │
                 └───────┬─────────────────┬────────────────────────────────┘
                         │ WebSocket        │ HTTPS (polling)
                         │ ouvert par       ▼
-                        │ l'appareil   Bitbucket, Jira Cloud (GitLab, GitHub prévus)
+                        │ l'appareil   Bitbucket, GitHub, Jira Cloud (GitLab prévu)
               ┌─────────┴─────────┐
               │ Connecteur Python │  (un par appareil, lancé à la main ou en service)
               └───────────────────┘
@@ -34,7 +34,7 @@ abordera.
 | Backend            | Cube                                       |
 | Front              | Vue.js, PrimeVue, client généré depuis l'OpenAPI |
 | Connecteur         | Script Python livré en zipapp `.pyz`       |
-| Intégrations       | Bitbucket Cloud, Jira Cloud ; GitLab, GitHub prévus |
+| Intégrations       | Bitbucket Cloud, GitHub, Jira Cloud ; GitLab prévu |
 | IA                 | Abstraction de provider, Claude en premier (prévu) |
 | Notifications      | Web Push vers les navigateurs (PWA), `minishlink/web-push` |
 
@@ -837,7 +837,7 @@ l'outil d'origine.
 | `bitbucket` | merge requests   | Merge Requests               | en place |
 | `jira`      | tickets          | Jira                         | en place |
 | `gitlab`    | merge requests   | Merge Requests               | prévu    |
-| `github`    | merge requests   | Merge Requests               | prévu    |
+| `github`    | merge requests   | Merge Requests               | en place |
 | `figma`     | maquettes        | aucun : lue par les agents   | prévu    |
 
 Pour l'instant, un workspace a au plus une intégration par type.
@@ -895,7 +895,7 @@ commentaires Jira ne sont pas suivis.
 **Payload.** Chaque payload se suffit à lui-même : un handler n'a pas à rappeler Tower ni
 l'outil externe.
 
-- Toujours : `source` (`bitbucket`, `jira`), `url`, et pour une merge request `id`,
+- Toujours : `source` (`bitbucket`, `github`, `jira`), `url`, et pour une merge request `id`,
   `repository`, `title` ; pour un ticket `key`, `summary`.
 - Pour un changement de valeur : `from` et `to`, plus les champs propres au type (`reviewer`
   pour une relecture, `count` pour les commentaires, `from_category` et `to_category` pour un
@@ -931,13 +931,24 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
 - **Bitbucket Cloud**, authentifié par l'e-mail du compte Atlassian et un API token (droits
   `read:user:bitbucket`, `read:pullrequest:bitbucket`, `read:repository:bitbucket`, et
   `write:pullrequest:bitbucket` pour ouvrir et commenter).
-- Ensemble suivi : les merge requests ouvertes **dont l'utilisateur du token est l'auteur**
-  dans le workspace Bitbucket configuré, sans liste de dépôts. Tower n'y écrit que des
-  merge requests ouvertes par un agent et des commentaires (voir plus bas).
-- **Lecture à la demande**, pour les relectures : toute merge request d'un dépôt du workspace
-  Bitbucket configuré que le compte peut lire, suivie ou non, se lit dans la forge sans rien
-  stocker, comme un ticket Jira. Le dépôt est donné par son slug seul (`api` pour `team/api`) :
-  la lecture ne sort jamais du workspace de l'intégration.
+- **GitHub** (github.com), authentifié par un personal access token : fine-grained (lecture des
+  pull requests, du contenu, des commit statuses et des checks ; écriture des pull requests pour
+  ouvrir et commenter) ou classic (scope `repo`). Le token est vérifié à l'enregistrement, qui
+  stocke le login de son compte (`account`) ; un autre compte efface l'état stocké et refait une
+  référence. Le driver lit les merge requests en GraphQL, seul à donner en un appel les
+  relecteurs, le pipeline (`statusCheckRollup` du dernier commit) et la résolution des fils ;
+  les commentaires, les fichiers et le diff en REST. Passer une merge request en prêt et
+  résoudre un fil n'existent qu'en GraphQL.
+- Ensemble suivi : les merge requests ouvertes **dont l'utilisateur du token est l'auteur**,
+  sans liste de dépôts : dans le workspace Bitbucket configuré, partout sur GitHub
+  (`is:pr is:open author:@me archived:false`). Tower n'y écrit que des merge requests ouvertes
+  par un agent et des commentaires (voir plus bas).
+- **Lecture à la demande**, pour les relectures : toute merge request d'un dépôt du compte de la
+  forge (le workspace Bitbucket, le propriétaire GitHub `owner`, utilisateur ou organisation)
+  que le compte peut lire, suivie ou non, se lit dans la forge sans rien stocker, comme un ticket
+  Jira. Le dépôt est donné par son slug seul (`api` pour `team/api`) : la lecture ne sort jamais
+  de ce compte. Un workspace qui a les deux forges nomme la sienne avec `source` (`bitbucket` ou
+  `github`), sans quoi il répond `422` ; avec une seule forge, `source` est facultatif.
   - `GET /api/repositories/{dépôt}/pull-requests` (`search_repository_pull_requests`) : celles
     du dépôt, de la plus récemment modifiée à la plus ancienne, filtrées par branche source
     (`branch`), par état (`state`, `open` par défaut) et en nombre (`limit`, 20 par défaut,
@@ -953,7 +964,7 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
     diff unifié en texte, depuis le point où sa branche source a quitté la cible. Au-delà de
     256 Kio il répond `413` : `path` le réduit à un fichier ou à un dossier, découpage fait par
     Tower dans le diff, quelle que soit la forge.
-- **Ouverture**, pour qu'un agent propose son travail, avec le compte Bitbucket de l'intégration :
+- **Ouverture**, pour qu'un agent propose son travail, avec le compte de l'intégration :
   - `POST /api/repositories/{dépôt}/pull-requests` (`create_pull_request`) : depuis une branche
     déjà poussée (`source_branch`), vers `target_branch` ou la branche principale du dépôt, **en
     brouillon** sauf avec `draft` à `false`. Elle est de l'auteur du token, donc suivie : elle est
@@ -962,9 +973,9 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
   - `PUT /api/repositories/{dépôt}/pull-requests/{numéro}/ready` (`mark_pull_request_ready`) :
     la sort du brouillon. Sur une merge request suivie, seul `draft` est stocké et le `pr.ready`
     écrit d'`origin` `user`.
-  - Pas de reviewers à l'ouverture pour l'instant : ils s'ajoutent dans Bitbucket.
+  - Pas de reviewers à l'ouverture pour l'instant : ils s'ajoutent dans la forge.
 - **Commentaires**, pour qu'un agent mène une relecture jusqu'au bout, sur le même périmètre que
-  la lecture à la demande et avec le compte Bitbucket de l'intégration, sans marque d'agent :
+  la lecture à la demande et avec le compte de l'intégration, sans marque d'agent :
   - `POST /api/repositories/{dépôt}/pull-requests/{numéro}/comments` (`comment_pull_request`) :
     un commentaire en Markdown, général, sur un fichier (`path`) ou sur une ligne de sa nouvelle
     version (`path` et `line`), ou une réponse à un commentaire (`parent`), qui rejoint son fil
@@ -975,7 +986,12 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
     (`resolve_pull_request_thread`) : résout un fil par son premier commentaire, ou le rouvre
     (`resolved` à `false`). Rien n'est écrit dans l'historique : la synchronisation ne suit pas
     les résolutions.
-- Un refus de Bitbucket (scope manquant, branche non poussée ou sans changement, ligne hors du
+  - Sur GitHub, seuls les commentaires de revue (sur un fichier ou une ligne) forment des fils :
+    un commentaire général et le texte d'une revue sont des commentaires sans fil, et une réponse
+    (`parent`) ne vise qu'un commentaire de revue. Le texte d'une revue est lu comme un
+    commentaire général, et compté comme tel. GitHub ne remplace jamais une merge request : l'état
+    `superseded` n'y trouve rien, et une merge request fermée sans fusion est `declined`.
+- Un refus de la forge (scope manquant, branche non poussée ou sans changement, ligne hors du
   diff, fil déjà dans cet état) répond `422` avec son message, un dépôt, une merge request ou un
   commentaire inconnu `404`.
 - Une merge request qui disparaît de la liste est relue une dernière fois pour connaître son
@@ -1215,9 +1231,9 @@ Les navigateurs reçoivent les signaux du workspace sur leur WebSocket : `histor
 | Accueil            | les sprints en cours, les quick-actions, le bloc **À venir** et les derniers événements. À venir mêle, du plus proche au plus lointain et huit au plus : les éléments de l'agenda du workspace courant sur sept jours, en cours ou à venir, où l'utilisateur participe ou sans participant (comme l'agenda par défaut), avec leur couleur. Chaque ligne donne sa date, le délai restant (ou « en cours ») et mène à l'Agenda ; le bloc disparaît quand il n'y a rien |
 | Tâches             | onglet Tableau (un kanban de cinq colonnes par sprint actif, repliable, choix gardé dans le navigateur par workspace ; une tâche se glisse d'un sprint actif à l'autre ; annulées à part) et onglet Backlog (sprints ouverts et planifiés, backlog, sprints clôturés repliés) ; fiche de tâche avec son historique |
 | Automatisations    | voir § Indicateur Appareils pour les onglets. **Flows** : liste, création, ouverture dans l'éditeur (voir `docs/FLOWS.md`), qui a à droite un panneau à onglets : ses exécutions et ses propres secrets |
-| Merge Requests     | bouton « Synchroniser » (lit Bitbucket aussitôt, comme celui de l'écran Jira pour Jira, puis recharge la liste ; une erreur de synchronisation s'affiche en toast) ; un onglet par dépôt : graphique en arbre des merge requests ouvertes, puis leur liste (approbations, commentaires, brouillon, pipeline), puis celles du dépôt fermées récemment |
+| Merge Requests     | bouton « Synchroniser » (lit Bitbucket et GitHub aussitôt, comme celui de l'écran Jira pour Jira, puis recharge la liste ; une erreur de synchronisation s'affiche en toast) ; un onglet par dépôt : graphique en arbre des merge requests ouvertes, puis leur liste (approbations, commentaires, brouillon, pipeline), puis celles du dépôt fermées récemment |
 | Historique         | tableau compact des lignes du workspace (une ligne chacune : type, détail tronqué, date ; un bloc par ligne sur téléphone), les plus récentes d'abord, par pages de 50 ; pour une ligne envoyée aux appareils, les livraisons avec statut, code de sortie et réponse |
-| Paramètres         | onglets verticaux à gauche, contenu à droite, onglet choisi dans l'adresse (`?tab=`) : **Compte** (changement de mot de passe) ; **Interface** (langue : auto, français ou anglais ; thème : auto, clair ou sombre ; pastille de couleur devant la clé des tickets Jira, une couleur par clé tirée d'un hash, activée par défaut (aussi devant une merge request dont le titre ou la branche porte une clé en majuscules) ; gardés dans le navigateur, appliqués sans recharger) ; intégrations Bitbucket et Jira, chacune affichée si sa section est active : workspace ou site, e-mail, token, synchronisation, profils Jira (board, nom, filtre JQL ; ajout, modification, suppression, chacun suivi d'une synchronisation), état de la dernière synchronisation ; bloc « Vider une section », toujours visible, qui supprime d'un coup l'intégration Jira ou Bitbucket et ses données |
+| Paramètres         | onglets verticaux à gauche, contenu à droite, onglet choisi dans l'adresse (`?tab=`) : **Compte** (changement de mot de passe) ; **Interface** (langue : auto, français ou anglais ; thème : auto, clair ou sombre ; pastille de couleur devant la clé des tickets Jira, une couleur par clé tirée d'un hash, activée par défaut (aussi devant une merge request dont le titre ou la branche porte une clé en majuscules) ; gardés dans le navigateur, appliqués sans recharger) ; intégrations Bitbucket, GitHub et Jira, chacune affichée si sa section est active : workspace, propriétaire GitHub ou site, e-mail, token, synchronisation, profils Jira (board, nom, filtre JQL ; ajout, modification, suppression, chacun suivi d'une synchronisation), état de la dernière synchronisation ; bloc « Vider une section », toujours visible, qui supprime d'un coup l'intégration Jira, Bitbucket ou GitHub et ses données |
 | Jira               | tickets non terminés d'un profil, choisi dans une liste, avec la pastille de leur assigné, ou seulement les siens, en kanban avec les colonnes de son board ; transition par glisser-déposer, ouverture dans Jira, création de tâche ; option « Merge requests » (gardée dans le navigateur par workspace, proposée avec la section `merge_requests`) : au bas de chaque carte, une ligne par merge request ouverte du ticket (clé Jira dans la branche ou le titre) avec son numéro en lien externe, son nombre d'approbations et l'état de son pipeline, en vert (réussi), rouge (en échec) ou bleu (en cours, en attente, aucun) |
 | Documentation      | section du workspace, à l'adresse `/docs` (`?page=`) : à gauche, la recherche (titre et contenu) et le bouton « + » d'une nouvelle page, puis « Filtres supplémentaires », repliés par défaut avec le nombre de filtres actifs (tag, pages archivées), puis l'arborescence ; à droite, la page rendue avec ses tags, son dernier auteur, le bouton « Modifier » et un menu des autres actions (sous-page, historique, télécharger le `.md` de ce qui est affiché — la page ou la version lue —, archiver ou désarchiver, supprimer pour son créateur et l'auteur du workspace). L'édition montre le Markdown et son aperçu côte à côte ; une image s'ajoute par bouton ou par collage. L'historique est un volet des versions (auteur, jeton, date) : en choisir une l'affiche à la place de la page. Rechargée quand une page change (signal `history.created`), sauf pendant une édition. Sur téléphone, la page remplace la liste |
 | Agenda             | section du workspace, à l'adresse `/agenda`, chargée à la demande (FullCalendar). À gauche, un panneau (replié derrière un bouton « Options » sur téléphone) : « Nouvel élément », un mois avec les numéros de semaine où un clic sur un jour y amène l'agenda, les membres du workspace courant à cocher pour voir leur emploi du temps (soi-même par défaut, choix gardé par workspace dans le navigateur ; personne de coché : tout), une case par workspace de l'utilisateur (le courant par défaut, choix gardé dans le navigateur). À droite, l'agenda : vues mois, semaine (par défaut sur écran large) et jour (par défaut sur téléphone) ; chaque élément prend la couleur de son workspace. Glisser-déposer pour changer le jour ou l'heure, étirer pour changer la durée ; sélectionner une plage ou « Nouvel élément » ouvre le formulaire (workspace, titre, couleur, journée entière, dates, répétition, participants, lien, description). Une occurrence d'un élément récurrent porte ↻ ; la modifier, la déplacer ou la supprimer demande d'abord la portée (cette occurrence, celle-ci et les suivantes, toutes). Rechargé quand un élément du workspace courant change (signal `history.created`) |
@@ -1318,7 +1334,7 @@ HTTP **sans session** : chaque requête est autonome, php-fpm répond en JSON et
 1. ~~Comptes, workspaces, tâches, historique, API utilisateur, front avec navbar.~~
 2. ~~WebSocket, connecteur `.pyz`, configurations, appareils connectés, événements et
    quick-actions, abonnements, handler et réponses.~~
-3. Intégrations : ~~Bitbucket~~, ~~Jira et tickets transformables en tâches~~, GitLab, GitHub,
+3. Intégrations : ~~Bitbucket~~, ~~Jira et tickets transformables en tâches~~, GitLab, ~~GitHub~~,
    Figma (un agent va chercher seul un morceau de maquette, voir `ROADMAP/MCP.md`).
 4. Jobs vers un appareil précis.
 5. Agent IA : abstraction, driver Claude, outils, déclenchement par historique, budget.
@@ -1362,6 +1378,12 @@ longtemps après que le travail est fini. Le statut du ticket est seulement affi
 **Bitbucket : merge requests de l'auteur.** L'endpoint par utilisateur évite de configurer une
 liste de dépôts. Les merge requests des collègues, y compris celles à relire, ne sont pas
 suivies.
+
+**GitHub : merge requests de l'auteur, partout.** La recherche `author:@me` suit les merge
+requests du compte dans tous les dépôts, sans les limiter au propriétaire configuré : celui-ci ne
+sert qu'à nommer un dépôt par son slug dans la lecture à la demande. Une merge request suivie
+hors du propriétaire se lit donc par `get_pull_request` (son id Tower), mais ne se commente pas
+par son dépôt.
 
 **Transport : WebSocket, connecteur livré en `.pyz`.** Un seul canal bidirectionnel pour les
 événements et leurs réponses. La dépendance `websockets` est embarquée dans le zipapp, donc

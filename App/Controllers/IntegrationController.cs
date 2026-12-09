@@ -16,6 +16,7 @@ public sealed class IntegrationController(
     JiraIssueSync jiraSync,
     JiraProfileService jiraProfiles,
     IntegrationResource resource,
+    GitHubIntegrationResource gitHubResource,
     JiraIntegrationResource jiraResource,
     JiraProfileResource profileResource) : Controller
 {
@@ -25,6 +26,10 @@ public sealed class IntegrationController(
             Route.Put("/integrations/bitbucket", Save),
             Route.Delete("/integrations/bitbucket", Delete),
             Route.Post("/integrations/bitbucket/sync", Synchronize),
+            Route.Get("/integrations/github", ShowGitHub),
+            Route.Put("/integrations/github", SaveGitHub),
+            Route.Delete("/integrations/github", DeleteGitHub),
+            Route.Post("/integrations/github/sync", SynchronizeGitHub),
             Route.Get("/integrations/jira", ShowJira),
             Route.Put("/integrations/jira", SaveJira),
             Route.Delete("/integrations/jira", DeleteJira),
@@ -75,6 +80,53 @@ public sealed class IntegrationController(
 
         await sync.Sync(integration);
         return resource.Of(integration);
+    }
+
+    [Endpoint("Get GitHub integration", Description = "The GitHub integration of the current workspace, without its token", OperationId = "getGitHubIntegration")]
+    [ResourceResponse(typeof(GitHubIntegrationResource), Description = "The integration")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Integration not found"}""", Description = "The current workspace has no GitHub integration")]
+    public async Task<object> ShowGitHub(Request request) =>
+        await integrations.FindGitHub(await CurrentWorkspaceId()) is { } integration ? gitHubResource.Of(integration) : NotFound();
+
+    [Endpoint("Save GitHub integration", Description = "Creates or updates the GitHub integration of the current workspace. `owner` is the user or organization whose repositories are read by their name alone. A token is checked against GitHub, which gives its account; without token, the current one is kept", OperationId = "saveGitHubIntegration")]
+    [ResourceResponse(typeof(GitHubIntegrationResource), Description = "The integration")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "GitHub refused the token"}""", Description = "No token was given for a new integration, GitHub refused it, or an invalid field")]
+    public async Task<object> SaveGitHub(SaveGitHubRequest request)
+    {
+        var workspace = await CurrentWorkspaceId();
+        var token = request.Token();
+        if (token is null && await integrations.FindGitHub(workspace) is null)
+            return Response.Json(new { error = "A token is required" }, StatusCode.UnprocessableContent);
+
+        var account = token is null ? null : await integrations.GitHubAccountOf(token);
+        if (token is not null && account is null)
+            return Response.Json(new { error = "GitHub refused the token" }, StatusCode.UnprocessableContent);
+
+        return gitHubResource.Of(await integrations.SaveGitHub(workspace, request.Validated<string>("owner")!, token, account));
+    }
+
+    [Endpoint("Delete GitHub integration", Description = "Deletes the GitHub integration of the current workspace, its token and its pull requests", OperationId = "deleteGitHubIntegration")]
+    [NoContentResponse("The integration is deleted")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Integration not found"}""", Description = "The current workspace has no GitHub integration")]
+    public async Task<Response> DeleteGitHub(Request request)
+    {
+        if (await integrations.FindGitHub(await CurrentWorkspaceId()) is not { } integration)
+            return NotFound();
+
+        await integrations.Delete(integration);
+        return Response.NoContent();
+    }
+
+    [Endpoint("Synchronize GitHub integration", Description = "Reads GitHub now instead of waiting for the next scheduled run. A failure is reported in `last_error`", OperationId = "syncGitHubIntegration")]
+    [ResourceResponse(typeof(GitHubIntegrationResource), Description = "The integration after the run")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Integration not found"}""", Description = "The current workspace has no GitHub integration")]
+    public async Task<object> SynchronizeGitHub(Request request)
+    {
+        if (await integrations.FindGitHub(await CurrentWorkspaceId()) is not { } integration)
+            return NotFound();
+
+        await sync.Sync(integration);
+        return gitHubResource.Of(integration);
     }
 
     [Endpoint("Get Jira integration", Description = "The Jira integration of the current workspace, without its token", OperationId = "getJiraIntegration")]

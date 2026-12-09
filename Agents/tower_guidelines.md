@@ -1,8 +1,8 @@
 # Tower — guidelines for agents
 
 Tower is a self-hosted hub for one person or a small team: tasks and sprints, Jira boards,
-Bitbucket merge requests, documentation, an agenda, a history of everything, and **events sent to
-devices**. Everything belongs to a **workspace**.
+Bitbucket and GitHub merge requests, documentation, an agenda, a history of everything, and
+**events sent to devices**. Everything belongs to a **workspace**.
 
 ## Reaching Tower
 

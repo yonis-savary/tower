@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using App.Requests.Rules;
 using Cube.Web.Http;
 using Cube.Web.Http.Rules;
 
@@ -8,6 +9,7 @@ public sealed partial class CommentPullRequestRequest : Request
 {
     public override Rule GetRules() => Param.Object(new()
     {
+        [ForgeSource.Key] = ForgeSource.Param(),
         ["body"] = Param.String().WithValueCondition(
             body => (string)body! != "",
             "{key} must not be empty"),

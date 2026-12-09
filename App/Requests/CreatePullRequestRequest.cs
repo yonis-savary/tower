@@ -1,3 +1,4 @@
+using App.Requests.Rules;
 using Cube.Web.Http;
 using Cube.Web.Http.Rules;
 
@@ -7,6 +8,7 @@ public sealed class CreatePullRequestRequest : Request
 {
     public override Rule GetRules() => Param.Object(new()
     {
+        [ForgeSource.Key] = ForgeSource.Param(),
         ["title"] = Param.String().WithValueCondition(
             title => ((string)title!).Length is >= 1 and <= 255,
             "{key} must contain between 1 and 255 characters"),

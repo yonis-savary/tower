@@ -6,12 +6,12 @@ defineEmits<{ open: [page: DocPage] }>()
 
 <template>
   <h2>Intégrations</h2>
-  <p class="lead">Brancher Jira Cloud et Bitbucket Cloud sur un workspace, et ce que Tower en lit.</p>
+  <p class="lead">Brancher Jira Cloud, Bitbucket Cloud et GitHub sur un workspace, et ce que Tower en lit.</p>
 
   <h3>Ce qu'il faut savoir</h3>
   <ul>
     <li>
-      Chaque intégration se règle dans <strong>Paramètres</strong>, onglet Jira ou Bitbucket, visible quand la section
+      Chaque intégration se règle dans <strong>Paramètres</strong>, onglet Jira, Bitbucket ou GitHub, visible quand la section
       correspondante est cochée dans le workspace.
     </li>
     <li>
@@ -92,6 +92,21 @@ defineEmits<{ open: [page: DocPage] }>()
     <li>Tower lit les merge requests <strong>ouvertes dont tu es l'auteur</strong> dans ce workspace, tous dépôts confondus.</li>
     <li>Pour chacune : pipeline, approbations et changements demandés, commentaires, branche cible, dernier commit.</li>
     <li>Une merge request fermée reste affichée 30 jours, puis elle est supprimée de Tower.</li>
+  </ul>
+
+  <h3>GitHub</h3>
+  <table>
+    <thead><tr><th>Champ</th><th>Valeur</th></tr></thead>
+    <tbody>
+      <tr><td>Propriétaire</td><td>l'utilisateur ou l'organisation dont les agents lisent et modifient les dépôts par leur seul nom : <code>github.com/&lt;propriétaire&gt;/…</code></td></tr>
+      <tr><td>Token</td><td>un personal access token créé dans <em>Settings → Developer settings</em> de GitHub. <strong>Fine-grained</strong> : lecture des pull requests, du contenu, des commit statuses et des checks, plus l'écriture des pull requests pour qu'un agent ouvre et commente les merge requests ; ou <strong>classic</strong> avec le scope <code>repo</code>. Tower le vérifie à l'enregistrement et affiche son compte</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Tower lit les pull requests <strong>ouvertes dont tu es l'auteur</strong>, dans <strong>n'importe quel</strong> dépôt, pas seulement ceux du propriétaire.</li>
+    <li>Pour chacune : pipeline (checks et commit statuses du dernier commit), approbations et changements demandés, commentaires, branche cible, dernier commit.</li>
+    <li>Une pull request fermée sans être fusionnée est <em>declined</em>. Seuls les commentaires sur un fichier ou une ligne forment des fils qu'on peut résoudre.</li>
+    <li>Avec Bitbucket et GitHub configurés tous les deux, un agent nomme la forge d'un dépôt avec <code>source</code>.</li>
   </ul>
 
   <h3>Retirer une intégration</h3>

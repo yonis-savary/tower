@@ -15,6 +15,7 @@ import PageTitle from '../components/PageTitle.vue'
 import PullRequestTree from '../components/PullRequestTree.vue'
 import { usePullRequestsStore, type PullRequest } from '../stores/pullRequests'
 import { useWorkspaceStore } from '../stores/workspace'
+import { syncGitHubIntegration } from '../utils/github'
 
 type Row = { pullRequest: PullRequest; depth: number }
 
@@ -38,12 +39,14 @@ const syncing = ref(false)
 
 async function synchronize() {
   syncing.value = true
-  const { data } = await syncBitbucketIntegration()
+  // Each forge answers 404 when it is not set up
+  const results = await Promise.all([syncBitbucketIntegration(), syncGitHubIntegration()])
   await store.load()
   syncing.value = false
 
-  if (!data) toast.add({ severity: 'error', summary: t('mergeRequests.syncError'), life: 5000 })
-  else if (data.last_error) toast.add({ severity: 'warn', summary: data.last_error, life: 8000 })
+  const synced = results.flatMap(({ data }) => (data ? [data] : []))
+  if (!synced.length) toast.add({ severity: 'error', summary: t('mergeRequests.syncError'), life: 5000 })
+  synced.forEach(({ last_error }) => { if (last_error) toast.add({ severity: 'warn', summary: last_error, life: 8000 }) })
 }
 
 /** A pull request is the child of the open one whose source branch it targets. */
@@ -87,8 +90,17 @@ watch(repositories, (list) => {
 
 const repository = computed(() => repositories.value.find(({ name }) => name === selectedRepository.value))
 const REPOSITORY_ICON = 'pi pi-box'
-// The menu names a repository without its workspace, the title in full
-const menu = computed(() => repositories.value.map(({ name, open }) => ({ value: name, icon: REPOSITORY_ICON, label: name.split('/').pop() ?? name, count: open.length })))
+// The menu names a repository without its owner unless another owner has one of the same name, the title in full
+const menu = computed(() => {
+  const shortName = (name: string) => name.split('/').pop() ?? name
+  const shortNames = repositories.value.map(({ name }) => shortName(name))
+  return repositories.value.map(({ name, open }) => ({
+    value: name,
+    icon: REPOSITORY_ICON,
+    label: shortNames.filter((short) => short === shortName(name)).length > 1 ? name : shortName(name),
+    count: open.length,
+  }))
+})
 
 function reviewersOf(id: number) {
   return approvals.value.filter(({ pull_request }) => pull_request === id)

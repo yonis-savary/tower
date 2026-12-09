@@ -1,4 +1,5 @@
 using App.Domain.Integrations.Bitbucket;
+using App.Domain.Integrations.GitHub;
 using App.Domain.Integrations.Jira;
 using App.Models;
 using Cube.Data.Sql;
@@ -9,9 +10,30 @@ namespace App.Domain.Integrations;
 public sealed class IntegrationService
 {
     public const string TypeBitbucket = "bitbucket";
+    public const string TypeGitHub = "github";
     public const string TypeJira = "jira";
 
+    // The forges, with the setting naming the account their repositories are read in
+    static readonly IReadOnlyDictionary<string, string> RepositoryOwnerSettings = new Dictionary<string, string>
+    {
+        [TypeBitbucket] = "workspace",
+        [TypeGitHub] = "owner",
+    };
+
+    public static IReadOnlyList<string> ForgeTypes => [.. RepositoryOwnerSettings.Keys];
+
     public Task<Integration?> FindBitbucket(long workspace) => Find(workspace, TypeBitbucket);
+
+    public Task<Integration?> FindGitHub(long workspace) => Find(workspace, TypeGitHub);
+
+    public async Task<IReadOnlyList<Integration>> Forges(long workspace) =>
+        await Integration.Select()
+            .Where("workspace", workspace)
+            .Where("type", ForgeTypes)
+            .Order("type", "ASC")
+            .FetchAsync();
+
+    public static string RepositoryOf(Integration forge, string slug) => $"{forge.Setting(RepositoryOwnerSettings[forge.Type])}/{slug}";
 
     public Task<Integration?> FindJira(long workspace) => Find(workspace, TypeJira);
 
@@ -29,6 +51,30 @@ public sealed class IntegrationService
         }
 
         integration.Settings = new Dictionary<string, object?> { ["workspace"] = bitbucketWorkspace, ["email"] = email };
+        if (token is not null)
+            integration.Credentials = Encryption.Encrypt(token);
+
+        return await integration.SaveAsync();
+    }
+
+    // The login of the account of a GitHub token, null when GitHub refuses it
+    public Task<string?> GitHubAccountOf(string token) => new GitHubClient(token).Account();
+
+    // `token` and `account` null keep the current ones
+    public async Task<Integration> SaveGitHub(long workspace, string owner, string? token, string? account)
+    {
+        var existing = await FindGitHub(workspace);
+        var integration = existing ?? New(workspace, TypeGitHub);
+        account ??= existing?.Setting("account");
+
+        // The followed pull requests are those of the account wherever they are: only another account describes someone else
+        if (existing is not null && existing.Setting("account") != account)
+        {
+            await ForgetPullRequests(existing);
+            existing.LastSyncedAt = null;
+        }
+
+        integration.Settings = new Dictionary<string, object?> { ["owner"] = owner, ["account"] = account };
         if (token is not null)
             integration.Credentials = Encryption.Encrypt(token);
 
@@ -65,18 +111,22 @@ public sealed class IntegrationService
 
     public async Task Delete(Integration integration)
     {
-        if (integration.Type == TypeBitbucket)
-            await ForgetPullRequests(integration);
-        else
+        if (integration.Type == TypeJira)
             await ForgetProfiles(integration);
+        else
+            await ForgetPullRequests(integration);
 
         await Integration.DeleteIdAsync(integration.Id);
     }
 
-    public IPullRequestProvider ProviderFor(Integration integration) =>
-        new BitbucketProvider(
+    public IPullRequestProvider ProviderFor(Integration integration) => integration.Type switch
+    {
+        TypeBitbucket => new BitbucketProvider(
             new BitbucketClient(integration.Setting("email")!, Encryption.Decrypt(integration.Credentials)),
-            integration.Setting("workspace")!);
+            integration.Setting("workspace")!),
+        TypeGitHub => new GitHubProvider(new GitHubClient(Encryption.Decrypt(integration.Credentials))),
+        _ => throw new ArgumentException($"The integration {integration.Id} of type {integration.Type} is not a forge", nameof(integration)),
+    };
 
     // The account id of the token, known after the first sync
     public static string? JiraAccountOf(Integration integration) => integration.Setting("account");

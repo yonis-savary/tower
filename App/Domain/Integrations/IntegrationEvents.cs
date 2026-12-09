@@ -6,13 +6,12 @@ namespace App.Domain.Integrations;
 
 public sealed class IntegrationEvents(HistoryService history, EventAnnouncer announcer)
 {
-    public const string SourceBitbucket = "bitbucket";
     public const string SourceJira = "jira";
 
-    public Task<History> LogPullRequest(PullRequest row, IntegrationChange change, string origin = HistoryService.OriginIntegration, long? user = null) =>
+    public Task<History> LogPullRequest(Integration forge, PullRequest row, IntegrationChange change, string origin = HistoryService.OriginIntegration, long? user = null) =>
         history.Log(row.Workspace, change.Type, With(new Dictionary<string, object?>
         {
-            ["source"] = SourceBitbucket,
+            ["source"] = forge.Type,
             ["id"] = row.ExternalId,
             ["repository"] = row.Repository,
             ["title"] = row.Title,

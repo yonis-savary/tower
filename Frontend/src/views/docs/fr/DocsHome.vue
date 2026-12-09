@@ -42,7 +42,7 @@ defineEmits<{ open: [page: DocPage] }>()
       CI, un script) ou une planification, qui lancent des événements, des scripts, des appels HTTP ou des notifications.
     </li>
     <li>
-      <a href="#" @click.prevent="$emit('open', 'integrations')">Intégrations</a> : brancher Jira et Bitbucket, quel token
+      <a href="#" @click.prevent="$emit('open', 'integrations')">Intégrations</a> : brancher Jira, Bitbucket et GitHub, quel token
       créer et ce que Tower en lit.
     </li>
     <li>
