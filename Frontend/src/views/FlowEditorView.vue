@@ -17,6 +17,7 @@ import Textarea from 'primevue/textarea'
 import Tag from 'primevue/tag'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { useToast } from 'primevue/usetoast'
+import { clearFlowRuns, deleteFlowRun } from '../client'
 import { useAuthStore } from '../stores/auth'
 import { useWorkspaceStore } from '../stores/workspace'
 import EventFields from '../components/EventFields.vue'
@@ -107,6 +108,7 @@ const dirty = computed(() => flow.value !== null && snapshot() !== saved.value)
 
 const runs = ref<FlowRun[]>([])
 const shownRun = ref<FlowRun | null>(null)
+const runsError = ref<string | null>(null)
 
 const testVisible = ref(false)
 const testNode = ref<string | null>(null)
@@ -152,6 +154,31 @@ async function load(workspaceId: number) {
 async function loadRuns() {
   const { data } = await listFlowRuns(flowId.value)
   if (data) runs.value = data
+}
+
+async function deleteRun(run: FlowRun) {
+  runsError.value = null
+  const { error } = await deleteFlowRun({ path: { flow: flowId.value, run: run.id } })
+  if (error) {
+    runsError.value = error.error ?? t('flows.runs.deleteError')
+    return
+  }
+
+  if (shownRun.value?.id === run.id) show(null)
+  runs.value = runs.value.filter(({ id }) => id !== run.id)
+}
+
+async function clearRuns() {
+  if (!window.confirm(t('flows.runs.clearConfirm'))) return
+  runsError.value = null
+  const { error } = await clearFlowRuns({ path: { flow: flowId.value } })
+  if (error) {
+    runsError.value = error.error ?? t('flows.runs.deleteError')
+    return
+  }
+
+  show(null)
+  runs.value = []
 }
 
 // The current workspace is read once the page is already shown, after a reload
@@ -416,22 +443,27 @@ function show(run: FlowRun | null) {
       <div class="flow-editor-menu">
         <CollapsibleSection :title="t('flows.runs.title')" icon="pi pi-history" :open="openSection === 'runs'" @toggle="toggleSection('runs')">
           <template #actions>
+            <Button v-if="runs.length > 0" icon="pi pi-trash" severity="danger" text rounded size="small" :aria-label="t('flows.runs.clear')" :title="t('flows.runs.clear')" @click="clearRuns" />
             <Button icon="pi pi-refresh" text rounded size="small" :aria-label="t('flows.runs.refresh')" :title="t('flows.runs.refresh')" @click="loadRuns" />
           </template>
+          <Message v-if="runsError" severity="error" size="small" :closable="false">{{ runsError }}</Message>
           <p v-if="runs.length === 0" class="flow-editor-hint">{{ t('flows.runs.empty') }}</p>
           <div v-for="run in runs" :key="run.id" class="flow-run-item">
-            <button
-              type="button"
-              :class="['flow-run', { selected: shownRun?.id === run.id }]"
-              :aria-expanded="shownRun?.id === run.id"
-              @click="show(shownRun?.id === run.id ? null : run)"
-            >
-              <i :class="['pi', shownRun?.id === run.id ? 'pi-chevron-down' : 'pi-chevron-right', 'flow-run-chevron']" aria-hidden="true" />
-              <i :class="run.status === 'succeeded' ? 'pi pi-check-circle run-ok' : 'pi pi-times-circle run-failed'" aria-hidden="true" />
-              <span class="flow-run-event">{{ run.event }}</span>
-              <Tag v-if="run.manual" :value="t('flows.runs.manual')" severity="secondary" class="flow-run-manual" />
-              <span class="flow-run-date">{{ d(new Date(run.created_at), 'short') }} · {{ t('flows.runs.duration', { ms: run.duration_ms }) }}</span>
-            </button>
+            <div class="flow-run-row">
+              <button
+                type="button"
+                :class="['flow-run', { selected: shownRun?.id === run.id }]"
+                :aria-expanded="shownRun?.id === run.id"
+                @click="show(shownRun?.id === run.id ? null : run)"
+              >
+                <i :class="['pi', shownRun?.id === run.id ? 'pi-chevron-down' : 'pi-chevron-right', 'flow-run-chevron']" aria-hidden="true" />
+                <i :class="run.status === 'succeeded' ? 'pi pi-check-circle run-ok' : 'pi pi-times-circle run-failed'" aria-hidden="true" />
+                <span class="flow-run-event">{{ run.event }}</span>
+                <Tag v-if="run.manual" :value="t('flows.runs.manual')" severity="secondary" class="flow-run-manual" />
+                <span class="flow-run-date">{{ d(new Date(run.created_at), 'short') }} · {{ t('flows.runs.duration', { ms: run.duration_ms }) }}</span>
+              </button>
+              <Button icon="pi pi-trash" severity="secondary" text rounded size="small" class="flow-run-delete" :aria-label="t('flows.runs.delete')" :title="t('flows.runs.delete')" @click="deleteRun(run)" />
+            </div>
             <ol v-if="shownRun?.id === run.id" class="flow-run-steps">
               <li v-for="(step, index) in run.steps" :key="index" :class="{ failed: step.error }">
                 <strong>{{ kindLabel(step.type) }}</strong>
@@ -628,7 +660,29 @@ function show(run: FlowRun | null) {
   flex-direction: column;
 }
 
+.flow-run-row {
+  display: flex;
+  align-items: center;
+}
+
+.flow-run-delete {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .flow-run-delete {
+    opacity: 0;
+  }
+
+  .flow-run-row:hover .flow-run-delete,
+  .flow-run-delete:focus-visible {
+    opacity: 1;
+  }
+}
+
 .flow-run {
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: auto auto 1fr auto;
   align-items: center;

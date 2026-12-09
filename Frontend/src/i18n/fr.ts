@@ -853,6 +853,10 @@ export default {
       refresh: 'Actualiser',
       manual: 'test',
       duration: '{ms} ms',
+      delete: "Supprimer l'exécution",
+      clear: "Effacer l'historique",
+      clearConfirm: "Supprimer toutes les exécutions de ce flow ? Les évènements qu'elles ont émis restent dans l'historique.",
+      deleteError: "Les exécutions n'ont pas pu être supprimées.",
     },
     test: {
       trigger: 'Déclencheur',

@@ -855,6 +855,10 @@ export default {
       refresh: 'Refresh',
       manual: 'test',
       duration: '{ms} ms',
+      delete: 'Delete the run',
+      clear: 'Clear the history',
+      clearConfirm: 'Delete every run of this flow? The events they emitted stay in the history.',
+      deleteError: 'The runs could not be deleted.',
     },
     test: {
       trigger: 'Trigger',

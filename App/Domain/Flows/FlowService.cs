@@ -113,6 +113,11 @@ public sealed class FlowService(AccessKeyService keys, HistoryService history, F
     public Task<FlowRun?> LastRunOf(Flow flow) =>
         FlowRun.Select().Where("flow", flow.Id).Order("id", "DESC").FirstAsync();
 
+    public async Task<bool> DeleteRun(Flow flow, long run) =>
+        await FlowRun.Delete().Where("flow", flow.Id).Where("id", run).ExecuteAsync() > 0;
+
+    public Task ClearRuns(Flow flow) => FlowRun.Delete().Where("flow", flow.Id).ExecuteAsync();
+
     public async Task Record(FlowRun run)
     {
         await run.SaveAsync();

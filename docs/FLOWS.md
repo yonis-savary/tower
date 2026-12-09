@@ -90,7 +90,9 @@ event without end, since the chain of flows (5 at most) only counts the events f
 ## Runs
 
 A run keeps its duration, and each of its steps its own (`duration_ms`): the time of an action holds
-the functions it read.
+the functions it read. A flow keeps its 50 latest runs. The editor deletes one of them
+(`DELETE /api/flows/{id}/runs/{run}`) or all of them (`DELETE /api/flows/{id}/runs`); the events they
+emitted stay in the history.
 
 ## Notifications
 
@@ -119,7 +121,7 @@ An import is public; a copy keeps the visibility of its source.
 
 The MCP server gives agents `list_flows`, `get_flow`, `get_flow_catalog`, `list_flow_runs`,
 `list_flow_secrets`, `list_workspace_flow_secrets`, `export_flow`, and the write tools `create_flow`,
-`update_flow`, `duplicate_flow`, `import_flow` and `run_flow`. Deleting a flow and managing secrets stay with the user. A token only reaches the
+`update_flow`, `duplicate_flow`, `import_flow` and `run_flow`. Deleting a flow or its runs and managing secrets stay with the user. A token only reaches the
 secrets of its own workspace.
 
 ## Adding a kind of node

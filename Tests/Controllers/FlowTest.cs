@@ -277,6 +277,39 @@ public sealed class FlowTest : TowerTestCase
     }
 
     [Fact]
+    public async Task ARunIsDeletedAlone()
+    {
+        await LoginAs();
+        var flow = await CreateFlow(HotfixGraph());
+        var other = await CreateFlow(HotfixGraph(), "Other");
+        var runs = $"/api/flows/{flow.GetProperty("id").GetInt64()}/runs";
+        var kept = (await PostJson(runs, new { type = "pr.opened", payload = new { title = "kept" } })).AssertCreated().Json();
+        var deleted = (await PostJson(runs, new { type = "pr.opened", payload = new { title = "deleted" } })).AssertCreated().Json();
+
+        (await Delete($"/api/flows/{other.GetProperty("id").GetInt64()}/runs/{deleted.GetProperty("id").GetInt64()}")).AssertNotFound();
+        (await Delete($"{runs}/{deleted.GetProperty("id").GetInt64()}")).AssertNoContent();
+        (await Delete($"{runs}/{deleted.GetProperty("id").GetInt64()}")).AssertNotFound();
+
+        Assert.Equal([kept.GetProperty("id").GetInt64()], (await Get(runs)).AssertOk().Json().EnumerateArray().Select(run => run.GetProperty("id").GetInt64()));
+    }
+
+    [Fact]
+    public async Task ClearingTheRunsOfAFlowKeepsTheOthers()
+    {
+        await LoginAs();
+        var flow = await CreateFlow(HotfixGraph());
+        var other = await CreateFlow(HotfixGraph(), "Other");
+        await Trigger("pr.opened", new { title = "hotfix: x" });
+        await ProcessQueue();
+
+        (await Delete($"/api/flows/{flow.GetProperty("id").GetInt64()}/runs")).AssertNoContent();
+
+        Assert.Equal(0, (await Get($"/api/flows/{flow.GetProperty("id").GetInt64()}/runs")).AssertOk().Json().GetArrayLength());
+        Assert.Equal(1, (await Get($"/api/flows/{other.GetProperty("id").GetInt64()}/runs")).AssertOk().Json().GetArrayLength());
+        Assert.NotEmpty(await FlowEvents());
+    }
+
+    [Fact]
     public async Task AFlowCannotAnswerAnEventWithItsOwnType()
     {
         await LoginAs();

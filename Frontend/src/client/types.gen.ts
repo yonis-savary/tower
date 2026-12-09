@@ -2322,6 +2322,41 @@ export type ExportFlowResponses = {
 
 export type ExportFlowResponse = ExportFlowResponses[keyof ExportFlowResponses];
 
+export type ClearFlowRunsData = {
+    body?: never;
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/runs';
+};
+
+export type ClearFlowRunsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ClearFlowRunsError = ClearFlowRunsErrors[keyof ClearFlowRunsErrors];
+
+export type ClearFlowRunsResponses = {
+    /**
+     * The runs are deleted
+     */
+    204: void;
+};
+
+export type ClearFlowRunsResponse = ClearFlowRunsResponses[keyof ClearFlowRunsResponses];
+
 export type ListFlowRunsData = {
     body?: never;
     path: {
@@ -2429,6 +2464,42 @@ export type RunFlowResponses = {
 };
 
 export type RunFlowResponse = RunFlowResponses[keyof RunFlowResponses];
+
+export type DeleteFlowRunData = {
+    body?: never;
+    path: {
+        flow: number;
+        run: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/runs/{run}';
+};
+
+export type DeleteFlowRunErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace, or no such run in the flow
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type DeleteFlowRunError = DeleteFlowRunErrors[keyof DeleteFlowRunErrors];
+
+export type DeleteFlowRunResponses = {
+    /**
+     * The run is deleted
+     */
+    204: void;
+};
+
+export type DeleteFlowRunResponse = DeleteFlowRunResponses[keyof DeleteFlowRunResponses];
 
 export type CallFlowHookGetData = {
     body?: never;

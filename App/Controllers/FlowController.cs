@@ -38,6 +38,8 @@ public sealed class FlowController(
             Route.Get("/{int:flow}/export", Export),
             Route.Get("/{int:flow}/runs", ListRuns),
             Route.Post("/{int:flow}/runs", Run),
+            Route.Delete("/{int:flow}/runs", ClearRuns),
+            Route.Delete("/{int:flow}/runs/{int:run}", DeleteRun),
         ]);
 
         router.AddRoutes(Route.Post("/api/flow-hooks/{key}", Receive), Route.Get("/api/flow-hooks/{key}", Receive));
@@ -182,6 +184,31 @@ public sealed class FlowController(
 
         var run = await runner.RunManually(found, await CurrentWorkspace(authentication), request.Validated<string>("type")!, request.Payload(), request.Validated<string?>("node"));
         return Response.Json(runResource.Of(run), StatusCode.Created);
+    }
+
+    [Endpoint("Clear flow runs", Description = "Deletes every run of a flow. The events they emitted stay in the history", OperationId = "clearFlowRuns")]
+    [NoContentResponse("The runs are deleted")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    public async Task<Response> ClearRuns(Request request, long flow)
+    {
+        if (await FindFlow(flow) is not { } found)
+            return FlowNotFound();
+
+        await flows.ClearRuns(found);
+        return Response.NoContent();
+    }
+
+    [Endpoint("Delete flow run", Description = "Deletes one run of a flow. The events it emitted stay in the history", OperationId = "deleteFlowRun")]
+    [NoContentResponse("The run is deleted")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Run not found"}""", Description = "No such flow in the current workspace, or no such run in the flow")]
+    public async Task<Response> DeleteRun(Request request, long flow, long run)
+    {
+        if (await FindFlow(flow) is not { } found)
+            return FlowNotFound();
+        if (!await flows.DeleteRun(found, run))
+            return Response.Json(new { error = "Run not found" }, StatusCode.NotFound);
+
+        return Response.NoContent();
     }
 
     [Endpoint("Call flow webhook", Description = "Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. The payload weighs 1 MiB at most. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request", OperationId = "callFlowHook")]
