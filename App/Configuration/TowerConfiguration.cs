@@ -50,8 +50,7 @@ public sealed class TowerConfiguration : ConfigurationSource
                 // Images of the documentation may come from other sites: they do not learn the page that shows them
                 ["Referrer-Policy"] = "same-origin",
             },
-            // The reverse proxy in front of Tower: the address of a request, which the login throttling counts, is
-            // then read in its X-Forwarded-For
+            // Required behind a reverse proxy: only its X-Forwarded-Proto makes the websocket address wss://, only its X-Forwarded-For names the client
             trustedProxies: Env("TRUSTED_PROXIES") is { Length: > 0 } proxies
                 ? proxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 : [],

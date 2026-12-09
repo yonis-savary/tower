@@ -151,8 +151,9 @@ In production:
   paths are `/devices` and `/workspaces/<id>/devices`), sends `X-Forwarded-Proto: https` (the session cookie is only
   marked `Secure`, and the websocket addresses only `wss://`, with it) and `Strict-Transport-Security`, and keep ports
   `8081` and `8088` out of public reach (firewall), since Docker publishes them on every interface;
-- list your public address in `WEBSOCKET_ALLOWED_ORIGINS`, and the address of the proxy in `TRUSTED_PROXIES` so that
-  the login throttling counts the address of each client rather than that of the proxy.
+- list your public address in `WEBSOCKET_ALLOWED_ORIGINS`, and the address of the proxy in `TRUSTED_PROXIES`: Tower
+  reads `X-Forwarded-Proto` and `X-Forwarded-For` from it alone, so without it the browsers get a `ws://` address
+  their HTTPS page refuses to open, and the login throttling counts the address of the proxy for every client.
 
 With nginx, for instance (certificates from certbot):
 
