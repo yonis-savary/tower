@@ -41,5 +41,8 @@ public static class FlowValues
     // A value built in C# holds its own type (int, long...), which GetValue<double>() refuses
     static double NumberOf(JsonValue scalar) => double.Parse(scalar.ToJsonString(), CultureInfo.InvariantCulture);
 
+    // As JSON, so that a debug line tells "" from null and "1" from 1
+    public static string Shown(JsonNode? value) => JsonPayload.Of(value);
+
     public static JsonElement Element(JsonNode? value) => JsonSerializer.SerializeToElement(value);
 }

@@ -36,6 +36,18 @@ public sealed class TextOperation : FlowFunction
         step.Output("result", result);
     }
 
+    public override string Describe(FlowStep step)
+    {
+        var @operator = step.ReadText("operator");
+        IReadOnlyList<string> pins = @operator switch
+        {
+            "replace" => ["text", "argument", "replacement"],
+            "extract" or "split" => ["text", "argument"],
+            _ => ["text"],
+        };
+        return $"{@operator}({string.Join(", ", pins.Select(step.ShownInput))}) → {step.ShownOutput("result")}";
+    }
+
     static JsonNode? Extract(string text, string pattern)
     {
         try

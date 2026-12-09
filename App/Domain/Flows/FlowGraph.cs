@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace App.Domain.Flows;
 
 // `Inputs` holds the inline values of the pins of the node, used while no edge reaches them
-public sealed record FlowNode(string Id, string Type, IReadOnlyDictionary<string, JsonNode?> Inputs);
+public sealed record FlowNode(string Id, string Type, IReadOnlyDictionary<string, JsonNode?> Inputs, bool Debug = false);
 
 public sealed record FlowEdge(string Source, string SourcePin, string Target, string TargetPin);
 
@@ -55,7 +55,14 @@ public sealed class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowE
         if (values["comment"] is { } comment && (comment.GetValueKind() != JsonValueKind.String || comment.GetValue<string>().Length > MaxCommentLength))
             throw new FormatException($"nodes.{index}.comment must be a string of {MaxCommentLength} characters at most");
 
-        return new FlowNode(TextOf(values, "id", $"nodes.{index}"), TextOf(values, "type", $"nodes.{index}"), inputs);
+        var debug = values["debug"] switch
+        {
+            null => false,
+            JsonValue flag when flag.GetValueKind() is JsonValueKind.True or JsonValueKind.False => flag.GetValue<bool>(),
+            _ => throw new FormatException($"nodes.{index}.debug must be a boolean"),
+        };
+
+        return new FlowNode(TextOf(values, "id", $"nodes.{index}"), TextOf(values, "type", $"nodes.{index}"), inputs, debug);
     }
 
     static FlowEdge EdgeOf(JsonNode? edge, int index)

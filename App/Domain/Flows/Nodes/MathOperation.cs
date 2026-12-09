@@ -7,6 +7,15 @@ public sealed class MathOperation : FlowFunction
 {
     static readonly IReadOnlyList<string> Operators = ["add", "subtract", "multiply", "divide", "modulo", "min", "max", "round"];
 
+    static readonly IReadOnlyDictionary<string, string> Symbols = new Dictionary<string, string>
+    {
+        ["add"] = "+",
+        ["subtract"] = "-",
+        ["multiply"] = "*",
+        ["divide"] = "/",
+        ["modulo"] = "%",
+    };
+
     public override string Type => "value.math";
 
     public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Number("a"), FlowPin.Choice("operator", Operators), FlowPin.Number("b")];
@@ -33,6 +42,13 @@ public sealed class MathOperation : FlowFunction
         };
 
         step.Output("result", JsonValue.Create(result));
+    }
+
+    public override string Describe(FlowStep step)
+    {
+        var (a, b, @operator) = (step.ShownInput("a"), step.ShownInput("b"), step.ReadText("operator"));
+        var operation = Symbols.TryGetValue(@operator, out var symbol) ? $"{a} {symbol} {b}" : $"{@operator}({a}, {b})";
+        return $"{operation} → {step.ShownOutput("result")}";
     }
 
     static async Task<double> NumberOf(FlowStep step, string pin)

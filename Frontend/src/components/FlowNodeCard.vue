@@ -90,6 +90,10 @@ function isInline(pin: PinDescriptor): boolean {
 function setComment(comment: string) {
   updateNodeData(props.id, { comment })
 }
+
+function toggleDebug() {
+  updateNodeData(props.id, { debug: !props.data.debug })
+}
 </script>
 
 <template>
@@ -99,6 +103,16 @@ function setComment(comment: string) {
       <span class="flow-node-title" :title="descriptor?.description ?? undefined">{{ title }}</span>
       <i v-if="data.status === 'failed'" class="pi pi-times-circle" aria-hidden="true" />
       <i v-else-if="data.status === 'ran'" class="pi pi-check-circle" aria-hidden="true" />
+      <button
+        type="button"
+        :class="['flow-node-comment-toggle', 'nodrag', { filled: data.debug }]"
+        :aria-label="t(data.debug ? 'flows.debugMode.off' : 'flows.debugMode.on')"
+        :title="t(data.debug ? 'flows.debugMode.off' : 'flows.debugMode.on')"
+        :aria-pressed="data.debug"
+        @click.stop="toggleDebug"
+      >
+        <i :class="['pi', data.debug ? 'pi-eye' : 'pi-eye-slash']" aria-hidden="true" />
+      </button>
       <button
         type="button"
         :class="['flow-node-comment-toggle', 'nodrag', { filled: data.comment.trim() }]"
@@ -219,6 +233,7 @@ function setComment(comment: string) {
     />
 
     <footer v-if="data.message" class="flow-node-message" :title="data.message">{{ data.message }}</footer>
+    <footer v-if="data.debugLine" class="flow-node-message flow-node-debug" :title="data.debugLine">{{ data.debugLine }}</footer>
   </div>
 </template>
 
@@ -372,6 +387,11 @@ function setComment(comment: string) {
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.flow-node-debug {
+  color: var(--p-text-color);
+  font-family: var(--font-mono, monospace);
 }
 
 .flow-handle {

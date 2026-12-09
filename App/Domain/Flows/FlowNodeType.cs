@@ -60,6 +60,13 @@ public abstract class FlowNodeType
         SecretPin is { } pin && FlowValues.Text(node.Inputs.GetValueOrDefault(pin.Name)) is { Length: > 0 } name ? name : null;
 
     public virtual string? ProblemOf(FlowNode node) => null;
+
+    public virtual string Describe(FlowStep step)
+    {
+        var read = Inputs.Where(pin => step.Read.ContainsKey(pin.Name)).Select(pin => $"{pin.Name}={step.ShownInput(pin.Name)}");
+        var written = Outputs.Where(pin => step.Written.ContainsKey(pin.Name)).Select(pin => $"{pin.Name}={step.ShownOutput(pin.Name)}");
+        return written.Any() ? $"{string.Join(", ", read)} → {string.Join(", ", written)}".TrimStart() : string.Join(", ", read);
+    }
 }
 
 public abstract class FlowFunction : FlowNodeType

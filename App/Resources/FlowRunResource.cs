@@ -5,7 +5,7 @@ using Cube.Web.OpenApi.Attributes;
 
 namespace App.Resources;
 
-// `steps` lists the nodes the run went through, in order: {node, type, next, message, error, duration_ms}
+// `steps` lists the nodes the run went through, in order: {node, type, next, message, error, duration_ms, debug}, `debug` being the line a node in debug describes itself with
 [NullableKeys("history")]
 public sealed class FlowRunResource : ModelResource<FlowRun>
 {

@@ -11,4 +11,6 @@ public sealed class Not : FlowFunction
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Boolean("result")];
 
     public override async Task Evaluate(FlowStep step) => step.Output("result", JsonValue.Create(!await step.Boolean("value")));
+
+    public override string Describe(FlowStep step) => $"not {step.ShownInput("value")} → {step.ShownOutput("result")}";
 }

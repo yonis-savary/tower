@@ -5025,7 +5025,7 @@
       },
       "post": {
         "summary": "Create flow",
-        "description": "Adds a flow to the current workspace: \u0060graph\u0060 is a JSON document \u0060{nodes: [{id, type, position, inputs, comment}], edges: [{source, source_pin, target, target_pin}]}\u0060 of nodes from the catalog, \u0060comment\u0060 being optional text the editor shows. A \u0060private\u0060 flow is seen by its author alone",
+        "description": "Adds a flow to the current workspace: \u0060graph\u0060 is a JSON document \u0060{nodes: [{id, type, position, inputs, comment, debug}], edges: [{source, source_pin, target, target_pin}]}\u0060 of nodes from the catalog, \u0060comment\u0060 being optional text the editor shows and \u0060debug\u0060 an optional boolean: a node in debug writes in each run a line describing what it read and gave, such as \u0060\u0022hotfix\u0022 == \u0022main\u0022 \u2192 false\u0060. A \u0060private\u0060 flow is seen by its author alone",
         "operationId": "createFlow",
         "requestBody": {
           "required": true,

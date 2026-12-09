@@ -95,6 +95,13 @@ the functions it read. A flow keeps its 50 latest runs. The editor deletes one o
 (`DELETE /api/flows/{id}/runs/{run}`) or all of them (`DELETE /api/flows/{id}/runs`); the events they
 emitted stay in the history.
 
+A node in **debug** (`"debug": true` in the graph, the eye of its card) writes in each run, every time it
+runs, the line its kind describes it with (`FlowNodeType.Describe`), shown under the step and on the node:
+`"hotfix" == "main" → false` for *Compare*. By default the line lists the pins the node read, then those it
+gave (`title="t", message=5 → …`); a kind may write its own, as *Compare*, *Logic*, *Not*, *Math* and *Text*
+do. Values are written as JSON, so that `""` and `null`, or `"1"` and `1`, are told apart. A function in
+debug that fails writes no line: the action that read it fails with the error.
+
 ## Notifications
 
 `action.notify` sends a Web Push notification to the browsers its author enabled in the workspace

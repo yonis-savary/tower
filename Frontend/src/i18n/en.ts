@@ -687,6 +687,10 @@ export default {
     private: 'Private',
     privateHint: 'A private flow is seen by you alone, and stays out of the shared history.',
     privateAuthorOnly: 'Only the author of the flow makes it private or public.',
+    debugMode: {
+      on: 'Turn debug on: each run describes what this block read and gave',
+      off: 'Turn debug off',
+    },
     comment: {
       show: 'Show the comment',
       hide: 'Hide the comment',

@@ -16,7 +16,7 @@ export type NodeDescriptor = {
   outputs: PinDescriptor[]
 }
 
-export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown>; comment?: string }
+export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown>; comment?: string; debug?: boolean }
 export type StoredEdge = { source: string; source_pin: string; target: string; target_pin: string }
 export type StoredGraph = { nodes: StoredNode[]; edges: StoredEdge[] }
 
@@ -32,7 +32,7 @@ export type FlowSummary = {
   last_run: { id: number; status: FlowRunStatus; created_at: string } | null
 }
 export type FlowDetail = FlowSummary & { graph: string }
-export type FlowRunStep = { node: string; type: string; next: string | null; message: string | null; error: string | null; duration_ms?: number }
+export type FlowRunStep = { node: string; type: string; next: string | null; message: string | null; error: string | null; duration_ms?: number; debug?: string | null }
 export type FlowRun = {
   id: number
   history: number | null
@@ -115,7 +115,15 @@ export const STARTER_GRAPH: StoredGraph = {
   edges: [],
 }
 
-export type EditorNodeData = { kind: string; inputs: Record<string, unknown>; comment: string; status: 'ran' | 'failed' | null; message: string | null }
+export type EditorNodeData = {
+  kind: string
+  inputs: Record<string, unknown>
+  comment: string
+  debug: boolean
+  status: 'ran' | 'failed' | null
+  message: string | null
+  debugLine: string | null
+}
 export type EditorNode = Node<EditorNodeData>
 
 export const MAX_COMMENT_LENGTH = 2000
@@ -133,7 +141,7 @@ export function toEditor(graph: StoredGraph): { nodes: EditorNode[]; edges: Edge
       id: node.id,
       type: EDITOR_NODE_TYPE,
       position: { ...node.position },
-      data: { kind: node.type, inputs: { ...node.inputs }, comment: node.comment ?? '', status: null, message: null },
+      data: { kind: node.type, inputs: { ...node.inputs }, comment: node.comment ?? '', debug: node.debug ?? false, status: null, message: null, debugLine: null },
     })),
     edges: graph.edges.map((edge) => editorEdge(edge.source, edge.source_pin, edge.target, edge.target_pin)),
   }
@@ -147,6 +155,7 @@ export function toStored(nodes: EditorNode[], edges: Edge[]): StoredGraph {
       position: { x: Math.round(node.position.x), y: Math.round(node.position.y) },
       inputs: node.data!.inputs,
       ...(node.data!.comment.trim() ? { comment: node.data!.comment } : {}),
+      ...(node.data!.debug ? { debug: true } : {}),
     })),
     edges: edges.map((edge) => ({ source: edge.source, source_pin: edge.sourceHandle!, target: edge.target, target_pin: edge.targetHandle! })),
   }

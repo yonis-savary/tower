@@ -97,7 +97,7 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
             Event = signal.Name,
             Manual = manual,
             Status = succeeded ? StatusSucceeded : StatusFailed,
-            Steps = JsonPayload.Of(execution.Steps.Select(step => new { node = step.Node, type = step.Type, next = step.Next, message = step.Message, error = step.Error, duration_ms = step.DurationMs })),
+            Steps = JsonPayload.Of(execution.Steps.Select(step => new { node = step.Node, type = step.Type, next = step.Next, message = step.Message, error = step.Error, duration_ms = step.DurationMs, debug = step.Debug })),
             DurationMs = clock.ElapsedMilliseconds,
             CreatedAt = DateTime.UtcNow,
         };

@@ -462,7 +462,7 @@ export const listFlows = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Create flow
  *
- * Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs, comment}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog, `comment` being optional text the editor shows. A `private` flow is seen by its author alone
+ * Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs, comment, debug}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog, `comment` being optional text the editor shows and `debug` an optional boolean: a node in debug writes in each run a line describing what it read and gave, such as `"hotfix" == "main" → false`. A `private` flow is seen by its author alone
  */
 export const createFlow = <ThrowOnError extends boolean = false>(options: Options<CreateFlowData, ThrowOnError>): RequestResult<CreateFlowResponses, CreateFlowErrors, ThrowOnError> => (options.client ?? client).post<CreateFlowResponses, CreateFlowErrors, ThrowOnError>({
     url: '/api/flows',

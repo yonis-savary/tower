@@ -197,7 +197,7 @@ function addNode(descriptor: NodeDescriptor) {
       id: newNodeId(nodes.value),
       type: EDITOR_NODE_TYPE,
       position: { x: center.x - 100 + Math.random() * 40, y: center.y - 40 + Math.random() * 40 },
-      data: { kind: descriptor.type, inputs: {}, comment: '', status: null, message: null },
+      data: { kind: descriptor.type, inputs: {}, comment: '', debug: false, status: null, message: null, debugLine: null },
     },
   ]
 }
@@ -359,7 +359,7 @@ function show(run: FlowRun | null) {
   const steps = new Map((run?.steps ?? []).map((step) => [step.node, step]))
   for (const node of nodes.value) {
     const step = steps.get(node.id)
-    updateNodeData(node.id, { status: step ? (step.error ? 'failed' : 'ran') : null, message: step?.error ?? step?.message ?? null })
+    updateNodeData(node.id, { status: step ? (step.error ? 'failed' : 'ran') : null, message: step?.error ?? step?.message ?? null, debugLine: step?.debug ?? null })
   }
 }
 </script>
@@ -470,6 +470,7 @@ function show(run: FlowRun | null) {
                 <span v-if="step.next"> → {{ step.next }}</span>
                 <span v-if="step.duration_ms !== undefined" class="flow-run-duration">{{ t('flows.runs.duration', { ms: step.duration_ms }) }}</span>
                 <div v-if="step.message || step.error" class="flow-run-message">{{ step.error ?? step.message }}</div>
+                <code v-if="step.debug" class="flow-run-debug">{{ step.debug }}</code>
               </li>
             </ol>
           </div>
@@ -757,6 +758,14 @@ function show(run: FlowRun | null) {
 .flow-run-message {
   color: var(--p-text-muted-color);
   overflow-wrap: anywhere;
+}
+
+.flow-run-debug {
+  display: block;
+  color: var(--p-text-color);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .flow-test-form {

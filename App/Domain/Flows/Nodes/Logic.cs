@@ -15,4 +15,7 @@ public sealed class Logic : FlowFunction
         var (a, b) = (await step.Boolean("a"), await step.Boolean("b"));
         step.Output("result", JsonValue.Create(await step.Text("operator") == "or" ? a || b : a && b));
     }
+
+    public override string Describe(FlowStep step) =>
+        $"{step.ShownInput("a")} {(step.ReadText("operator") == "or" ? "or" : "and")} {step.ShownInput("b")} → {step.ShownOutput("result")}";
 }
