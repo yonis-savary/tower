@@ -82,7 +82,7 @@ function breakLinks(side: 'source' | 'target', pin: string) {
 }
 
 function isInline(pin: PinDescriptor): boolean {
-  return pin.type !== 'exec' && (!pin.connectable || !connected.value.has(pin.name))
+  return pin.type !== 'exec' && pin.inline && (!pin.connectable || !connected.value.has(pin.name))
 }
 </script>
 

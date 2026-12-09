@@ -3,13 +3,13 @@ using App.Domain.Events;
 
 namespace App.Domain.Flows.Nodes;
 
-// Without a wired `source`, reads the payload of the event that started the run; `fallback` answers a path that is
-// missing or null, and is only read then
+// Without a wired `source`, reads the payload of the event that started the run. A missing path reads the wired
+// `fallback`, and fails the run without one: a null field is a value
 public sealed class PayloadField : FlowFunction
 {
     public override string Type => "value.field";
 
-    public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Json("source"), FlowPin.Setting("path"), FlowPin.Json("fallback")];
+    public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Json("source"), FlowPin.Setting("path"), FlowPin.Wired("fallback")];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Json("value")];
 
@@ -19,7 +19,15 @@ public sealed class PayloadField : FlowFunction
         var path = await step.Text("path");
         var found = path == "" ? FlowValues.Element(source) : EventPlaceholders.ElementAt(FlowValues.Element(source), path);
 
-        var value = found is { } element ? JsonNode.Parse(element.GetRawText()) : null;
-        step.Output("value", value ?? await step.Value("fallback"));
+        if (found is { } element)
+        {
+            step.Output("value", JsonNode.Parse(element.GetRawText()));
+            return;
+        }
+
+        if (!step.IsConnected("fallback"))
+            throw new FlowNodeFailure($"the field \"{path}\" is missing and no default value is wired");
+
+        step.Output("value", await step.Value("fallback"));
     }
 }

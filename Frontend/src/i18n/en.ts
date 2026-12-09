@@ -791,7 +791,7 @@ export default {
       true: 'True',
       false: 'False',
       source: 'Source',
-      fallback: 'Fallback',
+      fallback: 'Default value',
       path: 'Path',
       value: 'Value',
       operator: 'Operator',

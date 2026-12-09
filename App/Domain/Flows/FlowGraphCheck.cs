@@ -46,6 +46,8 @@ public static class FlowGraphCheck
         {
             if (type.InputOf(name) is not { IsExec: false } pin)
                 return $"node {node.Id} ({node.Type}) has no data input {name}";
+            if (!pin.Inline)
+                return $"{name} of node {node.Id} only takes its value from an edge, got an inline value";
             if (pin.Options is { } options && !options.Contains(FlowValues.Text(value)))
                 return $"{name} of node {node.Id} must be one of {string.Join(", ", options)}, got {FlowValues.Text(value)}";
         }

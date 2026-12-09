@@ -789,7 +789,7 @@ export default {
       true: 'Vrai',
       false: 'Faux',
       source: 'Source',
-      fallback: 'Par défaut',
+      fallback: 'Valeur par défaut',
       path: 'Chemin',
       value: 'Valeur',
       operator: 'Opérateur',

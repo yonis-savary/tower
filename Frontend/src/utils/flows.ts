@@ -5,7 +5,7 @@ import { client } from '../client/client.gen'
 export type PinType = 'exec' | 'text' | 'boolean' | 'number' | 'json' | 'secret'
 export type NodeCategory = 'trigger' | 'control' | 'value' | 'action' | 'tower'
 
-export type PinDescriptor = { name: string; type: PinType; default: unknown; connectable: boolean; options: string[] | null; multiline: boolean }
+export type PinDescriptor = { name: string; type: PinType; default: unknown; connectable: boolean; options: string[] | null; multiline: boolean; inline: boolean }
 // `title` and `description` name a kind built from data, such as an MCP tool, which has no label of its own
 export type NodeDescriptor = {
   type: string

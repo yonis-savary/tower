@@ -150,7 +150,7 @@ public sealed class FlowTest : TowerTestCase
     }
 
     [Fact]
-    public async Task AMissingFieldReadsItsFallback()
+    public async Task AMissingFieldReadsItsWiredDefaultValue()
     {
         await LoginAs();
         var flow = await CreateFlow(new
@@ -159,13 +159,15 @@ public sealed class FlowTest : TowerTestCase
             {
                 new { id = "start", type = "event.received", inputs = new { pattern = "pr.*" } },
                 new { id = "name", type = "value.field", inputs = new { path = "author.name" } },
-                new { id = "login", type = "value.field", inputs = new { path = "author.login", fallback = "someone" } },
+                new { id = "login", type = "value.field", inputs = new { path = "author.login" } },
+                new { id = "someone", type = "value.text", inputs = new { template = "someone" } },
                 new { id = "debug", type = "value.debug" },
                 new { id = "notify", type = "action.notify" },
             },
             edges = new object[]
             {
                 Edge("start", "then", "notify", "exec"),
+                Edge("someone", "text", "login", "fallback"),
                 Edge("login", "value", "name", "fallback"),
                 Edge("name", "value", "debug", "value"),
                 Edge("debug", "value", "notify", "message"),
@@ -180,6 +182,52 @@ public sealed class FlowTest : TowerTestCase
         Assert.Equal("ada", DebugMessageOf(runs[1]));
         Assert.Equal("someone", DebugMessageOf(runs[0]));
         Assert.Equal(["start", "debug", "notify"], NodesOf(runs[0]));
+    }
+
+    [Fact]
+    public async Task AMissingFieldWithoutDefaultValueFailsTheRun()
+    {
+        await LoginAs();
+        var flow = await CreateFlow(new
+        {
+            nodes = new object[]
+            {
+                new { id = "start", type = "event.received", inputs = new { pattern = "pr.*" } },
+                new { id = "name", type = "value.field", inputs = new { path = "author.name" } },
+                new { id = "debug", type = "value.debug" },
+                new { id = "notify", type = "action.notify" },
+            },
+            edges = new object[]
+            {
+                Edge("start", "then", "notify", "exec"),
+                Edge("name", "value", "debug", "value"),
+                Edge("debug", "value", "notify", "message"),
+            },
+        });
+
+        await Trigger("pr.opened", new { author = new { name = (string?)null } });
+        await Trigger("pr.opened", new { });
+        await ProcessQueue();
+
+        var runs = (await Get($"/api/flows/{flow.GetProperty("id").GetInt64()}/runs")).AssertOk().Json();
+        Assert.Equal("succeeded", runs[1].GetProperty("status").GetString());
+        Assert.Equal("failed", runs[0].GetProperty("status").GetString());
+        Assert.Contains(runs[0].GetProperty("steps").EnumerateArray(), step => step.GetProperty("error").GetString()?.Contains("author.name") == true);
+    }
+
+    [Fact]
+    public async Task ADefaultValueIsOnlyWired()
+    {
+        await LoginAs();
+        var graph = new
+        {
+            nodes = new object[] { new { id = "name", type = "value.field", inputs = new { path = "author.name", fallback = "someone" } } },
+            edges = Array.Empty<object>(),
+        };
+
+        var refused = (await PostJson("/api/flows", new { name = "Inline", graph = JsonSerializer.Serialize(graph) })).AssertUnprocessableContent().Json();
+
+        Assert.Equal("fallback of node name only takes its value from an edge, got an inline value", refused.GetProperty("error").GetString());
     }
 
     [Fact]

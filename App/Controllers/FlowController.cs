@@ -47,7 +47,7 @@ public sealed class FlowController(
     [McpTool("list_flows")]
     public async Task<object> List(Request request) => resource.Of(await flows.FlowsOf(await CurrentWorkspaceId(), CurrentUserId(authentication)));
 
-    [Endpoint("Flow node catalog", Description = "Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only; a `secret` setting names a secret of the flow or of the workspace", OperationId = "getFlowCatalog")]
+    [Endpoint("Flow node catalog", Description = "Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only, and a pin that is not `inline` takes its value from an edge only; a `secret` setting names a secret of the flow or of the workspace", OperationId = "getFlowCatalog")]
     [RawResponse(Json = """[{"type": "flow.branch", "category": "control", "inputs": [{"name": "exec", "type": "exec", "default": null, "connectable": true, "options": null}, {"name": "condition", "type": "boolean", "default": false, "connectable": true, "options": null}], "outputs": [{"name": "true", "type": "exec", "default": null, "connectable": true, "options": null}]}]""", Description = "The node kinds, by type")]
     [McpTool("get_flow_catalog")]
     public object Catalog(Request request) => FlowNodeType.Catalog.Select(type => new
@@ -233,6 +233,7 @@ public sealed class FlowController(
         connectable = pin.Connectable,
         options = pin.Options,
         multiline = pin.Multiline,
+        inline = pin.Inline,
     };
 
     async Task<Flow?> FindFlow(long flow) => await flows.FindVisible(await CurrentWorkspaceId(), flow, CurrentUserId(authentication));

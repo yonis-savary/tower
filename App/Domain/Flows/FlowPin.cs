@@ -12,15 +12,16 @@ public enum FlowPinType
     Secret,
 }
 
-// `Connectable` false: a setting of the node, given inline only. `Options` lists the inline values a text pin accepts,
-// `Multiline` asks the editor for a text area (a script, a body)
+// `Connectable` false: a setting of the node, given inline only; `Inline` false: a value that only an edge brings.
+// `Options` lists the inline values a text pin accepts, `Multiline` asks the editor for a text area (a script, a body)
 public sealed record FlowPin(
     string Name,
     FlowPinType Type,
     JsonNode? Default = null,
     bool Connectable = true,
     IReadOnlyList<string>? Options = null,
-    bool Multiline = false)
+    bool Multiline = false,
+    bool Inline = true)
 {
     public static FlowPin Exec(string name) => new(name, FlowPinType.Exec);
 
@@ -41,6 +42,8 @@ public sealed record FlowPin(
     public static FlowPin Number(string name, double fallback = 0) => new(name, FlowPinType.Number, fallback);
 
     public static FlowPin Json(string name, JsonNode? fallback = null) => new(name, FlowPinType.Json, fallback);
+
+    public static FlowPin Wired(string name) => new(name, FlowPinType.Json, Inline: false);
 
     public static FlowPin Secret(string name = SecretName) => new(name, FlowPinType.Secret, "", Connectable: false);
 
