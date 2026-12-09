@@ -419,26 +419,28 @@ function show(run: FlowRun | null) {
             <Button icon="pi pi-refresh" text rounded size="small" :aria-label="t('flows.runs.refresh')" :title="t('flows.runs.refresh')" @click="loadRuns" />
           </template>
           <p v-if="runs.length === 0" class="flow-editor-hint">{{ t('flows.runs.empty') }}</p>
-          <button
-            v-for="run in runs"
-            :key="run.id"
-            type="button"
-            :class="['flow-run', { selected: shownRun?.id === run.id }]"
-            @click="show(shownRun?.id === run.id ? null : run)"
-          >
-            <i :class="run.status === 'succeeded' ? 'pi pi-check-circle run-ok' : 'pi pi-times-circle run-failed'" aria-hidden="true" />
-            <span class="flow-run-event">{{ run.event }}</span>
-            <Tag v-if="run.manual" :value="t('flows.runs.manual')" severity="secondary" />
-            <span class="flow-run-date">{{ d(new Date(run.created_at), 'short') }} · {{ t('flows.runs.duration', { ms: run.duration_ms }) }}</span>
-          </button>
-          <ol v-if="shownRun" class="flow-run-steps">
-            <li v-for="(step, index) in shownRun.steps" :key="index" :class="{ failed: step.error }">
-              <strong>{{ kindLabel(step.type) }}</strong>
-              <span v-if="step.next"> → {{ step.next }}</span>
-              <span v-if="step.duration_ms !== undefined" class="flow-run-duration">{{ t('flows.runs.duration', { ms: step.duration_ms }) }}</span>
-              <div v-if="step.message || step.error" class="flow-run-message">{{ step.error ?? step.message }}</div>
-            </li>
-          </ol>
+          <div v-for="run in runs" :key="run.id" class="flow-run-item">
+            <button
+              type="button"
+              :class="['flow-run', { selected: shownRun?.id === run.id }]"
+              :aria-expanded="shownRun?.id === run.id"
+              @click="show(shownRun?.id === run.id ? null : run)"
+            >
+              <i :class="['pi', shownRun?.id === run.id ? 'pi-chevron-down' : 'pi-chevron-right', 'flow-run-chevron']" aria-hidden="true" />
+              <i :class="run.status === 'succeeded' ? 'pi pi-check-circle run-ok' : 'pi pi-times-circle run-failed'" aria-hidden="true" />
+              <span class="flow-run-event">{{ run.event }}</span>
+              <Tag v-if="run.manual" :value="t('flows.runs.manual')" severity="secondary" class="flow-run-manual" />
+              <span class="flow-run-date">{{ d(new Date(run.created_at), 'short') }} · {{ t('flows.runs.duration', { ms: run.duration_ms }) }}</span>
+            </button>
+            <ol v-if="shownRun?.id === run.id" class="flow-run-steps">
+              <li v-for="(step, index) in run.steps" :key="index" :class="{ failed: step.error }">
+                <strong>{{ kindLabel(step.type) }}</strong>
+                <span v-if="step.next"> → {{ step.next }}</span>
+                <span v-if="step.duration_ms !== undefined" class="flow-run-duration">{{ t('flows.runs.duration', { ms: step.duration_ms }) }}</span>
+                <div v-if="step.message || step.error" class="flow-run-message">{{ step.error ?? step.message }}</div>
+              </li>
+            </ol>
+          </div>
         </CollapsibleSection>
 
         <CollapsibleSection :title="t('flows.secrets.button')" icon="pi pi-key" :open="openSection === 'secrets'" :count="ownSecrets.length" @toggle="toggleSection('secrets')">
@@ -621,9 +623,14 @@ function show(run: FlowRun | null) {
   stroke: light-dark(var(--p-surface-500), var(--p-surface-400));
 }
 
+.flow-run-item {
+  display: flex;
+  flex-direction: column;
+}
+
 .flow-run {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
   gap: 0.25rem 0.5rem;
   padding: 0.375rem 0.5rem;
@@ -662,8 +669,17 @@ function show(run: FlowRun | null) {
   margin-left: 0.375rem;
 }
 
+.flow-run-chevron {
+  color: var(--p-text-muted-color);
+  font-size: 0.625rem;
+}
+
+.flow-run-manual {
+  grid-column: 4;
+}
+
 .flow-run-date {
-  grid-column: 2 / -1;
+  grid-column: 3 / -1;
   color: var(--p-text-muted-color);
   font-size: 0.75rem;
 }
@@ -675,8 +691,8 @@ function show(run: FlowRun | null) {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 2.5rem;
   font-size: 0.8125rem;
 }
 
