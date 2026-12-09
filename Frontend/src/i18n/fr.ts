@@ -663,7 +663,7 @@ export default {
     },
   },
   flows: {
-    description: "Un flow réagit aux évènements du workspace : un déclencheur écoute des types d'évènements, puis les nœuds s'enchaînent le long des liens blancs (l'exécution) et lisent des valeurs le long des liens colorés (les données). Dans un champ de texte, {'{event}'}, {'{workspace}'} et {'{payload.champ}'} sont remplacés par les valeurs de l'évènement.",
+    description: "Un flow réagit aux évènements du workspace : un déclencheur écoute des types d'évènements, puis les nœuds s'enchaînent le long des liens blancs (l'exécution) et lisent des valeurs le long des liens colorés (les données). Dans un champ de texte, {'{event}'}, {'{workspace}'} et {'{payload.champ}'} sont remplacés par les valeurs de l'évènement ; {'{payload.champ:défaut}'} donne la valeur d'un champ absent.",
     new: 'Nouveau flow',
     newName: 'Nouveau flow',
     emptyTitle: 'Aucun flow',

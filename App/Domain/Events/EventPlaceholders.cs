@@ -5,11 +5,12 @@ using App.Helpers;
 namespace App.Domain.Events;
 
 // The placeholders of the connector handlers, shared by every template written against an event: `{event}`,
-// `{workspace}` and dotted paths of the payload (`{payload.author.name}`). A placeholder without a value stays as written
+// `{workspace}` and dotted paths of the payload (`{payload.author.name}`). A placeholder without a value stays as written.
+// Flows also take `{payload.branch:main}`, the default of a missing or null field: the connector does not know it yet
 public static partial class EventPlaceholders
 {
     public static string Render(string template, IReadOnlyDictionary<string, string> values, JsonElement payload) =>
-        Placeholder().Replace(template, match => ValueOf(match.Groups[1].Value, values, payload) ?? match.Value);
+        Placeholder().Replace(template, match => ValueOf(match.Groups["name"].Value, values, payload) ?? DefaultOf(match) ?? match.Value);
 
     // The value at a dotted path of the payload (`author.name`), an object or a list written as JSON
     public static string? ValueAt(JsonElement payload, string path)
@@ -49,7 +50,11 @@ public static partial class EventPlaceholders
             : name.StartsWith("payload.", StringComparison.Ordinal) ? ValueAt(payload, name["payload.".Length..])
             : null;
 
-    // A name of letters, digits, dots and underscores
-    [GeneratedRegex(@"\{([A-Za-z0-9_.]+)\}")]
+    // Only a payload field takes its default, so that `{value:.2f}` in a Python f-string stays as written
+    static string? DefaultOf(Match match) =>
+        match.Groups["default"].Success && match.Groups["name"].Value.StartsWith("payload.", StringComparison.Ordinal) ? match.Groups["default"].Value : null;
+
+    // A name of letters, digits, dots and underscores, then an optional `:default` holding no brace
+    [GeneratedRegex(@"\{(?<name>[A-Za-z0-9_.]+)(?::(?<default>[^{}]*))?\}")]
     private static partial Regex Placeholder();
 }
