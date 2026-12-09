@@ -72,29 +72,32 @@ watch(
 )
 onBeforeUnmount(() => themeColor?.setAttribute('content', towerColor ?? ''))
 
-// The tab shows the icon of the workspace (its image, else the logo in its color) : the icons of index.html step aside meanwhile
-const towerIcons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')]
-const workspaceIcon = document.createElement('link')
-workspaceIcon.rel = 'icon'
+// Repointed rather than removed : Firefox keeps a removed icon among its candidates and picks it back later
+const towerIcons = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].map((link) => ({
+  link,
+  attributes: (['href', 'type', 'sizes'] as const).map((name) => [name, link.getAttribute(name)] as const),
+}))
+
+function restoreTowerIcons(): void {
+  towerIcons.forEach(({ link, attributes }) =>
+    attributes.forEach(([name, value]) => (value === null ? link.removeAttribute(name) : link.setAttribute(name, value))),
+  )
+}
+
 watch(
   () => workspace.current?.favicon_url,
   (url) => {
-    if (!url) {
-      workspaceIcon.remove()
-      towerIcons.forEach((icon) => document.head.append(icon))
-      return
-    }
+    if (!url) return restoreTowerIcons()
 
-    towerIcons.forEach((icon) => icon.remove())
-    workspaceIcon.href = url
-    document.head.append(workspaceIcon)
+    towerIcons.forEach(({ link }) => {
+      link.removeAttribute('type')
+      link.removeAttribute('sizes')
+      link.href = url
+    })
   },
   { immediate: true },
 )
-onBeforeUnmount(() => {
-  workspaceIcon.remove()
-  towerIcons.forEach((icon) => document.head.append(icon))
-})
+onBeforeUnmount(restoreTowerIcons)
 
 // A screen of a section the workspace does not use : opened by its address, or left open while switching workspace
 watch(
