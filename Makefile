@@ -73,8 +73,10 @@ test: lib/cube/Cube/Cube.csproj
 	mkdir -p $(DOTNET_HOME)
 	$(DOTNET) test --project Tests/Tests.csproj
 
-# The OpenAPI document of the routes, then the client of the frontend generated from it
-sdk: Storage
-	$(EXEC) App make:openapi
+# The OpenAPI document of the routes, then the client of the frontend generated from it. In the SDK image, like the
+# tests : the command reads no database, the stack does not have to run
+sdk: Storage lib/cube/Cube/Cube.csproj
+	mkdir -p $(DOTNET_HOME)
+	$(DOTNET) run --project App -- make:openapi
 	cp Storage/openapi.json Frontend/openapi.json
 	cd Frontend && npm run api:generate

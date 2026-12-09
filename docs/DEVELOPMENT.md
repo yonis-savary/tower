@@ -4,12 +4,12 @@
 make dev    # the stack with your code mounted (dotnet watch), plus the Vite dev server
 make test   # the test suite, in the .NET SDK image
 make exec "migrate:rollback --steps=2"   # any Tower command, quoted when it has options
-make sdk    # regenerate the OpenAPI document and the frontend client
+make sdk    # regenerate the OpenAPI document and the frontend client, in the .NET SDK image (no stack needed)
 ```
 
 The backend is built on [cube-cs](https://github.com/yonis-savary/cube-cs), the C# port of
 [Cube](https://github.com/yonis-savary/cube), a submodule in `lib/cube` (`git submodule update --init`). No .NET is
-needed on your machine: the stack and the tests run in its Docker images. The architecture, the
+needed on your machine: the stack, the tests and the client generation run in its Docker images. The architecture, the
 decisions behind it and what is planned are described in [ARCHITECTURE.md](../ARCHITECTURE.md) (in French).
 
 | Part | Stack |
