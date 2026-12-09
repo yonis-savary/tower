@@ -230,6 +230,8 @@ public sealed class DocumentationTest : TowerTestCase
         (await PostJson("/api/docs/images", new { name = "fake.png", content = Convert.ToBase64String([0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, .. "<script>"u8]) })).AssertUnprocessableContent();
         (await PostJson("/api/docs/images", new { name = "nope.png", content = "not base64 !" })).AssertUnprocessableContent();
         (await PostJson("/api/docs/images", new { name = "huge.png", content = Convert.ToBase64String([.. Convert.FromBase64String(Png), .. new byte[DocumentationImages.MaxSize]]) })).AssertStatus(413);
+        var largest = Convert.FromBase64String(Png);
+        (await PostJson("/api/docs/images", new { name = "largest.png", content = Convert.ToBase64String([.. largest, .. new byte[DocumentationImages.MaxSize - largest.Length]]) })).AssertCreated();
         (await Post("/api/auth/logout")).AssertNoContent();
 
         await LoginAs("bob@tower.test");

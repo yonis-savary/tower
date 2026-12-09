@@ -1,3 +1,4 @@
+using App.Domain.Documentation;
 using App.Push;
 using App.Queues;
 using App.Sandbox;
@@ -11,6 +12,7 @@ using Cube.Env.Sessions.Stores;
 using Cube.Queues;
 using Cube.Queues.Drivers;
 using Cube.Security;
+using Cube.Web.Http;
 using Cube.Web.Routing;
 using Cube.Web.Runners;
 using Cube.Web.Websockets;
@@ -49,7 +51,9 @@ public sealed class TowerConfiguration : ConfigurationSource
             // then read in its X-Forwarded-For
             trustedProxies: Env("TRUSTED_PROXIES") is { Length: > 0 } proxies
                 ? proxies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                : []);
+                : [],
+            // A documentation image comes in base64, a third heavier, inside a JSON body
+            maxBodySize: DocumentationImages.MaxSize * 4 / 3 + Upload.MB);
 
         var localOrigins = $"http://localhost:{Env("TOWER_VITE_DEV_PORT", "5173")},http://localhost:{Env("TOWER_HTTP_PORT", "8081")}";
         yield return new WebsocketConfiguration(allowedOrigins: Env("WEBSOCKET_ALLOWED_ORIGINS", localOrigins)!.Split(','));
