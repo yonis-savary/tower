@@ -21,6 +21,7 @@ public sealed class AuthController(
     RegistrationConfiguration registrationConfiguration,
     LoginHistory logins,
     LoginThrottle throttle,
+    RememberMe rememberMe,
     UserResource users) : Controller
 {
     public override void Routes(Router router)
@@ -57,10 +58,10 @@ public sealed class AuthController(
         authentication.Login(user);
         await workspaces.SelectFirst(user.Id);
 
-        return Response.Json(users.Of(user), StatusCode.Created);
+        return await rememberMe.RegisterAsync(user, Response.Json(users.Of(user), StatusCode.Created));
     }
 
-    [Endpoint("Log in", Description = "Opens a session from an email and a password", OperationId = "login")]
+    [Endpoint("Log in", Description = "Opens a session from an email and a password, and remembers the browser for 14 days", OperationId = "login")]
     [ResourceResponse(typeof(UserResource), Description = "The logged in user")]
     [RawResponse(Status = StatusCode.Unauthorized, Json = """{"error": "Invalid credentials"}""", Description = "Wrong email or password, or disabled account")]
     [RawResponse(Status = StatusCode.TooManyRequests, Json = """{"error": "Too many failed attempts, try again later"}""", Description = "Too many failures for this account from this address, or from this address")]
@@ -89,10 +90,10 @@ public sealed class AuthController(
         await workspaces.SelectFirst(user.Id);
         await logins.LoggedIn(user);
 
-        return Response.Json(users.Of(user));
+        return await rememberMe.RegisterAsync(user, Response.Json(users.Of(user)));
     }
 
-    [Endpoint("Log out", Description = "Closes the current session", OperationId = "logout")]
+    [Endpoint("Log out", Description = "Closes the current session and forgets the browser", OperationId = "logout")]
     [NoContentResponse("The session is closed")]
     public void Logout(Request request)
     {

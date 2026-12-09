@@ -6,6 +6,8 @@ using App.Security;
 using App.Web;
 using Cube.Data;
 using Cube.Data.Sql;
+using Cube.Env.Caches;
+using Cube.Env.Caches.Drivers;
 using Cube.Env.Configuration;
 using Cube.Env.Sessions;
 using Cube.Env.Sessions.Stores;
@@ -39,6 +41,7 @@ public sealed class TowerConfiguration : ConfigurationSource
         yield return new RouterConfiguration(
             // Without a build, Vite serves the frontend
             apis: Directory.Exists(FrontendBuild) ? [new FrontendServer(FrontendBuild)] : [],
+            commonMiddlewares: [typeof(RememberMe)],
             securityHeaders: new Dictionary<string, string>
             {
                 ["X-Frame-Options"] = "DENY",
@@ -61,6 +64,9 @@ public sealed class TowerConfiguration : ConfigurationSource
         yield return new SessionConfiguration(store: new DatabaseSessionStore(lifetime: TimeSpan.FromMinutes(int.Parse(Env("SESSION_LIFETIME", "120")!))));
 
         yield return new AuthenticationConfiguration(new ActiveUserAuthentication());
+
+        // Remember-me tokens live in the cache: in memory, a restart would log everyone out
+        yield return new CacheConfiguration(new LocalDiskCacheDriver());
 
         // Printed by `app:push-keys`. Empty: push notifications are hidden
         yield return new PushConfiguration(Env("VAPID_PUBLIC_KEY"), Env("VAPID_PRIVATE_KEY"), Env("VAPID_SUBJECT"));

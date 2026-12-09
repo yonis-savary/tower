@@ -131,7 +131,8 @@ One process serves the frontend, the API, the flow webhooks and the websockets o
 `TOWER_HTTP_PORT` of `.env`, and runs the queues and the flow schedules. Port `8088` (`TOWER_WEBSOCKET_PORT`) leads to it
 too, for the devices configured when the websockets had a server of their own.
 
-A session ends after `SESSION_LIFETIME` minutes without a request (120 by default).
+A session ends after `SESSION_LIFETIME` minutes without a request (120 by default); the browser that logged in is then
+logged back in for 14 days, until it logs out. These tokens are kept in `Storage/Cache`: a restart keeps them.
 
 The Script block of the flows runs in the `sandbox` service, once `SANDBOX_TOKEN` in `.env` holds a long random string
 (`openssl rand -hex 32`, for instance) shared by Tower and the sandbox. Left empty, scripts can be written but never run.

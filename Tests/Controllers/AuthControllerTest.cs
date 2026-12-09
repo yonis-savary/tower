@@ -5,6 +5,9 @@ namespace Tests.Controllers;
 
 public sealed class AuthControllerTest : TowerTestCase
 {
+    const string SessionCookie = "cube_session";
+    const string RememberMeCookie = "remember-me-token";
+
     [Fact]
     public async Task ALoggedUserReadsThemselvesAndTheirDefaultWorkspace()
     {
@@ -62,6 +65,40 @@ public sealed class AuthControllerTest : TowerTestCase
         await LoginAs();
 
         (await Post("/api/auth/logout")).AssertNoContent();
+        (await Get("/api/auth/me")).AssertUnauthorized();
+    }
+
+    [Fact]
+    public async Task TheBrowserIsLoggedBackInOnceItsSessionExpired()
+    {
+        var user = await LoginAs();
+        Cookies.Remove(SessionCookie);
+
+        (await Get("/api/auth/me")).AssertOk().AssertJson(new { id = user.Id, email = user.Email });
+        Assert.Equal("Mon workspace", (await Get("/api/workspaces/current")).AssertOk().Json().GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task LoggingOutForgetsTheBrowser()
+    {
+        await LoginAs();
+        var remembered = Cookies[RememberMeCookie];
+
+        (await Post("/api/auth/logout")).AssertNoContent();
+        Cookies.Remove(SessionCookie);
+        Cookies[RememberMeCookie] = remembered;
+
+        (await Get("/api/auth/me")).AssertUnauthorized();
+    }
+
+    [Fact]
+    public async Task ADisabledAccountIsNotLoggedBackIn()
+    {
+        var user = await LoginAs();
+        user.DisabledAt = DateTime.UtcNow;
+        user.Save();
+        Cookies.Remove(SessionCookie);
+
         (await Get("/api/auth/me")).AssertUnauthorized();
     }
 

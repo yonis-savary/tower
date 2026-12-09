@@ -2859,7 +2859,7 @@
     "/api/auth/login": {
       "post": {
         "summary": "Log in",
-        "description": "Opens a session from an email and a password",
+        "description": "Opens a session from an email and a password, and remembers the browser for 14 days",
         "operationId": "login",
         "requestBody": {
           "required": true,
@@ -2957,7 +2957,7 @@
     "/api/auth/logout": {
       "post": {
         "summary": "Log out",
-        "description": "Closes the current session",
+        "description": "Closes the current session and forgets the browser",
         "operationId": "logout",
         "responses": {
           "401": {
