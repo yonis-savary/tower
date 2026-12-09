@@ -142,6 +142,9 @@ running.
   give the names, never the values. Only the user creates a secret.
 - `run_flow` runs the saved graph once as a test: actions only report what they would do, but a
   Script block really runs. Read the result with `list_flow_runs`.
+- `duplicate_flow` copies a flow in its workspace; `export_flow` gives a code that `import_flow` turns
+  into a flow in another workspace. Both arrive paused, without the secrets of the source: say which
+  secrets to create before the user activates them.
 - Deleting a flow stays with the user, in the editor.
 
 ### The Script block and the `tower` SDK

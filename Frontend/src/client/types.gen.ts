@@ -2044,6 +2044,52 @@ export type GetFlowCatalogResponses = {
 
 export type GetFlowCatalogResponse = GetFlowCatalogResponses[keyof GetFlowCatalogResponses];
 
+export type ImportFlowData = {
+    body: {
+        code: string;
+        name?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/flows/import';
+};
+
+export type ImportFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * An invalid code or graph, or too many flows
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type ImportFlowError = ImportFlowErrors[keyof ImportFlowErrors];
+
+export type ImportFlowResponses = {
+    /**
+     * The imported flow
+     */
+    201: {
+        id: number;
+        name: string;
+        listen: Array<string>;
+        enabled: boolean;
+        private: boolean;
+        user: number;
+        updated_at: string;
+        last_run: unknown;
+        graph: string;
+    };
+};
+
+export type ImportFlowResponse = ImportFlowResponses[keyof ImportFlowResponses];
+
 export type DeleteFlowData = {
     body?: never;
     path: {
@@ -2185,6 +2231,96 @@ export type UpdateFlowResponses = {
 };
 
 export type UpdateFlowResponse = UpdateFlowResponses[keyof UpdateFlowResponses];
+
+export type DuplicateFlowData = {
+    body: {
+        name?: string;
+    };
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/duplicate';
+};
+
+export type DuplicateFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * An invalid name, or too many flows
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type DuplicateFlowError = DuplicateFlowErrors[keyof DuplicateFlowErrors];
+
+export type DuplicateFlowResponses = {
+    /**
+     * The copy
+     */
+    201: {
+        id: number;
+        name: string;
+        listen: Array<string>;
+        enabled: boolean;
+        private: boolean;
+        user: number;
+        updated_at: string;
+        last_run: unknown;
+        graph: string;
+    };
+};
+
+export type DuplicateFlowResponse = DuplicateFlowResponses[keyof DuplicateFlowResponses];
+
+export type ExportFlowData = {
+    body?: never;
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/export';
+};
+
+export type ExportFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ExportFlowError = ExportFlowErrors[keyof ExportFlowErrors];
+
+export type ExportFlowResponses = {
+    /**
+     * The code of the flow
+     */
+    200: {
+        code?: string;
+    };
+};
+
+export type ExportFlowResponse = ExportFlowResponses[keyof ExportFlowResponses];
 
 export type ListFlowRunsData = {
     body?: never;

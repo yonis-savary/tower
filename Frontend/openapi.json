@@ -5237,6 +5237,131 @@
         }
       }
     },
+    "/api/flows/import": {
+      "post": {
+        "summary": "Import flow",
+        "description": "Adds to the current workspace, paused, a flow from the code an export gave. \u0060name\u0060 replaces the one of the code. The secrets it names are to be created in the flow or the workspace",
+        "operationId": "importFlow",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An invalid code or graph, or too many flows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The imported flow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "listen": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "private": {
+                      "type": "boolean"
+                    },
+                    "user": {
+                      "type": "integer"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "last_run": {},
+                    "graph": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "listen",
+                    "enabled",
+                    "private",
+                    "user",
+                    "updated_at",
+                    "last_run",
+                    "graph"
+                  ]
+                },
+                "example": {
+                  "id": 347,
+                  "name": "Expedita distinctio et",
+                  "listen": [
+                    "pr.*"
+                  ],
+                  "enabled": true,
+                  "private": true,
+                  "user": 749,
+                  "updated_at": "2026-02-27T04:00:47\u002B01:00",
+                  "last_run": null,
+                  "graph": "{\u0022nodes\u0022: [{\u0022id\u0022: \u0022start\u0022, \u0022type\u0022: \u0022event.received\u0022, \u0022position\u0022: {\u0022x\u0022: 0, \u0022y\u0022: 0}, \u0022inputs\u0022: {\u0022pattern\u0022: \u0022pr.*\u0022}}], \u0022edges\u0022: []}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/flows/{flow}": {
       "get": {
         "summary": "Get flow",
@@ -5552,6 +5677,214 @@
           },
           "204": {
             "description": "The flow is deleted"
+          },
+          "404": {
+            "description": "No such flow in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/flows/{flow}/duplicate": {
+      "post": {
+        "summary": "Duplicate flow",
+        "description": "Copies a flow of the current workspace, paused: its webhook triggers get URLs of their own, its secrets stay with the source. \u0060name\u0060 defaults to the name of the source followed by (copy)",
+        "operationId": "duplicateFlow",
+        "parameters": [
+          {
+            "name": "flow",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An invalid name, or too many flows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The copy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "listen": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "private": {
+                      "type": "boolean"
+                    },
+                    "user": {
+                      "type": "integer"
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "last_run": {},
+                    "graph": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "listen",
+                    "enabled",
+                    "private",
+                    "user",
+                    "updated_at",
+                    "last_run",
+                    "graph"
+                  ]
+                },
+                "example": {
+                  "id": 347,
+                  "name": "Expedita distinctio et",
+                  "listen": [
+                    "pr.*"
+                  ],
+                  "enabled": true,
+                  "private": true,
+                  "user": 749,
+                  "updated_at": "2026-02-27T04:00:47\u002B01:00",
+                  "last_run": null,
+                  "graph": "{\u0022nodes\u0022: [{\u0022id\u0022: \u0022start\u0022, \u0022type\u0022: \u0022event.received\u0022, \u0022position\u0022: {\u0022x\u0022: 0, \u0022y\u0022: 0}, \u0022inputs\u0022: {\u0022pattern\u0022: \u0022pr.*\u0022}}], \u0022edges\u0022: []}"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such flow in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/flows/{flow}/export": {
+      "get": {
+        "summary": "Export flow",
+        "description": "The code of a flow, to import it in another workspace or another Tower: the base64 of a JSON document holding its name and graph, without the keys of its webhook triggers nor its secrets",
+        "operationId": "exportFlow",
+        "parameters": [
+          {
+            "name": "flow",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The code of the flow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "No such flow in the current workspace",

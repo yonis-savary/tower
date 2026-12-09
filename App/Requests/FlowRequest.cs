@@ -1,5 +1,6 @@
 using System.Text;
 using App.Domain.Flows;
+using App.Requests.Rules;
 using Cube.Web.Http;
 using Cube.Web.Http.Rules;
 
@@ -10,9 +11,7 @@ public sealed class FlowRequest : Request
 {
     public override Rule GetRules() => Param.Object(new()
     {
-        ["name"] = Param.String().WithValueCondition(
-            name => ((string)name!).Length is > 0 and <= 100,
-            "{key} must contain between 1 and 100 characters"),
+        ["name"] = FlowName.Param(),
         ["graph"] = Param.String().WithValueCondition(
             graph => Encoding.UTF8.GetByteCount((string)graph!) <= FlowService.MaxGraphBytes,
             $"{{key}} must be {FlowService.MaxGraphBytes} bytes at most"),

@@ -29,9 +29,12 @@ public sealed class FlowController(
             Route.Get("/", List),
             Route.Post("/", Create),
             Route.Get("/catalog", Catalog),
+            Route.Post("/import", Import),
             Route.Get("/{int:flow}", Read),
             Route.Put("/{int:flow}", Update),
             Route.Delete("/{int:flow}", Delete),
+            Route.Post("/{int:flow}/duplicate", Duplicate),
+            Route.Get("/{int:flow}/export", Export),
             Route.Get("/{int:flow}/runs", ListRuns),
             Route.Post("/{int:flow}/runs", Run),
         ]);
@@ -65,7 +68,7 @@ public sealed class FlowController(
     {
         var workspace = await CurrentWorkspaceId();
         if (await flows.CountOf(workspace) >= FlowService.MaxFlows)
-            return Refused($"A workspace holds {FlowService.MaxFlows} flows at most");
+            return TooManyFlows();
 
         var graph = request.Validated<string>("graph")!;
         if (FlowGraphCheck.ProblemOf(graph) is { } problem)
@@ -116,6 +119,48 @@ public sealed class FlowController(
 
         await flows.Delete(found, CurrentUserId(authentication));
         return Response.NoContent();
+    }
+
+    [Endpoint("Duplicate flow", Description = "Copies a flow of the current workspace, paused: its webhook triggers get URLs of their own, its secrets stay with the source. `name` defaults to the name of the source followed by (copy)", OperationId = "duplicateFlow")]
+    [ResourceResponse(typeof(FlowDetailResource), Status = StatusCode.Created, Description = "The copy")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "A workspace holds 100 flows at most"}""", Description = "An invalid name, or too many flows")]
+    [McpTool("duplicate_flow", write: true)]
+    public async Task<Response> Duplicate(DuplicateFlowRequest request, long flow)
+    {
+        if (await FindFlow(flow) is not { } found)
+            return FlowNotFound();
+        if (await flows.CountOf(found.Workspace) >= FlowService.MaxFlows)
+            return TooManyFlows();
+
+        var copy = await flows.Duplicate(found, CurrentUserId(authentication), request.Validated<string?>("name"));
+        return Response.Json(detailResource.Of(copy), StatusCode.Created);
+    }
+
+    [Endpoint("Export flow", Description = "The code of a flow, to import it in another workspace or another Tower: the base64 of a JSON document holding its name and graph, without the keys of its webhook triggers nor its secrets", OperationId = "exportFlow")]
+    [RawResponse(Json = """{"code": "eyJ0b3dlcl9mbG93IjoxLCJuYW1lIjoiSG90Zml4ZXMiLCJncmFwaCI6eyJub2RlcyI6W10sImVkZ2VzIjpbXX19"}""", Description = "The code of the flow")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Flow not found"}""", Description = "No such flow in the current workspace")]
+    [McpTool("export_flow")]
+    public async Task<object> Export(Request request, long flow) =>
+        await FindFlow(flow) is { } found ? new { code = FlowCode.Of(found) } : FlowNotFound();
+
+    [Endpoint("Import flow", Description = "Adds to the current workspace, paused, a flow from the code an export gave. `name` replaces the one of the code. The secrets it names are to be created in the flow or the workspace", OperationId = "importFlow")]
+    [ResourceResponse(typeof(FlowDetailResource), Status = StatusCode.Created, Description = "The imported flow")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "code is not a flow exported by Tower"}""", Description = "An invalid code or graph, or too many flows")]
+    [McpTool("import_flow", write: true)]
+    public async Task<Response> Import(ImportFlowRequest request)
+    {
+        var workspace = await CurrentWorkspaceId();
+        if (await flows.CountOf(workspace) >= FlowService.MaxFlows)
+            return TooManyFlows();
+
+        if (FlowCode.Decode(request.Validated<string>("code")!) is not { } code)
+            return Refused("code is not a flow exported by Tower");
+        if (FlowGraphCheck.ProblemOf(code.Graph) is { } problem)
+            return Refused(problem);
+
+        var flow = await flows.Import(workspace, CurrentUserId(authentication), code, request.Validated<string?>("name"));
+        return Response.Json(detailResource.Of(flow), StatusCode.Created);
     }
 
     [Endpoint("List flow runs", Description = "The latest runs of a flow, newest first, with the steps each went through", OperationId = "listFlowRuns")]
@@ -193,6 +238,8 @@ public sealed class FlowController(
     async Task<Flow?> FindFlow(long flow) => await flows.FindVisible(await CurrentWorkspaceId(), flow, CurrentUserId(authentication));
 
     static Response FlowNotFound() => Response.Json(new { error = "Flow not found" }, StatusCode.NotFound);
+
+    static Response TooManyFlows() => Refused($"A workspace holds {FlowService.MaxFlows} flows at most");
 
     static Response Refused(string error) => Response.Json(new { error }, StatusCode.UnprocessableContent);
 }

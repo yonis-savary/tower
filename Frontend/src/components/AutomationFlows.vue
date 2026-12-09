@@ -6,9 +6,14 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Tag from 'primevue/tag'
 import EmptyState from './EmptyState.vue'
+import FlowExportDialog from './FlowExportDialog.vue'
+import FlowImportDialog from './FlowImportDialog.vue'
+import { duplicateFlow } from '../client'
 import { useDeviceSocketStore, type WorkspaceSignal } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
 import { STARTER_GRAPH, createFlow, deleteFlow, listFlows, type FlowSummary } from '../utils/flows'
+
+const NAME_LENGTH = 100
 
 const { t, d } = useI18n()
 const router = useRouter()
@@ -19,6 +24,9 @@ const flows = ref<FlowSummary[]>([])
 const loaded = ref(false)
 const error = ref<string | null>(null)
 const creating = ref(false)
+const duplicating = ref<number | null>(null)
+const exported = ref<FlowSummary | null>(null)
+const importing = ref(false)
 
 async function load() {
   error.value = null
@@ -47,6 +55,24 @@ async function create() {
   void router.push({ name: 'flow-editor', params: { id: data.id } })
 }
 
+async function duplicate(flow: FlowSummary) {
+  duplicating.value = flow.id
+  const suffix = t('flows.share.copySuffix')
+  const name = flow.name.slice(0, NAME_LENGTH - suffix.length) + suffix
+  const { data, error: refusal } = await duplicateFlow({ path: { flow: flow.id }, body: { name } })
+  duplicating.value = null
+  if (!data) {
+    error.value = refusal?.error ?? t('flows.share.duplicateError')
+    return
+  }
+
+  await load()
+}
+
+function openImported(id: number) {
+  void router.push({ name: 'flow-editor', params: { id } })
+}
+
 async function remove(flow: FlowSummary) {
   if (!window.confirm(t('flows.deleteConfirm', { name: flow.name }))) return
   const { error: refusal } = await deleteFlow(flow.id)
@@ -59,7 +85,10 @@ async function remove(flow: FlowSummary) {
   <div class="flows">
     <div class="flows-intro">
       <p>{{ t('flows.description') }}</p>
-      <Button icon="pi pi-plus" :label="t('flows.new')" :loading="creating" @click="create" />
+      <div class="flows-actions">
+        <Button icon="pi pi-download" :label="t('flows.share.import')" severity="secondary" @click="importing = true" />
+        <Button icon="pi pi-plus" :label="t('flows.new')" :loading="creating" @click="create" />
+      </div>
     </div>
 
     <Message v-if="error" severity="error" :closable="false">{{ error }}</Message>
@@ -81,9 +110,23 @@ async function remove(flow: FlowSummary) {
           </span>
           <span class="flows-date">{{ flow.last_run ? t('flows.lastRun', { date: d(new Date(flow.last_run.created_at), 'short') }) : t('flows.neverRun') }}</span>
         </RouterLink>
+        <Button
+          icon="pi pi-copy"
+          severity="secondary"
+          text
+          rounded
+          :loading="duplicating === flow.id"
+          :aria-label="t('flows.share.duplicate')"
+          :title="t('flows.share.duplicateHint')"
+          @click="duplicate(flow)"
+        />
+        <Button icon="pi pi-upload" severity="secondary" text rounded :aria-label="t('flows.share.export')" :title="t('flows.share.export')" @click="exported = flow" />
         <Button icon="pi pi-trash" severity="danger" text rounded :aria-label="t('flows.delete')" @click="remove(flow)" />
       </li>
     </ul>
+
+    <FlowExportDialog :flow="exported" @close="exported = null" />
+    <FlowImportDialog v-model:visible="importing" @imported="openImported" />
   </div>
 </template>
 
@@ -99,6 +142,12 @@ async function remove(flow: FlowSummary) {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.flows-actions {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
 }
 
 .flows-intro p {

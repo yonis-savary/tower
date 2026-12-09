@@ -14,6 +14,8 @@ namespace App.Domain.Flows;
 public sealed class FlowService(AccessKeyService keys, HistoryService history, FlowSecretService secrets)
 {
     public const int MaxFlows = 100;
+    public const int MaxNameLength = 100;
+    const string CopySuffix = " (copy)";
     public const int MaxGraphBytes = 262144;
     public const int KeptRuns = 50;
 
@@ -43,6 +45,13 @@ public sealed class FlowService(AccessKeyService keys, HistoryService history, F
 
         return flow;
     }
+
+    // A copy waits, paused, for the secrets of its source and for its triggers to be told apart from theirs
+    public Task<Flow> Duplicate(Flow source, long user, string? name = null) =>
+        Create(source.Workspace, user, name ?? CopyNameOf(source.Name), source.Graph, enabled: false, source.Private);
+
+    public Task<Flow> Import(long workspace, long user, FlowCode code, string? name = null) =>
+        Create(workspace, user, name ?? code.Name, code.Graph, enabled: false, isPrivate: false);
 
     public async Task<Flow> Update(Flow flow, long user, string name, string graph, bool enabled, bool isPrivate)
     {
@@ -143,6 +152,8 @@ public sealed class FlowService(AccessKeyService keys, HistoryService history, F
         foreach (var node in FlowGraph.Parse(flow.Graph).Nodes.Where(node => node.Type == WebhookReceived.TypeName))
             await new FlowHook { Flow = flow.Id, Node = node.Id, Key = FlowValues.Text(node.Inputs["key"]) }.SaveAsync();
     }
+
+    static string CopyNameOf(string name) => name[..Math.Min(name.Length, MaxNameLength - CopySuffix.Length)] + CopySuffix;
 
     static string NewKey() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 

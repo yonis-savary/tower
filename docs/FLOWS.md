@@ -104,11 +104,19 @@ A private flow is listed and readable by its author alone. It writes no `flow.*`
 `flow_secret.*` line in the shared history, and the events it emits do not carry its name. Only its
 author makes it private or public.
 
+## Copies and exports
+
+*Duplicate* copies a flow in its workspace. *Export* gives a code to *import* it in another
+workspace or another Tower: the base64 of `{"tower_flow": 1, "name": …, "graph": {…}}`. A copy and an
+import arrive paused: their webhook triggers get URLs of their own, since an export leaves the keys
+out, and the secrets of the source stay behind, to be created again under the names the graph uses.
+An import is public; a copy keeps the visibility of its source.
+
 ## Agents
 
 The MCP server gives agents `list_flows`, `get_flow`, `get_flow_catalog`, `list_flow_runs`,
-`list_flow_secrets`, `list_workspace_flow_secrets`, and the write tools `create_flow`, `update_flow`
-and `run_flow`. Deleting a flow and managing secrets stay with the user. A token only reaches the
+`list_flow_secrets`, `list_workspace_flow_secrets`, `export_flow`, and the write tools `create_flow`,
+`update_flow`, `duplicate_flow`, `import_flow` and `run_flow`. Deleting a flow and managing secrets stay with the user. A token only reaches the
 secrets of its own workspace.
 
 ## Adding a kind of node
