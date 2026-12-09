@@ -9,7 +9,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import Button from 'primevue/button'
 import AppIcon from './AppIcon.vue'
-import { FLOW_CATALOG, FLOW_SECRETS, WEBHOOK_TRIGGER, flowHookUrl, nodeIconOf, type EditorNodeData, type PinDescriptor } from '../utils/flows'
+import { FLOW_CATALOG, FLOW_SECRETS, MAX_COMMENT_LENGTH, WEBHOOK_TRIGGER, flowHookUrl, nodeIconOf, type EditorNodeData, type PinDescriptor } from '../utils/flows'
 
 const props = defineProps<NodeProps<EditorNodeData>>()
 
@@ -32,6 +32,8 @@ const connected = computed(() => new Set(edges.value.filter((edge) => edge.targe
 // The text being typed in a json pin, kept while it does not parse
 const jsonDrafts = ref<Record<string, string>>({})
 const jsonErrors = ref<Record<string, boolean>>({})
+
+const commentShown = ref(props.data.comment.trim() !== '')
 
 const title = computed(() => labelOr(`flows.nodes.${props.data.kind.replaceAll('.', '_')}`, descriptor.value?.title ?? props.data.kind))
 
@@ -84,6 +86,10 @@ function breakLinks(side: 'source' | 'target', pin: string) {
 function isInline(pin: PinDescriptor): boolean {
   return pin.type !== 'exec' && pin.inline && (!pin.connectable || !connected.value.has(pin.name))
 }
+
+function setComment(comment: string) {
+  updateNodeData(props.id, { comment })
+}
 </script>
 
 <template>
@@ -93,6 +99,16 @@ function isInline(pin: PinDescriptor): boolean {
       <span class="flow-node-title" :title="descriptor?.description ?? undefined">{{ title }}</span>
       <i v-if="data.status === 'failed'" class="pi pi-times-circle" aria-hidden="true" />
       <i v-else-if="data.status === 'ran'" class="pi pi-check-circle" aria-hidden="true" />
+      <button
+        type="button"
+        :class="['flow-node-comment-toggle', 'nodrag', { filled: data.comment.trim() }]"
+        :aria-label="t(commentShown ? 'flows.comment.hide' : 'flows.comment.show')"
+        :title="t(commentShown ? 'flows.comment.hide' : 'flows.comment.show')"
+        :aria-pressed="commentShown"
+        @click.stop="commentShown = !commentShown"
+      >
+        <i :class="['pi', data.comment.trim() ? 'pi-comment' : 'pi-comments']" aria-hidden="true" />
+      </button>
     </header>
 
     <div class="flow-node-body">
@@ -190,6 +206,18 @@ function isInline(pin: PinDescriptor): boolean {
       </div>
     </div>
 
+    <Textarea
+      v-if="commentShown"
+      :model-value="data.comment"
+      :placeholder="t('flows.comment.placeholder')"
+      :aria-label="t('flows.comment.label')"
+      :maxlength="MAX_COMMENT_LENGTH"
+      class="nodrag nowheel flow-node-comment"
+      rows="2"
+      auto-resize
+      @update:model-value="setComment($event ?? '')"
+    />
+
     <footer v-if="data.message" class="flow-node-message" :title="data.message">{{ data.message }}</footer>
   </div>
 </template>
@@ -246,6 +274,35 @@ function isInline(pin: PinDescriptor): boolean {
 .flow-node-title {
   flex: 1;
   min-width: 0;
+}
+
+.flow-node-comment-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 0;
+  color: inherit;
+  font-size: 0.75rem;
+  background: none;
+  border: none;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.flow-node-comment-toggle.filled,
+.flow-node-comment-toggle:hover,
+.flow-node-comment-toggle:focus-visible {
+  opacity: 1;
+}
+
+.flow-node-comment {
+  display: block;
+  width: 100%;
+  font-size: 0.75rem;
+  font-style: italic;
+  border-width: 1px 0 0;
+  border-radius: 0 0 calc(var(--p-content-border-radius) - 1px) calc(var(--p-content-border-radius) - 1px);
+  resize: none;
 }
 
 .flow-node-body {

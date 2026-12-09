@@ -15,7 +15,10 @@ Execution follows the Blueprint model:
   any data pin, and the value is converted when it is read (`FlowValues`).
 - A data input that no edge reaches uses its inline value. Strings of an inline value are templates
   on the event that started the run: `{event}`, `{workspace}`, `{payload.author.name}`
-  (`EventPlaceholders`).
+  (`EventPlaceholders`). A few inputs take no inline value and are read only when an edge reaches
+  them, such as the default value of *Payload field*: without it, a missing field fails the run
+  (a field set to `null` is a value).
+- A node may carry a `comment`, text of 2000 characters at most that only the editor shows.
 - A **function** node (category `value`) is recomputed each time a pin reads it. An **action**
   node keeps the outputs it set last.
 

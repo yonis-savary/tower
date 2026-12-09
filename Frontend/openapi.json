@@ -5025,7 +5025,7 @@
       },
       "post": {
         "summary": "Create flow",
-        "description": "Adds a flow to the current workspace: \u0060graph\u0060 is a JSON document \u0060{nodes: [{id, type, position, inputs}], edges: [{source, source_pin, target, target_pin}]}\u0060 of nodes from the catalog. A \u0060private\u0060 flow is seen by its author alone",
+        "description": "Adds a flow to the current workspace: \u0060graph\u0060 is a JSON document \u0060{nodes: [{id, type, position, inputs, comment}], edges: [{source, source_pin, target, target_pin}]}\u0060 of nodes from the catalog, \u0060comment\u0060 being optional text the editor shows. A \u0060private\u0060 flow is seen by its author alone",
         "operationId": "createFlow",
         "requestBody": {
           "required": true,
@@ -5157,7 +5157,7 @@
     "/api/flows/catalog": {
       "get": {
         "summary": "Flow node catalog",
-        "description": "Every kind of node a flow graph may hold, with its pins: \u0060exec\u0060 pins carry the run, data pins (\u0060text\u0060, \u0060boolean\u0060, \u0060number\u0060, \u0060json\u0060) carry values. A pin that is not \u0060connectable\u0060 is a setting, given inline only; a \u0060secret\u0060 setting names a secret of the flow or of the workspace",
+        "description": "Every kind of node a flow graph may hold, with its pins: \u0060exec\u0060 pins carry the run, data pins (\u0060text\u0060, \u0060boolean\u0060, \u0060number\u0060, \u0060json\u0060) carry values. A pin that is not \u0060connectable\u0060 is a setting, given inline only, and a pin that is not \u0060inline\u0060 takes its value from an edge only; a \u0060secret\u0060 setting names a secret of the flow or of the workspace",
         "operationId": "getFlowCatalog",
         "responses": {
           "401": {

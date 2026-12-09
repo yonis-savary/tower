@@ -170,7 +170,7 @@ function addNode(descriptor: NodeDescriptor) {
       id: newNodeId(nodes.value),
       type: EDITOR_NODE_TYPE,
       position: { x: center.x - 100 + Math.random() * 40, y: center.y - 40 + Math.random() * 40 },
-      data: { kind: descriptor.type, inputs: {}, status: null, message: null },
+      data: { kind: descriptor.type, inputs: {}, comment: '', status: null, message: null },
     },
   ]
 }

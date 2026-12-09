@@ -16,7 +16,7 @@ export type NodeDescriptor = {
   outputs: PinDescriptor[]
 }
 
-export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown> }
+export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown>; comment?: string }
 export type StoredEdge = { source: string; source_pin: string; target: string; target_pin: string }
 export type StoredGraph = { nodes: StoredNode[]; edges: StoredEdge[] }
 
@@ -115,8 +115,10 @@ export const STARTER_GRAPH: StoredGraph = {
   edges: [],
 }
 
-export type EditorNodeData = { kind: string; inputs: Record<string, unknown>; status: 'ran' | 'failed' | null; message: string | null }
+export type EditorNodeData = { kind: string; inputs: Record<string, unknown>; comment: string; status: 'ran' | 'failed' | null; message: string | null }
 export type EditorNode = Node<EditorNodeData>
+
+export const MAX_COMMENT_LENGTH = 2000
 
 export const EDITOR_NODE_TYPE = 'tower'
 export const EDITOR_EDGE_TYPE = 'tower'
@@ -131,7 +133,7 @@ export function toEditor(graph: StoredGraph): { nodes: EditorNode[]; edges: Edge
       id: node.id,
       type: EDITOR_NODE_TYPE,
       position: { ...node.position },
-      data: { kind: node.type, inputs: { ...node.inputs }, status: null, message: null },
+      data: { kind: node.type, inputs: { ...node.inputs }, comment: node.comment ?? '', status: null, message: null },
     })),
     edges: graph.edges.map((edge) => editorEdge(edge.source, edge.source_pin, edge.target, edge.target_pin)),
   }
@@ -144,6 +146,7 @@ export function toStored(nodes: EditorNode[], edges: Edge[]): StoredGraph {
       type: node.data!.kind,
       position: { x: Math.round(node.position.x), y: Math.round(node.position.y) },
       inputs: node.data!.inputs,
+      ...(node.data!.comment.trim() ? { comment: node.data!.comment } : {}),
     })),
     edges: edges.map((edge) => ({ source: edge.source, source_pin: edge.sourceHandle!, target: edge.target, target_pin: edge.targetHandle! })),
   }

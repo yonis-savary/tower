@@ -687,6 +687,12 @@ export default {
     private: 'Private',
     privateHint: 'A private flow is seen by you alone, and stays out of the shared history.',
     privateAuthorOnly: 'Only the author of the flow makes it private or public.',
+    comment: {
+      show: 'Show the comment',
+      hide: 'Hide the comment',
+      label: 'Comment',
+      placeholder: 'What this block is for…',
+    },
     share: {
       duplicate: 'Duplicate',
       duplicateHint: 'Copy this flow, paused and without its secrets',

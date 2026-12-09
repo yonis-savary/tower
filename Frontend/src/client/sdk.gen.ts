@@ -462,7 +462,7 @@ export const listFlows = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Create flow
  *
- * Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog. A `private` flow is seen by its author alone
+ * Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs, comment}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog, `comment` being optional text the editor shows. A `private` flow is seen by its author alone
  */
 export const createFlow = <ThrowOnError extends boolean = false>(options: Options<CreateFlowData, ThrowOnError>): RequestResult<CreateFlowResponses, CreateFlowErrors, ThrowOnError> => (options.client ?? client).post<CreateFlowResponses, CreateFlowErrors, ThrowOnError>({
     url: '/api/flows',
@@ -476,7 +476,7 @@ export const createFlow = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Flow node catalog
  *
- * Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only; a `secret` setting names a secret of the flow or of the workspace
+ * Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only, and a pin that is not `inline` takes its value from an edge only; a `secret` setting names a secret of the flow or of the workspace
  */
 export const getFlowCatalog = <ThrowOnError extends boolean = false>(options?: Options<GetFlowCatalogData, ThrowOnError>): RequestResult<GetFlowCatalogResponses, GetFlowCatalogErrors, ThrowOnError> => (options?.client ?? client).get<GetFlowCatalogResponses, GetFlowCatalogErrors, ThrowOnError>({ url: '/api/flows/catalog', ...options });
 

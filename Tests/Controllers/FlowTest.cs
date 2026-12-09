@@ -1,4 +1,5 @@
 using System.Text.Json;
+using App.Domain.Flows;
 using App.Domain.Histories;
 using App.Models;
 using App.Queues;
@@ -228,6 +229,24 @@ public sealed class FlowTest : TowerTestCase
         var refused = (await PostJson("/api/flows", new { name = "Inline", graph = JsonSerializer.Serialize(graph) })).AssertUnprocessableContent().Json();
 
         Assert.Equal("fallback of node name only takes its value from an edge, got an inline value", refused.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task ANodeKeepsItsCommentAndOnlyText()
+    {
+        await LoginAs();
+        object Graph(object comment) => new
+        {
+            nodes = new object[] { new { id = "start", type = "event.received", inputs = new { pattern = "pr.*" }, comment } },
+            edges = Array.Empty<object>(),
+        };
+
+        var flow = await CreateFlow(Graph("Pull requests of every repository"));
+
+        var stored = JsonDocument.Parse(flow.GetProperty("graph").GetString()!).RootElement;
+        Assert.Equal("Pull requests of every repository", stored.GetProperty("nodes")[0].GetProperty("comment").GetString());
+        (await PostJson("/api/flows", new { name = "Commented", graph = JsonSerializer.Serialize(Graph(42)) })).AssertUnprocessableContent();
+        (await PostJson("/api/flows", new { name = "Commented", graph = JsonSerializer.Serialize(Graph(new string('c', FlowGraph.MaxCommentLength + 1))) })).AssertUnprocessableContent();
     }
 
     [Fact]

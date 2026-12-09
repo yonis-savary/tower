@@ -60,7 +60,7 @@ public sealed class FlowController(
         outputs = type.Outputs.Select(PinOf),
     });
 
-    [Endpoint("Create flow", Description = "Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog. A `private` flow is seen by its author alone", OperationId = "createFlow")]
+    [Endpoint("Create flow", Description = "Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs, comment}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog, `comment` being optional text the editor shows. A `private` flow is seen by its author alone", OperationId = "createFlow")]
     [ResourceResponse(typeof(FlowDetailResource), Status = StatusCode.Created, Description = "The flow")]
     [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "node n2 has an unknown type, got action.mail"}""", Description = "An invalid field or graph, or too many flows")]
     [McpTool("create_flow", write: true)]

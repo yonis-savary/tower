@@ -136,7 +136,9 @@ running.
 - `get_flow_catalog` describes every kind of block and its pins. `exec` pins carry the run, data pins
   carry values, and a pin that is not `connectable` is a setting, given inline only.
 - `create_flow` and `update_flow` take `graph` as a **JSON string**:
-  `{"nodes": [{"id", "type", "position": {"x", "y"}, "inputs": {"<pin>": <inline value>}}], "edges": [{"source", "source_pin", "target", "target_pin"}]}`.
+  `{"nodes": [{"id", "type", "position": {"x", "y"}, "inputs": {"<pin>": <inline value>}, "comment"}], "edges": [{"source", "source_pin", "target", "target_pin"}]}`.
+  `comment` is optional text the editor shows under the block: use it to say what a block is for.
+  A pin whose `inline` is false in the catalog only takes a value from an edge.
   `update_flow` replaces the name and the graph: read the flow with `get_flow` first. Tower refuses a graph a run could not trust and says why.
 - A `secret` setting takes the name of a secret: `list_flow_secrets` and `list_workspace_flow_secrets`
   give the names, never the values. Only the user creates a secret.

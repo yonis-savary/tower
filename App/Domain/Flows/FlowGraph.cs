@@ -8,9 +8,11 @@ public sealed record FlowNode(string Id, string Type, IReadOnlyDictionary<string
 
 public sealed record FlowEdge(string Source, string SourcePin, string Target, string TargetPin);
 
-// The position of a node only matters to the editor: kept in the stored document, never read here
+// The position and the comment of a node only matter to the editor: kept in the stored document, never read here
 public sealed class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowEdge> edges)
 {
+    public const int MaxCommentLength = 2000;
+
     public IReadOnlyList<FlowNode> Nodes { get; } = nodes;
 
     public IReadOnlyList<FlowEdge> Edges { get; } = edges;
@@ -49,6 +51,9 @@ public sealed class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowE
             JsonObject given => given.ToDictionary(input => input.Key, input => input.Value?.DeepClone()),
             _ => throw new FormatException($"nodes.{index}.inputs must be an object"),
         };
+
+        if (values["comment"] is { } comment && (comment.GetValueKind() != JsonValueKind.String || comment.GetValue<string>().Length > MaxCommentLength))
+            throw new FormatException($"nodes.{index}.comment must be a string of {MaxCommentLength} characters at most");
 
         return new FlowNode(TextOf(values, "id", $"nodes.{index}"), TextOf(values, "type", $"nodes.{index}"), inputs);
     }
