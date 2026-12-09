@@ -37,7 +37,7 @@ public sealed class ApiTokenController(
         resource.Of(await tokens.ListForWorkspace(await CurrentWorkspaceId(authentication)));
 
     [Endpoint("Create API token", Description = "Creates an API token of the user for the current workspace. Its value is only given by this answer", OperationId = "createApiToken")]
-    [RawResponse(Status = StatusCode.Created, Json = """{"token": {"id": 1, "name": "Claude Code", "scope": "read", "created_at": "2026-11-24T09:00:00+00:00", "last_used_at": null, "expires_at": null}, "value": "tower_abcdef"}""", Description = "The token and its value")]
+    [ResourceResponse(typeof(ApiTokenResource), Key = "token", Json = """{"value": "tower_abcdef"}""", Status = StatusCode.Created, Description = "The token and its value")]
     [RawResponse(Status = StatusCode.Conflict, Json = """{"error": "MCP access is blocked for this workspace"}""", Description = "The workspace refuses MCP connections")]
     public async Task<Response> Create(CreateApiTokenRequest request)
     {

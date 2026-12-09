@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddSprintDocPageData, AddSprintDocPageErrors, AddSprintDocPageResponses, AddSprintLinkData, AddSprintLinkErrors, AddSprintLinkResponses, AddWorkspaceMemberData, AddWorkspaceMemberErrors, AddWorkspaceMemberResponses, CallWebhookData, CallWebhookErrors, CallWebhookResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ClaimPushBrowserData, ClaimPushBrowserErrors, ClaimPushBrowserResponses, CloseSprintData, CloseSprintErrors, CloseSprintResponses, CommentPullRequestData, CommentPullRequestErrors, CommentPullRequestResponses, CreateAccessKeyData, CreateAccessKeyErrors, CreateAccessKeyResponses, CreateAgendaItemData, CreateAgendaItemErrors, CreateAgendaItemResponses, CreateApiTokenData, CreateApiTokenErrors, CreateApiTokenResponses, CreateBeaconData, CreateBeaconErrors, CreateBeaconResponses, CreateConfigDownloadLinkData, CreateConfigDownloadLinkErrors, CreateConfigDownloadLinkResponses, CreateDocPageData, CreateDocPageErrors, CreateDocPageResponses, CreateJiraProfileData, CreateJiraProfileErrors, CreateJiraProfileResponses, CreateLiveHandlerData, CreateLiveHandlerErrors, CreateLiveHandlerResponses, CreateNotificationRuleData, CreateNotificationRuleErrors, CreateNotificationRuleResponses, CreatePullRequestData, CreatePullRequestErrors, CreatePullRequestResponses, CreateQuickActionData, CreateQuickActionErrors, CreateQuickActionResponses, CreateScheduledEventData, CreateScheduledEventErrors, CreateScheduledEventResponses, CreateSprintData, CreateSprintErrors, CreateSprintResponses, CreateTaskData, CreateTaskErrors, CreateTaskFromJiraIssueData, CreateTaskFromJiraIssueErrors, CreateTaskFromJiraIssueResponses, CreateTaskNotesData, CreateTaskNotesErrors, CreateTaskNotesResponses, CreateTaskResponses, CreateWebhookData, CreateWebhookErrors, CreateWebhookResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAgendaItemData, DeleteAgendaItemErrors, DeleteAgendaItemResponses, DeleteBitbucketIntegrationData, DeleteBitbucketIntegrationErrors, DeleteBitbucketIntegrationResponses, DeleteDocPageData, DeleteDocPageErrors, DeleteDocPageResponses, DeleteJiraIntegrationData, DeleteJiraIntegrationErrors, DeleteJiraIntegrationResponses, DeleteJiraProfileData, DeleteJiraProfileErrors, DeleteJiraProfileResponses, DeleteLiveHandlerData, DeleteLiveHandlerErrors, DeleteLiveHandlerResponses, DeleteNotificationRuleData, DeleteNotificationRuleErrors, DeleteNotificationRuleResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, DeleteQuickActionData, DeleteQuickActionErrors, DeleteQuickActionResponses, DeleteScheduledEventData, DeleteScheduledEventErrors, DeleteScheduledEventResponses, DeleteWebhookData, DeleteWebhookErrors, DeleteWebhookResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DisconnectDeviceData, DisconnectDeviceErrors, DisconnectDeviceResponses, DiscussJiraIssueData, DiscussJiraIssueErrors, DiscussJiraIssueResponses, DownloadAgentKitData, DownloadAgentKitResponses, DownloadConnectorData, DownloadConnectorErrors, DownloadConnectorResponses, DownloadFromConfigLinkData, DownloadFromConfigLinkErrors, DownloadFromConfigLinkResponses, DownloadJiraAttachmentData, DownloadJiraAttachmentErrors, DownloadPreconfiguredConnectorData, DownloadPreconfiguredConnectorErrors, DownloadPreconfiguredConnectorResponses, EditDocPageData, EditDocPageErrors, EditDocPageResponses, ExpireBeaconData, ExpireBeaconErrors, ExpireBeaconResponses, GetAgentKitFileData, GetAgentKitFileErrors, GetAgentKitFileResponses, GetBitbucketIntegrationData, GetBitbucketIntegrationErrors, GetBitbucketIntegrationResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetCurrentWorkspaceData, GetCurrentWorkspaceErrors, GetCurrentWorkspaceResponses, GetDocImageData, GetDocImageErrors, GetJiraIntegrationData, GetJiraIntegrationErrors, GetJiraIntegrationResponses, GetLiveHandlerData, GetLiveHandlerErrors, GetLiveHandlerResponses, GetLiveHandlerRunData, GetLiveHandlerRunErrors, GetLiveHandlerRunResponses, GetLiveHandlerSandboxData, GetLiveHandlerSandboxErrors, GetLiveHandlerSandboxResponses, GetLiveHandlerVersionData, GetLiveHandlerVersionErrors, GetLiveHandlerVersionResponses, GetPublicWorkspaceIconData, GetPublicWorkspaceIconErrors, GetPushConfigurationData, GetPushConfigurationErrors, GetPushConfigurationResponses, GetReleaseData, GetReleaseErrors, GetReleaseResponses, GetSprintLinkIconData, GetSprintLinkIconErrors, GetTaskTimelineData, GetTaskTimelineErrors, GetTaskTimelineResponses, GetWorkspaceIconData, GetWorkspaceIconErrors, GetWorkspaceSocketData, GetWorkspaceSocketErrors, GetWorkspaceSocketResponses, HealthData, HealthResponses, ListAccessKeysData, ListAccessKeysErrors, ListAccessKeysResponses, ListAgendaItemsData, ListAgendaItemsErrors, ListAgendaItemsResponses, ListAgendaSchedulesData, ListAgendaSchedulesErrors, ListAgendaSchedulesResponses, ListAgentKitData, ListAgentKitErrors, ListAgentKitResponses, ListApiTokensData, ListApiTokensErrors, ListApiTokensResponses, ListBeaconsData, ListBeaconsErrors, ListBeaconsResponses, ListDocPagesData, ListDocPagesErrors, ListDocPagesResponses, ListDocPageVersionsData, ListDocPageVersionsErrors, ListDocPageVersionsResponses, ListEventDeliveriesData, ListEventDeliveriesErrors, ListEventDeliveriesResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListJiraIssuesData, ListJiraIssuesErrors, ListJiraIssuesResponses, ListJiraIssueTransitionsData, ListJiraIssueTransitionsErrors, ListJiraIssueTransitionsResponses, ListJiraProfilesData, ListJiraProfilesErrors, ListJiraProfilesResponses, ListLiveHandlerRunsData, ListLiveHandlerRunsErrors, ListLiveHandlerRunsResponses, ListLiveHandlersData, ListLiveHandlersErrors, ListLiveHandlersResponses, ListLiveHandlerVersionsData, ListLiveHandlerVersionsErrors, ListLiveHandlerVersionsResponses, ListNotificationRulesData, ListNotificationRulesErrors, ListNotificationRulesResponses, ListPullRequestApprovalsData, ListPullRequestApprovalsErrors, ListPullRequestApprovalsResponses, ListPullRequestsData, ListPullRequestsErrors, ListPullRequestsResponses, ListPushSubscriptionsData, ListPushSubscriptionsErrors, ListPushSubscriptionsResponses, ListQuickActionsData, ListQuickActionsErrors, ListQuickActionsResponses, ListRecentEventsData, ListRecentEventsErrors, ListRecentEventsResponses, ListRefusedWebhookCallsData, ListRefusedWebhookCallsErrors, ListRefusedWebhookCallsResponses, ListScheduledEventsData, ListScheduledEventsErrors, ListScheduledEventsResponses, ListSprintsData, ListSprintsErrors, ListSprintsResponses, ListTaskHistoryData, ListTaskHistoryErrors, ListTaskHistoryResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListWebhookCallsData, ListWebhookCallsErrors, ListWebhookCallsResponses, ListWebhooksData, ListWebhooksErrors, ListWebhooksResponses, ListWorkedJiraIssuesData, ListWorkedJiraIssuesErrors, ListWorkedJiraIssuesResponses, ListWorkspaceApiTokensData, ListWorkspaceApiTokensErrors, ListWorkspaceApiTokensResponses, ListWorkspaceMembersData, ListWorkspaceMembersErrors, ListWorkspaceMembersResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkPullRequestReadyData, MarkPullRequestReadyErrors, MarkPullRequestReadyResponses, MoveTaskData, MoveTaskErrors, MoveTaskResponses, OpenSprintData, OpenSprintErrors, OpenSprintResponses, PreviewNotificationData, PreviewNotificationErrors, PreviewNotificationResponses, PreviewTaskNotesData, PreviewTaskNotesErrors, PreviewTaskNotesResponses, ReadDocPageData, ReadDocPageErrors, ReadDocPageResponses, ReadDocPageVersionData, ReadDocPageVersionErrors, ReadDocPageVersionResponses, ReadJiraIssueData, ReadJiraIssueErrors, ReadJiraIssueResponses, ReadPullRequestData, ReadPullRequestDiffData, ReadPullRequestDiffErrors, ReadPullRequestErrors, ReadPullRequestResponses, ReadRegistrationData, ReadRegistrationResponses, ReadRepositoryPullRequestData, ReadRepositoryPullRequestErrors, ReadRepositoryPullRequestResponses, RegenerateWebhookSecretData, RegenerateWebhookSecretErrors, RegenerateWebhookSecretResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveSprintDocPageData, RemoveSprintDocPageErrors, RemoveSprintDocPageResponses, RemoveSprintLinkData, RemoveSprintLinkErrors, RemoveSprintLinkResponses, RemoveWorkspaceIconData, RemoveWorkspaceIconErrors, RemoveWorkspaceIconResponses, RemoveWorkspaceMemberData, RemoveWorkspaceMemberErrors, RemoveWorkspaceMemberResponses, ReorderLiveHandlersData, ReorderLiveHandlersErrors, ReorderLiveHandlersResponses, ResolvePullRequestThreadData, ResolvePullRequestThreadErrors, ResolvePullRequestThreadResponses, RestoreLiveHandlerVersionData, RestoreLiveHandlerVersionErrors, RestoreLiveHandlerVersionResponses, RevokeAccessKeyData, RevokeAccessKeyErrors, RevokeAccessKeyResponses, RevokeApiTokenData, RevokeApiTokenErrors, RevokeApiTokenResponses, RotateAccessKeySecretData, RotateAccessKeySecretErrors, RotateAccessKeySecretResponses, RunLiveHandlerData, RunLiveHandlerErrors, RunLiveHandlerResponses, SaveBitbucketIntegrationData, SaveBitbucketIntegrationErrors, SaveBitbucketIntegrationResponses, SaveJiraIntegrationData, SaveJiraIntegrationErrors, SaveJiraIntegrationResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SearchRepositoryPullRequestsData, SearchRepositoryPullRequestsErrors, SearchRepositoryPullRequestsResponses, SearchWorkspaceData, SearchWorkspaceErrors, SearchWorkspaceResponses, SelectWorkspaceData, SelectWorkspaceErrors, SelectWorkspaceResponses, ServeIndexFileData, SetWorkspaceIconData, SetWorkspaceIconErrors, SetWorkspaceIconResponses, SuggestEventTypesData, SuggestEventTypesErrors, SuggestEventTypesResponses, SyncBitbucketIntegrationData, SyncBitbucketIntegrationErrors, SyncBitbucketIntegrationResponses, SyncJiraIntegrationData, SyncJiraIntegrationErrors, SyncJiraIntegrationResponses, TestPushSubscriptionData, TestPushSubscriptionErrors, TestPushSubscriptionResponses, TransitionJiraIssueData, TransitionJiraIssueErrors, TransitionJiraIssueResponses, TriggerEventData, TriggerEventErrors, TriggerEventResponses, TriggerQuickActionData, TriggerQuickActionErrors, TriggerQuickActionResponses, TriggerScheduledEventData, TriggerScheduledEventErrors, TriggerScheduledEventResponses, UpdateAccessKeyHandlersData, UpdateAccessKeyHandlersErrors, UpdateAccessKeyHandlersResponses, UpdateAccessKeyListenData, UpdateAccessKeyListenErrors, UpdateAccessKeyListenResponses, UpdateAgendaItemData, UpdateAgendaItemErrors, UpdateAgendaItemResponses, UpdateDocPageData, UpdateDocPageErrors, UpdateDocPageResponses, UpdateJiraProfileData, UpdateJiraProfileErrors, UpdateJiraProfileResponses, UpdateLiveHandlerData, UpdateLiveHandlerErrors, UpdateLiveHandlerResponses, UpdateNotificationRuleData, UpdateNotificationRuleErrors, UpdateNotificationRuleResponses, UpdateScheduledEventData, UpdateScheduledEventErrors, UpdateScheduledEventResponses, UpdateSprintLinkData, UpdateSprintLinkErrors, UpdateSprintLinkResponses, UpdateTaskData, UpdateTaskErrors, UpdateTaskResponses, UpdateWebhookData, UpdateWebhookErrors, UpdateWebhookResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, UploadDocImageData, UploadDocImageErrors, UploadDocImageResponses } from './types.gen';
+import type { AddSprintDocPageData, AddSprintDocPageErrors, AddSprintDocPageResponses, AddSprintLinkData, AddSprintLinkErrors, AddSprintLinkResponses, AddWorkspaceMemberData, AddWorkspaceMemberErrors, AddWorkspaceMemberResponses, CallFlowHookGetData, CallFlowHookGetErrors, CallFlowHookGetResponses, CallFlowHookPostData, CallFlowHookPostErrors, CallFlowHookPostResponses, ChangePasswordData, ChangePasswordErrors, ChangePasswordResponses, ClaimPushBrowserData, ClaimPushBrowserErrors, ClaimPushBrowserResponses, CloseSprintData, CloseSprintErrors, CloseSprintResponses, CommentPullRequestData, CommentPullRequestErrors, CommentPullRequestResponses, CreateAccessKeyData, CreateAccessKeyErrors, CreateAccessKeyResponses, CreateAgendaItemData, CreateAgendaItemErrors, CreateAgendaItemResponses, CreateApiTokenData, CreateApiTokenErrors, CreateApiTokenResponses, CreateConfigDownloadLinkData, CreateConfigDownloadLinkErrors, CreateConfigDownloadLinkResponses, CreateDocPageData, CreateDocPageErrors, CreateDocPageResponses, CreateFlowData, CreateFlowErrors, CreateFlowResponses, CreateFlowSecretData, CreateFlowSecretErrors, CreateFlowSecretResponses, CreateJiraProfileData, CreateJiraProfileErrors, CreateJiraProfileResponses, CreatePullRequestData, CreatePullRequestErrors, CreatePullRequestResponses, CreateQuickActionData, CreateQuickActionErrors, CreateQuickActionResponses, CreateSprintData, CreateSprintErrors, CreateSprintResponses, CreateTaskData, CreateTaskErrors, CreateTaskFromJiraIssueData, CreateTaskFromJiraIssueErrors, CreateTaskFromJiraIssueResponses, CreateTaskNotesData, CreateTaskNotesErrors, CreateTaskNotesResponses, CreateTaskResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceFlowSecretData, CreateWorkspaceFlowSecretErrors, CreateWorkspaceFlowSecretResponses, CreateWorkspaceResponses, DeleteAgendaItemData, DeleteAgendaItemErrors, DeleteAgendaItemResponses, DeleteBitbucketIntegrationData, DeleteBitbucketIntegrationErrors, DeleteBitbucketIntegrationResponses, DeleteDocPageData, DeleteDocPageErrors, DeleteDocPageResponses, DeleteFlowData, DeleteFlowErrors, DeleteFlowResponses, DeleteFlowSecretData, DeleteFlowSecretErrors, DeleteFlowSecretResponses, DeleteGitHubIntegrationData, DeleteGitHubIntegrationErrors, DeleteGitHubIntegrationResponses, DeleteJiraIntegrationData, DeleteJiraIntegrationErrors, DeleteJiraIntegrationResponses, DeleteJiraProfileData, DeleteJiraProfileErrors, DeleteJiraProfileResponses, DeletePushSubscriptionData, DeletePushSubscriptionErrors, DeletePushSubscriptionResponses, DeleteQuickActionData, DeleteQuickActionErrors, DeleteQuickActionResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, DisconnectDeviceData, DisconnectDeviceErrors, DisconnectDeviceResponses, DiscussJiraIssueData, DiscussJiraIssueErrors, DiscussJiraIssueResponses, DownloadAgentKitData, DownloadAgentKitResponses, DownloadConnectorData, DownloadConnectorErrors, DownloadConnectorResponses, DownloadFromConfigLinkData, DownloadFromConfigLinkErrors, DownloadFromConfigLinkResponses, DownloadJiraAttachmentData, DownloadJiraAttachmentErrors, DownloadJiraAttachmentResponses, DownloadPreconfiguredConnectorData, DownloadPreconfiguredConnectorErrors, DownloadPreconfiguredConnectorResponses, EditDocPageData, EditDocPageErrors, EditDocPageResponses, GetAgentKitFileData, GetAgentKitFileErrors, GetAgentKitFileResponses, GetBitbucketIntegrationData, GetBitbucketIntegrationErrors, GetBitbucketIntegrationResponses, GetCurrentUserData, GetCurrentUserErrors, GetCurrentUserResponses, GetCurrentWorkspaceData, GetCurrentWorkspaceErrors, GetCurrentWorkspaceResponses, GetDocImageData, GetDocImageErrors, GetDocImageResponses, GetFlowCatalogData, GetFlowCatalogErrors, GetFlowCatalogResponses, GetFlowData, GetFlowErrors, GetFlowResponses, GetGitHubIntegrationData, GetGitHubIntegrationErrors, GetGitHubIntegrationResponses, GetJiraIntegrationData, GetJiraIntegrationErrors, GetJiraIntegrationResponses, GetPublicWorkspaceIconData, GetPublicWorkspaceIconErrors, GetPushConfigurationData, GetPushConfigurationErrors, GetPushConfigurationResponses, GetReleaseData, GetReleaseErrors, GetReleaseResponses, GetSprintLinkIconData, GetSprintLinkIconErrors, GetTaskTimelineData, GetTaskTimelineErrors, GetTaskTimelineResponses, GetWorkspaceIconData, GetWorkspaceIconErrors, GetWorkspaceSocketData, GetWorkspaceSocketErrors, GetWorkspaceSocketResponses, HealthData, HealthResponses, ListAccessKeysData, ListAccessKeysErrors, ListAccessKeysResponses, ListAgendaItemsData, ListAgendaItemsErrors, ListAgendaItemsResponses, ListAgentKitData, ListAgentKitErrors, ListAgentKitResponses, ListApiTokensData, ListApiTokensErrors, ListApiTokensResponses, ListDocPagesData, ListDocPagesErrors, ListDocPagesResponses, ListDocPageVersionsData, ListDocPageVersionsErrors, ListDocPageVersionsResponses, ListEventDeliveriesData, ListEventDeliveriesErrors, ListEventDeliveriesResponses, ListFlowRunsData, ListFlowRunsErrors, ListFlowRunsResponses, ListFlowsData, ListFlowSecretsData, ListFlowSecretsErrors, ListFlowSecretsResponses, ListFlowsErrors, ListFlowsResponses, ListHistoryData, ListHistoryErrors, ListHistoryResponses, ListJiraIssuesData, ListJiraIssuesErrors, ListJiraIssuesResponses, ListJiraIssueTransitionsData, ListJiraIssueTransitionsErrors, ListJiraIssueTransitionsResponses, ListJiraProfilesData, ListJiraProfilesErrors, ListJiraProfilesResponses, ListPullRequestApprovalsData, ListPullRequestApprovalsErrors, ListPullRequestApprovalsResponses, ListPullRequestsData, ListPullRequestsErrors, ListPullRequestsResponses, ListPushSubscriptionsData, ListPushSubscriptionsErrors, ListPushSubscriptionsResponses, ListQuickActionsData, ListQuickActionsErrors, ListQuickActionsResponses, ListRecentEventsData, ListRecentEventsErrors, ListRecentEventsResponses, ListSprintsData, ListSprintsErrors, ListSprintsResponses, ListTaskHistoryData, ListTaskHistoryErrors, ListTaskHistoryResponses, ListTasksData, ListTasksErrors, ListTasksResponses, ListWorkedJiraIssuesData, ListWorkedJiraIssuesErrors, ListWorkedJiraIssuesResponses, ListWorkspaceApiTokensData, ListWorkspaceApiTokensErrors, ListWorkspaceApiTokensResponses, ListWorkspaceFlowSecretsData, ListWorkspaceFlowSecretsErrors, ListWorkspaceFlowSecretsResponses, ListWorkspaceMembersData, ListWorkspaceMembersErrors, ListWorkspaceMembersResponses, ListWorkspacesData, ListWorkspacesErrors, ListWorkspacesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkPullRequestReadyData, MarkPullRequestReadyErrors, MarkPullRequestReadyResponses, MoveTaskData, MoveTaskErrors, MoveTaskResponses, OpenSprintData, OpenSprintErrors, OpenSprintResponses, PreviewTaskNotesData, PreviewTaskNotesErrors, PreviewTaskNotesResponses, ReadDocPageData, ReadDocPageErrors, ReadDocPageResponses, ReadDocPageVersionData, ReadDocPageVersionErrors, ReadDocPageVersionResponses, ReadJiraIssueData, ReadJiraIssueErrors, ReadJiraIssueResponses, ReadPullRequestData, ReadPullRequestDiffData, ReadPullRequestDiffErrors, ReadPullRequestDiffResponses, ReadPullRequestErrors, ReadPullRequestResponses, ReadRegistrationData, ReadRegistrationResponses, ReadRepositoryPullRequestData, ReadRepositoryPullRequestErrors, ReadRepositoryPullRequestResponses, RegisterData, RegisterErrors, RegisterResponses, RemoveSprintDocPageData, RemoveSprintDocPageErrors, RemoveSprintDocPageResponses, RemoveSprintLinkData, RemoveSprintLinkErrors, RemoveSprintLinkResponses, RemoveWorkspaceIconData, RemoveWorkspaceIconErrors, RemoveWorkspaceIconResponses, RemoveWorkspaceMemberData, RemoveWorkspaceMemberErrors, RemoveWorkspaceMemberResponses, ResolvePullRequestThreadData, ResolvePullRequestThreadErrors, ResolvePullRequestThreadResponses, RevokeAccessKeyData, RevokeAccessKeyErrors, RevokeAccessKeyResponses, RevokeApiTokenData, RevokeApiTokenErrors, RevokeApiTokenResponses, RotateAccessKeySecretData, RotateAccessKeySecretErrors, RotateAccessKeySecretResponses, RunFlowData, RunFlowErrors, RunFlowResponses, SaveBitbucketIntegrationData, SaveBitbucketIntegrationErrors, SaveBitbucketIntegrationResponses, SaveGitHubIntegrationData, SaveGitHubIntegrationErrors, SaveGitHubIntegrationResponses, SaveJiraIntegrationData, SaveJiraIntegrationErrors, SaveJiraIntegrationResponses, SavePushSubscriptionData, SavePushSubscriptionErrors, SavePushSubscriptionResponses, SearchRepositoryPullRequestsData, SearchRepositoryPullRequestsErrors, SearchRepositoryPullRequestsResponses, SearchWorkspaceData, SearchWorkspaceErrors, SearchWorkspaceResponses, SelectWorkspaceData, SelectWorkspaceErrors, SelectWorkspaceResponses, SetWorkspaceIconData, SetWorkspaceIconErrors, SetWorkspaceIconResponses, SuggestEventTypesData, SuggestEventTypesErrors, SuggestEventTypesResponses, SyncBitbucketIntegrationData, SyncBitbucketIntegrationErrors, SyncBitbucketIntegrationResponses, SyncGitHubIntegrationData, SyncGitHubIntegrationErrors, SyncGitHubIntegrationResponses, SyncJiraIntegrationData, SyncJiraIntegrationErrors, SyncJiraIntegrationResponses, TestPushSubscriptionData, TestPushSubscriptionErrors, TestPushSubscriptionResponses, TransitionJiraIssueData, TransitionJiraIssueErrors, TransitionJiraIssueResponses, TriggerEventData, TriggerEventErrors, TriggerEventResponses, TriggerQuickActionData, TriggerQuickActionErrors, TriggerQuickActionResponses, UpdateAccessKeyHandlersData, UpdateAccessKeyHandlersErrors, UpdateAccessKeyHandlersResponses, UpdateAccessKeyListenData, UpdateAccessKeyListenErrors, UpdateAccessKeyListenResponses, UpdateAgendaItemData, UpdateAgendaItemErrors, UpdateAgendaItemResponses, UpdateDocPageData, UpdateDocPageErrors, UpdateDocPageResponses, UpdateFlowData, UpdateFlowErrors, UpdateFlowResponses, UpdateFlowSecretData, UpdateFlowSecretErrors, UpdateFlowSecretResponses, UpdateJiraProfileData, UpdateJiraProfileErrors, UpdateJiraProfileResponses, UpdateSprintLinkData, UpdateSprintLinkErrors, UpdateSprintLinkResponses, UpdateTaskData, UpdateTaskErrors, UpdateTaskResponses, UpdateWorkspaceData, UpdateWorkspaceErrors, UpdateWorkspaceResponses, UploadDocImageData, UploadDocImageErrors, UploadDocImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -21,7 +21,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * List access keys
  *
- * The usable access keys of the current workspace
+ * The usable access keys of the current workspace, newest first
  */
 export const listAccessKeys = <ThrowOnError extends boolean = false>(options?: Options<ListAccessKeysData, ThrowOnError>): RequestResult<ListAccessKeysResponses, ListAccessKeysErrors, ThrowOnError> => (options?.client ?? client).get<ListAccessKeysResponses, ListAccessKeysErrors, ThrowOnError>({ url: '/api/access-keys', ...options });
 
@@ -63,7 +63,7 @@ export const updateAccessKeyListen = <ThrowOnError extends boolean = false>(opti
 /**
  * Update handlers
  *
- * Replaces the handler rules written into the configuration of this key. Gives it a new secret : the devices using it are disconnected, and need the new configuration
+ * Replaces the handler rules written into the configuration of this key. Gives it a new secret: the devices using it are disconnected, and need the new configuration
  */
 export const updateAccessKeyHandlers = <ThrowOnError extends boolean = false>(options: Options<UpdateAccessKeyHandlersData, ThrowOnError>): RequestResult<UpdateAccessKeyHandlersResponses, UpdateAccessKeyHandlersErrors, ThrowOnError> => (options.client ?? client).put<UpdateAccessKeyHandlersResponses, UpdateAccessKeyHandlersErrors, ThrowOnError>({
     url: '/api/access-keys/{key}/handlers',
@@ -84,7 +84,7 @@ export const rotateAccessKeySecret = <ThrowOnError extends boolean = false>(opti
 /**
  * Download preconfigured connector
  *
- * The Tower connector with this key embedded : it runs without a configuration file. Needs the secret given at creation
+ * The Tower connector with this key embedded: it runs without a configuration file. Needs the secret given at creation
  */
 export const downloadPreconfiguredConnector = <ThrowOnError extends boolean = false>(options: Options<DownloadPreconfiguredConnectorData, ThrowOnError>): RequestResult<DownloadPreconfiguredConnectorResponses, DownloadPreconfiguredConnectorErrors, ThrowOnError> => (options.client ?? client).post<DownloadPreconfiguredConnectorResponses, DownloadPreconfiguredConnectorErrors, ThrowOnError>({
     url: '/api/access-keys/{key}/connector',
@@ -119,7 +119,7 @@ export const downloadConnector = <ThrowOnError extends boolean = false>(options?
 /**
  * Download from link
  *
- * The configuration or the preconfigured connector behind a single-use link. Needs no session : the link only serves once
+ * The configuration or the preconfigured connector behind a single-use link. Needs no session: the link only serves once
  */
 export const downloadFromConfigLink = <ThrowOnError extends boolean = false>(options: Options<DownloadFromConfigLinkData, ThrowOnError>): RequestResult<DownloadFromConfigLinkResponses, DownloadFromConfigLinkErrors, ThrowOnError> => (options.client ?? client).get<DownloadFromConfigLinkResponses, DownloadFromConfigLinkErrors, ThrowOnError>({ url: '/api/config-links/{token}', ...options });
 
@@ -166,23 +166,16 @@ export const updateAgendaItem = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * List schedule occurrences
- *
- * The runs of the enabled scheduled events in [from, to) (ISO 8601 with their offset, or server time without one ; at most 62 days apart), earliest first. A schedule running several times an hour gives one `frequent` occurrence a day, at its first run, with its number of `runs` that day
- */
-export const listAgendaSchedules = <ThrowOnError extends boolean = false>(options: Options<ListAgendaSchedulesData, ThrowOnError>): RequestResult<ListAgendaSchedulesResponses, ListAgendaSchedulesErrors, ThrowOnError> => (options.client ?? client).get<ListAgendaSchedulesResponses, ListAgendaSchedulesErrors, ThrowOnError>({ url: '/api/agenda/schedules', ...options });
-
-/**
  * List agent kit
  *
- * The guidelines and skills that prepare an agent to work with Tower : how Tower, its events and its connectors work, and how to use a beacon. Read one with getAgentKitFile
+ * The guidelines and skills that prepare an agent to work with Tower: how Tower, its events and its connectors work. Read one with getAgentKitFile
  */
 export const listAgentKit = <ThrowOnError extends boolean = false>(options?: Options<ListAgentKitData, ThrowOnError>): RequestResult<ListAgentKitResponses, ListAgentKitErrors, ThrowOnError> => (options?.client ?? client).get<ListAgentKitResponses, ListAgentKitErrors, ThrowOnError>({ url: '/api/agent-kit', ...options });
 
 /**
  * Get agent kit file
  *
- * One guideline or skill of the agent kit, in Markdown, by its name (tower_guidelines, tower-beacons…)
+ * One guideline or skill of the agent kit, in Markdown, by its name (tower_guidelines…)
  */
 export const getAgentKitFile = <ThrowOnError extends boolean = false>(options: Options<GetAgentKitFileData, ThrowOnError>): RequestResult<GetAgentKitFileResponses, GetAgentKitFileErrors, ThrowOnError> => (options.client ?? client).get<GetAgentKitFileResponses, GetAgentKitFileErrors, ThrowOnError>({ url: '/api/agent-kit/files/{name}', ...options });
 
@@ -217,14 +210,14 @@ export const createApiToken = <ThrowOnError extends boolean = false>(options: Op
 /**
  * List workspace API tokens
  *
- * The API tokens of every member for the current workspace, oldest first : the agents drawn on the home circuit
+ * The API tokens of every member for the current workspace, oldest first: the agents drawn on the home circuit
  */
 export const listWorkspaceApiTokens = <ThrowOnError extends boolean = false>(options?: Options<ListWorkspaceApiTokensData, ThrowOnError>): RequestResult<ListWorkspaceApiTokensResponses, ListWorkspaceApiTokensErrors, ThrowOnError> => (options?.client ?? client).get<ListWorkspaceApiTokensResponses, ListWorkspaceApiTokensErrors, ThrowOnError>({ url: '/api/tokens/workspace', ...options });
 
 /**
  * Revoke API token
  *
- * Deletes an API token of the user for the current workspace : it stops working at once
+ * Deletes an API token of the user for the current workspace: it stops working at once
  */
 export const revokeApiToken = <ThrowOnError extends boolean = false>(options: Options<RevokeApiTokenData, ThrowOnError>): RequestResult<RevokeApiTokenResponses, RevokeApiTokenErrors, ThrowOnError> => (options.client ?? client).delete<RevokeApiTokenResponses, RevokeApiTokenErrors, ThrowOnError>({ url: '/api/tokens/{token}', ...options });
 
@@ -290,34 +283,6 @@ export const changePassword = <ThrowOnError extends boolean = false>(options: Op
         ...options.headers
     }
 });
-
-/**
- * List beacons
- *
- * The beacons of the current workspace, newest first, active or expired : their webhooks, their expiry, the number of events they received, and `history`, the line to give as `parent` to listHistory to read those events
- */
-export const listBeacons = <ThrowOnError extends boolean = false>(options?: Options<ListBeaconsData, ThrowOnError>): RequestResult<ListBeaconsResponses, ListBeaconsErrors, ThrowOnError> => (options?.client ?? client).get<ListBeaconsResponses, ListBeaconsErrors, ThrowOnError>({ url: '/api/beacons', ...options });
-
-/**
- * Create beacon
- *
- * Opens a beacon for 1 to 168 hours, to react to an outside application (a probe in an app calling Tower). It gets its own webhooks (1 to 5, name and event types) and its own connector configuration, which receives the events of the beacon. Closed by default, it can be opened to the workspace, each way on its own : `receive_workspace` lists the patterns of the workspace events its configuration also receives (a live handler answering `test.a` with `test.b` reaches it with ["test.b"]) ; `emit_to_workspace` sends the events of the beacon (the calls of its webhooks, the next events of its connector) to the whole workspace too : its devices, notifications and live handlers. Open it only as far as the user needs. The answer is the only one giving the secrets : each webhook is called with POST on the address of Tower followed by its `path`, with its secret in the `X-Tower-Secret` header and a JSON object as body ; `config` is the `config.json` of the connector (`python3 tower-connector.pyz config.json --handler "<command>"`), whose handlers stay on the device. A workspace has 5 active beacons at most. When the beacon expires, its webhooks answer 410 and its connectors are disconnected
- */
-export const createBeacon = <ThrowOnError extends boolean = false>(options: Options<CreateBeaconData, ThrowOnError>): RequestResult<CreateBeaconResponses, CreateBeaconErrors, ThrowOnError> => (options.client ?? client).post<CreateBeaconResponses, CreateBeaconErrors, ThrowOnError>({
-    url: '/api/beacons',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Expire beacon
- *
- * Ends a beacon before its expiry, once it is no longer needed : its webhooks answer 410 and its connectors are disconnected. An expired beacon does not open again
- */
-export const expireBeacon = <ThrowOnError extends boolean = false>(options: Options<ExpireBeaconData, ThrowOnError>): RequestResult<ExpireBeaconResponses, ExpireBeaconErrors, ThrowOnError> => (options.client ?? client).post<ExpireBeaconResponses, ExpireBeaconErrors, ThrowOnError>({ url: '/api/beacons/{beacon}/expire', ...options });
 
 /**
  * Disconnect device
@@ -422,7 +387,7 @@ export const uploadDocImage = <ThrowOnError extends boolean = false>(options: Op
  *
  * An image of the documentation, as referenced by the pages (/api/docs/images/{image})
  */
-export const getDocImage = <ThrowOnError extends boolean = false>(options: Options<GetDocImageData, ThrowOnError>): RequestResult<unknown, GetDocImageErrors, ThrowOnError> => (options.client ?? client).get<unknown, GetDocImageErrors, ThrowOnError>({ url: '/api/docs/images/{image}', ...options });
+export const getDocImage = <ThrowOnError extends boolean = false>(options: Options<GetDocImageData, ThrowOnError>): RequestResult<GetDocImageResponses, GetDocImageErrors, ThrowOnError> => (options.client ?? client).get<GetDocImageResponses, GetDocImageErrors, ThrowOnError>({ url: '/api/docs/images/{image}', ...options });
 
 /**
  * Trigger event
@@ -441,7 +406,7 @@ export const triggerEvent = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Suggest event types
  *
- * The event types already used in the current workspace, by source : quick actions (`quick_action`), webhooks (`webhook`), schedules (`schedule`), the next events of the handlers of the device configurations (`device_handler`) and of the HandlerJSON live handlers (`live_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed
+ * The event types already used in the current workspace, by source : quick actions (`quick_action`), the next events of the handlers of the device configurations (`device_handler`), and recently triggered events (`history`). The events Tower sends by itself (`task.*`, `pr.*`, `jira.issue.*`...) are not listed
  */
 export const suggestEventTypes = <ThrowOnError extends boolean = false>(options?: Options<SuggestEventTypesData, ThrowOnError>): RequestResult<SuggestEventTypesResponses, SuggestEventTypesErrors, ThrowOnError> => (options?.client ?? client).get<SuggestEventTypesResponses, SuggestEventTypesErrors, ThrowOnError>({ url: '/api/events/suggestions', ...options });
 
@@ -488,6 +453,160 @@ export const triggerQuickAction = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * List flows
+ *
+ * The flows of the current workspace, by name, without their graph: a private flow is listed to its author alone. `listen` holds the event patterns of their triggers, `last_run` the status of the latest run
+ */
+export const listFlows = <ThrowOnError extends boolean = false>(options?: Options<ListFlowsData, ThrowOnError>): RequestResult<ListFlowsResponses, ListFlowsErrors, ThrowOnError> => (options?.client ?? client).get<ListFlowsResponses, ListFlowsErrors, ThrowOnError>({ url: '/api/flows', ...options });
+
+/**
+ * Create flow
+ *
+ * Adds a flow to the current workspace: `graph` is a JSON document `{nodes: [{id, type, position, inputs}], edges: [{source, source_pin, target, target_pin}]}` of nodes from the catalog. A `private` flow is seen by its author alone
+ */
+export const createFlow = <ThrowOnError extends boolean = false>(options: Options<CreateFlowData, ThrowOnError>): RequestResult<CreateFlowResponses, CreateFlowErrors, ThrowOnError> => (options.client ?? client).post<CreateFlowResponses, CreateFlowErrors, ThrowOnError>({
+    url: '/api/flows',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Flow node catalog
+ *
+ * Every kind of node a flow graph may hold, with its pins: `exec` pins carry the run, data pins (`text`, `boolean`, `number`, `json`) carry values. A pin that is not `connectable` is a setting, given inline only; a `secret` setting names a secret of the flow or of the workspace
+ */
+export const getFlowCatalog = <ThrowOnError extends boolean = false>(options?: Options<GetFlowCatalogData, ThrowOnError>): RequestResult<GetFlowCatalogResponses, GetFlowCatalogErrors, ThrowOnError> => (options?.client ?? client).get<GetFlowCatalogResponses, GetFlowCatalogErrors, ThrowOnError>({ url: '/api/flows/catalog', ...options });
+
+/**
+ * Delete flow
+ *
+ * Deletes a flow of the current workspace with its runs. The events it emitted stay in the history
+ */
+export const deleteFlow = <ThrowOnError extends boolean = false>(options: Options<DeleteFlowData, ThrowOnError>): RequestResult<DeleteFlowResponses, DeleteFlowErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFlowResponses, DeleteFlowErrors, ThrowOnError>({ url: '/api/flows/{flow}', ...options });
+
+/**
+ * Get flow
+ *
+ * A flow of the current workspace, with its `graph`
+ */
+export const getFlow = <ThrowOnError extends boolean = false>(options: Options<GetFlowData, ThrowOnError>): RequestResult<GetFlowResponses, GetFlowErrors, ThrowOnError> => (options.client ?? client).get<GetFlowResponses, GetFlowErrors, ThrowOnError>({ url: '/api/flows/{flow}', ...options });
+
+/**
+ * Update flow
+ *
+ * Replaces the name, the graph and the state of a flow, applied to the next event. Only its author makes it private or public
+ */
+export const updateFlow = <ThrowOnError extends boolean = false>(options: Options<UpdateFlowData, ThrowOnError>): RequestResult<UpdateFlowResponses, UpdateFlowErrors, ThrowOnError> => (options.client ?? client).put<UpdateFlowResponses, UpdateFlowErrors, ThrowOnError>({
+    url: '/api/flows/{flow}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List flow runs
+ *
+ * The latest runs of a flow, newest first, with the steps each went through
+ */
+export const listFlowRuns = <ThrowOnError extends boolean = false>(options: Options<ListFlowRunsData, ThrowOnError>): RequestResult<ListFlowRunsResponses, ListFlowRunsErrors, ThrowOnError> => (options.client ?? client).get<ListFlowRunsResponses, ListFlowRunsErrors, ThrowOnError>({ url: '/api/flows/{flow}/runs', ...options });
+
+/**
+ * Run flow
+ *
+ * Runs the saved graph of a flow once, now, even when it is paused: from the trigger `node` when given (a schedule or a webhook receives `payload`), else from the event triggers listening to `type`. Its actions report what they would do without doing it
+ */
+export const runFlow = <ThrowOnError extends boolean = false>(options: Options<RunFlowData, ThrowOnError>): RequestResult<RunFlowResponses, RunFlowErrors, ThrowOnError> => (options.client ?? client).post<RunFlowResponses, RunFlowErrors, ThrowOnError>({
+    url: '/api/flows/{flow}/runs',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Call flow webhook
+ *
+ * Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request
+ */
+export const callFlowHookGet = <ThrowOnError extends boolean = false>(options: Options<CallFlowHookGetData, ThrowOnError>): RequestResult<CallFlowHookGetResponses, CallFlowHookGetErrors, ThrowOnError> => (options.client ?? client).get<CallFlowHookGetResponses, CallFlowHookGetErrors, ThrowOnError>({ url: '/api/flow-hooks/{key}', ...options });
+
+/**
+ * Call flow webhook
+ *
+ * Starts the flow holding the webhook trigger of this key, by GET or POST. The payload holds the parameters of the query string, then the fields of a JSON object body, which win over them; a body that is not a JSON object comes as `body`. A trigger naming a secret wants it in X-Tower-Secret, or a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). The flow runs out of the request
+ */
+export const callFlowHookPost = <ThrowOnError extends boolean = false>(options: Options<CallFlowHookPostData, ThrowOnError>): RequestResult<CallFlowHookPostResponses, CallFlowHookPostErrors, ThrowOnError> => (options.client ?? client).post<CallFlowHookPostResponses, CallFlowHookPostErrors, ThrowOnError>({ url: '/api/flow-hooks/{key}', ...options });
+
+/**
+ * List workspace flow secrets
+ *
+ * The secrets every flow of a workspace of the current user may use, by name, without their value
+ */
+export const listWorkspaceFlowSecrets = <ThrowOnError extends boolean = false>(options: Options<ListWorkspaceFlowSecretsData, ThrowOnError>): RequestResult<ListWorkspaceFlowSecretsResponses, ListWorkspaceFlowSecretsErrors, ThrowOnError> => (options.client ?? client).get<ListWorkspaceFlowSecretsResponses, ListWorkspaceFlowSecretsErrors, ThrowOnError>({ url: '/api/workspaces/{workspace}/secrets', ...options });
+
+/**
+ * Create workspace flow secret
+ *
+ * Adds a secret every flow of a workspace of the current user may use by its name. Its value is never given back
+ */
+export const createWorkspaceFlowSecret = <ThrowOnError extends boolean = false>(options: Options<CreateWorkspaceFlowSecretData, ThrowOnError>): RequestResult<CreateWorkspaceFlowSecretResponses, CreateWorkspaceFlowSecretErrors, ThrowOnError> => (options.client ?? client).post<CreateWorkspaceFlowSecretResponses, CreateWorkspaceFlowSecretErrors, ThrowOnError>({
+    url: '/api/workspaces/{workspace}/secrets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List flow secrets
+ *
+ * The secrets of one flow, by name, without their value: they win over the secrets of the workspace of the same name
+ */
+export const listFlowSecrets = <ThrowOnError extends boolean = false>(options: Options<ListFlowSecretsData, ThrowOnError>): RequestResult<ListFlowSecretsResponses, ListFlowSecretsErrors, ThrowOnError> => (options.client ?? client).get<ListFlowSecretsResponses, ListFlowSecretsErrors, ThrowOnError>({ url: '/api/flows/{flow}/secrets', ...options });
+
+/**
+ * Create flow secret
+ *
+ * Adds a secret to one flow. Its value is never given back
+ */
+export const createFlowSecret = <ThrowOnError extends boolean = false>(options: Options<CreateFlowSecretData, ThrowOnError>): RequestResult<CreateFlowSecretResponses, CreateFlowSecretErrors, ThrowOnError> => (options.client ?? client).post<CreateFlowSecretResponses, CreateFlowSecretErrors, ThrowOnError>({
+    url: '/api/flows/{flow}/secrets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete flow secret
+ *
+ * Deletes a secret: the blocks naming it fail until another secret takes its name. Only its author deletes it
+ */
+export const deleteFlowSecret = <ThrowOnError extends boolean = false>(options: Options<DeleteFlowSecretData, ThrowOnError>): RequestResult<DeleteFlowSecretResponses, DeleteFlowSecretErrors, ThrowOnError> => (options.client ?? client).delete<DeleteFlowSecretResponses, DeleteFlowSecretErrors, ThrowOnError>({ url: '/api/flow-secrets/{secret}', ...options });
+
+/**
+ * Update flow secret
+ *
+ * Renames a secret, and replaces its value when `value` is given. Only its author changes it
+ */
+export const updateFlowSecret = <ThrowOnError extends boolean = false>(options: Options<UpdateFlowSecretData, ThrowOnError>): RequestResult<UpdateFlowSecretResponses, UpdateFlowSecretErrors, ThrowOnError> => (options.client ?? client).put<UpdateFlowSecretResponses, UpdateFlowSecretErrors, ThrowOnError>({
+    url: '/api/flow-secrets/{secret}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Health
  *
  * Answers 200 once the application boots and reaches its database : the check that follows a deployment (Docker/release.sh)
@@ -504,7 +623,7 @@ export const getRelease = <ThrowOnError extends boolean = false>(options?: Optio
 /**
  * List history
  *
- * The history of the current workspace, newest first, by pages of 50 lines. A line with `children` has lines listed under it (the events of a beacon under its creation) : give its id as `parent` to read them
+ * The history of the current workspace, newest first, by pages of 50 lines. A line with `children` has lines listed under it : give its id as `parent` to read them
  */
 export const listHistory = <ThrowOnError extends boolean = false>(options?: Options<ListHistoryData, ThrowOnError>): RequestResult<ListHistoryResponses, ListHistoryErrors, ThrowOnError> => (options?.client ?? client).get<ListHistoryResponses, ListHistoryErrors, ThrowOnError>({ url: '/api/history', ...options });
 
@@ -558,6 +677,41 @@ export const saveBitbucketIntegration = <ThrowOnError extends boolean = false>(o
 export const syncBitbucketIntegration = <ThrowOnError extends boolean = false>(options?: Options<SyncBitbucketIntegrationData, ThrowOnError>): RequestResult<SyncBitbucketIntegrationResponses, SyncBitbucketIntegrationErrors, ThrowOnError> => (options?.client ?? client).post<SyncBitbucketIntegrationResponses, SyncBitbucketIntegrationErrors, ThrowOnError>({ url: '/api/integrations/bitbucket/sync', ...options });
 
 /**
+ * Delete GitHub integration
+ *
+ * Deletes the GitHub integration of the current workspace, its token and its pull requests
+ */
+export const deleteGitHubIntegration = <ThrowOnError extends boolean = false>(options?: Options<DeleteGitHubIntegrationData, ThrowOnError>): RequestResult<DeleteGitHubIntegrationResponses, DeleteGitHubIntegrationErrors, ThrowOnError> => (options?.client ?? client).delete<DeleteGitHubIntegrationResponses, DeleteGitHubIntegrationErrors, ThrowOnError>({ url: '/api/integrations/github', ...options });
+
+/**
+ * Get GitHub integration
+ *
+ * The GitHub integration of the current workspace, without its token
+ */
+export const getGitHubIntegration = <ThrowOnError extends boolean = false>(options?: Options<GetGitHubIntegrationData, ThrowOnError>): RequestResult<GetGitHubIntegrationResponses, GetGitHubIntegrationErrors, ThrowOnError> => (options?.client ?? client).get<GetGitHubIntegrationResponses, GetGitHubIntegrationErrors, ThrowOnError>({ url: '/api/integrations/github', ...options });
+
+/**
+ * Save GitHub integration
+ *
+ * Creates or updates the GitHub integration of the current workspace. `owner` is the user or organization whose repositories are read by their name alone. A token is checked against GitHub, which gives its account; without token, the current one is kept
+ */
+export const saveGitHubIntegration = <ThrowOnError extends boolean = false>(options: Options<SaveGitHubIntegrationData, ThrowOnError>): RequestResult<SaveGitHubIntegrationResponses, SaveGitHubIntegrationErrors, ThrowOnError> => (options.client ?? client).put<SaveGitHubIntegrationResponses, SaveGitHubIntegrationErrors, ThrowOnError>({
+    url: '/api/integrations/github',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Synchronize GitHub integration
+ *
+ * Reads GitHub now instead of waiting for the next scheduled run. A failure is reported in `last_error`
+ */
+export const syncGitHubIntegration = <ThrowOnError extends boolean = false>(options?: Options<SyncGitHubIntegrationData, ThrowOnError>): RequestResult<SyncGitHubIntegrationResponses, SyncGitHubIntegrationErrors, ThrowOnError> => (options?.client ?? client).post<SyncGitHubIntegrationResponses, SyncGitHubIntegrationErrors, ThrowOnError>({ url: '/api/integrations/github/sync', ...options });
+
+/**
  * Delete Jira integration
  *
  * Deletes the Jira integration of the current workspace, its token, its profiles and its issues. Their tasks stay, unlinked
@@ -595,7 +749,7 @@ export const syncJiraIntegration = <ThrowOnError extends boolean = false>(option
 /**
  * Create Jira profile
  *
- * Adds a profile to the Jira integration of the current workspace : a board to follow, narrowed by an optional JQL condition. Without name, the profile shows the name of its board. Its issues are read on the next sync, without being announced
+ * Adds a profile to the Jira integration of the current workspace: a board to follow, narrowed by an optional JQL condition. Without name, the profile shows the name of its board. Its issues are read on the next sync, without being announced
  */
 export const createJiraProfile = <ThrowOnError extends boolean = false>(options: Options<CreateJiraProfileData, ThrowOnError>): RequestResult<CreateJiraProfileResponses, CreateJiraProfileErrors, ThrowOnError> => (options.client ?? client).post<CreateJiraProfileResponses, CreateJiraProfileErrors, ThrowOnError>({
     url: '/api/integrations/jira/profiles',
@@ -616,7 +770,7 @@ export const deleteJiraProfile = <ThrowOnError extends boolean = false>(options:
 /**
  * Update Jira profile
  *
- * Changes the name, the board and the JQL condition of a Jira profile. Another board or condition is read again from a new reference : the issues no other profile shows leave without being announced
+ * Changes the name, the board and the JQL condition of a Jira profile. Another board or condition is read again from a new reference: the issues no other profile shows leave without being announced
  */
 export const updateJiraProfile = <ThrowOnError extends boolean = false>(options: Options<UpdateJiraProfileData, ThrowOnError>): RequestResult<UpdateJiraProfileResponses, UpdateJiraProfileErrors, ThrowOnError> => (options.client ?? client).put<UpdateJiraProfileResponses, UpdateJiraProfileErrors, ThrowOnError>({
     url: '/api/integrations/jira/profiles/{profile}',
@@ -630,28 +784,28 @@ export const updateJiraProfile = <ThrowOnError extends boolean = false>(options:
 /**
  * List Jira profiles
  *
- * The Jira account of the token, and the profiles of the workspace, oldest first : each one follows a board, narrowed by an optional JQL condition. A profile without name shows its board name. Its columns are those of its board in their order, with the ids of the statuses each one holds, the last one being its "done". Read on each sync
+ * The Jira account of the token, and the profiles of the workspace, oldest first: each one follows a board, narrowed by an optional JQL condition. A profile without name shows its board name. Its columns are those of its board in their order, with the ids of the statuses each one holds, the last one being its "done". Read on each sync
  */
 export const listJiraProfiles = <ThrowOnError extends boolean = false>(options?: Options<ListJiraProfilesData, ThrowOnError>): RequestResult<ListJiraProfilesResponses, ListJiraProfilesErrors, ThrowOnError> => (options?.client ?? client).get<ListJiraProfilesResponses, ListJiraProfilesErrors, ThrowOnError>({ url: '/api/jira/profiles', ...options });
 
 /**
  * List Jira issues
  *
- * The unfinished issues of the Jira profiles (`tracked`), whoever they are assigned to, with the ids of the profiles showing each one in `profiles`, and the issues kept because a task is linked to them. The subtasks of these issues, done or not, carry the id of their issue in `parent` and their own assignee. A board often holds hundreds : narrow with `profile` (see list_jira_profiles), `mine` (assigned to the Jira account of the integration) and `status_category`
+ * The unfinished issues of the Jira profiles (`tracked`), whoever they are assigned to, with the ids of the profiles showing each one in `profiles`, and the issues kept because a task is linked to them. The subtasks of these issues, done or not, carry the id of their issue in `parent` and their own assignee. A board often holds hundreds: narrow with `profile` (see list_jira_profiles), `mine` (assigned to the Jira account of the integration) and `status_category`
  */
 export const listJiraIssues = <ThrowOnError extends boolean = false>(options?: Options<ListJiraIssuesData, ThrowOnError>): RequestResult<ListJiraIssuesResponses, ListJiraIssuesErrors, ThrowOnError> => (options?.client ?? client).get<ListJiraIssuesResponses, ListJiraIssuesErrors, ThrowOnError>({ url: '/api/jira/issues', ...options });
 
 /**
  * List worked Jira issues
  *
- * The Jira issues the account of the integration was assigned to between two days, both included (92 days at most), read from Jira, done or not, on a followed board or not : those in progress at some point of the period, or finished during it. A status is classified by the boards of the profiles : their first column is `todo`, their last one `done`, the others `in_progress` (Jira's own category for a status no board shows). Issues linked to a task are left out : get_task_timeline shows them. Each one has `created_at`, `started_at` (when it first left todo), `ended_at` (when it reached done, null while it is not), `initial_category` (at the start of the period) and its status changes during the period in `changes`. The 100 most recently updated at most : `truncated` says when there were more
+ * The Jira issues the account of the integration was assigned to between two days, both included (92 days at most), read from Jira, done or not, on a followed board or not: those in progress at some point of the period, or finished during it. A status is classified by the boards of the profiles: their first column is `todo`, their last one `done`, the others `in_progress` (Jira's own category for a status no board shows). Issues linked to a task are left out: get_task_timeline shows them. Each one has `created_at`, `started_at` (when it first left todo), `ended_at` (when it reached done, null while it is not), `initial_category` (at the start of the period) and its status changes during the period in `changes`. The 100 most recently updated at most: `truncated` says when there were more
  */
 export const listWorkedJiraIssues = <ThrowOnError extends boolean = false>(options: Options<ListWorkedJiraIssuesData, ThrowOnError>): RequestResult<ListWorkedJiraIssuesResponses, ListWorkedJiraIssuesErrors, ThrowOnError> => (options.client ?? client).get<ListWorkedJiraIssuesResponses, ListWorkedJiraIssuesErrors, ThrowOnError>({ url: '/api/jira/worked-issues', ...options });
 
 /**
  * Read Jira issue
  *
- * Reads an issue from Jira by its key, on the board or not : its description and last 20 comments in Jira wiki text, its labels and the list of its attachments
+ * Reads an issue from Jira by its key, on the board or not: its description and last 20 comments in Jira wiki text, its labels and the list of its attachments
  */
 export const readJiraIssue = <ThrowOnError extends boolean = false>(options: Options<ReadJiraIssueData, ThrowOnError>): RequestResult<ReadJiraIssueResponses, ReadJiraIssueErrors, ThrowOnError> => (options.client ?? client).get<ReadJiraIssueResponses, ReadJiraIssueErrors, ThrowOnError>({ url: '/api/jira/issues/{key}', ...options });
 
@@ -681,12 +835,12 @@ export const transitionJiraIssue = <ThrowOnError extends boolean = false>(option
  *
  * Downloads an attachment of a Jira issue, as listed by readJiraIssue, of 5 MiB at most
  */
-export const downloadJiraAttachment = <ThrowOnError extends boolean = false>(options: Options<DownloadJiraAttachmentData, ThrowOnError>): RequestResult<unknown, DownloadJiraAttachmentErrors, ThrowOnError> => (options.client ?? client).get<unknown, DownloadJiraAttachmentErrors, ThrowOnError>({ url: '/api/jira/attachments/{attachment}', ...options });
+export const downloadJiraAttachment = <ThrowOnError extends boolean = false>(options: Options<DownloadJiraAttachmentData, ThrowOnError>): RequestResult<DownloadJiraAttachmentResponses, DownloadJiraAttachmentErrors, ThrowOnError> => (options.client ?? client).get<DownloadJiraAttachmentResponses, DownloadJiraAttachmentErrors, ThrowOnError>({ url: '/api/jira/attachments/{attachment}', ...options });
 
 /**
  * Create task from Jira issue
  *
- * Adds a task linked to the issue at the end of the backlog
+ * Adds a task linked to the issue at the end of the active sprint when there is only one, at the end of the backlog otherwise
  */
 export const createTaskFromJiraIssue = <ThrowOnError extends boolean = false>(options: Options<CreateTaskFromJiraIssueData, ThrowOnError>): RequestResult<CreateTaskFromJiraIssueResponses, CreateTaskFromJiraIssueErrors, ThrowOnError> => (options.client ?? client).post<CreateTaskFromJiraIssueResponses, CreateTaskFromJiraIssueErrors, ThrowOnError>({ url: '/api/jira/issues/{issue}/task', ...options });
 
@@ -696,125 +850,6 @@ export const createTaskFromJiraIssue = <ThrowOnError extends boolean = false>(op
  * Reads the issue from Jira (description, last comments...) and sends it to the connected devices as an `ai.discuss` event
  */
 export const discussJiraIssue = <ThrowOnError extends boolean = false>(options: Options<DiscussJiraIssueData, ThrowOnError>): RequestResult<DiscussJiraIssueResponses, DiscussJiraIssueErrors, ThrowOnError> => (options.client ?? client).post<DiscussJiraIssueResponses, DiscussJiraIssueErrors, ThrowOnError>({ url: '/api/jira/issues/{issue}/discuss', ...options });
-
-/**
- * List live handlers
- *
- * The live handlers of the user in the current workspace, in the order they run for an event, without their source : `get_live_handler` gives it. `last_run` is the status of the latest run
- */
-export const listLiveHandlers = <ThrowOnError extends boolean = false>(options?: Options<ListLiveHandlersData, ThrowOnError>): RequestResult<ListLiveHandlersResponses, ListLiveHandlersErrors, ThrowOnError> => (options?.client ?? client).get<ListLiveHandlersResponses, ListLiveHandlersErrors, ThrowOnError>({ url: '/api/live-handlers', ...options });
-
-/**
- * Create live handler
- *
- * Adds a live handler, run by Tower in a sandbox for each event of the current workspace matching `listen` (patterns with * and ?). `language` is `json` : `source` is a HandlerJSON object of event patterns, as the `handlers` section of a connector (a command, a list of commands, or {run, response, next}) ; or `python` : `source` is a script reading the event on its standard input, with `config` (a JSON object) in it, and the `tower` module to read the workspace (`tower.call(tool, **arguments)` calls the read tools of this server) and send next events (`tower.emit(type, payload)`). It runs after the other handlers of the user. Try it with `run_live_handler`
- */
-export const createLiveHandler = <ThrowOnError extends boolean = false>(options: Options<CreateLiveHandlerData, ThrowOnError>): RequestResult<CreateLiveHandlerResponses, CreateLiveHandlerErrors, ThrowOnError> => (options.client ?? client).post<CreateLiveHandlerResponses, CreateLiveHandlerErrors, ThrowOnError>({
-    url: '/api/live-handlers',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Reorder live handlers
- *
- * Sets the order the live handlers of the user run in for an event : `handlers` lists the ids of every one of them, first to run first
- */
-export const reorderLiveHandlers = <ThrowOnError extends boolean = false>(options: Options<ReorderLiveHandlersData, ThrowOnError>): RequestResult<ReorderLiveHandlersResponses, ReorderLiveHandlersErrors, ThrowOnError> => (options.client ?? client).put<ReorderLiveHandlersResponses, ReorderLiveHandlersErrors, ThrowOnError>({
-    url: '/api/live-handlers/order',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Live handler sandbox
- *
- * Whether this server runs live handlers : without the sandbox, they can be written but never run
- */
-export const getLiveHandlerSandbox = <ThrowOnError extends boolean = false>(options?: Options<GetLiveHandlerSandboxData, ThrowOnError>): RequestResult<GetLiveHandlerSandboxResponses, GetLiveHandlerSandboxErrors, ThrowOnError> => (options?.client ?? client).get<GetLiveHandlerSandboxResponses, GetLiveHandlerSandboxErrors, ThrowOnError>({ url: '/api/live-handlers/sandbox', ...options });
-
-/**
- * Delete live handler
- *
- * Deletes a live handler of the user, with its versions and its runs
- */
-export const deleteLiveHandler = <ThrowOnError extends boolean = false>(options: Options<DeleteLiveHandlerData, ThrowOnError>): RequestResult<DeleteLiveHandlerResponses, DeleteLiveHandlerErrors, ThrowOnError> => (options.client ?? client).delete<DeleteLiveHandlerResponses, DeleteLiveHandlerErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}', ...options });
-
-/**
- * Get live handler
- *
- * A live handler of the user, with its `source` and its `config`
- */
-export const getLiveHandler = <ThrowOnError extends boolean = false>(options: Options<GetLiveHandlerData, ThrowOnError>): RequestResult<GetLiveHandlerResponses, GetLiveHandlerErrors, ThrowOnError> => (options.client ?? client).get<GetLiveHandlerResponses, GetLiveHandlerErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}', ...options });
-
-/**
- * Update live handler
- *
- * Changes the fields given, the others are kept. A change of `name`, `language`, `source`, `config` or `listen` makes a new version, applied to the next event ; `enabled` pauses or resumes the handler. `list_live_handler_versions` lists the previous versions
- */
-export const updateLiveHandler = <ThrowOnError extends boolean = false>(options: Options<UpdateLiveHandlerData, ThrowOnError>): RequestResult<UpdateLiveHandlerResponses, UpdateLiveHandlerErrors, ThrowOnError> => (options.client ?? client).put<UpdateLiveHandlerResponses, UpdateLiveHandlerErrors, ThrowOnError>({
-    url: '/api/live-handlers/{handler}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * List live handler versions
- *
- * The versions of a live handler, newest first, without their source : `get_live_handler_version` gives it. `origin` is `mcp` for a version written by an agent
- */
-export const listLiveHandlerVersions = <ThrowOnError extends boolean = false>(options: Options<ListLiveHandlerVersionsData, ThrowOnError>): RequestResult<ListLiveHandlerVersionsResponses, ListLiveHandlerVersionsErrors, ThrowOnError> => (options.client ?? client).get<ListLiveHandlerVersionsResponses, ListLiveHandlerVersionsErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}/versions', ...options });
-
-/**
- * Get live handler version
- *
- * One version of a live handler, with its `source` and its `config`
- */
-export const getLiveHandlerVersion = <ThrowOnError extends boolean = false>(options: Options<GetLiveHandlerVersionData, ThrowOnError>): RequestResult<GetLiveHandlerVersionResponses, GetLiveHandlerVersionErrors, ThrowOnError> => (options.client ?? client).get<GetLiveHandlerVersionResponses, GetLiveHandlerVersionErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}/versions/{version}', ...options });
-
-/**
- * Restore live handler version
- *
- * Makes a former version the current one, as a new version : nothing is lost
- */
-export const restoreLiveHandlerVersion = <ThrowOnError extends boolean = false>(options: Options<RestoreLiveHandlerVersionData, ThrowOnError>): RequestResult<RestoreLiveHandlerVersionResponses, RestoreLiveHandlerVersionErrors, ThrowOnError> => (options.client ?? client).post<RestoreLiveHandlerVersionResponses, RestoreLiveHandlerVersionErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}/versions/{version}/restore', ...options });
-
-/**
- * List live handler runs
- *
- * The runs of a live handler, newest first, 50 at a time : `before` (a run id) reads the next page, `status` keeps one status (succeeded, failed, timeout, killed, unavailable). Outputs are cut to 300 characters : `get_live_handler_run` gives them whole
- */
-export const listLiveHandlerRuns = <ThrowOnError extends boolean = false>(options: Options<ListLiveHandlerRunsData, ThrowOnError>): RequestResult<ListLiveHandlerRunsResponses, ListLiveHandlerRunsErrors, ThrowOnError> => (options.client ?? client).get<ListLiveHandlerRunsResponses, ListLiveHandlerRunsErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}/runs', ...options });
-
-/**
- * Run live handler
- *
- * Runs a live handler once, now, with an event of your choice (`type`, `payload`), even when it is paused or does not listen to that type : nothing is sent to the devices, and its next events are reported in the run without being sent. Answers when the run ends, a minute at most
- */
-export const runLiveHandler = <ThrowOnError extends boolean = false>(options: Options<RunLiveHandlerData, ThrowOnError>): RequestResult<RunLiveHandlerResponses, RunLiveHandlerErrors, ThrowOnError> => (options.client ?? client).post<RunLiveHandlerResponses, RunLiveHandlerErrors, ThrowOnError>({
-    url: '/api/live-handlers/{handler}/runs',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Get live handler run
- *
- * One run of a live handler : its whole `output` (standard output, or the response of HandlerJSON), its `errors` (standard error) and the `next` events it sent
- */
-export const getLiveHandlerRun = <ThrowOnError extends boolean = false>(options: Options<GetLiveHandlerRunData, ThrowOnError>): RequestResult<GetLiveHandlerRunResponses, GetLiveHandlerRunErrors, ThrowOnError> => (options.client ?? client).get<GetLiveHandlerRunResponses, GetLiveHandlerRunErrors, ThrowOnError>({ url: '/api/live-handlers/{handler}/runs/{run}', ...options });
 
 /**
  * Push configuration
@@ -847,7 +882,7 @@ export const savePushSubscription = <ThrowOnError extends boolean = false>(optio
 /**
  * Claim browser
  *
- * Sent each time Tower opens : drops what another user enabled on this browser, which now belongs to the user logged in
+ * Sent each time Tower opens: drops what another user enabled on this browser, which now belongs to the user logged in
  */
 export const claimPushBrowser = <ThrowOnError extends boolean = false>(options: Options<ClaimPushBrowserData, ThrowOnError>): RequestResult<ClaimPushBrowserResponses, ClaimPushBrowserErrors, ThrowOnError> => (options.client ?? client).post<ClaimPushBrowserResponses, ClaimPushBrowserErrors, ThrowOnError>({
     url: '/api/push/subscriptions/claim',
@@ -880,62 +915,6 @@ export const testPushSubscription = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * List notification rules
- *
- * The notification rules of the user in the current workspace, oldest first
- */
-export const listNotificationRules = <ThrowOnError extends boolean = false>(options?: Options<ListNotificationRulesData, ThrowOnError>): RequestResult<ListNotificationRulesResponses, ListNotificationRulesErrors, ThrowOnError> => (options?.client ?? client).get<ListNotificationRulesResponses, ListNotificationRulesErrors, ThrowOnError>({ url: '/api/notification-rules', ...options });
-
-/**
- * Create notification rule
- *
- * Notifies the browsers of the user of the events of the current workspace matching `listen`. `title` and `body` are each a raw value or a key of the payload, null for the default text
- */
-export const createNotificationRule = <ThrowOnError extends boolean = false>(options: Options<CreateNotificationRuleData, ThrowOnError>): RequestResult<CreateNotificationRuleResponses, CreateNotificationRuleErrors, ThrowOnError> => (options.client ?? client).post<CreateNotificationRuleResponses, CreateNotificationRuleErrors, ThrowOnError>({
-    url: '/api/notification-rules',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Preview notification
- *
- * The title and the body a rule would give for this event
- */
-export const previewNotification = <ThrowOnError extends boolean = false>(options: Options<PreviewNotificationData, ThrowOnError>): RequestResult<PreviewNotificationResponses, PreviewNotificationErrors, ThrowOnError> => (options.client ?? client).post<PreviewNotificationResponses, PreviewNotificationErrors, ThrowOnError>({
-    url: '/api/notification-rules/preview',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Delete notification rule
- *
- * Deletes a rule of the user in the current workspace
- */
-export const deleteNotificationRule = <ThrowOnError extends boolean = false>(options: Options<DeleteNotificationRuleData, ThrowOnError>): RequestResult<DeleteNotificationRuleResponses, DeleteNotificationRuleErrors, ThrowOnError> => (options.client ?? client).delete<DeleteNotificationRuleResponses, DeleteNotificationRuleErrors, ThrowOnError>({ url: '/api/notification-rules/{rule}', ...options });
-
-/**
- * Update notification rule
- *
- * Changes the events, the text and the state of a rule of the user in the current workspace
- */
-export const updateNotificationRule = <ThrowOnError extends boolean = false>(options: Options<UpdateNotificationRuleData, ThrowOnError>): RequestResult<UpdateNotificationRuleResponses, UpdateNotificationRuleErrors, ThrowOnError> => (options.client ?? client).put<UpdateNotificationRuleResponses, UpdateNotificationRuleErrors, ThrowOnError>({
-    url: '/api/notification-rules/{rule}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * List pull requests
  *
  * The open and recently closed pull requests of the current workspace
@@ -959,14 +938,14 @@ export const readPullRequest = <ThrowOnError extends boolean = false>(options: O
 /**
  * Search repository pull requests
  *
- * Lists the pull requests of a repository of the Bitbucket workspace, read from Bitbucket : anyone's, followed by Tower or not, the most recently updated first. `repository` is its slug, without the workspace (`api` for `team/api`). Find the pull request of a branch with `branch` (its source branch) ; `state` defaults to `open`, `limit` to 20. `id` is the id of listPullRequests when Tower follows it, else null
+ * Lists the pull requests of a repository of the forge, read from it: anyone's, followed by Tower or not, the most recently updated first. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both. Find the pull request of a branch with `branch` (its source branch); `state` defaults to `open`, `limit` to 20. `id` is the id of listPullRequests when Tower follows it, else null
  */
 export const searchRepositoryPullRequests = <ThrowOnError extends boolean = false>(options: Options<SearchRepositoryPullRequestsData, ThrowOnError>): RequestResult<SearchRepositoryPullRequestsResponses, SearchRepositoryPullRequestsErrors, ThrowOnError> => (options.client ?? client).get<SearchRepositoryPullRequestsResponses, SearchRepositoryPullRequestsErrors, ThrowOnError>({ url: '/api/repositories/{repository}/pull-requests', ...options });
 
 /**
  * Create pull request
  *
- * Opens a pull request in a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope), as a draft unless `draft` is false : markPullRequestReady takes it out of draft later. `source_branch` must already be pushed ; `target_branch` defaults to the main branch of the repository, `description` is Markdown. Tower follows it right away, like every pull request of the account. Answers it as readRepositoryPullRequest does. `repository` is its slug, without the workspace (`api` for `team/api`)
+ * Opens a pull request in a repository of the forge, with the account of the integration (its token needs the write permission on pull requests), as a draft unless `draft` is false: markPullRequestReady takes it out of draft later. `source_branch` must already be pushed; `target_branch` defaults to the main branch of the repository, `description` is Markdown. Tower follows it right away, like every pull request of the account. Answers it as readRepositoryPullRequest does. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both.
  */
 export const createPullRequest = <ThrowOnError extends boolean = false>(options: Options<CreatePullRequestData, ThrowOnError>): RequestResult<CreatePullRequestResponses, CreatePullRequestErrors, ThrowOnError> => (options.client ?? client).post<CreatePullRequestResponses, CreatePullRequestErrors, ThrowOnError>({
     url: '/api/repositories/{repository}/pull-requests',
@@ -980,28 +959,35 @@ export const createPullRequest = <ThrowOnError extends boolean = false>(options:
 /**
  * Read repository pull request
  *
- * Reads any pull request of a repository of the Bitbucket workspace by its number, followed by Tower or not, to review it : its description in Markdown, the files it changes (`files`, with their added and removed lines, null when the Bitbucket token lacks the `read:repository` scope), and its comments in Markdown, oldest first. A reply carries the id of the comment it answers in `parent`, an inline comment its file in `path` and its line in `line` (null for a general comment), and `resolved` tells whether its thread is resolved. Narrow to the threads still open with `unresolved`. `repository` is its slug, without the workspace (`api` for `team/api`)
+ * Reads any pull request of a repository of the forge by its number, followed by Tower or not, to review it: its description in Markdown, the files it changes (`files`, with their added and removed lines, null when the token cannot read the repository), and its comments in Markdown, oldest first. A reply carries the id of the comment it answers in `parent`, an inline comment its file in `path` and its line in `line` (null for a general comment), and `resolved` tells whether its thread is resolved. Narrow to the threads still open with `unresolved`. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both.
  */
 export const readRepositoryPullRequest = <ThrowOnError extends boolean = false>(options: Options<ReadRepositoryPullRequestData, ThrowOnError>): RequestResult<ReadRepositoryPullRequestResponses, ReadRepositoryPullRequestErrors, ThrowOnError> => (options.client ?? client).get<ReadRepositoryPullRequestResponses, ReadRepositoryPullRequestErrors, ThrowOnError>({ url: '/api/repositories/{repository}/pull-requests/{number}', ...options });
 
 /**
  * Mark pull request ready
  *
- * Takes a draft pull request of a repository of the Bitbucket workspace out of draft, so that its reviewers are asked. Needs the `write:pullrequest` scope, like createPullRequest. Answers it as searchRepositoryPullRequests lists it. `repository` is its slug, without the workspace (`api` for `team/api`)
+ * Takes a draft pull request of a repository of the forge out of draft, so that its reviewers are asked. Needs the write permission on pull requests, like createPullRequest. Answers it as searchRepositoryPullRequests lists it. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both.
  */
-export const markPullRequestReady = <ThrowOnError extends boolean = false>(options: Options<MarkPullRequestReadyData, ThrowOnError>): RequestResult<MarkPullRequestReadyResponses, MarkPullRequestReadyErrors, ThrowOnError> => (options.client ?? client).put<MarkPullRequestReadyResponses, MarkPullRequestReadyErrors, ThrowOnError>({ url: '/api/repositories/{repository}/pull-requests/{number}/ready', ...options });
+export const markPullRequestReady = <ThrowOnError extends boolean = false>(options: Options<MarkPullRequestReadyData, ThrowOnError>): RequestResult<MarkPullRequestReadyResponses, MarkPullRequestReadyErrors, ThrowOnError> => (options.client ?? client).put<MarkPullRequestReadyResponses, MarkPullRequestReadyErrors, ThrowOnError>({
+    url: '/api/repositories/{repository}/pull-requests/{number}/ready',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Read pull request diff
  *
- * The unified diff of a pull request of a repository of the Bitbucket workspace, as text, from the point where its source branch left the target one. `repository` is its slug, without the workspace (`api` for `team/api`). Over 256 KiB, narrow with `path` : a file, or a directory for every file under it (see `files` of readRepositoryPullRequest)
+ * The unified diff of a pull request of a repository of the forge, as text, from the point where its source branch left the target one. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both. Over 256 KiB, narrow with `path`: a file, or a directory for every file under it (see `files` of readRepositoryPullRequest)
  */
-export const readPullRequestDiff = <ThrowOnError extends boolean = false>(options: Options<ReadPullRequestDiffData, ThrowOnError>): RequestResult<unknown, ReadPullRequestDiffErrors, ThrowOnError> => (options.client ?? client).get<unknown, ReadPullRequestDiffErrors, ThrowOnError>({ url: '/api/repositories/{repository}/pull-requests/{number}/diff', ...options });
+export const readPullRequestDiff = <ThrowOnError extends boolean = false>(options: Options<ReadPullRequestDiffData, ThrowOnError>): RequestResult<ReadPullRequestDiffResponses, ReadPullRequestDiffErrors, ThrowOnError> => (options.client ?? client).get<ReadPullRequestDiffResponses, ReadPullRequestDiffErrors, ThrowOnError>({ url: '/api/repositories/{repository}/pull-requests/{number}/diff', ...options });
 
 /**
  * Comment pull request
  *
- * Posts a comment in Markdown on a pull request of a repository of the Bitbucket workspace, with the Bitbucket account of the integration (its token needs the `write:pullrequest` scope). Answer a comment with `parent`, its id from readRepositoryPullRequest : the reply joins its thread, at its file and line. Otherwise give `path` for a comment on a file, and `line` for one of its lines in the new version, or neither for a general comment. `repository` is its slug, without the workspace (`api` for `team/api`)
+ * Posts a comment in Markdown on a pull request of a repository of the forge, with the account of the integration (its token needs the write permission on pull requests). Answer a comment with `parent`, its id from readRepositoryPullRequest: the reply joins its thread, at its file and line (on GitHub, only a comment on a file starts a thread). Otherwise give `path` for a comment on a file, and `line` for one of its lines in the new version, or neither for a general comment. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both.
  */
 export const commentPullRequest = <ThrowOnError extends boolean = false>(options: Options<CommentPullRequestData, ThrowOnError>): RequestResult<CommentPullRequestResponses, CommentPullRequestErrors, ThrowOnError> => (options.client ?? client).post<CommentPullRequestResponses, CommentPullRequestErrors, ThrowOnError>({
     url: '/api/repositories/{repository}/pull-requests/{number}/comments',
@@ -1015,7 +1001,7 @@ export const commentPullRequest = <ThrowOnError extends boolean = false>(options
 /**
  * Resolve pull request thread
  *
- * Resolves a thread of comments of a pull request of a repository of the Bitbucket workspace, or reopens it with `resolved` false. `comment` is the id of the first comment of the thread, the one whose `parent` is null in readRepositoryPullRequest. Needs the `write:pullrequest` scope, like commentPullRequest
+ * Resolves a thread of comments of a pull request of a repository of the forge, or reopens it with `resolved` false. `comment` is the id of the first comment of the thread, the one whose `parent` is null in readRepositoryPullRequest (on GitHub, a comment on a file: a general comment has no thread). Needs the write permission on pull requests, like commentPullRequest. `repository` is its slug, without the account of the forge (`api` for `team/api`). `source` names the forge, `bitbucket` or `github`: needed only when the workspace has both.
  */
 export const resolvePullRequestThread = <ThrowOnError extends boolean = false>(options: Options<ResolvePullRequestThreadData, ThrowOnError>): RequestResult<ResolvePullRequestThreadResponses, ResolvePullRequestThreadErrors, ThrowOnError> => (options.client ?? client).put<ResolvePullRequestThreadResponses, ResolvePullRequestThreadErrors, ThrowOnError>({
     url: '/api/repositories/{repository}/pull-requests/{number}/comments/{comment}/resolution',
@@ -1025,55 +1011,6 @@ export const resolvePullRequestThread = <ThrowOnError extends boolean = false>(o
         ...options.headers
     }
 });
-
-/**
- * List scheduled events
- *
- * The scheduled events of the current workspace, oldest first
- */
-export const listScheduledEvents = <ThrowOnError extends boolean = false>(options?: Options<ListScheduledEventsData, ThrowOnError>): RequestResult<ListScheduledEventsResponses, ListScheduledEventsErrors, ThrowOnError> => (options?.client ?? client).get<ListScheduledEventsResponses, ListScheduledEventsErrors, ThrowOnError>({ url: '/api/scheduled-events', ...options });
-
-/**
- * Create scheduled event
- *
- * Schedules an enabled event in the current workspace : recurring with `cron`, or once at `run_at` (server time), to the minute
- */
-export const createScheduledEvent = <ThrowOnError extends boolean = false>(options: Options<CreateScheduledEventData, ThrowOnError>): RequestResult<CreateScheduledEventResponses, CreateScheduledEventErrors, ThrowOnError> => (options.client ?? client).post<CreateScheduledEventResponses, CreateScheduledEventErrors, ThrowOnError>({
-    url: '/api/scheduled-events',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Delete scheduled event
- *
- * Deletes a scheduled event of the current workspace. The events it triggered stay in the history
- */
-export const deleteScheduledEvent = <ThrowOnError extends boolean = false>(options: Options<DeleteScheduledEventData, ThrowOnError>): RequestResult<DeleteScheduledEventResponses, DeleteScheduledEventErrors, ThrowOnError> => (options.client ?? client).delete<DeleteScheduledEventResponses, DeleteScheduledEventErrors, ThrowOnError>({ url: '/api/scheduled-events/{schedule}', ...options });
-
-/**
- * Update scheduled event
- *
- * Changes the event, the timing and the state of a scheduled event of the current workspace
- */
-export const updateScheduledEvent = <ThrowOnError extends boolean = false>(options: Options<UpdateScheduledEventData, ThrowOnError>): RequestResult<UpdateScheduledEventResponses, UpdateScheduledEventErrors, ThrowOnError> => (options.client ?? client).put<UpdateScheduledEventResponses, UpdateScheduledEventErrors, ThrowOnError>({
-    url: '/api/scheduled-events/{schedule}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Trigger scheduled event
- *
- * Launches the event of a scheduled event of the current workspace now, without changing its schedule
- */
-export const triggerScheduledEvent = <ThrowOnError extends boolean = false>(options: Options<TriggerScheduledEventData, ThrowOnError>): RequestResult<TriggerScheduledEventResponses, TriggerScheduledEventErrors, ThrowOnError> => (options.client ?? client).post<TriggerScheduledEventResponses, TriggerScheduledEventErrors, ThrowOnError>({ url: '/api/scheduled-events/{schedule}/trigger', ...options });
 
 /**
  * Search workspace
@@ -1272,76 +1209,6 @@ export const addSprintDocPage = <ThrowOnError extends boolean = false>(options: 
 export const removeSprintDocPage = <ThrowOnError extends boolean = false>(options: Options<RemoveSprintDocPageData, ThrowOnError>): RequestResult<RemoveSprintDocPageResponses, RemoveSprintDocPageErrors, ThrowOnError> => (options.client ?? client).delete<RemoveSprintDocPageResponses, RemoveSprintDocPageErrors, ThrowOnError>({ url: '/api/sprints/doc-pages/{link}', ...options });
 
 /**
- * List webhooks
- *
- * The webhooks of the current workspace, oldest first
- */
-export const listWebhooks = <ThrowOnError extends boolean = false>(options?: Options<ListWebhooksData, ThrowOnError>): RequestResult<ListWebhooksResponses, ListWebhooksErrors, ThrowOnError> => (options?.client ?? client).get<ListWebhooksResponses, ListWebhooksErrors, ThrowOnError>({ url: '/api/webhooks', ...options });
-
-/**
- * Create webhook
- *
- * Creates an enabled webhook in the current workspace, secured unless `secured` is false : this choice cannot change. The secret is only given by this answer, null for an unsecured webhook
- */
-export const createWebhook = <ThrowOnError extends boolean = false>(options: Options<CreateWebhookData, ThrowOnError>): RequestResult<CreateWebhookResponses, CreateWebhookErrors, ThrowOnError> => (options.client ?? client).post<CreateWebhookResponses, CreateWebhookErrors, ThrowOnError>({
-    url: '/api/webhooks',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * List refused webhook calls
- *
- * The last calls refused by the webhooks of the current workspace, newest first
- */
-export const listRefusedWebhookCalls = <ThrowOnError extends boolean = false>(options?: Options<ListRefusedWebhookCallsData, ThrowOnError>): RequestResult<ListRefusedWebhookCallsResponses, ListRefusedWebhookCallsErrors, ThrowOnError> => (options?.client ?? client).get<ListRefusedWebhookCallsResponses, ListRefusedWebhookCallsErrors, ThrowOnError>({ url: '/api/webhooks/refused-calls', ...options });
-
-/**
- * Delete webhook
- *
- * Deletes a webhook of the current workspace and the trace of its calls. The events it triggered stay in the history
- */
-export const deleteWebhook = <ThrowOnError extends boolean = false>(options: Options<DeleteWebhookData, ThrowOnError>): RequestResult<DeleteWebhookResponses, DeleteWebhookErrors, ThrowOnError> => (options.client ?? client).delete<DeleteWebhookResponses, DeleteWebhookErrors, ThrowOnError>({ url: '/api/webhooks/{webhook}', ...options });
-
-/**
- * Update webhook
- *
- * Changes the name, the triggered events and the state of a webhook of the current workspace
- */
-export const updateWebhook = <ThrowOnError extends boolean = false>(options: Options<UpdateWebhookData, ThrowOnError>): RequestResult<UpdateWebhookResponses, UpdateWebhookErrors, ThrowOnError> => (options.client ?? client).put<UpdateWebhookResponses, UpdateWebhookErrors, ThrowOnError>({
-    url: '/api/webhooks/{webhook}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Regenerate webhook secret
- *
- * Gives a webhook of the current workspace a new secret : the previous one stops working at once
- */
-export const regenerateWebhookSecret = <ThrowOnError extends boolean = false>(options: Options<RegenerateWebhookSecretData, ThrowOnError>): RequestResult<RegenerateWebhookSecretResponses, RegenerateWebhookSecretErrors, ThrowOnError> => (options.client ?? client).post<RegenerateWebhookSecretResponses, RegenerateWebhookSecretErrors, ThrowOnError>({ url: '/api/webhooks/{webhook}/secret', ...options });
-
-/**
- * List webhook calls
- *
- * The calls received by a webhook of the current workspace, newest first, by pages of 50
- */
-export const listWebhookCalls = <ThrowOnError extends boolean = false>(options: Options<ListWebhookCallsData, ThrowOnError>): RequestResult<ListWebhookCallsResponses, ListWebhookCallsErrors, ThrowOnError> => (options.client ?? client).get<ListWebhookCallsResponses, ListWebhookCallsErrors, ThrowOnError>({ url: '/api/webhooks/{webhook}/calls', ...options });
-
-/**
- * Call webhook
- *
- * Triggers the events of a webhook, with the body as payload. Authenticated by the secret in X-Tower-Secret, or by a signature of the body in X-Hub-Signature-256 or X-Hub-Signature (sha256=<HMAC-SHA256>). An unsecured webhook needs neither
- */
-export const callWebhook = <ThrowOnError extends boolean = false>(options: Options<CallWebhookData, ThrowOnError>): RequestResult<CallWebhookResponses, CallWebhookErrors, ThrowOnError> => (options.client ?? client).post<CallWebhookResponses, CallWebhookErrors, ThrowOnError>({ url: '/api/hooks/{uuid}', ...options });
-
-/**
  * List workspaces
  *
  * The workspaces the current user is a member of
@@ -1386,14 +1253,14 @@ export const selectWorkspace = <ThrowOnError extends boolean = false>(options: O
 /**
  * Workspace socket
  *
- * The websocket URL following the devices of the current workspace, valid for a minute
+ * The websocket URL following the devices of the current workspace; the session opens it
  */
 export const getWorkspaceSocket = <ThrowOnError extends boolean = false>(options?: Options<GetWorkspaceSocketData, ThrowOnError>): RequestResult<GetWorkspaceSocketResponses, GetWorkspaceSocketErrors, ThrowOnError> => (options?.client ?? client).get<GetWorkspaceSocketResponses, GetWorkspaceSocketErrors, ThrowOnError>({ url: '/api/workspaces/current/socket', ...options });
 
 /**
  * Delete workspace
  *
- * Deletes a workspace and everything it holds : tasks, sprints, history, integrations, webhooks, access keys, API tokens, members. Only its author can, and not their last workspace
+ * Deletes a workspace and everything it holds : tasks, sprints, history, integrations, flows, access keys, API tokens, members. Only its author can, and not their last workspace
  */
 export const deleteWorkspace = <ThrowOnError extends boolean = false>(options: Options<DeleteWorkspaceData, ThrowOnError>): RequestResult<DeleteWorkspaceResponses, DeleteWorkspaceErrors, ThrowOnError> => (options.client ?? client).delete<DeleteWorkspaceResponses, DeleteWorkspaceErrors, ThrowOnError>({ url: '/api/workspaces/{workspace}', ...options });
 
@@ -1474,10 +1341,3 @@ export const removeWorkspaceMember = <ThrowOnError extends boolean = false>(opti
  * The uploaded image of a workspace, by the random name of its file, without a session : the browser fetches it to show a push notification, often with no Tower page open. The name changes with each upload
  */
 export const getPublicWorkspaceIcon = <ThrowOnError extends boolean = false>(options: Options<GetPublicWorkspaceIconData, ThrowOnError>): RequestResult<unknown, GetPublicWorkspaceIconErrors, ThrowOnError> => (options.client ?? client).get<unknown, GetPublicWorkspaceIconErrors, ThrowOnError>({ url: '/api/workspace-icons/{file}', ...options });
-
-/**
- * serveIndexFile
- *
- * FrontendServer.serveIndexFile
- */
-export const serveIndexFile = <ThrowOnError extends boolean = false>(options: Options<ServeIndexFileData, ThrowOnError>): RequestResult<unknown, unknown, ThrowOnError> => (options.client ?? client).get<unknown, unknown, ThrowOnError>({ url: '/{any}', ...options });

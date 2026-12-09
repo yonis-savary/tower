@@ -44,8 +44,8 @@ export type FlowRun = {
   created_at: string
 }
 
-// TODO(poc/automation-graph): the generated client comes from the PHP document, regenerating it from the C# one changes
-// unrelated types; these routes move to sdk.gen.ts once the client is generated from C#
+// TODO(poc/automation-graph): the generated flow types are looser than these (the catalog is described by a raw example,
+// its nulls come as unknown); these routes move to sdk.gen.ts once FlowController describes them by resources
 type Refusal = { error?: string }
 type Refusals = { default: Refusal }
 type FlowInput = { name: string; graph: string; enabled: boolean; private: boolean }

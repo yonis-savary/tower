@@ -13,14 +13,19 @@ import TabPanels from 'primevue/tabpanels'
 import Tabs from 'primevue/tabs'
 import {
   deleteBitbucketIntegration,
+  deleteGitHubIntegration,
   deleteJiraIntegration,
   getBitbucketIntegration,
+  getGitHubIntegration,
   getJiraIntegration,
   saveBitbucketIntegration,
+  saveGitHubIntegration,
   saveJiraIntegration,
   syncBitbucketIntegration,
+  syncGitHubIntegration,
   syncJiraIntegration,
   type GetBitbucketIntegrationResponse,
+  type GetGitHubIntegrationResponse,
   type GetJiraIntegrationResponse,
 } from '../client'
 import AccountSettings from '../components/AccountSettings.vue'
@@ -29,13 +34,6 @@ import InterfaceSettings from '../components/InterfaceSettings.vue'
 import JiraProfilesSettings from '../components/JiraProfilesSettings.vue'
 import { PULL_REQUEST_ICON } from '../components/AppIcon.vue'
 import SideTabs from '../components/SideTabs.vue'
-import {
-  deleteGitHubIntegration,
-  getGitHubIntegration,
-  saveGitHubIntegration,
-  syncGitHubIntegration,
-  type GitHubIntegration,
-} from '../utils/github'
 import { useJiraStore } from '../stores/jira'
 import { usePullRequestsStore } from '../stores/pullRequests'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -73,7 +71,7 @@ const loaded = ref(false)
 const busy = ref(false)
 const error = ref<string | null>(null)
 
-const gitHub = ref<GitHubIntegration | null>(null)
+const gitHub = ref<GetGitHubIntegrationResponse | null>(null)
 const gitHubForm = ref({ owner: '', token: '' })
 const gitHubBusy = ref(false)
 const gitHubError = ref<string | null>(null)
@@ -101,7 +99,7 @@ function show(found: GetBitbucketIntegrationResponse | null) {
   }
 }
 
-function showGitHub(found: GitHubIntegration | null) {
+function showGitHub(found: GetGitHubIntegrationResponse | null) {
   gitHub.value = found
   gitHubForm.value = { owner: found?.owner ?? '', token: '' }
 }
@@ -185,7 +183,7 @@ async function saveGitHub() {
   gitHubError.value = null
 
   const { owner, token } = gitHubForm.value
-  const { data, error: refusal } = await saveGitHubIntegration({ owner: owner.trim(), token: token || undefined })
+  const { data, error: refusal } = await saveGitHubIntegration({ body: { owner: owner.trim(), token: token || undefined } })
   gitHubBusy.value = false
 
   if (!data) {

@@ -6,7 +6,7 @@ import { RouterLink } from 'vue-router'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
 import { useToast } from 'primevue/usetoast'
-import { syncBitbucketIntegration } from '../client'
+import { syncBitbucketIntegration, syncGitHubIntegration } from '../client'
 import { PULL_REQUEST_ICON } from '../components/AppIcon.vue'
 import EmptyState from '../components/EmptyState.vue'
 import IssueKeyDot from '../components/IssueKeyDot.vue'
@@ -15,7 +15,6 @@ import PageTitle from '../components/PageTitle.vue'
 import PullRequestTree from '../components/PullRequestTree.vue'
 import { usePullRequestsStore, type PullRequest } from '../stores/pullRequests'
 import { useWorkspaceStore } from '../stores/workspace'
-import { syncGitHubIntegration } from '../utils/github'
 
 type Row = { pullRequest: PullRequest; depth: number }
 

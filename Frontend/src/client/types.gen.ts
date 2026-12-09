@@ -91,7 +91,7 @@ export type CreateAccessKeyResponses = {
      * The key and its connector configuration
      */
     201: {
-        key?: {
+        key: {
             id: number;
             name: string;
             client_id: string;
@@ -99,7 +99,7 @@ export type CreateAccessKeyResponses = {
             last_used_at: string | null;
             handlers: Array<unknown>;
         };
-        config?: {
+        config: {
             tower_url?: string;
             client_id?: string;
             secret?: string;
@@ -247,7 +247,7 @@ export type UpdateAccessKeyHandlersResponses = {
      * The key and its new connector configuration
      */
     200: {
-        key?: {
+        key: {
             id: number;
             name: string;
             client_id: string;
@@ -255,7 +255,7 @@ export type UpdateAccessKeyHandlersResponses = {
             last_used_at: string | null;
             handlers: Array<unknown>;
         };
-        config?: {
+        config: {
             tower_url?: string;
             client_id?: string;
             secret?: string;
@@ -296,7 +296,7 @@ export type RotateAccessKeySecretResponses = {
      * The key and its new connector configuration
      */
     200: {
-        key?: {
+        key: {
             id: number;
             name: string;
             client_id: string;
@@ -304,7 +304,7 @@ export type RotateAccessKeySecretResponses = {
             last_used_at: string | null;
             handlers: Array<unknown>;
         };
-        config?: {
+        config: {
             tower_url?: string;
             client_id?: string;
             secret?: string;
@@ -484,8 +484,8 @@ export type ListAgendaItemsData = {
     body?: never;
     path?: never;
     query: {
-        from: string;
-        to: string;
+        from: unknown | unknown;
+        to: unknown | unknown;
         workspaces?: string;
         participants?: string;
     };
@@ -548,8 +548,8 @@ export type CreateAgendaItemData = {
     body: {
         title: string;
         description?: string | null;
-        starts_at: string;
-        ends_at: string;
+        starts_at: unknown | unknown;
+        ends_at: unknown | unknown;
         all_day?: boolean;
         link?: string | null;
         color?: string | null;
@@ -667,8 +667,8 @@ export type UpdateAgendaItemData = {
     body: {
         title: string;
         description?: string | null;
-        starts_at: string;
-        ends_at: string;
+        starts_at: unknown | unknown;
+        ends_at: unknown | unknown;
         all_day?: boolean;
         link?: string | null;
         color?: string | null;
@@ -742,55 +742,6 @@ export type UpdateAgendaItemResponses = {
 };
 
 export type UpdateAgendaItemResponse = UpdateAgendaItemResponses[keyof UpdateAgendaItemResponses];
-
-export type ListAgendaSchedulesData = {
-    body?: never;
-    path?: never;
-    query: {
-        from: string;
-        to: string;
-        workspaces?: string;
-    };
-    url: '/api/agenda/schedules';
-};
-
-export type ListAgendaSchedulesErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The current user is not a member of a listed workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type ListAgendaSchedulesError = ListAgendaSchedulesErrors[keyof ListAgendaSchedulesErrors];
-
-export type ListAgendaSchedulesResponses = {
-    /**
-     * The occurrences
-     */
-    200: Array<{
-        schedule?: number;
-        workspace?: number;
-        name?: string;
-        type?: string;
-        at?: string;
-        frequent?: boolean;
-        runs?: number;
-    }>;
-};
-
-export type ListAgendaSchedulesResponse = ListAgendaSchedulesResponses[keyof ListAgendaSchedulesResponses];
 
 export type ListAgentKitData = {
     body?: never;
@@ -946,7 +897,7 @@ export type CreateApiTokenResponses = {
      * The token and its value
      */
     201: {
-        token?: {
+        token: {
             id: number;
             name: string;
             scope: string;
@@ -954,7 +905,7 @@ export type CreateApiTokenResponses = {
             last_used_at: string | null;
             expires_at: string | null;
         };
-        value?: string;
+        value: string;
     };
 };
 
@@ -1226,187 +1177,6 @@ export type ChangePasswordResponses = {
 
 export type ChangePasswordResponse = ChangePasswordResponses[keyof ChangePasswordResponses];
 
-export type ListBeaconsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/beacons';
-};
-
-export type ListBeaconsErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type ListBeaconsError = ListBeaconsErrors[keyof ListBeaconsErrors];
-
-export type ListBeaconsResponses = {
-    /**
-     * The beacons
-     */
-    200: Array<{
-        id: number;
-        name: string;
-        active: boolean;
-        history: number;
-        events: number;
-        webhooks: Array<{
-            id: number;
-            name: string;
-            path: string;
-            events: Array<string>;
-            last_called_at: string | null;
-        }>;
-        receive_workspace: Array<string> | null;
-        emit_to_workspace: boolean;
-        created_at: string;
-        expires_at: string;
-        expired_at: string | null;
-    }>;
-};
-
-export type ListBeaconsResponse = ListBeaconsResponses[keyof ListBeaconsResponses];
-
-export type CreateBeaconData = {
-    body: {
-        name: string;
-        hours: number;
-        webhooks: Array<{
-            name: string;
-            events: Array<string>;
-        }>;
-        receive_workspace?: Array<string>;
-        emit_to_workspace?: boolean;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/beacons';
-};
-
-export type CreateBeaconErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * Expire a beacon before opening another one
-     */
-    409: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type CreateBeaconError = CreateBeaconErrors[keyof CreateBeaconErrors];
-
-export type CreateBeaconResponses = {
-    /**
-     * The beacon, the secrets of its webhooks and its connector configuration
-     */
-    201: {
-        beacon?: {
-            id: number;
-            name: string;
-            active: boolean;
-            history: number;
-            events: number;
-            webhooks: Array<{
-                id: number;
-                name: string;
-                path: string;
-                events: Array<string>;
-                last_called_at: string | null;
-            }>;
-            receive_workspace: Array<string> | null;
-            emit_to_workspace: boolean;
-            created_at: string;
-            expires_at: string;
-            expired_at: string | null;
-        };
-        webhooks?: Array<{
-            id?: number;
-            name?: string;
-            path?: string;
-            secret?: string;
-        }>;
-        config?: {
-            tower_url?: string;
-            client_id?: string;
-            secret?: string;
-        };
-    };
-};
-
-export type CreateBeaconResponse = CreateBeaconResponses[keyof CreateBeaconResponses];
-
-export type ExpireBeaconData = {
-    body?: never;
-    path: {
-        beacon: number;
-    };
-    query?: never;
-    url: '/api/beacons/{beacon}/expire';
-};
-
-export type ExpireBeaconErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such beacon in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The beacon reached its expiry, or was expired before
-     */
-    409: {
-        error?: string;
-    };
-};
-
-export type ExpireBeaconError = ExpireBeaconErrors[keyof ExpireBeaconErrors];
-
-export type ExpireBeaconResponses = {
-    /**
-     * The expired beacon
-     */
-    200: {
-        id: number;
-        name: string;
-        active: boolean;
-        history: number;
-        events: number;
-        webhooks: Array<{
-            id: number;
-            name: string;
-            path: string;
-            events: Array<string>;
-            last_called_at: string | null;
-        }>;
-        receive_workspace: Array<string> | null;
-        emit_to_workspace: boolean;
-        created_at: string;
-        expires_at: string;
-        expired_at: string | null;
-    };
-};
-
-export type ExpireBeaconResponse = ExpireBeaconResponses[keyof ExpireBeaconResponses];
-
 export type DisconnectDeviceData = {
     body?: never;
     path: {
@@ -1474,7 +1244,7 @@ export type ListDocPagesResponses = {
         version: number;
         created_by: number;
         archived_at: string | null;
-        updated_by: unknown;
+        updated_by: string | null;
         updated_at: string;
     }>;
 };
@@ -1522,7 +1292,7 @@ export type CreateDocPageResponses = {
         version: number;
         created_by: number;
         archived_at: string | null;
-        updated_by: unknown;
+        updated_by: string | null;
         updated_at: string;
         content: string;
     };
@@ -1609,7 +1379,7 @@ export type ReadDocPageResponses = {
         version: number;
         created_by: number;
         archived_at: string | null;
-        updated_by: unknown;
+        updated_by: string | null;
         updated_at: string;
         content: string;
     };
@@ -1674,7 +1444,7 @@ export type UpdateDocPageResponses = {
         version: number;
         created_by: number;
         archived_at: string | null;
-        updated_by: unknown;
+        updated_by: string | null;
         updated_at: string;
         content: string;
     };
@@ -1738,7 +1508,7 @@ export type EditDocPageResponses = {
         version: number;
         created_by: number;
         archived_at: string | null;
-        updated_by: unknown;
+        updated_by: string | null;
         updated_at: string;
         content: string;
     };
@@ -1782,7 +1552,7 @@ export type ListDocPageVersionsResponses = {
         version: number;
         title: string;
         tags: Array<string>;
-        author: unknown;
+        author: string | null;
         token: string | null;
         created_at: string;
     }>;
@@ -1826,7 +1596,7 @@ export type ReadDocPageVersionResponses = {
         version: number;
         title: string;
         tags: Array<string>;
-        author: unknown;
+        author: string | null;
         token: string | null;
         created_at: string;
         content: string;
@@ -1909,6 +1679,15 @@ export type GetDocImageErrors = {
 };
 
 export type GetDocImageError = GetDocImageErrors[keyof GetDocImageErrors];
+
+export type GetDocImageResponses = {
+    /**
+     * The image, with its own type
+     */
+    200: Blob | File;
+};
+
+export type GetDocImageResponse = GetDocImageResponses[keyof GetDocImageResponses];
 
 export type TriggerEventData = {
     body: {
@@ -2094,7 +1873,9 @@ export type DeleteQuickActionResponse = DeleteQuickActionResponses[keyof DeleteQ
 
 export type TriggerQuickActionData = {
     body: {
-        values?: unknown;
+        values?: {
+            [key: string]: unknown;
+        };
     };
     path: {
         action: number;
@@ -2134,6 +1915,742 @@ export type TriggerQuickActionResponses = {
 };
 
 export type TriggerQuickActionResponse = TriggerQuickActionResponses[keyof TriggerQuickActionResponses];
+
+export type ListFlowsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/flows';
+};
+
+export type ListFlowsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type ListFlowsError = ListFlowsErrors[keyof ListFlowsErrors];
+
+export type ListFlowsResponses = {
+    /**
+     * The flows
+     */
+    200: Array<{
+        id: number;
+        name: string;
+        listen: Array<string>;
+        enabled: boolean;
+        private: boolean;
+        user: number;
+        updated_at: string;
+        last_run: unknown;
+    }>;
+};
+
+export type ListFlowsResponse = ListFlowsResponses[keyof ListFlowsResponses];
+
+export type CreateFlowData = {
+    body: {
+        name: string;
+        graph: string;
+        enabled?: boolean;
+        private?: boolean;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/flows';
+};
+
+export type CreateFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * An invalid field or graph, or too many flows
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CreateFlowError = CreateFlowErrors[keyof CreateFlowErrors];
+
+export type CreateFlowResponses = {
+    /**
+     * The flow
+     */
+    201: {
+        id: number;
+        name: string;
+        listen: Array<string>;
+        enabled: boolean;
+        private: boolean;
+        user: number;
+        updated_at: string;
+        last_run: unknown;
+        graph: string;
+    };
+};
+
+export type CreateFlowResponse = CreateFlowResponses[keyof CreateFlowResponses];
+
+export type GetFlowCatalogData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/flows/catalog';
+};
+
+export type GetFlowCatalogErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type GetFlowCatalogError = GetFlowCatalogErrors[keyof GetFlowCatalogErrors];
+
+export type GetFlowCatalogResponses = {
+    /**
+     * The node kinds, by type
+     */
+    200: Array<{
+        type?: string;
+        category?: string;
+        inputs?: Array<{
+            name?: string;
+            type?: string;
+            default?: unknown;
+            connectable?: boolean;
+            options?: unknown;
+        }>;
+        outputs?: Array<{
+            name?: string;
+            type?: string;
+            default?: unknown;
+            connectable?: boolean;
+            options?: unknown;
+        }>;
+    }>;
+};
+
+export type GetFlowCatalogResponse = GetFlowCatalogResponses[keyof GetFlowCatalogResponses];
+
+export type DeleteFlowData = {
+    body?: never;
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}';
+};
+
+export type DeleteFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type DeleteFlowError = DeleteFlowErrors[keyof DeleteFlowErrors];
+
+export type DeleteFlowResponses = {
+    /**
+     * The flow is deleted
+     */
+    204: void;
+};
+
+export type DeleteFlowResponse = DeleteFlowResponses[keyof DeleteFlowResponses];
+
+export type GetFlowData = {
+    body?: never;
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}';
+};
+
+export type GetFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetFlowError = GetFlowErrors[keyof GetFlowErrors];
+
+export type GetFlowResponses = {
+    /**
+     * The flow
+     */
+    200: {
+        id: number;
+        name: string;
+        listen: Array<string>;
+        enabled: boolean;
+        private: boolean;
+        user: number;
+        updated_at: string;
+        last_run: unknown;
+        graph: string;
+    };
+};
+
+export type GetFlowResponse = GetFlowResponses[keyof GetFlowResponses];
+
+export type UpdateFlowData = {
+    body: {
+        name: string;
+        graph: string;
+        enabled?: boolean;
+        private?: boolean;
+    };
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}';
+};
+
+export type UpdateFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * `private` changes on a flow of another member
+     */
+    403: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * An invalid field or graph
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type UpdateFlowError = UpdateFlowErrors[keyof UpdateFlowErrors];
+
+export type UpdateFlowResponses = {
+    /**
+     * The flow
+     */
+    200: {
+        id: number;
+        name: string;
+        listen: Array<string>;
+        enabled: boolean;
+        private: boolean;
+        user: number;
+        updated_at: string;
+        last_run: unknown;
+        graph: string;
+    };
+};
+
+export type UpdateFlowResponse = UpdateFlowResponses[keyof UpdateFlowResponses];
+
+export type ListFlowRunsData = {
+    body?: never;
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/runs';
+};
+
+export type ListFlowRunsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ListFlowRunsError = ListFlowRunsErrors[keyof ListFlowRunsErrors];
+
+export type ListFlowRunsResponses = {
+    /**
+     * The runs
+     */
+    200: Array<{
+        id: number;
+        history: number | null;
+        event: string;
+        manual: boolean;
+        status: string;
+        steps: Array<{
+            node: string;
+            type: string;
+            next: string;
+            message: unknown;
+            error: unknown;
+        }>;
+        duration_ms: number;
+        created_at: string;
+    }>;
+};
+
+export type ListFlowRunsResponse = ListFlowRunsResponses[keyof ListFlowRunsResponses];
+
+export type RunFlowData = {
+    body: {
+        type: string;
+        payload?: unknown;
+        node?: string | null;
+    };
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/runs';
+};
+
+export type RunFlowErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The request does not follow its rules, errors are keyed by field
+     */
+    422: ValidationErrors;
+};
+
+export type RunFlowError = RunFlowErrors[keyof RunFlowErrors];
+
+export type RunFlowResponses = {
+    /**
+     * The run
+     */
+    201: {
+        id: number;
+        history: number | null;
+        event: string;
+        manual: boolean;
+        status: string;
+        steps: Array<{
+            node: string;
+            type: string;
+            next: string;
+            message: unknown;
+            error: unknown;
+        }>;
+        duration_ms: number;
+        created_at: string;
+    };
+};
+
+export type RunFlowResponse = RunFlowResponses[keyof RunFlowResponses];
+
+export type CallFlowHookGetData = {
+    body?: never;
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/api/flow-hooks/{key}';
+};
+
+export type CallFlowHookGetErrors = {
+    /**
+     * The trigger names a secret the call does not prove
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No webhook trigger has this key, or its flow is paused
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type CallFlowHookGetError = CallFlowHookGetErrors[keyof CallFlowHookGetErrors];
+
+export type CallFlowHookGetResponses = {
+    /**
+     * The flow is queued
+     */
+    202: {
+        accepted?: boolean;
+    };
+};
+
+export type CallFlowHookGetResponse = CallFlowHookGetResponses[keyof CallFlowHookGetResponses];
+
+export type CallFlowHookPostData = {
+    body?: never;
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/api/flow-hooks/{key}';
+};
+
+export type CallFlowHookPostErrors = {
+    /**
+     * The trigger names a secret the call does not prove
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No webhook trigger has this key, or its flow is paused
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type CallFlowHookPostError = CallFlowHookPostErrors[keyof CallFlowHookPostErrors];
+
+export type CallFlowHookPostResponses = {
+    /**
+     * The flow is queued
+     */
+    202: {
+        accepted?: boolean;
+    };
+};
+
+export type CallFlowHookPostResponse = CallFlowHookPostResponses[keyof CallFlowHookPostResponses];
+
+export type ListWorkspaceFlowSecretsData = {
+    body?: never;
+    path: {
+        workspace: number;
+    };
+    query?: never;
+    url: '/api/workspaces/{workspace}/secrets';
+};
+
+export type ListWorkspaceFlowSecretsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * A workspace the user is not a member of
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ListWorkspaceFlowSecretsError = ListWorkspaceFlowSecretsErrors[keyof ListWorkspaceFlowSecretsErrors];
+
+export type ListWorkspaceFlowSecretsResponses = {
+    /**
+     * The secrets
+     */
+    200: Array<{
+        id: number;
+        name: string;
+        flow: number | null;
+        user: number;
+        author: unknown;
+        updated_at: string;
+    }>;
+};
+
+export type ListWorkspaceFlowSecretsResponse = ListWorkspaceFlowSecretsResponses[keyof ListWorkspaceFlowSecretsResponses];
+
+export type CreateWorkspaceFlowSecretData = {
+    body: {
+        name: string;
+        value: string;
+    };
+    path: {
+        workspace: number;
+    };
+    query?: never;
+    url: '/api/workspaces/{workspace}/secrets';
+};
+
+export type CreateWorkspaceFlowSecretErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * A workspace the user is not a member of
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * An invalid field, a name already taken, or too many secrets
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CreateWorkspaceFlowSecretError = CreateWorkspaceFlowSecretErrors[keyof CreateWorkspaceFlowSecretErrors];
+
+export type CreateWorkspaceFlowSecretResponses = {
+    /**
+     * The secret
+     */
+    201: {
+        id: number;
+        name: string;
+        flow: number | null;
+        user: number;
+        author: unknown;
+        updated_at: string;
+    };
+};
+
+export type CreateWorkspaceFlowSecretResponse = CreateWorkspaceFlowSecretResponses[keyof CreateWorkspaceFlowSecretResponses];
+
+export type ListFlowSecretsData = {
+    body?: never;
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/secrets';
+};
+
+export type ListFlowSecretsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ListFlowSecretsError = ListFlowSecretsErrors[keyof ListFlowSecretsErrors];
+
+export type ListFlowSecretsResponses = {
+    /**
+     * The secrets
+     */
+    200: Array<{
+        id: number;
+        name: string;
+        flow: number | null;
+        user: number;
+        author: unknown;
+        updated_at: string;
+    }>;
+};
+
+export type ListFlowSecretsResponse = ListFlowSecretsResponses[keyof ListFlowSecretsResponses];
+
+export type CreateFlowSecretData = {
+    body: {
+        name: string;
+        value: string;
+    };
+    path: {
+        flow: number;
+    };
+    query?: never;
+    url: '/api/flows/{flow}/secrets';
+};
+
+export type CreateFlowSecretErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such flow in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * An invalid field, a name already taken, or too many secrets
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CreateFlowSecretError = CreateFlowSecretErrors[keyof CreateFlowSecretErrors];
+
+export type CreateFlowSecretResponses = {
+    /**
+     * The secret
+     */
+    201: {
+        id: number;
+        name: string;
+        flow: number | null;
+        user: number;
+        author: unknown;
+        updated_at: string;
+    };
+};
+
+export type CreateFlowSecretResponse = CreateFlowSecretResponses[keyof CreateFlowSecretResponses];
+
+export type DeleteFlowSecretData = {
+    body?: never;
+    path: {
+        secret: number;
+    };
+    query?: never;
+    url: '/api/flow-secrets/{secret}';
+};
+
+export type DeleteFlowSecretErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * A secret of another member
+     */
+    403: {
+        error?: string;
+    };
+    /**
+     * No such secret in a workspace of the user
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type DeleteFlowSecretError = DeleteFlowSecretErrors[keyof DeleteFlowSecretErrors];
+
+export type DeleteFlowSecretResponses = {
+    /**
+     * The secret is deleted
+     */
+    204: void;
+};
+
+export type DeleteFlowSecretResponse = DeleteFlowSecretResponses[keyof DeleteFlowSecretResponses];
+
+export type UpdateFlowSecretData = {
+    body: {
+        name: string;
+        value?: string;
+    };
+    path: {
+        secret: number;
+    };
+    query?: never;
+    url: '/api/flow-secrets/{secret}';
+};
+
+export type UpdateFlowSecretErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * A secret of another member
+     */
+    403: {
+        error?: string;
+    };
+    /**
+     * No such secret in a workspace of the user
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * An invalid field or a name already taken
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type UpdateFlowSecretError = UpdateFlowSecretErrors[keyof UpdateFlowSecretErrors];
+
+export type UpdateFlowSecretResponses = {
+    /**
+     * The secret
+     */
+    200: {
+        id: number;
+        name: string;
+        flow: number | null;
+        user: number;
+        author: unknown;
+        updated_at: string;
+    };
+};
+
+export type UpdateFlowSecretResponse = UpdateFlowSecretResponses[keyof UpdateFlowSecretResponses];
 
 export type HealthData = {
     body?: never;
@@ -2211,7 +2728,7 @@ export type ListHistoryResponses = {
         id: number;
         type: string;
         origin: string;
-        parent: unknown;
+        parent: number | null;
         children: number;
         details: string;
         created_at: string;
@@ -2377,7 +2894,7 @@ export type SaveBitbucketIntegrationData = {
     body: {
         workspace: string;
         email: string;
-        token?: string;
+        token?: string | null;
     };
     path?: never;
     query?: never;
@@ -2452,6 +2969,156 @@ export type SyncBitbucketIntegrationResponses = {
 };
 
 export type SyncBitbucketIntegrationResponse = SyncBitbucketIntegrationResponses[keyof SyncBitbucketIntegrationResponses];
+
+export type DeleteGitHubIntegrationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/integrations/github';
+};
+
+export type DeleteGitHubIntegrationErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The current workspace has no GitHub integration
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type DeleteGitHubIntegrationError = DeleteGitHubIntegrationErrors[keyof DeleteGitHubIntegrationErrors];
+
+export type DeleteGitHubIntegrationResponses = {
+    /**
+     * The integration is deleted
+     */
+    204: void;
+};
+
+export type DeleteGitHubIntegrationResponse = DeleteGitHubIntegrationResponses[keyof DeleteGitHubIntegrationResponses];
+
+export type GetGitHubIntegrationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/integrations/github';
+};
+
+export type GetGitHubIntegrationErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The current workspace has no GitHub integration
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetGitHubIntegrationError = GetGitHubIntegrationErrors[keyof GetGitHubIntegrationErrors];
+
+export type GetGitHubIntegrationResponses = {
+    /**
+     * The integration
+     */
+    200: {
+        owner: string;
+        account: string;
+        last_synced_at: string | null;
+        last_error: string | null;
+    };
+};
+
+export type GetGitHubIntegrationResponse = GetGitHubIntegrationResponses[keyof GetGitHubIntegrationResponses];
+
+export type SaveGitHubIntegrationData = {
+    body: {
+        owner: string;
+        token?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/integrations/github';
+};
+
+export type SaveGitHubIntegrationErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No token was given for a new integration, GitHub refused it, or an invalid field
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type SaveGitHubIntegrationError = SaveGitHubIntegrationErrors[keyof SaveGitHubIntegrationErrors];
+
+export type SaveGitHubIntegrationResponses = {
+    /**
+     * The integration
+     */
+    200: {
+        owner: string;
+        account: string;
+        last_synced_at: string | null;
+        last_error: string | null;
+    };
+};
+
+export type SaveGitHubIntegrationResponse = SaveGitHubIntegrationResponses[keyof SaveGitHubIntegrationResponses];
+
+export type SyncGitHubIntegrationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/integrations/github/sync';
+};
+
+export type SyncGitHubIntegrationErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The current workspace has no GitHub integration
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type SyncGitHubIntegrationError = SyncGitHubIntegrationErrors[keyof SyncGitHubIntegrationErrors];
+
+export type SyncGitHubIntegrationResponses = {
+    /**
+     * The integration after the run
+     */
+    200: {
+        owner: string;
+        account: string;
+        last_synced_at: string | null;
+        last_error: string | null;
+    };
+};
+
+export type SyncGitHubIntegrationResponse = SyncGitHubIntegrationResponses[keyof SyncGitHubIntegrationResponses];
 
 export type DeleteJiraIntegrationData = {
     body?: never;
@@ -2528,7 +3195,7 @@ export type SaveJiraIntegrationData = {
     body: {
         site: string;
         email: string;
-        token?: string;
+        token?: string | null;
     };
     path?: never;
     query?: never;
@@ -3103,6 +3770,15 @@ export type DownloadJiraAttachmentErrors = {
 
 export type DownloadJiraAttachmentError = DownloadJiraAttachmentErrors[keyof DownloadJiraAttachmentErrors];
 
+export type DownloadJiraAttachmentResponses = {
+    /**
+     * The attachment, with the type Jira gives it
+     */
+    200: Blob | File;
+};
+
+export type DownloadJiraAttachmentResponse = DownloadJiraAttachmentResponses[keyof DownloadJiraAttachmentResponses];
+
 export type CreateTaskFromJiraIssueData = {
     body?: never;
     path: {
@@ -3187,624 +3863,6 @@ export type DiscussJiraIssueResponses = {
 };
 
 export type DiscussJiraIssueResponse = DiscussJiraIssueResponses[keyof DiscussJiraIssueResponses];
-
-export type ListLiveHandlersData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/live-handlers';
-};
-
-export type ListLiveHandlersErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type ListLiveHandlersError = ListLiveHandlersErrors[keyof ListLiveHandlersErrors];
-
-export type ListLiveHandlersResponses = {
-    /**
-     * The live handlers
-     */
-    200: Array<{
-        id: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        enabled: boolean;
-        position: number;
-        version: number;
-        updated_at: string;
-        last_run: unknown;
-    }>;
-};
-
-export type ListLiveHandlersResponse = ListLiveHandlersResponses[keyof ListLiveHandlersResponses];
-
-export type CreateLiveHandlerData = {
-    body: {
-        name: string;
-        language: 'json' | 'python';
-        source: string;
-        config?: unknown;
-        listen: Array<string>;
-        enabled?: boolean;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/live-handlers';
-};
-
-export type CreateLiveHandlerErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * An invalid field, a HandlerJSON source the connector engine would refuse, or too many handlers
-     */
-    422: {
-        error?: string;
-    };
-};
-
-export type CreateLiveHandlerError = CreateLiveHandlerErrors[keyof CreateLiveHandlerErrors];
-
-export type CreateLiveHandlerResponses = {
-    /**
-     * The live handler
-     */
-    201: {
-        id: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        enabled: boolean;
-        position: number;
-        version: number;
-        updated_at: string;
-        last_run: unknown;
-        source: string;
-        config: unknown;
-    };
-};
-
-export type CreateLiveHandlerResponse = CreateLiveHandlerResponses[keyof CreateLiveHandlerResponses];
-
-export type ReorderLiveHandlersData = {
-    body: {
-        handlers: Array<number>;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/live-handlers/order';
-};
-
-export type ReorderLiveHandlersErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The list misses a handler, repeats one, or names another
-     */
-    422: {
-        error?: string;
-    };
-};
-
-export type ReorderLiveHandlersError = ReorderLiveHandlersErrors[keyof ReorderLiveHandlersErrors];
-
-export type ReorderLiveHandlersResponses = {
-    /**
-     * The live handlers, in their new order
-     */
-    200: Array<{
-        id: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        enabled: boolean;
-        position: number;
-        version: number;
-        updated_at: string;
-        last_run: unknown;
-    }>;
-};
-
-export type ReorderLiveHandlersResponse = ReorderLiveHandlersResponses[keyof ReorderLiveHandlersResponses];
-
-export type GetLiveHandlerSandboxData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/live-handlers/sandbox';
-};
-
-export type GetLiveHandlerSandboxErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type GetLiveHandlerSandboxError = GetLiveHandlerSandboxErrors[keyof GetLiveHandlerSandboxErrors];
-
-export type GetLiveHandlerSandboxResponses = {
-    /**
-     * enabled is false while SANDBOX_TOKEN is empty
-     */
-    200: {
-        enabled?: boolean;
-    };
-};
-
-export type GetLiveHandlerSandboxResponse = GetLiveHandlerSandboxResponses[keyof GetLiveHandlerSandboxResponses];
-
-export type DeleteLiveHandlerData = {
-    body?: never;
-    path: {
-        handler: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}';
-};
-
-export type DeleteLiveHandlerErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type DeleteLiveHandlerError = DeleteLiveHandlerErrors[keyof DeleteLiveHandlerErrors];
-
-export type DeleteLiveHandlerResponses = {
-    /**
-     * The live handler is deleted
-     */
-    204: void;
-};
-
-export type DeleteLiveHandlerResponse = DeleteLiveHandlerResponses[keyof DeleteLiveHandlerResponses];
-
-export type GetLiveHandlerData = {
-    body?: never;
-    path: {
-        handler: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}';
-};
-
-export type GetLiveHandlerErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type GetLiveHandlerError = GetLiveHandlerErrors[keyof GetLiveHandlerErrors];
-
-export type GetLiveHandlerResponses = {
-    /**
-     * The live handler
-     */
-    200: {
-        id: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        enabled: boolean;
-        position: number;
-        version: number;
-        updated_at: string;
-        last_run: unknown;
-        source: string;
-        config: unknown;
-    };
-};
-
-export type GetLiveHandlerResponse = GetLiveHandlerResponses[keyof GetLiveHandlerResponses];
-
-export type UpdateLiveHandlerData = {
-    body: {
-        name?: string;
-        language?: 'json' | 'python';
-        source?: string;
-        config?: unknown;
-        listen?: Array<string>;
-        enabled?: boolean;
-    };
-    path: {
-        handler: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}';
-};
-
-export type UpdateLiveHandlerErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * An invalid field, or a HandlerJSON source the connector engine would refuse
-     */
-    422: {
-        error?: string;
-    };
-};
-
-export type UpdateLiveHandlerError = UpdateLiveHandlerErrors[keyof UpdateLiveHandlerErrors];
-
-export type UpdateLiveHandlerResponses = {
-    /**
-     * The live handler
-     */
-    200: {
-        id: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        enabled: boolean;
-        position: number;
-        version: number;
-        updated_at: string;
-        last_run: unknown;
-        source: string;
-        config: unknown;
-    };
-};
-
-export type UpdateLiveHandlerResponse = UpdateLiveHandlerResponses[keyof UpdateLiveHandlerResponses];
-
-export type ListLiveHandlerVersionsData = {
-    body?: never;
-    path: {
-        handler: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}/versions';
-};
-
-export type ListLiveHandlerVersionsErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type ListLiveHandlerVersionsError = ListLiveHandlerVersionsErrors[keyof ListLiveHandlerVersionsErrors];
-
-export type ListLiveHandlerVersionsResponses = {
-    /**
-     * The versions
-     */
-    200: Array<{
-        version: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        origin: string;
-        created_at: string;
-    }>;
-};
-
-export type ListLiveHandlerVersionsResponse = ListLiveHandlerVersionsResponses[keyof ListLiveHandlerVersionsResponses];
-
-export type GetLiveHandlerVersionData = {
-    body?: never;
-    path: {
-        handler: number;
-        version: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}/versions/{version}';
-};
-
-export type GetLiveHandlerVersionErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user, or no such version of it
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type GetLiveHandlerVersionError = GetLiveHandlerVersionErrors[keyof GetLiveHandlerVersionErrors];
-
-export type GetLiveHandlerVersionResponses = {
-    /**
-     * The version
-     */
-    200: {
-        version: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        origin: string;
-        created_at: string;
-        source: string;
-        config: unknown;
-    };
-};
-
-export type GetLiveHandlerVersionResponse = GetLiveHandlerVersionResponses[keyof GetLiveHandlerVersionResponses];
-
-export type RestoreLiveHandlerVersionData = {
-    body?: never;
-    path: {
-        handler: number;
-        version: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}/versions/{version}/restore';
-};
-
-export type RestoreLiveHandlerVersionErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user, or no such version of it
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type RestoreLiveHandlerVersionError = RestoreLiveHandlerVersionErrors[keyof RestoreLiveHandlerVersionErrors];
-
-export type RestoreLiveHandlerVersionResponses = {
-    /**
-     * The live handler
-     */
-    200: {
-        id: number;
-        name: string;
-        language: string;
-        listen: Array<string>;
-        enabled: boolean;
-        position: number;
-        version: number;
-        updated_at: string;
-        last_run: unknown;
-        source: string;
-        config: unknown;
-    };
-};
-
-export type RestoreLiveHandlerVersionResponse = RestoreLiveHandlerVersionResponses[keyof RestoreLiveHandlerVersionResponses];
-
-export type ListLiveHandlerRunsData = {
-    body?: never;
-    path: {
-        handler: number;
-    };
-    query?: {
-        before?: number;
-        status?: 'succeeded' | 'failed' | 'timeout' | 'killed' | 'unavailable';
-    };
-    url: '/api/live-handlers/{handler}/runs';
-};
-
-export type ListLiveHandlerRunsErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type ListLiveHandlerRunsError = ListLiveHandlerRunsErrors[keyof ListLiveHandlerRunsErrors];
-
-export type ListLiveHandlerRunsResponses = {
-    /**
-     * The runs
-     */
-    200: Array<{
-        id: number;
-        version: number;
-        history: number | null;
-        event: string;
-        manual: boolean;
-        status: string;
-        exit_code: number | null;
-        duration_ms: number | null;
-        output_preview: string;
-        errors_preview: string;
-        created_at: string;
-    }>;
-};
-
-export type ListLiveHandlerRunsResponse = ListLiveHandlerRunsResponses[keyof ListLiveHandlerRunsResponses];
-
-export type RunLiveHandlerData = {
-    body: {
-        type: string;
-        payload?: unknown;
-    };
-    path: {
-        handler: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}/runs';
-};
-
-export type RunLiveHandlerErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * A handler of the user is already running
-     */
-    409: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type RunLiveHandlerError = RunLiveHandlerErrors[keyof RunLiveHandlerErrors];
-
-export type RunLiveHandlerResponses = {
-    /**
-     * The run
-     */
-    201: {
-        id: number;
-        version: number;
-        history: number | null;
-        event: string;
-        manual: boolean;
-        status: string;
-        exit_code: number | null;
-        duration_ms: number | null;
-        output_preview: string;
-        errors_preview: string;
-        created_at: string;
-        output: string;
-        errors: string;
-        next: Array<{
-            type: string;
-            payload: {
-                id: number;
-            };
-        }>;
-    };
-};
-
-export type RunLiveHandlerResponse = RunLiveHandlerResponses[keyof RunLiveHandlerResponses];
-
-export type GetLiveHandlerRunData = {
-    body?: never;
-    path: {
-        handler: number;
-        run: number;
-    };
-    query?: never;
-    url: '/api/live-handlers/{handler}/runs/{run}';
-};
-
-export type GetLiveHandlerRunErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such live handler of the user, or no such run of it
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type GetLiveHandlerRunError = GetLiveHandlerRunErrors[keyof GetLiveHandlerRunErrors];
-
-export type GetLiveHandlerRunResponses = {
-    /**
-     * The run
-     */
-    200: {
-        id: number;
-        version: number;
-        history: number | null;
-        event: string;
-        manual: boolean;
-        status: string;
-        exit_code: number | null;
-        duration_ms: number | null;
-        output_preview: string;
-        errors_preview: string;
-        created_at: string;
-        output: string;
-        errors: string;
-        next: Array<{
-            type: string;
-            payload: {
-                id: number;
-            };
-        }>;
-    };
-};
-
-export type GetLiveHandlerRunResponse = GetLiveHandlerRunResponses[keyof GetLiveHandlerRunResponses];
 
 export type GetPushConfigurationData = {
     body?: never;
@@ -4035,212 +4093,6 @@ export type TestPushSubscriptionResponses = {
 
 export type TestPushSubscriptionResponse = TestPushSubscriptionResponses[keyof TestPushSubscriptionResponses];
 
-export type ListNotificationRulesData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/notification-rules';
-};
-
-export type ListNotificationRulesErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type ListNotificationRulesError = ListNotificationRulesErrors[keyof ListNotificationRulesErrors];
-
-export type ListNotificationRulesResponses = {
-    /**
-     * The rules
-     */
-    200: Array<{
-        id: number;
-        name: string;
-        listen: Array<string>;
-        title: string | null;
-        body: string | null;
-        enabled: boolean;
-        created_at: string;
-    }>;
-};
-
-export type ListNotificationRulesResponse = ListNotificationRulesResponses[keyof ListNotificationRulesResponses];
-
-export type CreateNotificationRuleData = {
-    body: {
-        name: string;
-        listen: Array<string>;
-        title?: string | null;
-        body?: string | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/notification-rules';
-};
-
-export type CreateNotificationRuleErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type CreateNotificationRuleError = CreateNotificationRuleErrors[keyof CreateNotificationRuleErrors];
-
-export type CreateNotificationRuleResponses = {
-    /**
-     * The rule
-     */
-    201: {
-        id: number;
-        name: string;
-        listen: Array<string>;
-        title: string | null;
-        body: string | null;
-        enabled: boolean;
-        created_at: string;
-    };
-};
-
-export type CreateNotificationRuleResponse = CreateNotificationRuleResponses[keyof CreateNotificationRuleResponses];
-
-export type PreviewNotificationData = {
-    body: {
-        title?: string | null;
-        body?: string | null;
-        type: string;
-        payload: string;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/notification-rules/preview';
-};
-
-export type PreviewNotificationErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type PreviewNotificationError = PreviewNotificationErrors[keyof PreviewNotificationErrors];
-
-export type PreviewNotificationResponses = {
-    /**
-     * The text of the notification
-     */
-    200: {
-        title?: string;
-        body?: string;
-    };
-};
-
-export type PreviewNotificationResponse = PreviewNotificationResponses[keyof PreviewNotificationResponses];
-
-export type DeleteNotificationRuleData = {
-    body?: never;
-    path: {
-        rule: number;
-    };
-    query?: never;
-    url: '/api/notification-rules/{rule}';
-};
-
-export type DeleteNotificationRuleErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such rule of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type DeleteNotificationRuleError = DeleteNotificationRuleErrors[keyof DeleteNotificationRuleErrors];
-
-export type DeleteNotificationRuleResponses = {
-    /**
-     * The rule is deleted
-     */
-    204: void;
-};
-
-export type DeleteNotificationRuleResponse = DeleteNotificationRuleResponses[keyof DeleteNotificationRuleResponses];
-
-export type UpdateNotificationRuleData = {
-    body: {
-        name: string;
-        listen: Array<string>;
-        title?: string | null;
-        body?: string | null;
-        enabled: boolean;
-    };
-    path: {
-        rule: number;
-    };
-    query?: never;
-    url: '/api/notification-rules/{rule}';
-};
-
-export type UpdateNotificationRuleErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such rule of the user in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type UpdateNotificationRuleError = UpdateNotificationRuleErrors[keyof UpdateNotificationRuleErrors];
-
-export type UpdateNotificationRuleResponses = {
-    /**
-     * The rule
-     */
-    200: {
-        id: number;
-        name: string;
-        listen: Array<string>;
-        title: string | null;
-        body: string | null;
-        enabled: boolean;
-        created_at: string;
-    };
-};
-
-export type UpdateNotificationRuleResponse = UpdateNotificationRuleResponses[keyof UpdateNotificationRuleResponses];
-
 export type ListPullRequestsData = {
     body?: never;
     path?: never;
@@ -4319,6 +4171,7 @@ export type ReadPullRequestData = {
         pullRequest: number;
     };
     query?: {
+        source?: 'bitbucket' | 'github';
         unresolved?: boolean;
     };
     url: '/api/pull-requests/{pullRequest}';
@@ -4389,6 +4242,7 @@ export type SearchRepositoryPullRequestsData = {
         repository: string;
     };
     query?: {
+        source?: 'bitbucket' | 'github';
         branch?: string;
         state?: 'open' | 'merged' | 'declined' | 'superseded';
         limit?: number;
@@ -4404,15 +4258,17 @@ export type SearchRepositoryPullRequestsErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, or no such repository the account can read
+     * No such forge integration, or no such repository the account can read
      */
     404: {
         error?: string;
     };
     /**
-     * The request does not follow its rules, errors are keyed by field
+     * Several forges and no `source`, or an invalid field
      */
-    422: ValidationErrors;
+    422: {
+        error?: string;
+    };
 };
 
 export type SearchRepositoryPullRequestsError = SearchRepositoryPullRequestsErrors[keyof SearchRepositoryPullRequestsErrors];
@@ -4422,7 +4278,7 @@ export type SearchRepositoryPullRequestsResponses = {
      * The pull requests
      */
     200: Array<{
-        id?: unknown;
+        id?: number;
         number?: string;
         repository?: string;
         url?: string;
@@ -4444,6 +4300,7 @@ export type SearchRepositoryPullRequestsResponse = SearchRepositoryPullRequestsR
 
 export type CreatePullRequestData = {
     body: {
+        source?: 'bitbucket' | 'github';
         title: string;
         source_branch: string;
         target_branch?: string;
@@ -4465,13 +4322,13 @@ export type CreatePullRequestErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, or no such repository the account can read
+     * No such forge integration, or no such repository the account can read
      */
     404: {
         error?: string;
     };
     /**
-     * Bitbucket refused it, for example an unknown or unpushed branch, a branch without change, or a token without the write scope
+     * The forge refused it, for example an unknown or unpushed branch, a branch without change, or a token without the write permission; or several forges and no `source`
      */
     422: {
         error?: string;
@@ -4503,7 +4360,16 @@ export type CreatePullRequestResponses = {
             lines_added?: number;
             lines_removed?: number;
         }>;
-        comments?: Array<unknown>;
+        comments?: Array<{
+            id?: string;
+            parent?: unknown;
+            author?: string;
+            created?: string;
+            body?: string;
+            path?: string;
+            line?: number;
+            resolved?: boolean;
+        }>;
     };
 };
 
@@ -4516,6 +4382,7 @@ export type ReadRepositoryPullRequestData = {
         number: number;
     };
     query?: {
+        source?: 'bitbucket' | 'github';
         unresolved?: boolean;
     };
     url: '/api/repositories/{repository}/pull-requests/{number}';
@@ -4529,15 +4396,17 @@ export type ReadRepositoryPullRequestErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, or no such pull request the account can read
+     * No such forge integration, or no such pull request the account can read
      */
     404: {
         error?: string;
     };
     /**
-     * The request does not follow its rules, errors are keyed by field
+     * Several forges and no `source`, or an invalid field
      */
-    422: ValidationErrors;
+    422: {
+        error?: string;
+    };
 };
 
 export type ReadRepositoryPullRequestError = ReadRepositoryPullRequestErrors[keyof ReadRepositoryPullRequestErrors];
@@ -4581,7 +4450,9 @@ export type ReadRepositoryPullRequestResponses = {
 export type ReadRepositoryPullRequestResponse = ReadRepositoryPullRequestResponses[keyof ReadRepositoryPullRequestResponses];
 
 export type MarkPullRequestReadyData = {
-    body?: never;
+    body: {
+        source?: 'bitbucket' | 'github';
+    };
     path: {
         repository: string;
         number: number;
@@ -4598,13 +4469,13 @@ export type MarkPullRequestReadyErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, or no such pull request the account can read
+     * No such forge integration, or no such pull request the account can read
      */
     404: {
         error?: string;
     };
     /**
-     * Bitbucket refused it, for example a token without the write scope or a closed pull request
+     * The forge refused it, for example a token without the write permission or a closed pull request; or several forges and no `source`
      */
     422: {
         error?: string;
@@ -4642,6 +4513,7 @@ export type ReadPullRequestDiffData = {
         number: number;
     };
     query?: {
+        source?: 'bitbucket' | 'github';
         path?: string;
     };
     url: '/api/repositories/{repository}/pull-requests/{number}/diff';
@@ -4655,27 +4527,39 @@ export type ReadPullRequestDiffErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, no such pull request the account can read, or no change at `path`
+     * No such forge integration, no such pull request the account can read, or no change at `path`
      */
     404: {
         error?: string;
     };
     /**
-     * Over 256 KiB : narrow with `path`
+     * Over 256 KiB: narrow with `path`
      */
     413: {
         error?: string;
     };
     /**
-     * The request does not follow its rules, errors are keyed by field
+     * Several forges and no `source`, or an invalid field
      */
-    422: ValidationErrors;
+    422: {
+        error?: string;
+    };
 };
 
 export type ReadPullRequestDiffError = ReadPullRequestDiffErrors[keyof ReadPullRequestDiffErrors];
 
+export type ReadPullRequestDiffResponses = {
+    /**
+     * The unified diff
+     */
+    200: Blob | File;
+};
+
+export type ReadPullRequestDiffResponse = ReadPullRequestDiffResponses[keyof ReadPullRequestDiffResponses];
+
 export type CommentPullRequestData = {
     body: {
+        source?: 'bitbucket' | 'github';
         body: string;
         parent?: string;
         path?: string;
@@ -4697,13 +4581,13 @@ export type CommentPullRequestErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, or no such pull request or parent comment the account can read
+     * No such forge integration, or no such pull request or parent comment the account can read
      */
     404: {
         error?: string;
     };
     /**
-     * Bitbucket refused the comment, for example a token without the write scope or a line out of the diff
+     * The forge refused the comment, for example a token without the write permission or a line out of the diff; or several forges and no `source`
      */
     422: {
         error?: string;
@@ -4732,6 +4616,7 @@ export type CommentPullRequestResponse = CommentPullRequestResponses[keyof Comme
 
 export type ResolvePullRequestThreadData = {
     body: {
+        source?: 'bitbucket' | 'github';
         resolved: boolean;
     };
     path: {
@@ -4751,13 +4636,13 @@ export type ResolvePullRequestThreadErrors = {
         error?: string;
     };
     /**
-     * No Bitbucket integration, or no such pull request or comment the account can read
+     * No such forge integration, or no such pull request or thread the account can read
      */
     404: {
         error?: string;
     };
     /**
-     * Bitbucket refused, for example a thread already in that state or a reply instead of the first comment
+     * The forge refused, for example a thread already in that state or a reply instead of the first comment; or several forges and no `source`
      */
     422: {
         error?: string;
@@ -4777,216 +4662,6 @@ export type ResolvePullRequestThreadResponses = {
 };
 
 export type ResolvePullRequestThreadResponse = ResolvePullRequestThreadResponses[keyof ResolvePullRequestThreadResponses];
-
-export type ListScheduledEventsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/scheduled-events';
-};
-
-export type ListScheduledEventsErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type ListScheduledEventsError = ListScheduledEventsErrors[keyof ListScheduledEventsErrors];
-
-export type ListScheduledEventsResponses = {
-    /**
-     * The scheduled events
-     */
-    200: Array<{
-        id: number;
-        name: string;
-        type: string;
-        payload: string;
-        cron: string;
-        run_at: string | null;
-        enabled: boolean;
-        created_at: string;
-        last_run_at: string | null;
-    }>;
-};
-
-export type ListScheduledEventsResponse = ListScheduledEventsResponses[keyof ListScheduledEventsResponses];
-
-export type CreateScheduledEventData = {
-    body: {
-        name: string;
-        type: string;
-        payload: string;
-        cron?: string | null;
-        run_at?: unknown | unknown | null;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/scheduled-events';
-};
-
-export type CreateScheduledEventErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type CreateScheduledEventError = CreateScheduledEventErrors[keyof CreateScheduledEventErrors];
-
-export type CreateScheduledEventResponses = {
-    /**
-     * The scheduled event
-     */
-    201: {
-        id: number;
-        name: string;
-        type: string;
-        payload: string;
-        cron: string;
-        run_at: string | null;
-        enabled: boolean;
-        created_at: string;
-        last_run_at: string | null;
-    };
-};
-
-export type CreateScheduledEventResponse = CreateScheduledEventResponses[keyof CreateScheduledEventResponses];
-
-export type DeleteScheduledEventData = {
-    body?: never;
-    path: {
-        schedule: number;
-    };
-    query?: never;
-    url: '/api/scheduled-events/{schedule}';
-};
-
-export type DeleteScheduledEventErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such scheduled event in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type DeleteScheduledEventError = DeleteScheduledEventErrors[keyof DeleteScheduledEventErrors];
-
-export type DeleteScheduledEventResponses = {
-    /**
-     * The scheduled event is deleted
-     */
-    204: void;
-};
-
-export type DeleteScheduledEventResponse = DeleteScheduledEventResponses[keyof DeleteScheduledEventResponses];
-
-export type UpdateScheduledEventData = {
-    body: {
-        name: string;
-        type: string;
-        payload: string;
-        cron?: string | null;
-        run_at?: unknown | unknown | null;
-        enabled: boolean;
-    };
-    path: {
-        schedule: number;
-    };
-    query?: never;
-    url: '/api/scheduled-events/{schedule}';
-};
-
-export type UpdateScheduledEventErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such scheduled event in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type UpdateScheduledEventError = UpdateScheduledEventErrors[keyof UpdateScheduledEventErrors];
-
-export type UpdateScheduledEventResponses = {
-    /**
-     * The scheduled event
-     */
-    200: {
-        id: number;
-        name: string;
-        type: string;
-        payload: string;
-        cron: string;
-        run_at: string | null;
-        enabled: boolean;
-        created_at: string;
-        last_run_at: string | null;
-    };
-};
-
-export type UpdateScheduledEventResponse = UpdateScheduledEventResponses[keyof UpdateScheduledEventResponses];
-
-export type TriggerScheduledEventData = {
-    body?: never;
-    path: {
-        schedule: number;
-    };
-    query?: never;
-    url: '/api/scheduled-events/{schedule}/trigger';
-};
-
-export type TriggerScheduledEventErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such scheduled event in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type TriggerScheduledEventError = TriggerScheduledEventErrors[keyof TriggerScheduledEventErrors];
-
-export type TriggerScheduledEventResponses = {
-    /**
-     * The event is launched
-     */
-    204: void;
-};
-
-export type TriggerScheduledEventResponse = TriggerScheduledEventResponses[keyof TriggerScheduledEventResponses];
 
 export type SearchWorkspaceData = {
     body?: never;
@@ -5870,347 +5545,6 @@ export type RemoveSprintDocPageResponses = {
 
 export type RemoveSprintDocPageResponse = RemoveSprintDocPageResponses[keyof RemoveSprintDocPageResponses];
 
-export type ListWebhooksData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/webhooks';
-};
-
-export type ListWebhooksErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type ListWebhooksError = ListWebhooksErrors[keyof ListWebhooksErrors];
-
-export type ListWebhooksResponses = {
-    /**
-     * The webhooks
-     */
-    200: Array<{
-        id: number;
-        name: string;
-        uuid: string;
-        events: Array<string>;
-        enabled: boolean;
-        secured: boolean;
-        created_at: string;
-        last_called_at: string | null;
-    }>;
-};
-
-export type ListWebhooksResponse = ListWebhooksResponses[keyof ListWebhooksResponses];
-
-export type CreateWebhookData = {
-    body: {
-        name: string;
-        events: Array<string>;
-        secured?: boolean;
-    };
-    path?: never;
-    query?: never;
-    url: '/api/webhooks';
-};
-
-export type CreateWebhookErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type CreateWebhookError = CreateWebhookErrors[keyof CreateWebhookErrors];
-
-export type CreateWebhookResponses = {
-    /**
-     * The webhook and its secret
-     */
-    201: {
-        webhook?: {
-            id: number;
-            name: string;
-            uuid: string;
-            events: Array<string>;
-            enabled: boolean;
-            secured: boolean;
-            created_at: string;
-            last_called_at: string | null;
-        };
-        secret?: string;
-    };
-};
-
-export type CreateWebhookResponse = CreateWebhookResponses[keyof CreateWebhookResponses];
-
-export type ListRefusedWebhookCallsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/webhooks/refused-calls';
-};
-
-export type ListRefusedWebhookCallsErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-};
-
-export type ListRefusedWebhookCallsError = ListRefusedWebhookCallsErrors[keyof ListRefusedWebhookCallsErrors];
-
-export type ListRefusedWebhookCallsResponses = {
-    /**
-     * The last 15 refused calls
-     */
-    200: Array<{
-        id: number;
-        webhook: number;
-        webhook_name: string;
-        status: string;
-        created_at: string;
-    }>;
-};
-
-export type ListRefusedWebhookCallsResponse = ListRefusedWebhookCallsResponses[keyof ListRefusedWebhookCallsResponses];
-
-export type DeleteWebhookData = {
-    body?: never;
-    path: {
-        webhook: number;
-    };
-    query?: never;
-    url: '/api/webhooks/{webhook}';
-};
-
-export type DeleteWebhookErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such webhook in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-};
-
-export type DeleteWebhookError = DeleteWebhookErrors[keyof DeleteWebhookErrors];
-
-export type DeleteWebhookResponses = {
-    /**
-     * The webhook is deleted
-     */
-    204: void;
-};
-
-export type DeleteWebhookResponse = DeleteWebhookResponses[keyof DeleteWebhookResponses];
-
-export type UpdateWebhookData = {
-    body: {
-        name: string;
-        events: Array<string>;
-        enabled: boolean;
-    };
-    path: {
-        webhook: number;
-    };
-    query?: never;
-    url: '/api/webhooks/{webhook}';
-};
-
-export type UpdateWebhookErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such webhook in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type UpdateWebhookError = UpdateWebhookErrors[keyof UpdateWebhookErrors];
-
-export type UpdateWebhookResponses = {
-    /**
-     * The webhook
-     */
-    200: {
-        id: number;
-        name: string;
-        uuid: string;
-        events: Array<string>;
-        enabled: boolean;
-        secured: boolean;
-        created_at: string;
-        last_called_at: string | null;
-    };
-};
-
-export type UpdateWebhookResponse = UpdateWebhookResponses[keyof UpdateWebhookResponses];
-
-export type RegenerateWebhookSecretData = {
-    body?: never;
-    path: {
-        webhook: number;
-    };
-    query?: never;
-    url: '/api/webhooks/{webhook}/secret';
-};
-
-export type RegenerateWebhookSecretErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such webhook in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The webhook was created without a secret
-     */
-    409: {
-        error?: string;
-    };
-};
-
-export type RegenerateWebhookSecretError = RegenerateWebhookSecretErrors[keyof RegenerateWebhookSecretErrors];
-
-export type RegenerateWebhookSecretResponses = {
-    /**
-     * The new secret, only given by this answer
-     */
-    200: {
-        secret?: string;
-    };
-};
-
-export type RegenerateWebhookSecretResponse = RegenerateWebhookSecretResponses[keyof RegenerateWebhookSecretResponses];
-
-export type ListWebhookCallsData = {
-    body?: never;
-    path: {
-        webhook: number;
-    };
-    query?: {
-        before?: number;
-    };
-    url: '/api/webhooks/{webhook}/calls';
-};
-
-export type ListWebhookCallsErrors = {
-    /**
-     * No active session
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * No such webhook in the current workspace
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * The request does not follow its rules, errors are keyed by field
-     */
-    422: ValidationErrors;
-};
-
-export type ListWebhookCallsError = ListWebhookCallsErrors[keyof ListWebhookCallsErrors];
-
-export type ListWebhookCallsResponses = {
-    /**
-     * The calls older than `before`, or the latest ones
-     */
-    200: Array<{
-        id: number;
-        status: string;
-        ip: string | null;
-        user_agent: string | null;
-        payload: string | null;
-        created_at: string;
-    }>;
-};
-
-export type ListWebhookCallsResponse = ListWebhookCallsResponses[keyof ListWebhookCallsResponses];
-
-export type CallWebhookData = {
-    body?: never;
-    path: {
-        uuid: string;
-    };
-    query?: never;
-    url: '/api/hooks/{uuid}';
-};
-
-export type CallWebhookErrors = {
-    /**
-     * Missing or wrong secret or signature
-     */
-    401: {
-        error?: string;
-    };
-    /**
-     * The webhook is disabled
-     */
-    403: {
-        error?: string;
-    };
-    /**
-     * No such webhook
-     */
-    404: {
-        error?: string;
-    };
-    /**
-     * Invalid body
-     */
-    422: {
-        error?: string;
-    };
-};
-
-export type CallWebhookError = CallWebhookErrors[keyof CallWebhookErrors];
-
-export type CallWebhookResponses = {
-    /**
-     * The events are triggered
-     */
-    204: void;
-};
-
-export type CallWebhookResponse = CallWebhookResponses[keyof CallWebhookResponses];
-
 export type ListWorkspacesData = {
     body?: never;
     path?: never;
@@ -6469,7 +5803,7 @@ export type UpdateWorkspaceData = {
     body: {
         name: string;
         accent_color: string | null;
-        sections?: Array<'tasks' | 'jira' | 'merge_requests' | 'events' | 'automation' | 'webhooks' | 'documentation' | 'agenda'>;
+        sections?: Array<'tasks' | 'jira' | 'merge_requests' | 'documentation' | 'agenda'>;
         mcp_access?: 'blocked' | 'read' | 'write';
         agenda_reminder_minutes?: number | null;
     };
@@ -6592,9 +5926,6 @@ export type GetWorkspaceIconErrors = {
 export type GetWorkspaceIconError = GetWorkspaceIconErrors[keyof GetWorkspaceIconErrors];
 
 export type SetWorkspaceIconData = {
-    /**
-     * A PNG or JPEG image, 1 MiB at most
-     */
     body: Blob | File;
     path: {
         workspace: number;
@@ -6753,7 +6084,7 @@ export type RemoveWorkspaceMemberErrors = {
         error?: string;
     };
     /**
-     * This is the last member : a workspace is deleted, never left empty
+     * This is the last member: a workspace is deleted, never left empty
      */
     409: {
         error?: string;
@@ -6790,12 +6121,3 @@ export type GetPublicWorkspaceIconErrors = {
 };
 
 export type GetPublicWorkspaceIconError = GetPublicWorkspaceIconErrors[keyof GetPublicWorkspaceIconErrors];
-
-export type ServeIndexFileData = {
-    body?: never;
-    path: {
-        any: unknown;
-    };
-    query?: never;
-    url: '/{any}';
-};
