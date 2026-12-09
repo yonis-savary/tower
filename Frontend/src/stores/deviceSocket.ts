@@ -21,6 +21,8 @@ export type WorkspaceSignal =
 
 const SIGNALS: string[] = ['history.created', 'delivery.updated', 'mcp.called']
 const MAX_RETRY_DELAY_MS = 30_000
+// About two minutes of attempts with the backoff, then the page gives up until it is reloaded
+const MAX_RETRIES = 8
 
 export const useDeviceSocketStore = defineStore('deviceSocket', () => {
   const status = ref<SocketStatus>('disconnected')
@@ -50,6 +52,8 @@ export const useDeviceSocketStore = defineStore('deviceSocket', () => {
 
   function scheduleRetry(attempt: number): void {
     status.value = 'disconnected'
+    if (retries >= MAX_RETRIES) return
+
     retryTimer = setTimeout(() => open(attempt), Math.min(1000 * 2 ** retries++, MAX_RETRY_DELAY_MS))
   }
 
