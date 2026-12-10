@@ -61,6 +61,27 @@ public sealed class AccessKeyControllerTest : TowerTestCase
         (await PostJson("/api/devices/an-uuid/disconnect")).AssertUnauthorized();
     }
 
+    [Theory]
+    // The page of the browser on the same host gives the scheme, even when the proxy forwards none
+    [InlineData("https://tower.example.com", null, "wss://tower.example.com/devices")]
+    [InlineData("http://tower.example.com", null, "ws://tower.example.com/devices")]
+    [InlineData(null, "https://tower.example.com/access-keys", "wss://tower.example.com/devices")]
+    // Another host does not: the proxy decides
+    [InlineData("https://elsewhere.example.com", null, "ws://tower.example.com/devices")]
+    public async Task TheConfigurationAddressFollowsThePageOfTheBrowser(string? origin, string? referer, string expected)
+    {
+        await LoginAs();
+        var headers = new Dictionary<string, string> { ["Host"] = "tower.example.com" };
+        if (origin is not null)
+            headers["Origin"] = origin;
+        if (referer is not null)
+            headers["Referer"] = referer;
+
+        var created = (await PostJson("/api/access-keys", new { name = "PC bureau" }, headers)).AssertCreated().Json();
+
+        Assert.Equal(expected, created.GetProperty("config").GetProperty("tower_url").GetString());
+    }
+
     [Fact]
     public async Task TheCreationGivesTheSecretOnceAndOnlyStoresItsHash()
     {

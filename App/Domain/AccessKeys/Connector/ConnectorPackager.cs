@@ -26,7 +26,22 @@ public sealed class ConnectorPackager(ConnectorConfiguration configuration, Devi
 
     // The websockets are served on the HTTP port: the connector reaches Tower at the address the browser used
     public string WebsocketUrl(Request request) =>
-        $"{(request.IsSecure ? "wss" : "ws")}://{request.GetHeader("Host")}{channel.Route}";
+        $"{(IsSecure(request) ? "wss" : "ws")}://{request.GetHeader("Host")}{channel.Route}";
+
+    // The page that asked tells the scheme the browser reached this host with, whatever the reverse proxy
+    // forwards: it is read only when it names the same host, else the X-Forwarded-Proto of the proxy decides
+    static bool IsSecure(Request request)
+    {
+        var host = request.GetHeader("Host");
+        foreach (var page in new[] { request.GetHeader("Origin"), request.GetHeader("Referer") })
+        {
+            if (Uri.TryCreate(page, UriKind.Absolute, out var address) && address.Scheme is "http" or "https"
+                && string.Equals(address.Authority, host, StringComparison.OrdinalIgnoreCase))
+                return address.Scheme == "https";
+        }
+
+        return request.IsSecure;
+    }
 
     // The handlers edited in Tower are written in, if there are any
     public JsonObject ConfigFor(AccessKey key, string secret, string towerUrl)
