@@ -79,6 +79,6 @@ public sealed class TowerConfiguration : ConfigurationSource
         yield return new WebProcessRunnersConfiguration(queues: [typeof(FlowQueue), typeof(ScriptQueue)], scheduler: true);
 
         // Closed: accounts are created with `app:create-user <email>`
-        yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "1");
+        yield return new RegistrationConfiguration(open: Env("REGISTRATION_OPEN") == "true");
     }
 }

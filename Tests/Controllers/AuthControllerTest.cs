@@ -116,6 +116,21 @@ public sealed class AuthControllerTest : TowerTestCase
     }
 
     [Fact]
+    public async Task AnAccountKeptFromThePhpApplicationLogsInAndLosesItsBcryptHash()
+    {
+        var user = await CreateUser();
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(Password).Replace("$2a$", "$2y$");
+        await user.SaveAsync();
+
+        (await PostJson("/api/auth/login", new { email = user.Email, password = "wrong" })).AssertUnauthorized();
+        (await PostJson("/api/auth/login", new { email = user.Email, password = Password })).AssertOk();
+
+        Assert.DoesNotContain("$2y$", (await User.FindAsync(user.Id))!.PasswordHash);
+        (await Post("/api/auth/logout")).AssertNoContent();
+        (await PostJson("/api/auth/login", new { email = user.Email, password = Password })).AssertOk();
+    }
+
+    [Fact]
     public async Task ThePasswordChangesOnlyWithTheCurrentOne()
     {
         var user = await LoginAs();

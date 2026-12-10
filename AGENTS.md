@@ -5,6 +5,8 @@ a submodule in `lib/cube` (`git submodule update --init` after a clone). Before 
 `lib/cube/README.md` and the documentation in `lib/cube/docs/`; the framework source is in
 `lib/cube/Cube/`.
 
+@lib/cube/guidelines/framework-version.md
+
 The C# application lives in `App/` (`dotnet run --project App -- cube:help`). The PHP application it
 replaces is kept in `Legacy/` as the reference for the port, with its own rules in
 `Legacy/AGENTS.md`. The data and `Storage/` stay the same.
