@@ -557,7 +557,7 @@ noms suffit : `AgentKitService` les découvre.
 ### Notifications push
 
 Tower envoie lui-même des notifications natives (téléphone, ordinateur) par Web Push, sans
-connecteur. Le périmètre détaillé est dans `ROADMAP/notification.md`.
+connecteur.
 
 - Un utilisateur active les notifications **par workspace** sur chaque navigateur
   (`push_subscription`, une ligne par endpoint et par workspace, unique sur ce couple). Un
@@ -1335,7 +1335,7 @@ HTTP **sans session** : chaque requête est autonome, php-fpm répond en JSON et
 2. ~~WebSocket, connecteur `.pyz`, configurations, appareils connectés, événements et
    quick-actions, abonnements, handler et réponses.~~
 3. Intégrations : ~~Bitbucket~~, ~~Jira et tickets transformables en tâches~~, GitLab, ~~GitHub~~,
-   Figma (un agent va chercher seul un morceau de maquette, voir `ROADMAP/MCP.md`).
+   Figma (un agent va chercher seul un morceau de maquette).
 4. Jobs vers un appareil précis.
 5. Agent IA : abstraction, driver Claude, outils, déclenchement par historique, budget.
 6. ~~Notifications push.~~
