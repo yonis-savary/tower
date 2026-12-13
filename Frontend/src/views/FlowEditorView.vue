@@ -24,6 +24,7 @@ import EventFields from '../components/EventFields.vue'
 import AppIcon from '../components/AppIcon.vue'
 import FlowEdgeLine from '../components/FlowEdgeLine.vue'
 import FlowSecretsPanel from '../components/FlowSecretsPanel.vue'
+import FlowVariablesPanel from '../components/FlowVariablesPanel.vue'
 import FlowEventCatalogPanel from '../components/FlowEventCatalogPanel.vue'
 import FlowNodeCard from '../components/FlowNodeCard.vue'
 import CollapsibleSection from '../components/CollapsibleSection.vue'
@@ -38,6 +39,7 @@ import {
   EVENT_TRIGGER,
   FLOW_CATALOG,
   FLOW_SECRETS,
+  FLOW_VARIABLES,
   copiedNodes,
   editorEdge,
   getFlow,
@@ -56,6 +58,7 @@ import {
   type FlowDetail,
   type FlowRun,
   type FlowSecret,
+  type FlowVariable,
   type NodeCategory,
   type NodeDescriptor,
   type StoredGraph,
@@ -77,7 +80,7 @@ const workspaceSecrets = ref<FlowSecret[]>([])
 const ownSecrets = ref<FlowSecret[]>([])
 const phone = useMediaQuery('(max-width: 48rem)')
 
-const SECTIONS = ['runs', 'secrets', 'catalog'] as const
+const SECTIONS = ['runs', 'variables', 'secrets', 'catalog'] as const
 const openCategory = storedChoice('tower.flow-editor.category', CATEGORIES, 'trigger')
 const CATEGORY_ICONS: Record<NodeCategory, string> = {
   trigger: 'pi pi-bolt',
@@ -93,6 +96,8 @@ provide(FLOW_SECRETS, computed(() => [...ownSecrets.value, ...workspaceSecrets.v
 // Typed as is: unwrapping the deep types of Vue Flow exceeds what TypeScript instantiates
 const nodes = ref([]) as Ref<EditorNode[]>
 const edges = ref([]) as Ref<Edge[]>
+const variables = ref<FlowVariable[]>([])
+provide(FLOW_VARIABLES, variables)
 const name = ref('')
 const enabled = ref(true)
 const isPrivate = ref(false)
@@ -103,7 +108,7 @@ const saving = ref(false)
 
 // What the server holds: the graph differs from it once a node, an edge, a value or the name changes
 const saved = ref('')
-const snapshot = () => JSON.stringify({ name: name.value.trim(), enabled: enabled.value, private: isPrivate.value, graph: toStored(nodes.value, edges.value) })
+const snapshot = () => JSON.stringify({ name: name.value.trim(), enabled: enabled.value, private: isPrivate.value, graph: toStored(nodes.value, edges.value, variables.value) })
 const dirty = computed(() => flow.value !== null && snapshot() !== saved.value)
 
 const runs = ref<FlowRun[]>([])
@@ -143,7 +148,9 @@ async function load(workspaceId: number) {
   name.value = found.data.name
   enabled.value = found.data.enabled
   isPrivate.value = found.data.private
-  const graph = toEditor(JSON.parse(found.data.graph) as StoredGraph)
+  const stored = JSON.parse(found.data.graph) as StoredGraph
+  variables.value = stored.variables ?? []
+  const graph = toEditor(stored)
   nodes.value = graph.nodes
   edges.value = graph.edges.map(styled)
   saved.value = snapshot()
@@ -301,7 +308,7 @@ async function save() {
   saveError.value = null
   const { data, error } = await updateFlow(flow.value.id, {
     name: name.value.trim(),
-    graph: JSON.stringify(toStored(nodes.value, edges.value)),
+    graph: JSON.stringify(toStored(nodes.value, edges.value, variables.value)),
     enabled: enabled.value,
     private: isPrivate.value,
   })
@@ -474,6 +481,10 @@ function show(run: FlowRun | null) {
               </li>
             </ol>
           </div>
+        </CollapsibleSection>
+
+        <CollapsibleSection :title="t('flows.variables.button')" icon="pi pi-sliders-h" :open="openSection === 'variables'" :count="variables.length" @toggle="toggleSection('variables')">
+          <FlowVariablesPanel v-model="variables" />
         </CollapsibleSection>
 
         <CollapsibleSection :title="t('flows.secrets.button')" icon="pi pi-key" :open="openSection === 'secrets'" :count="ownSecrets.length" @toggle="toggleSection('secrets')">

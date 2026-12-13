@@ -1,9 +1,11 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace App.Domain.Flows;
 
 // Once a graph passes, a run trusts every node, pin and edge it reads
-public static class FlowGraphCheck
+public static partial class FlowGraphCheck
 {
     public const int MaxNodes = 200;
     public const int MaxEdges = 500;
@@ -29,8 +31,49 @@ public static class FlowGraphCheck
 
         return graph.Nodes.Select(NodeProblem).FirstOrDefault(problem => problem is not null)
             ?? graph.Edges.Select(edge => EdgeProblem(graph, edge)).FirstOrDefault(problem => problem is not null)
-            ?? DuplicateInputProblem(graph);
+            ?? DuplicateInputProblem(graph)
+            ?? VariableProblem(graph);
     }
+
+    // A variable a node names, as a setting or in a {var.name} template of an inline value, must be defined: a run
+    // would otherwise fail, or render the template as written
+    static string? VariableProblem(FlowGraph graph)
+    {
+        foreach (var node in graph.Nodes)
+        {
+            var type = FlowNodeType.Find(node.Type)!;
+            foreach (var pin in type.Inputs.Where(pin => pin.Type == FlowPinType.Variable))
+            {
+                var name = FlowValues.Text(node.Inputs.GetValueOrDefault(pin.Name));
+                if (name != "" && graph.VariableOf(name) is null)
+                    return $"{pin.Name} of node {node.Id} names the variable {name}, which the flow does not define";
+            }
+
+            foreach (var (name, value) in node.Inputs)
+            {
+                if (type.InputOf(name) is not { Connectable: true } || graph.Edges.Any(edge => edge.Target == node.Id && edge.TargetPin == name))
+                    continue;
+
+                if (TemplatedVariables(value).FirstOrDefault(used => graph.VariableOf(used) is null) is { } unknown)
+                    return $"{name} of node {node.Id} uses {{var.{unknown}}}, a variable the flow does not define";
+            }
+        }
+
+        return null;
+    }
+
+    static IEnumerable<string> TemplatedVariables(JsonNode? value) => value switch
+    {
+        JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String =>
+            VariablePlaceholder().Matches(scalar.GetValue<string>()).Select(match => match.Groups["name"].Value),
+        JsonObject entries => entries.SelectMany(entry => TemplatedVariables(entry.Value)),
+        JsonArray list => list.SelectMany(TemplatedVariables),
+        _ => [],
+    };
+
+    // As EventPlaceholders reads a placeholder: the name stops at a brace or a colon
+    [GeneratedRegex(@"\{var\.(?<name>[A-Za-z0-9_.]+)(?::[^{}]*)?\}")]
+    private static partial Regex VariablePlaceholder();
 
     public static IReadOnlyList<string> PatternsOf(FlowGraph graph) =>
         [.. graph.Nodes

@@ -140,13 +140,18 @@ running.
   `comment` is optional text the editor shows under the block: use it to say what a block is for.
   A pin whose `inline` is false in the catalog only takes a value from an edge.
   `update_flow` replaces the name and the graph: read the flow with `get_flow` first. Tower refuses a graph a run could not trust and says why.
+- `"variables": [{"name", "type", "value"}]` in the graph configure the flow: `type` is `text`, `number`,
+  `boolean` or `json`, and `value` is fixed, a run never changes it. A `value.variable` block gives it
+  as a value, `{var.name}` writes it in an inline value. Put what a user would change from one copy
+  to another (an id, an address, a threshold) in a variable rather than inside the blocks.
+- A `variable` setting takes the name of a variable of the flow.
 - A `secret` setting takes the name of a secret: `list_flow_secrets` and `list_workspace_flow_secrets`
   give the names, never the values. Only the user creates a secret.
 - `run_flow` runs the saved graph once as a test: actions only report what they would do, but a
   Script block really runs. Read the result with `list_flow_runs`.
 - `duplicate_flow` copies a flow in its workspace; `export_flow` gives a code that `import_flow` turns
-  into a flow in another workspace. Both arrive paused, without the secrets of the source: say which
-  secrets to create before the user activates them.
+  into a flow in another workspace. Both arrive paused with the variables of the source, without its
+  secrets: say which secrets to create, and which variables to set, before the user activates them.
 - Deleting a flow stays with the user, in the editor.
 
 ### The Script block and the `tower` SDK

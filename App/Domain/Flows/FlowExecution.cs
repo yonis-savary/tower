@@ -35,7 +35,14 @@ public sealed class FlowExecution(
     readonly List<FlowRunStep> steps = [];
     readonly HashSet<string> evaluating = [];
     readonly JsonElement payloadElement = FlowValues.Element(signal.Payload);
-    readonly Dictionary<string, string> placeholderValues = new() { ["event"] = signal.Name, ["workspace"] = workspace.Name, ["payload"] = JsonPayload.Of(signal.Payload) };
+    readonly Dictionary<string, string> placeholderValues = new Dictionary<string, string>
+    {
+        ["event"] = signal.Name,
+        ["workspace"] = workspace.Name,
+        ["payload"] = JsonPayload.Of(signal.Payload),
+    }.Concat(graph.Variables.Select(variable => KeyValuePair.Create(VariablePrefix + variable.Name, FlowValues.Text(variable.Value)))).ToDictionary();
+
+    public const string VariablePrefix = "var.";
 
     public Flow Flow => flow;
 
@@ -93,6 +100,10 @@ public sealed class FlowExecution(
 
         return outputs.GetValueOrDefault((source.Id, edge.SourcePin))?.DeepClone();
     }
+
+    // FlowGraphCheck refused a graph naming a variable it does not define: only a graph saved before the check could
+    public JsonNode? VariableOf(string name) =>
+        graph.VariableOf(name) is { } variable ? variable.Value?.DeepClone() : throw new FlowNodeFailure($"the variable \"{name}\" does not exist");
 
     public void SetOutput(FlowNode node, string pin, JsonNode? value) => outputs[(node.Id, pin)] = Masking(value);
 
@@ -183,8 +194,8 @@ public sealed class FlowExecution(
         }
     }
 
-    // The strings of an inline value are templates on the event: {event}, {workspace}, {payload.author.name}, and
-    // {secret} on a node naming a secret. Only inline values are rendered, so a payload cannot ask for the secret
+    // The strings of an inline value are templates on the event: {event}, {workspace}, {payload.author.name}, the
+    // variables of the flow ({var.name}), and {secret} on a node naming a secret. Only inline values are rendered, so a payload cannot ask for the secret
     JsonNode? Inline(FlowNode node, FlowPin pin)
     {
         var value = node.Inputs.TryGetValue(pin.Name, out var given) ? given : pin.Default;

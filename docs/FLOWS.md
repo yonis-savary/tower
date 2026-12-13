@@ -15,7 +15,7 @@ Execution follows the Blueprint model:
   any data pin, and the value is converted when it is read (`FlowValues`).
 - A data input that no edge reaches uses its inline value. Strings of an inline value are templates
   on the event that started the run: `{event}`, `{workspace}`, `{payload.author.name}`
-  (`EventPlaceholders`). `{payload.branch:main}` reads `main` when the field is missing or null; a
+  (`EventPlaceholders`), and on the variables of the flow: `{var.tracking_number}`. `{payload.branch:main}` reads `main` when the field is missing or null; a
   default holds no brace, and only a payload field takes one. In a `json` pin a template is a JSON string,
   written between quotes (`"{payload.branch:main}"`): unquoted, the editor reads `{…}` as an object being
   typed and keeps the last value that parsed. A few inputs take no inline value and are read only when an edge reaches
@@ -42,6 +42,22 @@ A run starts from a *signal* (`FlowSignal`), and each trigger node says which si
 Every signal goes through `FlowQueue`, so the request or the loop that produced it is never slowed
 down. A step of a run keeps the first 16 384 characters of its message and its error. A test run from the editor (`POST /api/flows/{id}/runs`) starts from one chosen trigger. Its
 actions only report what they would do.
+
+## Variables
+
+A variable configures a flow: a name, a type (`text`, `number`, `boolean` or `json`) and a value, set
+in the *Variables* section of the editor. It is kept in the graph, `"variables": [{"name", "type", "value"}]`
+(`FlowVariable`), so a copy and an export carry it, and the import dialog shows the variables of a code to
+set them before the flow arrives. A run never changes a variable: a value that changes belongs to the flow
+of data, not to its configuration.
+
+- The **Variable** block (`value.variable`) gives the value of the variable its `variable` setting names
+  (`FlowPin.Variable()`), with its type: a number stays a number, a json value an object.
+- `{var.name}` writes it as text in an inline value, as `{payload.…}` does.
+
+A name is a letter or `_` followed by up to 63 letters, digits or `_`, without a dot so that `{var.name}`
+never reads as a path; a flow holds 50 variables at most. `FlowGraphCheck` refuses a value of another type
+than its variable, and a block or a template naming a variable the flow does not define.
 
 ## Secrets
 
@@ -124,7 +140,8 @@ author makes it private or public.
 *Duplicate* copies a flow in its workspace. *Export* gives a code to *import* it in another
 workspace or another Tower: the base64 of `{"tower_flow": 1, "name": …, "graph": {…}}`. A copy and an
 import arrive paused: their webhook triggers get URLs of their own, since an export leaves the keys
-out, and the secrets of the source stay behind, to be created again under the names the graph uses.
+out, and the secrets of the source stay behind, to be created again under the names the graph uses. The
+variables travel with the graph.
 An import is public; a copy keeps the visibility of its source.
 
 ## Agents

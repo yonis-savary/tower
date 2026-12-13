@@ -2,7 +2,7 @@ import type { InjectionKey, Ref } from 'vue'
 import type { Edge, Node } from '@vue-flow/core'
 import { client } from '../client/client.gen'
 
-export type PinType = 'exec' | 'text' | 'boolean' | 'number' | 'json' | 'secret'
+export type PinType = 'exec' | 'text' | 'boolean' | 'number' | 'json' | 'secret' | 'variable'
 export type NodeCategory = 'trigger' | 'control' | 'value' | 'action' | 'tower'
 
 export type PinDescriptor = { name: string; type: PinType; default: unknown; connectable: boolean; options: string[] | null; multiline: boolean; inline: boolean }
@@ -18,7 +18,10 @@ export type NodeDescriptor = {
 
 export type StoredNode = { id: string; type: string; position: { x: number; y: number }; inputs: Record<string, unknown>; comment?: string; debug?: boolean }
 export type StoredEdge = { source: string; source_pin: string; target: string; target_pin: string }
-export type StoredGraph = { nodes: StoredNode[]; edges: StoredEdge[] }
+export type VariableType = 'text' | 'number' | 'boolean' | 'json'
+// A value set when the flow is configured, read by the Variable block and written {var.name} in an inline value
+export type FlowVariable = { name: string; type: VariableType; value: unknown }
+export type StoredGraph = { nodes: StoredNode[]; edges: StoredEdge[]; variables?: FlowVariable[] }
 
 export type FlowRunStatus = 'succeeded' | 'failed'
 export type FlowSummary = {
@@ -98,6 +101,7 @@ const NODE_ICONS: Record<string, string> = {
   'value.math': 'pi pi-calculator',
   'value.date': 'pi pi-calendar-clock',
   'value.select': 'pi pi-arrow-right-arrow-left',
+  'value.variable': 'pi pi-sliders-h',
   'action.emit': 'pi pi-send',
   'action.notify': 'pi pi-bell',
   'action.script': 'pi pi-code',
@@ -135,6 +139,45 @@ export const FLOW_CATALOG: InjectionKey<Ref<NodeDescriptor[]>> = Symbol('flow-ca
 
 export const FLOW_SECRETS: InjectionKey<Ref<FlowSecret[]>> = Symbol('flow-secrets')
 
+export const FLOW_VARIABLES: InjectionKey<Ref<FlowVariable[]>> = Symbol('flow-variables')
+
+export const VARIABLE_TYPES: VariableType[] = ['text', 'number', 'boolean', 'json']
+
+// As the server checks it: the name is written in {var.name}, so it holds no dot
+export const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/
+
+export const MAX_VARIABLES = 50
+
+export function variableDefault(type: VariableType): unknown {
+  return { text: '', number: 0, boolean: false, json: null }[type]
+}
+
+// The variables of an export code, to fill before the import: null when the code does not read as one
+export function variablesOfCode(code: string): FlowVariable[] | null {
+  const document = decodedCode(code)
+  const variables = document?.graph?.variables
+  return Array.isArray(variables) ? variables : null
+}
+
+// The same code, with the values of its variables replaced
+export function withVariableValues(code: string, values: Record<string, unknown>): string {
+  const document = decodedCode(code)
+  if (!document?.graph || !Array.isArray(document.graph.variables)) return code
+
+  document.graph.variables = document.graph.variables.map((variable) => (variable.name in values ? { ...variable, value: values[variable.name] } : variable))
+  const bytes = new TextEncoder().encode(JSON.stringify(document))
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
+}
+
+function decodedCode(code: string): { graph?: StoredGraph } | null {
+  try {
+    const binary = atob(code.replace(/\s/g, ''))
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (character) => character.charCodeAt(0))))
+  } catch {
+    return null
+  }
+}
+
 export function toEditor(graph: StoredGraph): { nodes: EditorNode[]; edges: Edge[] } {
   return {
     nodes: graph.nodes.map((node) => ({
@@ -147,7 +190,7 @@ export function toEditor(graph: StoredGraph): { nodes: EditorNode[]; edges: Edge
   }
 }
 
-export function toStored(nodes: EditorNode[], edges: Edge[]): StoredGraph {
+export function toStored(nodes: EditorNode[], edges: Edge[], variables: FlowVariable[] = []): StoredGraph {
   return {
     nodes: nodes.map((node) => ({
       id: node.id,
@@ -158,6 +201,7 @@ export function toStored(nodes: EditorNode[], edges: Edge[]): StoredGraph {
       ...(node.data!.debug ? { debug: true } : {}),
     })),
     edges: edges.map((edge) => ({ source: edge.source, source_pin: edge.sourceHandle!, target: edge.target, target_pin: edge.targetHandle! })),
+    ...(variables.length > 0 ? { variables } : {}),
   }
 }
 

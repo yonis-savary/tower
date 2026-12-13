@@ -9,7 +9,7 @@ import Select from 'primevue/select'
 import Textarea from 'primevue/textarea'
 import Button from 'primevue/button'
 import AppIcon from './AppIcon.vue'
-import { FLOW_CATALOG, FLOW_SECRETS, MAX_COMMENT_LENGTH, WEBHOOK_TRIGGER, flowHookUrl, nodeIconOf, type EditorNodeData, type PinDescriptor } from '../utils/flows'
+import { FLOW_CATALOG, FLOW_SECRETS, FLOW_VARIABLES, MAX_COMMENT_LENGTH, WEBHOOK_TRIGGER, flowHookUrl, nodeIconOf, type EditorNodeData, type PinDescriptor } from '../utils/flows'
 
 const props = defineProps<NodeProps<EditorNodeData>>()
 
@@ -17,6 +17,9 @@ const { t, te } = useI18n()
 const { edges, updateNodeData, removeEdges } = useVueFlow()
 const catalog = inject(FLOW_CATALOG)!
 const secrets = inject(FLOW_SECRETS)!
+const variables = inject(FLOW_VARIABLES)!
+
+const variableOptions = computed(() => variables.value.map(({ name }) => name))
 
 // A secret of the flow hides the secret of the workspace of the same name, as on the server
 const secretOptions = computed(() => {
@@ -154,6 +157,16 @@ function toggleDebug() {
               show-clear
               :placeholder="t('flows.secrets.none')"
               :title="t(`flows.secrets.hint_${data.kind.replaceAll('.', '_')}`)"
+              :model-value="valueOf(pin) || null"
+              @update:model-value="setValue(pin, $event ?? '')"
+            />
+            <Select
+              v-else-if="pin.type === 'variable'"
+              class="nodrag flow-pin-editor"
+              size="small"
+              :options="variableOptions"
+              :placeholder="t('flows.variables.none')"
+              :invalid="Boolean(valueOf(pin)) && !variableOptions.includes(String(valueOf(pin)))"
               :model-value="valueOf(pin) || null"
               @update:model-value="setValue(pin, $event ?? '')"
             />

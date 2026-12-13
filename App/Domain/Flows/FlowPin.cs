@@ -10,6 +10,7 @@ public enum FlowPinType
     Number,
     Json,
     Secret,
+    Variable,
 }
 
 // `Connectable` false: a setting of the node, given inline only; `Inline` false: a value that only an edge brings.
@@ -48,6 +49,9 @@ public sealed record FlowPin(
     public static FlowPin Secret(string name = SecretName) => new(name, FlowPinType.Secret, "", Connectable: false);
 
     public const string SecretName = "secret";
+
+    // A setting naming a variable of the flow, which the editor offers to pick
+    public static FlowPin Variable(string name) => new(name, FlowPinType.Variable, "", Connectable: false);
 
     public bool IsExec => Type == FlowPinType.Exec;
 
