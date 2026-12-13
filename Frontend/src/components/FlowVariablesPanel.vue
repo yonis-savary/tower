@@ -20,6 +20,9 @@ const jsonErrors = ref<Record<number, boolean>>({})
 
 const typeOptions = VARIABLE_TYPES.map((type) => ({ value: type, label: t(`flows.variables.types.${type}`) }))
 
+// Built here: a }} written in the template would close its interpolation
+const usageOf = (name: string) => `{var.${name}}`
+
 function nameError(index: number): string | null {
   const name = variables.value[index]!.name
   if (!VARIABLE_NAME.test(name)) return t('flows.variables.invalidName')
@@ -125,7 +128,7 @@ function remove(index: number) {
         :model-value="jsonText(index)"
         @update:model-value="editJson(index, $event)"
       />
-      <code class="variable-usage" :title="t('flows.variables.usageHint')">{{ `{var.${variable.name}}` }}</code>
+      <code class="variable-usage" :title="t('flows.variables.usageHint')">{{ usageOf(variable.name) }}</code>
     </div>
     <Button icon="pi pi-plus" :label="t('flows.variables.add')" severity="secondary" size="small" :disabled="variables.length >= MAX_VARIABLES" @click="add" />
   </div>
