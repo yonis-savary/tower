@@ -771,7 +771,7 @@ export default {
       schedule_tick: 'Schedule',
       webhook_received: 'Webhook',
       action_script: 'Script',
-      action_http: 'External webhook',
+      action_http: 'HTTP request',
       schedule_daily: 'Every day at',
       value_object: 'Build an object',
       value_string: 'Text operation',

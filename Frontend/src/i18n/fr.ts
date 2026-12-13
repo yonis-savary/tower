@@ -769,7 +769,7 @@ export default {
       schedule_tick: 'Planification',
       webhook_received: 'Webhook',
       action_script: 'Script',
-      action_http: 'Webhook externe',
+      action_http: 'Requête HTTP',
       schedule_daily: 'Chaque jour à',
       value_object: 'Construire un objet',
       value_string: 'Opération sur du texte',
