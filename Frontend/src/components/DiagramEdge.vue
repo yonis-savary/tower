@@ -35,9 +35,10 @@ const geometry = computed(() => {
   const to = centerOf(targetNode)
   const dx = to.x - from.x
   const dy = to.y - from.y
+  const verticalGap = Math.abs(dy) - (sourceNode.dimensions.height + targetNode.dimensions.height) / 2
   const sourcePosition = sourceNode.id === targetNode.id
     ? Position.Right
-    : Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? Position.Right : Position.Left) : dy >= 0 ? Position.Bottom : Position.Top
+    : verticalGap > 0 ? (dy >= 0 ? Position.Bottom : Position.Top) : dx >= 0 ? Position.Right : Position.Left
   const targetPosition = sourceNode.id === targetNode.id ? Position.Top : OPPOSITES[sourcePosition]
   const source = sidePoint(sourceNode, sourcePosition)
   const target = sidePoint(targetNode, targetPosition)
@@ -45,6 +46,14 @@ const geometry = computed(() => {
 })
 
 const path = computed(() => getSmoothStepPath({ ...geometry.value, borderRadius: 8 }))
+
+// On a link entering a node from above or below, the label sits on the last stretch, so that the branches of a decision keep their labels apart
+const labelAt = computed(() => {
+  const [, centerX, centerY] = path.value
+  const { targetX, targetY, targetPosition } = geometry.value
+  if (targetPosition !== Position.Top && targetPosition !== Position.Bottom) return { x: centerX, y: centerY }
+  return { x: targetX, y: (centerY + targetY) / 2 }
+})
 
 type Marker = 'arrow' | 'open-arrow' | 'triangle' | 'filled-diamond' | 'hollow-diamond'
 
@@ -108,7 +117,7 @@ const cardinalityAt = (x: number, y: number, position: Position) => ({ transform
     <span
       v-if="data?.label"
       class="diagram-edge-label nodrag nopan"
-      :style="{ transform: `translate(-50%, -50%) translate(${path[1]}px, ${path[2]}px)` }"
+      :style="{ transform: `translate(-50%, -50%) translate(${labelAt.x}px, ${labelAt.y}px)` }"
     >{{ data.label }}</span>
     <span v-if="data?.from_cardinality" class="diagram-edge-cardinality" :style="cardinalityAt(geometry.sourceX, geometry.sourceY, geometry.sourcePosition)">{{ data.from_cardinality }}</span>
     <span v-if="data?.to_cardinality" class="diagram-edge-cardinality" :style="cardinalityAt(geometry.targetX, geometry.targetY, geometry.targetPosition)">{{ data.to_cardinality }}</span>

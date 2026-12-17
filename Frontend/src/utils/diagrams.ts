@@ -122,13 +122,31 @@ export function framing(bounds: Rect, width: number, height: number, padding: nu
 }
 
 const LAYOUT_GAP = 80
+// Width of a 0.75rem edge label, estimated before it is drawn
+const LABEL_CHARACTER_WIDTH = 7
+const LABEL_PADDING = 16
+
+// A link's label sits just above the node it leads to: that node is laid out at least as wide as the label
+function widthWithIncomingLabels(id: string, width: number, edges: EditorEdge[]): number {
+  const labels = edges.filter(({ target, data }) => target === id && data?.label).map(({ data }) => data!.label!.length * LABEL_CHARACTER_WIDTH + LABEL_PADDING)
+  return Math.max(width, ...labels)
+}
 
 export function layoutNodes(nodes: EditorNode[], edges: EditorEdge[], ids: Set<string>, sizeOf: (id: string) => { width: number; height: number }): Map<string, Position> {
   const graph = new dagre.graphlib.Graph()
-  graph.setGraph({ rankdir: 'LR', nodesep: 50, ranksep: 90, marginx: 0, marginy: 0 })
+  graph.setGraph({ rankdir: 'TB', nodesep: 40, ranksep: 110, marginx: 0, marginy: 0 })
   graph.setDefaultEdgeLabel(() => ({}))
-  for (const id of ids) graph.setNode(id, sizeOf(id))
-  for (const edge of edges) if (ids.has(edge.source) && ids.has(edge.target)) graph.setEdge(edge.source, edge.target)
+  // dagre lays out siblings in the reverse of their insertion order: inserted backwards, they read in the document's order
+  for (const id of [...ids].reverse()) {
+    const { width, height } = sizeOf(id)
+    graph.setNode(id, { width: widthWithIncomingLabels(id, width, edges), height })
+  }
+  for (const edge of [...edges].reverse()) {
+    if (!ids.has(edge.source) || !ids.has(edge.target)) continue
+    // A parent or an interface is drawn above what extends or implements it, as UML reads
+    if (edge.data?.type === 'inheritance' || edge.data?.type === 'realization') graph.setEdge(edge.target, edge.source)
+    else graph.setEdge(edge.source, edge.target)
+  }
   dagre.layout(graph)
 
   const kept = nodes.filter(({ id }) => !ids.has(id))
@@ -137,7 +155,8 @@ export function layoutNodes(nodes: EditorNode[], edges: EditorEdge[], ids: Set<s
 
   const positions = new Map<string, Position>()
   for (const id of ids) {
-    const { x, y, width, height } = graph.node(id)
+    const { x, y } = graph.node(id)
+    const { width, height } = sizeOf(id)
     positions.set(id, { x: Math.round(left + x - width / 2), y: Math.round(top + y - height / 2) })
   }
   return positions

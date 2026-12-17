@@ -55,7 +55,7 @@ const route = useRoute()
 const toast = useToast()
 const workspace = useWorkspaceStore()
 const socket = useDeviceSocketStore()
-const { screenToFlowCoordinate, updateNodeData, updateEdgeData, getSelectedNodes, getSelectedEdges, removeSelectedNodes, removeSelectedEdges, removeNodes, removeEdges, findNode, getNodes } = useVueFlow()
+const { screenToFlowCoordinate, updateNodeData, updateEdgeData, getSelectedNodes, getSelectedEdges, removeSelectedNodes, removeSelectedEdges, removeNodes, removeEdges, getNodes } = useVueFlow()
 
 const diagramId = computed(() => Number(route.params.id))
 const diagram = ref<Diagram | null>(null)
@@ -150,18 +150,22 @@ const frame = async () => {
   await tick()
 }
 
+// Through the instance too: before the canvas is mounted, the findNode given by useVueFlow finds nothing and every node would be laid out at a default size
+const sizeOf = (id: string) => canvas.value?.findNode(id)?.dimensions
+
 async function placeNodes(ids: Set<string>) {
   await measured(ids)
-  const positions = layoutNodes(nodes.value, edges.value, ids, (id) => findNode(id)?.dimensions.width ? findNode(id)!.dimensions : { width: 160, height: 48 })
+  const positions = layoutNodes(nodes.value, edges.value, ids, (id) => sizeOf(id)?.width ? sizeOf(id)! : { width: 160, height: 48 })
   nodes.value = nodes.value.map((node) => (positions.has(node.id) ? { ...node, position: positions.get(node.id)! } : node))
 }
 
 // A size counts once it is the same twice in a row: fonts and member lists may still grow a node after its first measure
 async function measured(ids: Set<string>, attempts = 30) {
+  await document.fonts.ready
   await nextTick()
   let previous = ''
   for (let attempt = 0; attempt < attempts; attempt++) {
-    const sizes = [...ids].map((id) => findNode(id)?.dimensions).map((size) => `${size?.width ?? 0}x${size?.height ?? 0}`)
+    const sizes = [...ids].map((id) => sizeOf(id)).map((size) => `${size?.width ?? 0}x${size?.height ?? 0}`)
     const current = sizes.join(',')
     if (current === previous && !sizes.some((size) => size.startsWith('0x'))) return
     previous = current
@@ -617,7 +621,9 @@ async function exportAs(format: ImageFormat) {
   stroke: var(--p-primary-color);
 }
 
+/* A positioned node shrinks to the width left in the pane, which is narrow until the canvas is sized: the layout would measure it too small */
 :deep(.vue-flow__node-diagram) {
+  width: max-content;
   padding: 0;
   background: transparent;
   border: 0;
