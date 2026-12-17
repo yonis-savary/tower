@@ -66,8 +66,8 @@ const HANDLES = [
 
 <style scoped>
 .diagram-node {
-  --diagram-border: light-dark(var(--p-surface-500), var(--p-surface-400));
-  --diagram-fill: var(--p-content-background);
+  --node-border: var(--diagram-border);
+  --node-fill: var(--diagram-surface);
   position: relative;
   display: flex;
   align-items: center;
@@ -76,10 +76,11 @@ const HANDLES = [
   min-width: 8rem;
   max-width: 18rem;
   padding: 0.625rem 0.875rem;
-  color: var(--p-text-color);
-  background: var(--diagram-fill);
-  border: 1.5px solid var(--diagram-border);
+  color: var(--diagram-text);
+  background: var(--node-fill);
+  border: 1.5px solid var(--node-border);
   border-radius: 4px;
+  font-family: var(--diagram-font);
   font-size: 0.875rem;
   text-align: center;
 }
@@ -96,20 +97,20 @@ const HANDLES = [
 }
 
 .type-expected {
-  --diagram-border: var(--p-green-500);
-  --diagram-fill: light-dark(var(--p-green-50), color-mix(in srgb, var(--p-green-500) 15%, var(--p-surface-900)));
+  --node-border: var(--diagram-expected-border);
+  --node-fill: var(--diagram-expected-fill);
 }
 
 .type-actual {
-  --diagram-border: var(--p-red-500);
-  --diagram-fill: light-dark(var(--p-red-50), color-mix(in srgb, var(--p-red-500) 15%, var(--p-surface-900)));
+  --node-border: var(--diagram-actual-border);
+  --node-fill: var(--diagram-actual-fill);
 }
 
-.type-expected .diagram-mark { color: var(--p-green-600); }
-.type-actual .diagram-mark { color: var(--p-red-600); }
+.type-expected .diagram-mark { color: var(--diagram-expected-mark); }
+.type-actual .diagram-mark { color: var(--diagram-actual-mark); }
 
 .diagram-has-description {
-  color: var(--p-text-muted-color);
+  color: var(--diagram-text-muted);
   font-size: 0.75rem;
 }
 
@@ -130,8 +131,8 @@ const HANDLES = [
 }
 
 .diagram-diamond polygon {
-  fill: var(--diagram-fill);
-  stroke: var(--diagram-border);
+  fill: var(--node-fill);
+  stroke: var(--node-border);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
@@ -151,20 +152,20 @@ const HANDLES = [
 .diagram-dot {
   width: 1.5rem;
   height: 1.5rem;
-  background: var(--p-text-color);
+  background: var(--diagram-text);
   border-radius: 50%;
 }
 
 .type-final .diagram-dot {
-  background: var(--p-text-color);
-  box-shadow: 0 0 0 3px var(--p-content-background), 0 0 0 5px var(--p-text-color);
+  background: var(--diagram-text);
+  box-shadow: 0 0 0 3px var(--diagram-canvas), 0 0 0 5px var(--diagram-text);
 }
 
 .diagram-dot-label {
   position: absolute;
   top: 100%;
   margin-top: 0.375rem;
-  color: var(--p-text-muted-color);
+  color: var(--diagram-text-muted);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -185,7 +186,7 @@ const HANDLES = [
 }
 
 .diagram-stereotype {
-  color: var(--p-text-muted-color);
+  color: var(--diagram-text-muted);
   font-size: 0.75rem;
 }
 
@@ -197,8 +198,8 @@ const HANDLES = [
   min-height: 0.75rem;
   margin: 0;
   padding: 0.375rem 0.75rem;
-  border-top: 1.5px solid var(--diagram-border);
-  font-family: var(--p-font-family-mono, ui-monospace, monospace);
+  border-top: 1.5px solid var(--node-border);
+  font-family: var(--diagram-font-mono);
   font-size: 0.8125rem;
   list-style: none;
   white-space: pre;

@@ -11,6 +11,7 @@ import '@vue-flow/controls/dist/style.css'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Message from 'primevue/message'
+import SplitButton from 'primevue/splitbutton'
 import { useToast } from 'primevue/usetoast'
 import { getDiagram, getDiagramVersion, listDiagramVersions, updateDiagram, type GetDiagramResponse, type ListDiagramVersionsResponse } from '../client'
 import CollapsibleSection from '../components/CollapsibleSection.vue'
@@ -23,6 +24,7 @@ import { useWorkspaceStore } from '../stores/workspace'
 import { useMediaQuery } from '../utils/mediaQuery'
 import { storedChoice } from '../utils/storedChoice'
 import { exportDiagram, fileNameOf, type ImageFormat } from '../utils/diagramExport'
+import { EXPORT_THEMES, type ExportTheme } from '../utils/diagramThemes'
 import {
   EDITOR_NODE_TYPE,
   LABEL_OPTIONAL,
@@ -74,6 +76,18 @@ const conflict = ref(false)
 const outdated = ref(false)
 const saving = ref(false)
 const exporting = ref(false)
+const exportTheme = storedChoice<ExportTheme>('tower.diagram-editor.export-theme', EXPORT_THEMES, 'default')
+
+function exportMenu(format: ImageFormat) {
+  return EXPORT_THEMES.map((theme) => ({
+    label: t(`diagrams.themes.${theme}`),
+    icon: theme === exportTheme.value ? 'pi pi-check' : 'pi pi-fw',
+    command: () => {
+      exportTheme.value = theme
+      exportAs(format)
+    },
+  }))
+}
 
 const saved = ref('')
 const snapshot = () => JSON.stringify({ title: title.value.trim(), content: toStored(nodes.value, edges.value) })
@@ -253,7 +267,7 @@ async function exportAs(format: ImageFormat) {
   removeSelectedEdges(getSelectedEdges.value)
   await nextTick()
   try {
-    await exportDiagram(canvas.value.$el, getNodes.value, format, fileNameOf(title.value))
+    await exportDiagram(canvas.value.$el, getNodes.value, format, exportTheme.value ?? 'default', fileNameOf(title.value))
   } catch {
     toast.add({ severity: 'error', summary: t('diagrams.exportError'), life: 4000 })
   }
@@ -271,8 +285,26 @@ async function exportAs(format: ImageFormat) {
       <span class="diagram-editor-spacer" />
       <Button icon="pi pi-sitemap" :label="t('diagrams.arrange')" severity="secondary" :disabled="viewed !== null || nodes.length === 0" :title="t('diagrams.arrangeHint')" @click="arrange" />
       <Button icon="pi pi-copy" severity="secondary" :aria-label="t('diagrams.copyForAgents')" :title="t('diagrams.copyForAgents')" @click="copyForAgents" />
-      <Button icon="pi pi-image" label="PNG" severity="secondary" :loading="exporting" :disabled="nodes.length === 0" :title="t('diagrams.exportPng')" @click="exportAs('png')" />
-      <Button icon="pi pi-file-export" label="SVG" severity="secondary" :loading="exporting" :disabled="nodes.length === 0" :title="t('diagrams.exportSvg')" @click="exportAs('svg')" />
+      <SplitButton
+        :icon="exporting ? 'pi pi-spin pi-spinner' : 'pi pi-image'"
+        label="PNG"
+        severity="secondary"
+        :model="exportMenu('png')"
+        :disabled="exporting || nodes.length === 0"
+        :button-props="{ title: t('diagrams.exportPng', { theme: t(`diagrams.themes.${exportTheme ?? 'default'}`) }) }"
+        :menu-button-props="{ 'aria-label': t('diagrams.exportTheme'), title: t('diagrams.exportTheme') }"
+        @click="exportAs('png')"
+      />
+      <SplitButton
+        :icon="exporting ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
+        label="SVG"
+        severity="secondary"
+        :model="exportMenu('svg')"
+        :disabled="exporting || nodes.length === 0"
+        :button-props="{ title: t('diagrams.exportSvg', { theme: t(`diagrams.themes.${exportTheme ?? 'default'}`) }) }"
+        :menu-button-props="{ 'aria-label': t('diagrams.exportTheme'), title: t('diagrams.exportTheme') }"
+        @click="exportAs('svg')"
+      />
       <Button icon="pi pi-save" :label="t('diagrams.save')" :loading="saving" :disabled="!dirty" @click="save()" />
     </header>
 
@@ -495,7 +527,21 @@ async function exportAs(format: ImageFormat) {
 }
 
 .diagram-editor-canvas {
-  background: light-dark(var(--p-surface-50), var(--p-surface-950));
+  --diagram-canvas: light-dark(var(--p-surface-50), var(--p-surface-950));
+  --diagram-surface: var(--p-content-background);
+  --diagram-text: var(--p-text-color);
+  --diagram-text-muted: var(--p-text-muted-color);
+  --diagram-border: light-dark(var(--p-surface-500), var(--p-surface-400));
+  --diagram-line: light-dark(var(--p-surface-600), var(--p-surface-300));
+  --diagram-expected-border: var(--p-green-500);
+  --diagram-expected-fill: light-dark(var(--p-green-50), color-mix(in srgb, var(--p-green-500) 15%, var(--p-surface-900)));
+  --diagram-expected-mark: var(--p-green-600);
+  --diagram-actual-border: var(--p-red-500);
+  --diagram-actual-fill: light-dark(var(--p-red-50), color-mix(in srgb, var(--p-red-500) 15%, var(--p-surface-900)));
+  --diagram-actual-mark: var(--p-red-600);
+  --diagram-font: inherit;
+  --diagram-font-mono: var(--p-font-family-mono, ui-monospace, monospace);
+  background: var(--diagram-canvas);
 }
 
 .diagram-editor-menu {

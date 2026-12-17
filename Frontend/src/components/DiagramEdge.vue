@@ -117,8 +117,8 @@ const cardinalityAt = (x: number, y: number, position: Position) => ({ transform
 
 <style scoped>
 .diagram-marker path {
-  fill: light-dark(var(--p-surface-600), var(--p-surface-300));
-  stroke: light-dark(var(--p-surface-600), var(--p-surface-300));
+  fill: var(--diagram-line);
+  stroke: var(--diagram-line);
   stroke-width: 1.5;
   stroke-linejoin: round;
 }
@@ -129,12 +129,12 @@ const cardinalityAt = (x: number, y: number, position: Position) => ({ transform
 
 .diagram-marker.triangle path,
 .diagram-marker.hollow-diamond path {
-  fill: var(--p-content-background);
+  fill: var(--diagram-canvas);
 }
 
 :deep(.diagram-edge),
 .diagram-edge {
-  stroke: light-dark(var(--p-surface-600), var(--p-surface-300));
+  stroke: var(--diagram-line);
   stroke-width: 1.5;
 }
 
@@ -151,14 +151,15 @@ const cardinalityAt = (x: number, y: number, position: Position) => ({ transform
 .diagram-edge-cardinality {
   position: absolute;
   padding: 0 0.25rem;
-  color: var(--p-text-color);
+  color: var(--diagram-text);
+  font-family: var(--diagram-font);
   font-size: 0.75rem;
   pointer-events: none;
   white-space: nowrap;
 }
 
 .diagram-edge-label {
-  background: light-dark(var(--p-surface-50), var(--p-surface-950));
+  background: var(--diagram-canvas);
   border-radius: 3px;
 }
 </style>

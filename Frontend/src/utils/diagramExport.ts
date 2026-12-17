@@ -1,6 +1,7 @@
 import { toPng, toSvg } from 'html-to-image'
 import type { GraphNode } from '@vue-flow/core'
 import { boundsOf, framing } from './diagrams'
+import { themeVariables, type ExportTheme } from './diagramThemes'
 
 export type ImageFormat = 'png' | 'svg'
 
@@ -26,7 +27,7 @@ const DRAWN_PROPERTIES = [
 const PNG_RATIO = 2
 
 // The pane is copied with the transform that frames every node, whatever the user zoomed on
-export async function exportDiagram(canvas: HTMLElement, nodes: GraphNode[], format: ImageFormat, fileName: string): Promise<void> {
+export async function exportDiagram(canvas: HTMLElement, nodes: GraphNode[], format: ImageFormat, theme: ExportTheme, fileName: string): Promise<void> {
   const pane = canvas.querySelector<HTMLElement>('.vue-flow__transformationpane')
   if (!pane || nodes.length === 0) return
 
@@ -34,7 +35,6 @@ export async function exportDiagram(canvas: HTMLElement, nodes: GraphNode[], for
   const width = Math.ceil(bounds.width + PADDING * 2)
   const height = Math.ceil(bounds.height + PADDING * 2)
   const { x, y, zoom } = framing(bounds, width, height, PADDING, 1)
-  const background = getComputedStyle(canvas).backgroundColor
   const options = {
     width,
     height,
@@ -44,11 +44,14 @@ export async function exportDiagram(canvas: HTMLElement, nodes: GraphNode[], for
     filter: (element: Node) => !(element instanceof HTMLElement && element.classList.contains('vue-flow__handle')),
   }
 
-  const url = await withInlinedSvgPaint(pane, () =>
-    format === 'png'
-      ? toPng(pane, { ...options, backgroundColor: background, pixelRatio: PNG_RATIO })
-      : toSvg(pane, options).then((svg) => withBackground(svg, background)),
-  )
+  const url = await withTheme(canvas, theme, () => {
+    const background = getComputedStyle(canvas).backgroundColor
+    return withInlinedSvgPaint(pane, () =>
+      format === 'png'
+        ? toPng(pane, { ...options, backgroundColor: background, pixelRatio: PNG_RATIO })
+        : toSvg(pane, options).then((svg) => withBackground(svg, background)),
+    )
+  })
   const link = document.createElement('a')
   link.href = url
   link.download = `${fileName}.${format}`
@@ -57,6 +60,19 @@ export async function exportDiagram(canvas: HTMLElement, nodes: GraphNode[], for
 
 export function fileNameOf(title: string): string {
   return title.trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ') || 'diagram'
+}
+
+// html-to-image copies the computed style of the page: the theme is set on the canvas for the time of the export
+async function withTheme<T>(canvas: HTMLElement, theme: ExportTheme, run: () => Promise<T>): Promise<T> {
+  const original = canvas.getAttribute('style')
+  for (const [property, value] of Object.entries(themeVariables(theme))) canvas.style.setProperty(property, value)
+
+  try {
+    return await run()
+  } finally {
+    if (original === null) canvas.removeAttribute('style')
+    else canvas.setAttribute('style', original)
+  }
 }
 
 // html-to-image clones an <svg> whole, without the computed style of its children: their paint is inlined for the time of the export
