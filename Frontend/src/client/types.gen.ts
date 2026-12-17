@@ -1206,6 +1206,379 @@ export type DisconnectDeviceResponses = {
 
 export type DisconnectDeviceResponse = DisconnectDeviceResponses[keyof DisconnectDeviceResponses];
 
+export type ListDiagramsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        search?: string;
+    };
+    url: '/api/diagrams';
+};
+
+export type ListDiagramsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The request does not follow its rules, errors are keyed by field
+     */
+    422: ValidationErrors;
+};
+
+export type ListDiagramsError = ListDiagramsErrors[keyof ListDiagramsErrors];
+
+export type ListDiagramsResponses = {
+    /**
+     * The diagrams
+     */
+    200: Array<{
+        id: number;
+        title: string;
+        version: number;
+        created_by: number;
+        updated_by: string | null;
+        updated_at: string;
+    }>;
+};
+
+export type ListDiagramsResponse = ListDiagramsResponses[keyof ListDiagramsResponses];
+
+export type CreateDiagramData = {
+    body: {
+        title: string;
+        content?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/diagrams';
+};
+
+export type CreateDiagramErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * An invalid field or content
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type CreateDiagramError = CreateDiagramErrors[keyof CreateDiagramErrors];
+
+export type CreateDiagramResponses = {
+    /**
+     * The diagram, at version 1
+     */
+    201: {
+        id: number;
+        title: string;
+        version: number;
+        created_by: number;
+        updated_by: string | null;
+        updated_at: string;
+        content: string;
+    };
+};
+
+export type CreateDiagramResponse = CreateDiagramResponses[keyof CreateDiagramResponses];
+
+export type GetDiagramFormatData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/diagrams/format';
+};
+
+export type GetDiagramFormatErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+};
+
+export type GetDiagramFormatError = GetDiagramFormatErrors[keyof GetDiagramFormatErrors];
+
+export type GetDiagramFormatResponses = {
+    /**
+     * The format
+     */
+    200: {
+        node?: Array<{
+            name?: string;
+            kind?: string;
+            required?: boolean;
+            max_length?: number;
+        }>;
+        node_types?: Array<{
+            type?: string;
+            section?: string;
+            label_required?: boolean;
+            fields?: Array<{
+                name?: string;
+                kind?: string;
+                required?: boolean;
+            }>;
+        }>;
+        edge?: Array<{
+            name?: string;
+            kind?: string;
+            required?: boolean;
+            max_length?: number;
+        }>;
+        edge_types?: Array<{
+            type?: string;
+            fields?: Array<{
+                name?: string;
+                kind?: string;
+                required?: boolean;
+                max_length?: number;
+            }>;
+        }>;
+    };
+};
+
+export type GetDiagramFormatResponse = GetDiagramFormatResponses[keyof GetDiagramFormatResponses];
+
+export type DeleteDiagramData = {
+    body?: never;
+    path: {
+        diagram: number;
+    };
+    query?: never;
+    url: '/api/diagrams/{diagram}';
+};
+
+export type DeleteDiagramErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The current user neither created the diagram nor the workspace
+     */
+    403: {
+        error?: string;
+    };
+    /**
+     * No such diagram in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type DeleteDiagramError = DeleteDiagramErrors[keyof DeleteDiagramErrors];
+
+export type DeleteDiagramResponses = {
+    /**
+     * The diagram is deleted
+     */
+    204: void;
+};
+
+export type DeleteDiagramResponse = DeleteDiagramResponses[keyof DeleteDiagramResponses];
+
+export type GetDiagramData = {
+    body?: never;
+    path: {
+        diagram: number;
+    };
+    query?: never;
+    url: '/api/diagrams/{diagram}';
+};
+
+export type GetDiagramErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such diagram in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetDiagramError = GetDiagramErrors[keyof GetDiagramErrors];
+
+export type GetDiagramResponses = {
+    /**
+     * The diagram
+     */
+    200: {
+        id: number;
+        title: string;
+        version: number;
+        created_by: number;
+        updated_by: string | null;
+        updated_at: string;
+        content: string;
+    };
+};
+
+export type GetDiagramResponse = GetDiagramResponses[keyof GetDiagramResponses];
+
+export type UpdateDiagramData = {
+    body: {
+        title?: string;
+        content?: string;
+        version?: number;
+    };
+    path: {
+        diagram: number;
+    };
+    query?: never;
+    url: '/api/diagrams/{diagram}';
+};
+
+export type UpdateDiagramErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such diagram in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The diagram is no longer at the given version
+     */
+    409: {
+        error?: string;
+    };
+    /**
+     * An invalid field or content
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type UpdateDiagramError = UpdateDiagramErrors[keyof UpdateDiagramErrors];
+
+export type UpdateDiagramResponses = {
+    /**
+     * The diagram
+     */
+    200: {
+        id: number;
+        title: string;
+        version: number;
+        created_by: number;
+        updated_by: string | null;
+        updated_at: string;
+        content: string;
+    };
+};
+
+export type UpdateDiagramResponse = UpdateDiagramResponses[keyof UpdateDiagramResponses];
+
+export type ListDiagramVersionsData = {
+    body?: never;
+    path: {
+        diagram: number;
+    };
+    query?: never;
+    url: '/api/diagrams/{diagram}/versions';
+};
+
+export type ListDiagramVersionsErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such diagram in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type ListDiagramVersionsError = ListDiagramVersionsErrors[keyof ListDiagramVersionsErrors];
+
+export type ListDiagramVersionsResponses = {
+    /**
+     * The versions
+     */
+    200: Array<{
+        id: number;
+        diagram: number;
+        version: number;
+        title: string;
+        author: string | null;
+        token: string | null;
+        created_at: string;
+    }>;
+};
+
+export type ListDiagramVersionsResponse = ListDiagramVersionsResponses[keyof ListDiagramVersionsResponses];
+
+export type GetDiagramVersionData = {
+    body?: never;
+    path: {
+        version: number;
+    };
+    query?: never;
+    url: '/api/diagrams/versions/{version}';
+};
+
+export type GetDiagramVersionErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such version in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type GetDiagramVersionError = GetDiagramVersionErrors[keyof GetDiagramVersionErrors];
+
+export type GetDiagramVersionResponses = {
+    /**
+     * The version
+     */
+    200: {
+        id: number;
+        diagram: number;
+        version: number;
+        title: string;
+        author: string | null;
+        token: string | null;
+        created_at: string;
+        content: string;
+    };
+};
+
+export type GetDiagramVersionResponse = GetDiagramVersionResponses[keyof GetDiagramVersionResponses];
+
 export type ListDocPagesData = {
     body?: never;
     path?: never;
@@ -6010,7 +6383,7 @@ export type UpdateWorkspaceData = {
     body: {
         name: string;
         accent_color: string | null;
-        sections?: Array<'tasks' | 'jira' | 'merge_requests' | 'documentation' | 'agenda'>;
+        sections?: Array<'tasks' | 'jira' | 'merge_requests' | 'documentation' | 'diagrams' | 'agenda'>;
         mcp_access?: 'blocked' | 'read' | 'write';
         agenda_reminder_minutes?: number | null;
     };

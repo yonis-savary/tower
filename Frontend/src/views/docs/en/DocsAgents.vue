@@ -97,6 +97,9 @@ const token = 'tower_…'
       <tr><td><code>list_doc_pages</code>, <code>get_doc_page</code></td><td>the documentation pages without their content (filterable: search, tag, archived), then a page in Markdown with its version</td></tr>
       <tr><td><code>list_doc_page_versions</code>, <code>get_doc_page_version</code>, <code>get_doc_image</code></td><td>the versions of a page kept for 31 days and their authors, a full version, an image of the documentation: it comes as an image</td></tr>
       <tr><td><code>create_doc_page</code>, <code>update_doc_page</code>, <code>edit_doc_page</code>, <code>upload_doc_image</code></td><td>write: create a page, rewrite it (title, content, tags, parent, archiving), replace a few passages, send an image in base64. Given the version read, a change made in the meantime is refused rather than overwritten</td></tr>
+      <tr><td><code>list_diagrams</code>, <code>get_diagram</code>, <code>get_diagram_format</code></td><td>the diagrams without their content (search in the title), then a diagram in JSON with its version, and the full description of the format: every block and link type with its fields</td></tr>
+      <tr><td><code>list_diagram_versions</code>, <code>get_diagram_version</code></td><td>the versions of a diagram kept for 31 days and their authors, a full version</td></tr>
+      <tr><td><code>create_diagram</code>, <code>update_diagram</code></td><td>write: draw a diagram (flowchart, states, classes, mixed when needed; without <code>layout</code>, the editor places the blocks), rename it or replace its content. Given the version read, a change made in the meantime is refused rather than overwritten</td></tr>
     </tbody>
   </table>
   <p>

@@ -37,6 +37,12 @@ public partial class User : Model<User>, IModelDescriptor
 
     public HasMany<ApiToken> ApiTokens => HasMany<ApiToken>("apiTokens", "id", "user");
 
+    public HasMany<Diagram> Diagrams => HasMany<Diagram>("diagrams", "id", "created_by");
+
+    public HasMany<Diagram> DiagramsRelation => HasMany<Diagram>("_diagrams", "id", "updated_by");
+
+    public HasMany<DiagramVersion> DiagramVersions => HasMany<DiagramVersion>("diagramVersions", "id", "user");
+
     public HasMany<DocImage> DocImages => HasMany<DocImage>("docImages", "id", "user");
 
     public HasMany<DocPage> DocPages => HasMany<DocPage>("docPages", "id", "created_by");

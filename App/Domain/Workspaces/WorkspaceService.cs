@@ -1,4 +1,5 @@
 using App.Domain.AccessKeys;
+using App.Domain.Diagrams;
 using App.Domain.Documentation;
 using App.Domain.Flows;
 using App.Domain.Integrations;
@@ -17,9 +18,10 @@ public sealed class WorkspaceService(
     IntegrationService integrations,
     DocumentationService documentation,
     DocumentationImages docImages,
+    DiagramService diagrams,
     WorkspaceIconService icons)
 {
-    public static readonly IReadOnlyList<string> Sections = ["tasks", "jira", "merge_requests", "documentation", "agenda"];
+    public static readonly IReadOnlyList<string> Sections = ["tasks", "jira", "merge_requests", "documentation", "diagrams", "agenda"];
 
     public const int MaxAgendaReminderMinutes = 10080;
 
@@ -136,6 +138,7 @@ public sealed class WorkspaceService(
                 await integrations.Delete(integration);
             await ConfigDownload.Delete().Where("access_key", IdsOf(AccessKey.Table, id), "IN").ExecuteAsync();
             await documentation.DeleteWorkspacePages(id);
+            await diagrams.DeleteWorkspaceDiagrams(id);
             await AgendaItemParticipant.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
             await AgendaItemException.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
             await AgendaItem.Delete().Where("workspace", id).ExecuteAsync();

@@ -3132,6 +3132,905 @@
         }
       }
     },
+    "/api/diagrams": {
+      "get": {
+        "summary": "List diagrams",
+        "description": "The diagrams of the current workspace, sorted by title, without their content : read one with getDiagram. Narrow the list with search, in the title",
+        "operationId": "listDiagrams",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request does not follow its rules, errors are keyed by field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrors"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The diagrams",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "integer"
+                      },
+                      "created_by": {
+                        "type": "integer"
+                      },
+                      "updated_by": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "version",
+                      "created_by",
+                      "updated_by",
+                      "updated_at"
+                    ]
+                  }
+                },
+                "example": [
+                  {
+                    "id": 694,
+                    "title": "Iusto exercitationem impedit",
+                    "version": 50,
+                    "created_by": 185,
+                    "updated_by": "Illum quidem earum",
+                    "updated_at": "2029-09-05T03:00:51\u002B02:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create diagram",
+        "description": "Adds a diagram to the current workspace, empty without \u0060content\u0060. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060expected\u0060 (expected result), \u0060actual\u0060 (actual result) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
+        "operationId": "createDiagram",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An invalid field or content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The diagram, at version 1",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "created_by": {
+                      "type": "integer"
+                    },
+                    "updated_by": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "version",
+                    "created_by",
+                    "updated_by",
+                    "updated_at",
+                    "content"
+                  ]
+                },
+                "example": {
+                  "id": 694,
+                  "title": "Iusto exercitationem impedit",
+                  "version": 50,
+                  "created_by": 185,
+                  "updated_by": "Illum quidem earum",
+                  "updated_at": "2029-09-05T03:00:51\u002B02:00",
+                  "content": "In rerum deserunt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diagrams/format": {
+      "get": {
+        "summary": "Diagram format",
+        "description": "Every field a diagram document may hold: the fields of every node and edge, then those of each node type (with its \u0060section\u0060 in the editor palette) and of each edge type. A field that is not listed is refused",
+        "operationId": "getDiagramFormat",
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "node": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "max_length": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "node_types": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "section": {
+                            "type": "string"
+                          },
+                          "label_required": {
+                            "type": "boolean"
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "edge": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "max_length": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "edge_types": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string"
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "max_length": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diagrams/{diagram}": {
+      "get": {
+        "summary": "Get diagram",
+        "description": "A diagram with its \u0060content\u0060 and its version : give that version back when changing the diagram, so that a change made in the meantime is not overwritten. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060expected\u0060 (expected result), \u0060actual\u0060 (actual result) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
+        "operationId": "getDiagram",
+        "parameters": [
+          {
+            "name": "diagram",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The diagram",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "created_by": {
+                      "type": "integer"
+                    },
+                    "updated_by": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "version",
+                    "created_by",
+                    "updated_by",
+                    "updated_at",
+                    "content"
+                  ]
+                },
+                "example": {
+                  "id": 694,
+                  "title": "Iusto exercitationem impedit",
+                  "version": 50,
+                  "created_by": 185,
+                  "updated_by": "Illum quidem earum",
+                  "updated_at": "2029-09-05T03:00:51\u002B02:00",
+                  "content": "In rerum deserunt"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such diagram in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update diagram",
+        "description": "Changes the title or replaces the whole content of a diagram ; a left out field is kept. Give the version read with getDiagram : the change is refused with a 409 if the diagram changed since. Keep the \u0060layout\u0060 read, so that the nodes the user placed stay where they are. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060expected\u0060 (expected result), \u0060actual\u0060 (actual result) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
+        "operationId": "updateDiagram",
+        "parameters": [
+          {
+            "name": "diagram",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An invalid field or content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The diagram",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "created_by": {
+                      "type": "integer"
+                    },
+                    "updated_by": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "updated_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "version",
+                    "created_by",
+                    "updated_by",
+                    "updated_at",
+                    "content"
+                  ]
+                },
+                "example": {
+                  "id": 694,
+                  "title": "Iusto exercitationem impedit",
+                  "version": 50,
+                  "created_by": 185,
+                  "updated_by": "Illum quidem earum",
+                  "updated_at": "2029-09-05T03:00:51\u002B02:00",
+                  "content": "In rerum deserunt"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such diagram in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The diagram is no longer at the given version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete diagram",
+        "description": "Deletes a diagram with its versions. Only the member who created it, or the author of the workspace, can delete it",
+        "operationId": "deleteDiagram",
+        "parameters": [
+          {
+            "name": "diagram",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The diagram is deleted"
+          },
+          "403": {
+            "description": "The current user neither created the diagram nor the workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such diagram in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diagrams/{diagram}/versions": {
+      "get": {
+        "summary": "List diagram versions",
+        "description": "The versions of a diagram kept for 31 days, newest first, without their content : who drew each one, and through which agent token. Read one with getDiagramVersion",
+        "operationId": "listDiagramVersions",
+        "parameters": [
+          {
+            "name": "diagram",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "diagram": {
+                        "type": "integer"
+                      },
+                      "version": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "author": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "token": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "diagram",
+                      "version",
+                      "title",
+                      "author",
+                      "token",
+                      "created_at"
+                    ]
+                  }
+                },
+                "example": [
+                  {
+                    "id": 551,
+                    "diagram": 73,
+                    "version": 840,
+                    "title": "Beatae est velit",
+                    "author": "Et fugiat adipisci",
+                    "token": "Omnis odit explicabo",
+                    "created_at": "2026-02-17T05:54:18\u002B01:00"
+                  }
+                ]
+              }
+            }
+          },
+          "404": {
+            "description": "No such diagram in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/diagrams/versions/{version}": {
+      "get": {
+        "summary": "Get diagram version",
+        "description": "A past version of a diagram, with its whole content",
+        "operationId": "getDiagramVersion",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "diagram": {
+                      "type": "integer"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "token": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "created_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "content": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "diagram",
+                    "version",
+                    "title",
+                    "author",
+                    "token",
+                    "created_at",
+                    "content"
+                  ]
+                },
+                "example": {
+                  "id": 551,
+                  "diagram": 73,
+                  "version": 840,
+                  "title": "Beatae est velit",
+                  "author": "Et fugiat adipisci",
+                  "token": "Omnis odit explicabo",
+                  "created_at": "2026-02-17T05:54:18\u002B01:00",
+                  "content": "Voluptas quibusdam qui"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such version in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/docs/pages": {
       "get": {
         "summary": "List documentation pages",
@@ -14290,6 +15189,7 @@
                       "jira",
                       "merge_requests",
                       "documentation",
+                      "diagrams",
                       "agenda"
                     ],
                     "mcp_access": "Laudantium",
@@ -14420,6 +15320,7 @@
                     "jira",
                     "merge_requests",
                     "documentation",
+                    "diagrams",
                     "agenda"
                   ],
                   "mcp_access": "Laudantium",
@@ -14523,6 +15424,7 @@
                     "jira",
                     "merge_requests",
                     "documentation",
+                    "diagrams",
                     "agenda"
                   ],
                   "mcp_access": "Laudantium",
@@ -14667,6 +15569,7 @@
                     "jira",
                     "merge_requests",
                     "documentation",
+                    "diagrams",
                     "agenda"
                   ],
                   "mcp_access": "Laudantium",
@@ -14790,6 +15693,7 @@
                         "jira",
                         "merge_requests",
                         "documentation",
+                        "diagrams",
                         "agenda"
                       ]
                     }
@@ -14911,6 +15815,7 @@
                     "jira",
                     "merge_requests",
                     "documentation",
+                    "diagrams",
                     "agenda"
                   ],
                   "mcp_access": "Laudantium",
@@ -15177,6 +16082,7 @@
                     "jira",
                     "merge_requests",
                     "documentation",
+                    "diagrams",
                     "agenda"
                   ],
                   "mcp_access": "Laudantium",
@@ -15318,6 +16224,7 @@
                     "jira",
                     "merge_requests",
                     "documentation",
+                    "diagrams",
                     "agenda"
                   ],
                   "mcp_access": "Laudantium",

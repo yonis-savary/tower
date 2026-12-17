@@ -46,6 +46,8 @@ public partial class Workspace : Model<Workspace>, IModelDescriptor
 
     public HasMany<ApiToken> ApiTokens => HasMany<ApiToken>("apiTokens", "id", "workspace");
 
+    public HasMany<Diagram> Diagrams => HasMany<Diagram>("diagrams", "id", "workspace");
+
     public HasMany<DocImage> DocImages => HasMany<DocImage>("docImages", "id", "workspace");
 
     public HasMany<DocPage> DocPages => HasMany<DocPage>("docPages", "id", "workspace");

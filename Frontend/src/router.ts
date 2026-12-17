@@ -31,6 +31,8 @@ const router = createRouter({
         { path: 'jira', name: 'jira', component: JiraView, meta: { title: 'nav.jira', section: 'jira' } },
         { path: 'merge-requests', name: 'merge-requests', component: MergeRequestsView, meta: { title: 'nav.mergeRequests', section: 'merge_requests' } },
         // Loaded on demand : markdown, highlight.js and mermaid weigh more than the rest of the application
+        { path: 'diagrams', name: 'diagrams', component: () => import('./views/DiagramsView.vue'), meta: { title: 'nav.diagrams', section: 'diagrams' } },
+        { path: 'diagrams/:id', name: 'diagram-editor', component: () => import('./views/DiagramEditorView.vue'), meta: { title: 'nav.diagrams', section: 'diagrams' } },
         { path: 'docs', name: 'documentation', component: () => import('./views/DocumentationView.vue'), meta: { title: 'nav.documentation', section: 'documentation' } },
         // Loaded on demand : FullCalendar is only needed here
         { path: 'agenda', name: 'agenda', component: () => import('./views/AgendaView.vue'), meta: { title: 'nav.agenda', section: 'agenda' } },

@@ -78,8 +78,8 @@ intégrations et, à terme, jobs et runs IA appartiennent tous à **un** workspa
 - Un workspace peut avoir plusieurs membres, et un utilisateur peut être membre de plusieurs
   workspaces. Tous les membres ont les mêmes droits sur le workspace, sauf sa suppression, réservée à
   son auteur (`workspace.author`) ; il n'y a pas de rôles.
-- Un workspace choisit ses **sections** parmi `tasks`, `jira`, `merge_requests`, `documentation` et
-  `agenda` (toutes pour un workspace jamais configuré ; un workspace déjà configuré reçoit une nouvelle
+- Un workspace choisit ses **sections** parmi `tasks`, `jira`, `merge_requests`, `documentation`,
+  `diagrams` et `agenda` (toutes pour un workspace jamais configuré ; un workspace déjà configuré reçoit une nouvelle
   section décochée). Une section décochée est seulement masquée : elle quitte la navbar et les
   Paramètres, et son adresse renvoie à l'accueil, mais ses données, ses synchronisations et ses
   événements continuent. Accueil, Automatisations (appareils, configurations, notifications, flows,
@@ -254,6 +254,35 @@ s'écrit dans le front ou par un agent (voir § Serveur MCP), par les mêmes rou
   quand plus aucune page ne la cite.
 - Le contenu d'une page est limité à 64 Kio (colonne `TEXT`).
 
+### Diagrammes
+
+Les diagrammes décrivent une feature par des **flux d'information**, à côté des flows qui sont des
+flux d'action et de réaction : flowchart (étape ou situation, décision, résultat attendu, résultat
+courant), machine à états (état, état initial, état final) et classes (classe, interface,
+énumération), mélangés au besoin dans un même diagramme (table `diagram`).
+
+- **Format** : un document JSON pensé pour être lu et écrit par un agent,
+  `{nodes, edges, layout}`. Les nœuds et les liens portent le sens du diagramme (type, libellé,
+  description, membres d'une classe, cardinalités) ; `layout` ne garde que la position de chaque
+  nœud et reste facultatif : un nœud sans position est placé par l'éditeur (dagre, de gauche à
+  droite, à côté des nœuds déjà placés). Il est décrit une fois, dans `DiagramFormat`, qui sert à
+  la fois à la vérification et à `GET /api/diagrams/format` : un champ inconnu est refusé, avec
+  un message qui nomme le nœud, le champ, la valeur reçue et celles attendues. À l'écriture, un
+  lien sans type devient une `arrow` et la position d'un nœud disparu est retirée. Il est envoyé
+  en texte, comme le graphe d'un flow. 512 Kio au plus.
+- **Liens** : `arrow`, `association`, `composition`, `aggregation`, `inheritance`, `realization`,
+  `dependency`. Le `from` d'une composition ou d'une agrégation est le tout, celui d'un héritage ou
+  d'une réalisation l'enfant. Le document ne garde pas les côtés : l'éditeur fait partir un lien
+  par les côtés des deux nœuds qui se font face.
+- **Versions** (table `diagram_version`), **conflits** (`409` sur une `version` dépassée) et
+  **suppression** (créateur ou auteur du workspace, pas exposée aux agents) suivent les pages de
+  documentation : chaque changement de titre ou de contenu fait une version complète, gardée
+  31 jours sauf la version actuelle.
+- **Export** : l'éditeur télécharge le diagramme en PNG (au double de sa taille) ou en SVG,
+  cadré sur tous ses nœuds, par `html-to-image`. Le SVG embarque le rendu HTML des blocs
+  (`foreignObject`) : il s'affiche dans un navigateur, mais un éditeur vectoriel n'en modifie pas
+  les textes.
+
 ### Agenda
 
 Chaque workspace a son agenda : des éléments (table `agenda_item`) avec un titre, une
@@ -375,6 +404,7 @@ son parent à la purge, même plus jeune.
 | `agenda.item.upcoming`        | rappel avant un élément (`title`, `item`, `minutes`), voir § Agenda |
 | `user.logged_in`, `user.login_failed` | connexion par mot de passe, réussie ou refusée (`email`), écrite dans chaque workspace du compte ; un refus n'a pas d'auteur, et un email inconnu n'écrit rien. Après 5 échecs sur un compte depuis une adresse, ou 50 depuis une adresse, la connexion répond 429 sans rien écrire, avec un `Retry-After` tant que ces échecs pèsent dans la fenêtre glissante de 15 minutes (`LoginThrottle`, sur le `RateLimiter` de Cube) |
 | `doc.page.created`, `doc.page.updated`, `doc.page.moved`, `doc.page.archived`, `doc.page.restored`, `doc.page.deleted` | pages de la documentation (`title`, `page`, `version` ; `sub_pages` pour un archivage, un désarchivage ou une suppression) |
+| `diagram.created`, `diagram.updated`, `diagram.deleted` | diagrammes (`title`, `diagram`, `version` ; `previous_title` quand le titre change) |
 
 Les lignes `task.*`, `sprint.*` et `event.triggered` sont aussi envoyées aux appareils
 connectés comme des événements du même type (voir § Événements), comme les lignes `pr.*`,
@@ -388,7 +418,7 @@ lignes postérieures à son dernier run.
 Une tâche planifiée quotidienne supprime les lignes d'historique et leurs livraisons
 plus anciennes que **31 jours** (configuration PHP, `HistoryConfiguration`) ; un flow ne garde que ses
 50 derniers runs. Une autre supprime
-les merge requests fermées depuis plus de **30 jours**, une autre les versions de pages de documentation de plus de **31 jours**. Les tâches, les sprints et l'état
+les merge requests fermées depuis plus de **30 jours**, une autre les versions de pages de documentation et de diagrammes de plus de **31 jours**. Les tâches, les sprints et l'état
 courant des intégrations ne sont jamais supprimés par ce nettoyage.
 
 ## 2. Appareils
@@ -1236,6 +1266,7 @@ Les navigateurs reçoivent les signaux du workspace sur leur WebSocket : `histor
 | Paramètres         | onglets verticaux à gauche, contenu à droite, onglet choisi dans l'adresse (`?tab=`) : **Compte** (changement de mot de passe) ; **Interface** (langue : auto, français ou anglais ; thème : auto, clair ou sombre ; pastille de couleur devant la clé des tickets Jira, une couleur par clé tirée d'un hash, activée par défaut (aussi devant une merge request dont le titre ou la branche porte une clé en majuscules) ; gardés dans le navigateur, appliqués sans recharger) ; intégrations Bitbucket, GitHub et Jira, chacune affichée si sa section est active : workspace, propriétaire GitHub ou site, e-mail, token, synchronisation, profils Jira (board, nom, filtre JQL ; ajout, modification, suppression, chacun suivi d'une synchronisation), état de la dernière synchronisation ; bloc « Vider une section », toujours visible, qui supprime d'un coup l'intégration Jira, Bitbucket ou GitHub et ses données |
 | Jira               | tickets non terminés d'un profil, choisi dans une liste, avec la pastille de leur assigné, ou seulement les siens, en kanban avec les colonnes de son board ; transition par glisser-déposer, ouverture dans Jira, création de tâche ; option « Merge requests » (gardée dans le navigateur par workspace, proposée avec la section `merge_requests`) : au bas de chaque carte, une ligne par merge request ouverte du ticket (clé Jira dans la branche ou le titre) avec son numéro en lien externe, son nombre d'approbations et l'état de son pipeline, en vert (réussi), rouge (en échec) ou bleu (en cours, en attente, aucun) |
 | Documentation      | section du workspace, à l'adresse `/docs` (`?page=`) : à gauche, la recherche (titre et contenu) et le bouton « + » d'une nouvelle page, puis « Filtres supplémentaires », repliés par défaut avec le nombre de filtres actifs (tag, pages archivées), puis l'arborescence ; à droite, la page rendue avec ses tags, son dernier auteur, le bouton « Modifier » et un menu des autres actions (sous-page, historique, télécharger le `.md` de ce qui est affiché — la page ou la version lue —, archiver ou désarchiver, supprimer pour son créateur et l'auteur du workspace). L'édition montre le Markdown et son aperçu côte à côte ; une image s'ajoute par bouton ou par collage. L'historique est un volet des versions (auteur, jeton, date) : en choisir une l'affiche à la place de la page. Rechargée quand une page change (signal `history.created`), sauf pendant une édition. Sur téléphone, la page remplace la liste |
+| Diagrammes         | section du workspace, à l'adresse `/diagrams` : la liste (recherche dans le titre, création, suppression pour le créateur et l'auteur du workspace), puis l'éditeur `/diagrams/{id}`. À gauche, la palette, une section repliable par famille de blocs (Flowchart, États, Classes et interfaces) ; au centre, le canevas vue-flow, où un lien se tire depuis le bord d'un bloc (Association entre deux classes, Flèche sinon) ; dans le menu de la page, les Propriétés du bloc ou du lien sélectionné (libellé, description, attributs et méthodes en notation UML, une ligne chacun, valeurs d'une énumération, type de lien, cardinalités) et l'Historique, où une version s'affiche en lecture seule et se restaure. En haut : Réorganiser (mise en page automatique), copier le JSON pour une IA, export PNG et SVG, Enregistrer. Rechargé quand le diagramme change ailleurs (signal `history.created`), sinon un bandeau propose de recharger |
 | Agenda             | section du workspace, à l'adresse `/agenda`, chargée à la demande (FullCalendar). À gauche, un panneau (replié derrière un bouton « Options » sur téléphone) : « Nouvel élément », un mois avec les numéros de semaine où un clic sur un jour y amène l'agenda, les membres du workspace courant à cocher pour voir leur emploi du temps (soi-même par défaut, choix gardé par workspace dans le navigateur ; personne de coché : tout), une case par workspace de l'utilisateur (le courant par défaut, choix gardé dans le navigateur). À droite, l'agenda : vues mois, semaine (par défaut sur écran large) et jour (par défaut sur téléphone) ; chaque élément prend la couleur de son workspace. Glisser-déposer pour changer le jour ou l'heure, étirer pour changer la durée ; sélectionner une plage ou « Nouvel élément » ouvre le formulaire (workspace, titre, couleur, journée entière, dates, répétition, participants, lien, description). Une occurrence d'un élément récurrent porte ↻ ; la modifier, la déplacer ou la supprimer demande d'abord la portée (cette occurrence, celle-ci et les suivantes, toutes). Rechargé quand un élément du workspace courant change (signal `history.created`) |
 | Aide / API         | à l'adresse `/help`, onglets verticaux comme les Paramètres, page choisie dans l'adresse (`?page=`) : accueil, événements envoyés aux appareils (enveloppe du message, variables d'environnement, chaque type avec ses champs et des exemples de payload), lancer le connecteur en service sous Linux (systemd), et sur un serveur sans écran (service détaché des sessions par le lingering, handlers en fichier, délai des handlers, commande root autorisée par sudo, dépannage). Les blocs de code sont colorés (highlight.js, avec seulement les langages utilisés) et ont un bouton pour copier leur contenu brut. Chaque page existe en français et en anglais (`views/docs/fr/`, `views/docs/en/`) ; la version de la langue active est affichée, le français sert de repli |
 | Mes workspaces     | modale ouverte par « Gérer mes workspaces » : liste et création à gauche ; à droite, le workspace choisi en onglets, chacun enregistré à part : **Général** (nom, couleur, passage sur ce workspace), **Fonctionnalités** (sections, accès MCP, rappel de l'agenda), **Membres** (liste, ajout par e-mail, retrait, départ), **Secrets** (les secrets partagés par les flows du workspace : seul leur auteur les modifie, la valeur n'est jamais relue), **Suppression** pour son auteur |
@@ -1282,6 +1313,8 @@ Conventions Cube : tables au singulier (le modèle généré porte le nom de la 
 | `pull_request_approvals` | `pull_request`, `external_user_id`, `display_name`, `status`        |
 | `doc_page`        | `workspace`, `parent`, `title`, `content`, `tags` (JSON), `version`, `archived_at`, `created_by`, `updated_by`, `created_at`, `updated_at` |
 | `doc_page_version` | `page`, `version` (unique avec `page`), `title`, `content`, `tags`, `user`, `token` (nom du jeton d'agent), `created_at` |
+| `diagram`         | `workspace`, `title`, `content` (document JSON), `version`, `created_by`, `updated_by`, `created_at`, `updated_at` |
+| `diagram_version` | `diagram`, `version` (unique avec `diagram`), `title`, `content`, `user`, `token`, `created_at` |
 | `doc_image`       | `workspace`, `name`, `type`, `size`, `file`, `user`, `created_at`          |
 | `agenda_item`     | `workspace`, `title`, `description`, `starts_at`, `ends_at` (exclusive), `all_day`, `link`, `color`, `recurrence`, `recurrence_interval`, `recurrence_weekdays`, `recurrence_until`, `created_by`, `created_at`, `updated_at` |
 | `agenda_item_exception` | `item`, `occurs_on` (unique ensemble) : jour d'une occurrence retirée ou détachée |

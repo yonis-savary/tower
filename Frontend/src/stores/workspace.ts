@@ -8,10 +8,10 @@ import {
   type ListWorkspacesResponse,
 } from '../client'
 
-export type WorkspaceSection = 'tasks' | 'jira' | 'merge_requests' | 'documentation' | 'agenda'
+export type WorkspaceSection = 'tasks' | 'jira' | 'merge_requests' | 'documentation' | 'diagrams' | 'agenda'
 // In the order of the navigation
 export const SECTION_GROUPS = {
-  management: ['agenda', 'tasks', 'jira', 'merge_requests', 'documentation'],
+  management: ['agenda', 'tasks', 'jira', 'merge_requests', 'documentation', 'diagrams'],
 } satisfies Record<string, WorkspaceSection[]>
 export const WORKSPACE_SECTIONS: WorkspaceSection[] = Object.values(SECTION_GROUPS).flat()
 export type McpAccess = 'blocked' | 'read' | 'write'

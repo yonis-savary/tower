@@ -87,6 +87,7 @@ export function useNavigation() {
     shown([
       { name: 'history', label: t('nav.history'), icon: 'pi pi-history', to: { name: 'history' } },
       { name: 'documentation', label: t('nav.documentation'), short: t('nav.documentationShort'), icon: 'pi pi-book', to: { name: 'documentation' }, section: 'documentation' },
+      { name: 'diagrams', label: t('nav.diagrams'), icon: 'pi pi-share-alt', to: { name: 'diagrams' }, section: 'diagrams' },
       { name: 'help', label: t('nav.help'), icon: 'pi pi-question-circle', to: { name: 'help' } },
       { name: 'settings', label: t('nav.settings'), icon: 'pi pi-cog', to: { name: 'settings' } },
     ]),

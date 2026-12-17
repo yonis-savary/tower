@@ -32,6 +32,8 @@ public sealed class WorkspaceDeletionTest : TowerTestCase
         var flow = Flow.Factory().Create(Values(("workspace", workspace), ("user", user)));
         var secret = new FlowSecret { Workspace = workspace, Flow = flow.Id, User = user, Name = "token", Value = "x", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }.Save();
         var item = AgendaItem.Factory().Create(Values(("workspace", workspace), ("created_by", user)));
+        var diagram = new Diagram { Workspace = workspace, Title = "Invoices", Content = "{}", Version = 1, CreatedBy = user, UpdatedBy = user, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }.Save();
+        var diagramVersion = new DiagramVersion { Diagram = diagram.Id, Version = 1, Title = "Invoices", Content = "{}", User = user, CreatedAt = DateTime.UtcNow }.Save();
 
         return
         [
@@ -56,6 +58,8 @@ public sealed class WorkspaceDeletionTest : TowerTestCase
             Of(QuickAction.Factory().Create(Values(("workspace", workspace)))),
             Of(PushSubscription.Factory().Create(Values(("workspace", workspace), ("user", user)))),
             Of(item),
+            Of(diagram),
+            Of(diagramVersion),
             Of(AgendaItemParticipant.Factory().Create(Values(("item", item.Id), ("user", user)))),
             Of(AgendaItemException.Factory().Create(Values(("item", item.Id)))),
             Of(ApiToken.Factory().Create(Values(("workspace", workspace), ("user", user), ("flow", flow.Id)))),

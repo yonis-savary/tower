@@ -83,6 +83,9 @@ export const HISTORY_ICONS: Record<string, string> = {
   'doc.page.archived': 'pi pi-inbox',
   'doc.page.restored': 'pi pi-replay',
   'doc.page.deleted': 'pi pi-trash',
+  'diagram.created': 'pi pi-share-alt',
+  'diagram.updated': 'pi pi-pencil',
+  'diagram.deleted': 'pi pi-trash',
   'agenda.item.created': 'pi pi-calendar-plus',
   'agenda.item.updated': 'pi pi-calendar',
   'agenda.item.deleted': 'pi pi-calendar-minus',
@@ -126,6 +129,7 @@ function describe({ t, te }: HistoryI18n, type: string, parsed: Details): string
   if (type.startsWith('beacon.')) return parsed.name
 
   if (type === 'doc.page.moved') return `${parsed.title} → ${parsed.parent ?? '∅'}`
+  if (type.startsWith('diagram.')) return parsed.previous_title ? `${parsed.previous_title} → ${parsed.title}` : parsed.title
   if (type.startsWith('doc.page.')) return parsed.sub_pages ? `${parsed.title} · ${t(parsed.sub_pages === 1 ? 'history.subPage' : 'history.subPages', { count: parsed.sub_pages })}` : parsed.title
 
   if (type === 'agenda.item.upcoming') return `${parsed.title} · ${t('history.inMinutes', { minutes: parsed.minutes })}`
