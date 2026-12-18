@@ -159,8 +159,9 @@ async function placeNodes(ids: Set<string>) {
   nodes.value = nodes.value.map((node) => (positions.has(node.id) ? { ...node, position: positions.get(node.id)! } : node))
 }
 
-// A size counts once it is the same twice in a row: fonts and member lists may still grow a node after its first measure
-async function measured(ids: Set<string>, attempts = 30) {
+// A size counts once it is the same twice in a row: fonts and member lists may still grow a node after its first measure.
+// Up to two seconds, since a diagram opened from the list loads before the canvas is mounted
+async function measured(ids: Set<string>, attempts = 120) {
   await document.fonts.ready
   await nextTick()
   let previous = ''
