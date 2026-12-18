@@ -2,7 +2,7 @@ import dagre from '@dagrejs/dagre'
 import type { Edge, GraphNode, Node, Rect, ViewportTransform } from '@vue-flow/core'
 
 export type DiagramSection = 'flowchart' | 'states' | 'classes'
-export type DiagramNodeType = 'step' | 'decision' | 'expected' | 'actual' | 'state' | 'initial' | 'final' | 'class' | 'interface' | 'enum'
+export type DiagramNodeType = 'step' | 'decision' | 'result' | 'state' | 'initial' | 'final' | 'class' | 'interface' | 'enum'
 export type DiagramEdgeType = 'arrow' | 'association' | 'composition' | 'aggregation' | 'inheritance' | 'realization' | 'dependency'
 export type Visibility = 'public' | 'protected' | 'private' | 'package'
 
@@ -14,6 +14,9 @@ export type StoredNode = {
   type: DiagramNodeType
   label?: string
   description?: string
+  expected?: string
+  actual?: string
+  challenge?: boolean
   abstract?: boolean
   attributes?: DiagramAttribute[]
   methods?: DiagramMethod[]
@@ -32,7 +35,7 @@ export const EDITOR_NODE_TYPE = 'diagram'
 export const EDITOR_EDGE_TYPE = 'diagram'
 
 export const SECTIONS: { section: DiagramSection; icon: string; types: DiagramNodeType[] }[] = [
-  { section: 'flowchart', icon: 'pi pi-sitemap', types: ['step', 'decision', 'expected', 'actual'] },
+  { section: 'flowchart', icon: 'pi pi-sitemap', types: ['step', 'decision', 'result'] },
   { section: 'states', icon: 'pi pi-sync', types: ['state', 'initial', 'final'] },
   { section: 'classes', icon: 'pi pi-box', types: ['class', 'interface', 'enum'] },
 ]
@@ -40,8 +43,7 @@ export const SECTIONS: { section: DiagramSection; icon: string; types: DiagramNo
 export const NODE_ICONS: Record<DiagramNodeType, string> = {
   step: 'pi pi-stop',
   decision: 'pi pi-question',
-  expected: 'pi pi-check-circle',
-  actual: 'pi pi-exclamation-circle',
+  result: 'pi pi-verified',
   state: 'pi pi-circle',
   initial: 'pi pi-circle-fill',
   final: 'pi pi-bullseye',
@@ -54,9 +56,19 @@ export const EDGE_TYPES: DiagramEdgeType[] = ['arrow', 'association', 'compositi
 export const CARDINAL_EDGES: DiagramEdgeType[] = ['association', 'composition', 'aggregation']
 
 // Must match DiagramFormat on the server, which refuses the label of a step left empty
-export const LABEL_OPTIONAL: DiagramNodeType[] = ['initial', 'final']
+export const LABEL_OPTIONAL: DiagramNodeType[] = ['initial', 'final', 'result']
 export const MAX_LABEL_LENGTH = 200
 export const MAX_DESCRIPTION_LENGTH = 2000
+
+export type ResultStatus = 'matches' | 'diverges' | 'challenge'
+
+const comparable = (text: string | undefined) => (text ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+
+// An actual result left empty is the expected one: only a divergence is written down
+export function resultStatus({ expected, actual, challenge }: DiagramNodeData): ResultStatus {
+  if (challenge) return 'challenge'
+  return comparable(actual) === '' || comparable(actual) === comparable(expected) ? 'matches' : 'diverges'
+}
 
 export const sectionOf = (type: DiagramNodeType): DiagramSection => SECTIONS.find(({ types }) => types.includes(type))!.section
 

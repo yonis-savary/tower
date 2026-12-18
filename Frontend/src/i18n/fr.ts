@@ -1086,6 +1086,11 @@ export default {
     overwrite: 'Écraser sa version',
     reload: 'Recharger',
     outdated: 'Ce diagramme a été modifié ailleurs, par un membre ou un agent.',
+    result: {
+      expected: 'Attendu',
+      actual: 'Courant',
+      challenge: 'À challenger',
+    },
     sections: {
       flowchart: 'Flowchart',
       states: 'États',
@@ -1094,8 +1099,7 @@ export default {
     nodes: {
       step: 'Étape / Situation',
       decision: 'Décision',
-      expected: 'Résultat attendu',
-      actual: 'Résultat courant',
+      result: 'Résultat',
       state: 'État',
       initial: 'État initial',
       final: 'État final',
@@ -1127,6 +1131,10 @@ export default {
       label: 'Libellé',
       labelOptional: 'Libellé (facultatif)',
       description: 'Description',
+      expected: 'Résultat attendu',
+      actual: 'Résultat courant',
+      actualHint: 'Vide quand il correspond à l’attendu : le bloc est vert. Rempli et différent, il est rouge.',
+      challenge: 'À challenger : pas de résultat attendu défini, le bloc est bleu',
       abstract: 'Classe abstraite',
       attributes: 'Attributs, un par ligne',
       methods: 'Méthodes, une par ligne',

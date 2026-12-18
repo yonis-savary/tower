@@ -75,6 +75,22 @@ function changeEdgeType(type: DiagramEdgeData['type']) {
         <InputText :model-value="node.data!.label ?? ''" :maxlength="MAX_LABEL_LENGTH" fluid @update:model-value="updateNode({ label: $event ?? '' })" />
       </label>
 
+      <template v-if="nodeType === 'result'">
+        <label class="diagram-inspector-field">
+          <span>{{ t('diagrams.inspector.expected') }}</span>
+          <Textarea :model-value="node.data!.expected ?? ''" rows="2" :maxlength="MAX_DESCRIPTION_LENGTH" auto-resize fluid @update:model-value="updateNode({ expected: $event })" />
+        </label>
+        <label class="diagram-inspector-field">
+          <span>{{ t('diagrams.inspector.actual') }}</span>
+          <Textarea :model-value="node.data!.actual ?? ''" rows="2" :maxlength="MAX_DESCRIPTION_LENGTH" auto-resize fluid @update:model-value="updateNode({ actual: $event })" />
+        </label>
+        <p class="diagram-inspector-hint">{{ t('diagrams.inspector.actualHint') }}</p>
+        <label class="diagram-inspector-check">
+          <Checkbox :model-value="node.data!.challenge ?? false" binary @update:model-value="updateNode({ challenge: $event })" />
+          {{ t('diagrams.inspector.challenge') }}
+        </label>
+      </template>
+
       <label v-if="nodeType === 'class'" class="diagram-inspector-check">
         <Checkbox :model-value="node.data!.abstract ?? false" binary @update:model-value="updateNode({ abstract: $event })" />
         {{ t('diagrams.inspector.abstract') }}

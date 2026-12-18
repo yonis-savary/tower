@@ -13,8 +13,8 @@ public sealed class DiagramTest : TowerTestCase
           "nodes": [
             {"id": "start", "type": "step", "label": "The user sends an invoice"},
             {"id": "paid", "type": "decision", "label": "Already paid?"},
-            {"id": "expected", "type": "expected", "label": "The invoice is refused"},
-            {"id": "actual", "type": "actual", "label": "The invoice is sent twice", "description": "Seen on SCRUM-12"},
+            {"id": "refused", "type": "result", "expected": "The invoice is refused", "actual": "The invoice is sent twice", "description": "Seen on SCRUM-12"},
+            {"id": "unknown", "type": "result", "challenge": true},
             {"id": "invoice", "type": "class", "label": "Invoice", "abstract": true,
               "attributes": [{"name": "number", "type": "string", "visibility": "private"}],
               "methods": [{"name": "send", "parameters": "to: Email", "returns": "void", "visibility": "public", "abstract": true}]},
@@ -25,7 +25,8 @@ public sealed class DiagramTest : TowerTestCase
           ],
           "edges": [
             {"from": "start", "to": "paid"},
-            {"from": "paid", "to": "expected", "type": "arrow", "label": "yes"},
+            {"from": "paid", "to": "refused", "type": "arrow", "label": "yes"},
+            {"from": "paid", "to": "unknown", "type": "arrow", "label": "no"},
             {"from": "invoice", "to": "sendable", "type": "realization"},
             {"from": "invoice", "to": "status", "type": "association", "from_cardinality": "*", "to_cardinality": "1"},
             {"from": "draft", "to": "sent", "label": "send()"}
@@ -86,6 +87,7 @@ public sealed class DiagramTest : TowerTestCase
 
         var content = ContentOf((await Get($"/api/diagrams/{Id(created)}")).AssertOk().Json());
         Assert.Equal(9, content.GetProperty("nodes").GetArrayLength());
+        Assert.True(content.GetProperty("nodes")[3].GetProperty("challenge").GetBoolean());
         // An edge without type is an arrow
         Assert.Equal("arrow", content.GetProperty("edges")[0].GetProperty("type").GetString());
         // The position of a node the diagram does not hold is dropped
@@ -97,6 +99,7 @@ public sealed class DiagramTest : TowerTestCase
     [InlineData("""{"nodes": [{"id": "a", "label": "A"}]}""", "nodes.0.type is required")]
     [InlineData("""{"nodes": [{"id": "a", "type": "step"}]}""", "nodes.0 (step a): label is required for a step")]
     [InlineData("""{"nodes": [{"id": "a", "type": "step", "label": "A", "values": ["x"]}]}""", "nodes.0 (step a): values is not a known field")]
+    [InlineData("""{"nodes": [{"id": "r", "type": "result", "challenge": "yes"}]}""", "nodes.0 (result r): challenge must be")]
     [InlineData("""{"nodes": [{"id": "c", "type": "class", "label": "C", "attributes": [{"name": "n", "visibility": "publik"}]}]}""", "nodes.0 (class c): attributes.0.visibility must be one of public, protected, private, package, got publik")]
     [InlineData("""{"nodes": [{"id": "a", "type": "step", "label": "A"}, {"id": "a", "type": "step", "label": "B"}]}""", "node ids must be unique, a is used 2 times")]
     [InlineData("""{"nodes": [{"id": "a", "type": "step", "label": "A"}], "edges": [{"from": "a", "to": "b"}]}""", "joins b, a node the diagram does not hold")]

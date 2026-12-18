@@ -38,8 +38,7 @@ public static class DiagramFormat
     [
         new("step", "flowchart", true, []),
         new("decision", "flowchart", true, []),
-        new("expected", "flowchart", true, []),
-        new("actual", "flowchart", true, []),
+        new("result", "flowchart", false, [new DiagramText("expected", MaxDescriptionLength), new DiagramText("actual", MaxDescriptionLength), new DiagramFlag("challenge")]),
         new("state", "states", true, []),
         new("initial", "states", false, []),
         new("final", "states", false, []),

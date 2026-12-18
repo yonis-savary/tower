@@ -21,8 +21,9 @@ public sealed class DiagramController(
     DiagramVersionSummaryResource versionSummaryResource) : Controller
 {
     const string ContentDescription = "`content` is a JSON document, given as a string: `{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {<node id>: {x, y}}}`. "
-        + "Node types: `step`, `decision`, `expected` (expected result), `actual` (actual result) for a flowchart; `state`, `initial`, `final` for a state machine; `class` (`abstract`, `attributes`, `methods`), `interface` (`attributes`, `methods`), `enum` (`values`) for classes. "
+        + "Node types: `step`, `decision`, `result` (`expected`, `actual`, `challenge`) for a flowchart; `state`, `initial`, `final` for a state machine; `class` (`abstract`, `attributes`, `methods`), `interface` (`attributes`, `methods`), `enum` (`values`) for classes. "
         + "An attribute is `{name, type, visibility, static}`, a method `{name, parameters, returns, visibility, static, abstract}`, `visibility` one of public, protected, private, package. "
+        + "A result shows green when `actual` is empty or matches `expected`, red when they differ, blue when `challenge` is true (no expected result is known yet, for the team to settle): leave `actual` empty when it matches. "
         + "Edge types: `arrow` (the default), `association`, `composition`, `aggregation` (these three take `from_cardinality` and `to_cardinality`, such as `1` or `0..*`), `inheritance`, `realization`, `dependency`. The `from` of a composition or an aggregation is the whole, the `from` of an inheritance or a realization is the child or the implementation, the `from` of a dependency uses its `to`. "
         + "Every kind may be mixed in one diagram. `layout` is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits";
 

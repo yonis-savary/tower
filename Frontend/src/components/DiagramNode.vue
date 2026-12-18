@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Handle, Position, type NodeProps } from '@vue-flow/core'
-import { attributeLine, methodLine, sectionOf, type DiagramNodeData } from '../utils/diagrams'
+import { attributeLine, methodLine, resultStatus, sectionOf, type DiagramNodeData } from '../utils/diagrams'
 
 const props = defineProps<NodeProps<DiagramNodeData>>()
 
@@ -11,6 +11,8 @@ const { t } = useI18n()
 const section = computed(() => sectionOf(props.data.type))
 const stereotype = computed(() => ({ interface: '«interface»', enum: '«enumeration»' })[props.data.type as string] ?? null)
 const label = computed(() => props.data.label || (section.value === 'states' ? '' : t(`diagrams.nodes.${props.data.type}`)))
+const status = computed(() => (props.data.type === 'result' ? resultStatus(props.data) : null))
+const STATUS_ICONS = { matches: 'pi pi-check-circle', diverges: 'pi pi-times-circle', challenge: 'pi pi-question-circle' }
 
 // Every side takes and gives links: the editor connects in loose mode
 const HANDLES = [
@@ -22,7 +24,7 @@ const HANDLES = [
 </script>
 
 <template>
-  <div :class="['diagram-node', `section-${section}`, `type-${data.type}`, { selected }]" :title="data.description || undefined">
+  <div :class="['diagram-node', `section-${section}`, `type-${data.type}`, status && `status-${status}`, { selected }]" :title="data.description || undefined">
     <Handle v-for="handle in HANDLES" :id="handle.id" :key="handle.id" type="source" :position="handle.position" class="diagram-handle" />
 
     <template v-if="section === 'classes'">
@@ -55,9 +57,24 @@ const HANDLES = [
       <span v-if="data.label" class="diagram-dot-label">{{ data.label }}</span>
     </template>
 
+    <template v-else-if="status">
+      <i :class="[STATUS_ICONS[status], 'diagram-mark']" aria-hidden="true" />
+      <div class="diagram-result">
+        <strong v-if="data.label" class="diagram-result-title">{{ data.label }}</strong>
+        <span v-if="status === 'challenge'" class="diagram-result-tag">{{ t('diagrams.result.challenge') }}</span>
+        <p class="diagram-result-line">
+          <span class="diagram-result-key">{{ t('diagrams.result.expected') }}</span>
+          <span class="diagram-label">{{ data.expected || '—' }}</span>
+        </p>
+        <p v-if="status === 'diverges' || (status === 'challenge' && data.actual)" class="diagram-result-line">
+          <span class="diagram-result-key">{{ t('diagrams.result.actual') }}</span>
+          <span class="diagram-label">{{ data.actual }}</span>
+        </p>
+      </div>
+      <i v-if="data.description" class="pi pi-align-left diagram-has-description" aria-hidden="true" />
+    </template>
+
     <template v-else>
-      <i v-if="data.type === 'expected'" class="pi pi-check-circle diagram-mark" aria-hidden="true" />
-      <i v-else-if="data.type === 'actual'" class="pi pi-exclamation-circle diagram-mark" aria-hidden="true" />
       <span class="diagram-label">{{ label }}</span>
       <i v-if="data.description" class="pi pi-align-left diagram-has-description" aria-hidden="true" />
     </template>
@@ -96,18 +113,59 @@ const HANDLES = [
   white-space: pre-wrap;
 }
 
-.type-expected {
-  --node-border: var(--diagram-expected-border);
-  --node-fill: var(--diagram-expected-fill);
+.status-matches {
+  --node-border: var(--diagram-success-border);
+  --node-fill: var(--diagram-success-fill);
+  --node-mark: var(--diagram-success-mark);
 }
 
-.type-actual {
-  --node-border: var(--diagram-actual-border);
-  --node-fill: var(--diagram-actual-fill);
+.status-diverges {
+  --node-border: var(--diagram-failure-border);
+  --node-fill: var(--diagram-failure-fill);
+  --node-mark: var(--diagram-failure-mark);
 }
 
-.type-expected .diagram-mark { color: var(--diagram-expected-mark); }
-.type-actual .diagram-mark { color: var(--diagram-actual-mark); }
+.status-challenge {
+  --node-border: var(--diagram-challenge-border);
+  --node-fill: var(--diagram-challenge-fill);
+  --node-mark: var(--diagram-challenge-mark);
+}
+
+.type-result {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.type-result .diagram-mark {
+  margin-top: 0.125rem;
+  color: var(--node-mark);
+}
+
+.diagram-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.diagram-result-line {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.diagram-result-key,
+.diagram-result-tag {
+  color: var(--diagram-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.diagram-result-tag {
+  color: var(--node-mark);
+}
 
 .diagram-has-description {
   color: var(--diagram-text-muted);

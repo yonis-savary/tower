@@ -1088,6 +1088,11 @@ export default {
     overwrite: 'Overwrite their version',
     reload: 'Reload',
     outdated: 'This diagram was changed elsewhere, by a member or an agent.',
+    result: {
+      expected: 'Expected',
+      actual: 'Actual',
+      challenge: 'To challenge',
+    },
     sections: {
       flowchart: 'Flowchart',
       states: 'States',
@@ -1096,8 +1101,7 @@ export default {
     nodes: {
       step: 'Step / Situation',
       decision: 'Decision',
-      expected: 'Expected result',
-      actual: 'Actual result',
+      result: 'Result',
       state: 'State',
       initial: 'Initial state',
       final: 'Final state',
@@ -1129,6 +1133,10 @@ export default {
       label: 'Label',
       labelOptional: 'Label (optional)',
       description: 'Description',
+      expected: 'Expected result',
+      actual: 'Actual result',
+      actualHint: 'Empty when it matches the expected one: the block is green. Filled in and different, it is red.',
+      challenge: 'To challenge: no expected result is set yet, the block is blue',
       abstract: 'Abstract class',
       attributes: 'Attributes, one per line',
       methods: 'Methods, one per line',
