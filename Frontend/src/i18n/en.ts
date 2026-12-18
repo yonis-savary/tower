@@ -1067,7 +1067,7 @@ export default {
     hint: 'Click a block to add it, then drag a link from the edge of a block to another. Delete removes the selection.',
     fit: 'Show the whole diagram',
     arrange: 'Arrange',
-    arrangeHint: 'Places every block automatically, from left to right',
+    arrangeHint: 'Places every block automatically, from top to bottom',
     copyForAgents: 'Copy the JSON of the diagram, to paste in a conversation with an AI',
     copied: 'Diagram JSON copied',
     exportPng: 'Download as a PNG image, theme {theme}',

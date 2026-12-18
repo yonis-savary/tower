@@ -1065,7 +1065,7 @@ export default {
     hint: "Clique sur un bloc pour l'ajouter, puis tire un lien depuis le bord d'un bloc vers un autre. Suppr efface la sélection.",
     fit: 'Afficher tout le diagramme',
     arrange: 'Réorganiser',
-    arrangeHint: 'Replace tous les blocs automatiquement, de gauche à droite',
+    arrangeHint: 'Replace tous les blocs automatiquement, de haut en bas',
     copyForAgents: 'Copier le JSON du diagramme, à coller dans une conversation avec une IA',
     copied: 'JSON du diagramme copié',
     exportPng: 'Télécharger en image PNG, thème {theme}',
