@@ -4403,6 +4403,7 @@ export type CreateTaskFromJiraIssueResponses = {
         status: string;
         position: number;
         jira_issue: number | null;
+        jira_key: string | null;
         link: string | null;
     };
 };
@@ -5313,6 +5314,7 @@ export type ListTasksResponses = {
         status: string;
         position: number;
         jira_issue: number | null;
+        jira_key: string | null;
         link: string | null;
     }>;
 };
@@ -5360,6 +5362,7 @@ export type CreateTaskResponses = {
         status: string;
         position: number;
         jira_issue: number | null;
+        jira_key: string | null;
         link: string | null;
     };
 };
@@ -5507,6 +5510,7 @@ export type CreateTaskNotesResponses = {
         status: string;
         position: number;
         jira_issue: number | null;
+        jira_key: string | null;
         link: string | null;
     }>;
 };
@@ -5559,6 +5563,7 @@ export type UpdateTaskResponses = {
         status: string;
         position: number;
         jira_issue: number | null;
+        jira_key: string | null;
         link: string | null;
     };
 };
@@ -5613,6 +5618,7 @@ export type MoveTaskResponses = {
         status: string;
         position: number;
         jira_issue: number | null;
+        jira_key: string | null;
         link: string | null;
     };
 };

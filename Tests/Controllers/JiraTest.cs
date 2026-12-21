@@ -295,6 +295,8 @@ public sealed class JiraTest : TowerTestCase
         var issue = Stored("PLAT-1")!;
         var task = (await PostJson($"/api/jira/issues/{issue.Id}/task")).AssertCreated().Json();
         Assert.Equal(issue.Id, task.GetProperty("jira_issue").GetInt64());
+        Assert.Equal("PLAT-1", task.GetProperty("jira_key").GetString());
+        Assert.Equal("PLAT-1", (await Get("/api/tasks")).AssertOk().Json()[0].GetProperty("jira_key").GetString());
         Assert.Equal("PLAT-1 Issue PLAT-1", task.GetProperty("title").GetString());
         (await PostJson($"/api/jira/issues/{issue.Id}/task")).AssertConflict();
 

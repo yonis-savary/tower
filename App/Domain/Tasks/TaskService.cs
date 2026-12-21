@@ -19,12 +19,14 @@ public sealed class TaskService(Database database, HistoryService history, Event
     public const string SprintActive = "active";
     public const string SprintClosed = "closed";
 
+    public static readonly IReadOnlyList<string> TaskRelations = ["_jira_issue"];
+
     public static readonly IReadOnlyList<string> SprintRelations = ["links", "docPages._page", "diagrams._diagram"];
 
     sealed record Announcement(History Line, IReadOnlyDictionary<string, object?> Payload);
 
     public Task<Bunch<TaskModel>> ListTasks(long workspace) =>
-        TaskModel.Select()
+        TaskModel.Select(TaskRelations)
             .Where("workspace", workspace)
             .Order("position", "ASC")
             .Order("id", "ASC")

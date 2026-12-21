@@ -4,7 +4,7 @@ using Cube.Web.OpenApi.Attributes;
 
 namespace App.Resources;
 
-[NullableKeys("sprint", "jira_issue", "link")]
+[NullableKeys("sprint", "jira_issue", "jira_key", "link")]
 public sealed class TaskResource : ModelResource<TaskModel>
 {
     public override object ToOutput(TaskModel task) => new
@@ -16,6 +16,7 @@ public sealed class TaskResource : ModelResource<TaskModel>
         status = task.Status,
         position = task.Position,
         jira_issue = task.JiraIssue,
+        jira_key = task.JiraIssueRelation.Value?.IssueKey,
         link = task.Link,
     };
 }

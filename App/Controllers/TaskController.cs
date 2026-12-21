@@ -60,7 +60,7 @@ public sealed class TaskController(
     }
 
     [Endpoint("List tasks", Description = "Every task of the current workspace, in their order, with their link when they have one", OperationId = "listTasks")]
-    [ResourceResponse(typeof(TaskResource), IsArray = true, Description = "The tasks")]
+    [ResourceResponse(typeof(TaskResource), With = ["_jira_issue"], IsArray = true, Description = "The tasks")]
     [McpTool("list_tasks")]
     public async Task<object> List(Request request) => taskResource.Of(await tasks.ListTasks(await CurrentWorkspaceId()));
 
@@ -72,7 +72,7 @@ public sealed class TaskController(
         await timeline.Timeline(await CurrentWorkspaceId(), request.Start(dates), request.End(dates));
 
     [Endpoint("Create task", Description = "Adds a task at the end of the backlog or of a sprint, optionally with a single http(s) link to a page it is about", OperationId = "createTask")]
-    [ResourceResponse(typeof(TaskResource), Status = StatusCode.Created, Description = "The task")]
+    [ResourceResponse(typeof(TaskResource), With = ["_jira_issue"], Status = StatusCode.Created, Description = "The task")]
     [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "This sprint cannot receive tasks"}""", Description = "Unknown or closed sprint, or an invalid field")]
     [McpTool("create_task", write: true)]
     public async Task<Response> Create(CreateTaskRequest request)
@@ -85,7 +85,7 @@ public sealed class TaskController(
             request.Validated<long?>("sprint"),
             link: request.Validated<string>("link"));
 
-        return task is null ? InvalidMove() : Response.Json(taskResource.Of(task), StatusCode.Created);
+        return task is null ? InvalidMove() : Response.Json(await TaskOutput(task), StatusCode.Created);
     }
 
     [Endpoint("Preview tasks from notes", Description = "Reads meeting notes and answers the tasks they describe and their errors by line, without creating anything. A line without indentation is a task title, the indented lines below it are its description (their common indentation removed), a line starting with // is ignored. At most 50 tasks", OperationId = "previewTaskNotes")]
@@ -94,7 +94,7 @@ public sealed class TaskController(
     public object PreviewNotes(TaskNotesRequest request) => notesParser.Parse(request.Validated<string>("text")!).ToOutput();
 
     [Endpoint("Create tasks from notes", Description = "Creates every task described by meeting notes (same syntax as previewTaskNotes) at the end of the backlog or of a sprint, all or none : notes with an error or without any task create nothing", OperationId = "createTaskNotes")]
-    [ResourceResponse(typeof(TaskResource), IsArray = true, Status = StatusCode.Created, Description = "The tasks, in the order of the notes")]
+    [ResourceResponse(typeof(TaskResource), With = ["_jira_issue"], IsArray = true, Status = StatusCode.Created, Description = "The tasks, in the order of the notes")]
     [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "Invalid notes", "tasks": [], "errors": [{"line": 1, "error": "description_without_task"}]}""", Description = "Notes with an error or without any task, an unknown or closed sprint")]
     [McpTool("create_tasks_from_notes", write: true)]
     public async Task<Response> CreateFromNotes(CreateTaskNotesRequest request)
@@ -105,11 +105,11 @@ public sealed class TaskController(
 
         var created = await tasks.CreateTasks(await CurrentWorkspaceId(), CurrentUserId(authentication), notes.Tasks, request.Validated<long?>("sprint"));
 
-        return created is null ? InvalidMove() : Response.Json(taskResource.Of(created), StatusCode.Created);
+        return created is null ? InvalidMove() : Response.Json(await TaskOutputs(created), StatusCode.Created);
     }
 
     [Endpoint("Update task", Description = "Changes the title, the description and the link of a task. A left out link is kept, a null link is removed", OperationId = "updateTask")]
-    [ResourceResponse(typeof(TaskResource), Description = "The task")]
+    [ResourceResponse(typeof(TaskResource), With = ["_jira_issue"], Description = "The task")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Task not found"}""", Description = "No such task in the current workspace")]
     [McpTool("update_task", write: true)]
     public async Task<object> Update(TaskContentRequest request, long task)
@@ -121,11 +121,11 @@ public sealed class TaskController(
         var link = validated.ContainsKey("link") ? request.Validated<string>("link") : found.Link;
         await tasks.UpdateTask(found, CurrentUserId(authentication), request.Validated<string>("title")!, request.Validated<string>("description") ?? "", link);
 
-        return taskResource.Of(found);
+        return await TaskOutput(found);
     }
 
     [Endpoint("Move task", Description = "Changes the status and the sprint of a task, and optionally the order of its destination list", OperationId = "moveTask")]
-    [ResourceResponse(typeof(TaskResource), Description = "The task")]
+    [ResourceResponse(typeof(TaskResource), With = ["_jira_issue"], Description = "The task")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Task not found"}""", Description = "No such task in the current workspace")]
     [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "This sprint cannot receive tasks"}""", Description = "Unknown or closed sprint, or an invalid order")]
     [McpTool("move_task", write: true)]
@@ -137,7 +137,7 @@ public sealed class TaskController(
         var ordered = request.Validated<IEnumerable<object?>>("ordered")?.Cast<long>().ToList();
         var moved = await tasks.MoveTask(found, CurrentUserId(authentication), request.Validated<long?>("sprint"), request.Validated<string>("status")!, ordered);
 
-        return moved is null ? InvalidMove() : taskResource.Of(moved);
+        return moved is null ? InvalidMove() : await TaskOutput(moved);
     }
 
     [Endpoint("List task history", Description = "What happened to a task and who did it, newest first", OperationId = "listTaskHistory")]
@@ -310,6 +310,15 @@ public sealed class TaskController(
             return LinkNotFound();
 
         return await tasks.RemoveDiagram(found, CurrentUserId(authentication)) ? Response.NoContent() : SprintClosed();
+    }
+
+    async Task<object> TaskOutput(TaskModel task) => taskResource.Of(await task.LoadAsync(TaskService.TaskRelations));
+
+    async Task<object> TaskOutputs(IReadOnlyList<TaskModel> created)
+    {
+        foreach (var task in created)
+            await task.LoadAsync(TaskService.TaskRelations);
+        return taskResource.Of(created);
     }
 
     async Task<object> SprintOutput(Sprint sprint) => sprintResource.Of(await sprint.LoadAsync(TaskService.SprintRelations));

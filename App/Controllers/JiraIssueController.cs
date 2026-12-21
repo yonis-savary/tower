@@ -1,4 +1,5 @@
 using App.Domain.Integrations.Jira;
+using App.Domain.Tasks;
 using App.Mcp;
 using App.Middlewares;
 using App.Requests;
@@ -145,7 +146,7 @@ public sealed class JiraIssueController(
     }
 
     [Endpoint("Create task from Jira issue", Description = "Adds a task linked to the issue at the end of the active sprint when there is only one, at the end of the backlog otherwise", OperationId = "createTaskFromJiraIssue")]
-    [ResourceResponse(typeof(TaskResource), Status = StatusCode.Created, Description = "The task")]
+    [ResourceResponse(typeof(TaskResource), With = ["_jira_issue"], Status = StatusCode.Created, Description = "The task")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Issue not found"}""", Description = "No such issue in the current workspace")]
     [RawResponse(Status = StatusCode.Conflict, Json = """{"error": "This issue already has a task"}""", Description = "An issue has one task at most")]
     [McpTool("create_task_from_jira_issue", write: true)]
@@ -155,7 +156,7 @@ public sealed class JiraIssueController(
             return IssueNotFound();
 
         return await issues.CreateTask(found, CurrentUserId(authentication)) is { } task
-            ? Response.Json(taskResource.Of(task), StatusCode.Created)
+            ? Response.Json(taskResource.Of(await task.LoadAsync(TaskService.TaskRelations)), StatusCode.Created)
             : Response.Json(new { error = "This issue already has a task" }, StatusCode.Conflict);
     }
 
