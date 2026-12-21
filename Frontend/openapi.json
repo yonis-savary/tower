@@ -3232,7 +3232,7 @@
       },
       "post": {
         "summary": "Create diagram",
-        "description": "Adds a diagram to the current workspace, empty without \u0060content\u0060. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060expected\u0060 (expected result), \u0060actual\u0060 (actual result) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
+        "description": "Adds a diagram to the current workspace, empty without \u0060content\u0060. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060result\u0060 (\u0060expected\u0060, \u0060actual\u0060, \u0060challenge\u0060) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. A result shows green when \u0060actual\u0060 is empty or matches \u0060expected\u0060, red when they differ, blue when \u0060challenge\u0060 is true (no expected result is known yet, for the team to settle): leave \u0060actual\u0060 empty when it matches. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
         "operationId": "createDiagram",
         "requestBody": {
           "required": true,
@@ -3488,7 +3488,7 @@
     "/api/diagrams/{diagram}": {
       "get": {
         "summary": "Get diagram",
-        "description": "A diagram with its \u0060content\u0060 and its version : give that version back when changing the diagram, so that a change made in the meantime is not overwritten. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060expected\u0060 (expected result), \u0060actual\u0060 (actual result) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
+        "description": "A diagram with its \u0060content\u0060 and its version : give that version back when changing the diagram, so that a change made in the meantime is not overwritten. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060result\u0060 (\u0060expected\u0060, \u0060actual\u0060, \u0060challenge\u0060) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. A result shows green when \u0060actual\u0060 is empty or matches \u0060expected\u0060, red when they differ, blue when \u0060challenge\u0060 is true (no expected result is known yet, for the team to settle): leave \u0060actual\u0060 empty when it matches. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
         "operationId": "getDiagram",
         "parameters": [
           {
@@ -3590,7 +3590,7 @@
       },
       "put": {
         "summary": "Update diagram",
-        "description": "Changes the title or replaces the whole content of a diagram ; a left out field is kept. Give the version read with getDiagram : the change is refused with a 409 if the diagram changed since. Keep the \u0060layout\u0060 read, so that the nodes the user placed stay where they are. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060expected\u0060 (expected result), \u0060actual\u0060 (actual result) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
+        "description": "Changes the title or replaces the whole content of a diagram ; a left out field is kept. Give the version read with getDiagram : the change is refused with a 409 if the diagram changed since. Keep the \u0060layout\u0060 read, so that the nodes the user placed stay where they are. \u0060content\u0060 is a JSON document, given as a string: \u0060{nodes: [{id, type, label, description, ...}], edges: [{from, to, type, label, ...}], layout: {\u003Cnode id\u003E: {x, y}}}\u0060. Node types: \u0060step\u0060, \u0060decision\u0060, \u0060result\u0060 (\u0060expected\u0060, \u0060actual\u0060, \u0060challenge\u0060) for a flowchart; \u0060state\u0060, \u0060initial\u0060, \u0060final\u0060 for a state machine; \u0060class\u0060 (\u0060abstract\u0060, \u0060attributes\u0060, \u0060methods\u0060), \u0060interface\u0060 (\u0060attributes\u0060, \u0060methods\u0060), \u0060enum\u0060 (\u0060values\u0060) for classes. An attribute is \u0060{name, type, visibility, static}\u0060, a method \u0060{name, parameters, returns, visibility, static, abstract}\u0060, \u0060visibility\u0060 one of public, protected, private, package. A result shows green when \u0060actual\u0060 is empty or matches \u0060expected\u0060, red when they differ, blue when \u0060challenge\u0060 is true (no expected result is known yet, for the team to settle): leave \u0060actual\u0060 empty when it matches. Edge types: \u0060arrow\u0060 (the default), \u0060association\u0060, \u0060composition\u0060, \u0060aggregation\u0060 (these three take \u0060from_cardinality\u0060 and \u0060to_cardinality\u0060, such as \u00601\u0060 or \u00600..*\u0060), \u0060inheritance\u0060, \u0060realization\u0060, \u0060dependency\u0060. The \u0060from\u0060 of a composition or an aggregation is the whole, the \u0060from\u0060 of an inheritance or a realization is the child or the implementation, the \u0060from\u0060 of a dependency uses its \u0060to\u0060. Every kind may be mixed in one diagram. \u0060layout\u0060 is optional: a node without a position is placed automatically by the editor, so leave it out when drawing a new diagram. getDiagramFormat gives every field and its limits",
         "operationId": "updateDiagram",
         "parameters": [
           {
@@ -13886,7 +13886,7 @@
     "/api/sprints": {
       "get": {
         "summary": "List sprints",
-        "description": "The sprints of the current workspace, oldest first, with their links",
+        "description": "The sprints of the current workspace, oldest first, with their links, their documentation pages and their diagrams (open one with getDiagram)",
         "operationId": "listSprints",
         "responses": {
           "401": {
@@ -13982,6 +13982,28 @@
                             "title"
                           ]
                         }
+                      },
+                      "diagrams": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "diagram": {
+                              "type": "integer"
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "diagram",
+                            "title"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -13991,7 +14013,8 @@
                       "opened_at",
                       "closed_at",
                       "links",
-                      "doc_pages"
+                      "doc_pages",
+                      "diagrams"
                     ]
                   }
                 },
@@ -14014,6 +14037,13 @@
                         "id": 415,
                         "page": 835,
                         "title": "Est ducimus possimus."
+                      }
+                    ],
+                    "diagrams": [
+                      {
+                        "id": 60,
+                        "diagram": 522,
+                        "title": "Et error et"
                       }
                     ]
                   }
@@ -14147,6 +14177,28 @@
                           "title"
                         ]
                       }
+                    },
+                    "diagrams": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "diagram": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "diagram",
+                          "title"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -14156,7 +14208,8 @@
                     "opened_at",
                     "closed_at",
                     "links",
-                    "doc_pages"
+                    "doc_pages",
+                    "diagrams"
                   ]
                 },
                 "example": {
@@ -14177,6 +14230,13 @@
                       "id": 415,
                       "page": 835,
                       "title": "Est ducimus possimus."
+                    }
+                  ],
+                  "diagrams": [
+                    {
+                      "id": 60,
+                      "diagram": 522,
+                      "title": "Et error et"
                     }
                   ]
                 }
@@ -14293,6 +14353,28 @@
                           "title"
                         ]
                       }
+                    },
+                    "diagrams": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "diagram": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "diagram",
+                          "title"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -14302,7 +14384,8 @@
                     "opened_at",
                     "closed_at",
                     "links",
-                    "doc_pages"
+                    "doc_pages",
+                    "diagrams"
                   ]
                 },
                 "example": {
@@ -14323,6 +14406,13 @@
                       "id": 415,
                       "page": 835,
                       "title": "Est ducimus possimus."
+                    }
+                  ],
+                  "diagrams": [
+                    {
+                      "id": 60,
+                      "diagram": 522,
+                      "title": "Et error et"
                     }
                   ]
                 }
@@ -14454,6 +14544,28 @@
                           "title"
                         ]
                       }
+                    },
+                    "diagrams": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "diagram": {
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "diagram",
+                          "title"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -14463,7 +14575,8 @@
                     "opened_at",
                     "closed_at",
                     "links",
-                    "doc_pages"
+                    "doc_pages",
+                    "diagrams"
                   ]
                 },
                 "example": {
@@ -14484,6 +14597,13 @@
                       "id": 415,
                       "page": 835,
                       "title": "Est ducimus possimus."
+                    }
+                  ],
+                  "diagrams": [
+                    {
+                      "id": 60,
+                      "diagram": 522,
+                      "title": "Et error et"
                     }
                   ]
                 }
@@ -15062,6 +15182,201 @@
           },
           "204": {
             "description": "The page is unlinked"
+          },
+          "404": {
+            "description": "No such link in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The links of a closed sprint no longer change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sprints/{sprint}/diagrams": {
+      "post": {
+        "summary": "Add sprint diagram",
+        "description": "Links a diagram (an id from listDiagrams) to a sprint that is not closed : the team opens it from the sprint, and an agent reading the sprint finds it there. A diagram already linked to the sprint is answered as is",
+        "operationId": "addSprintDiagram",
+        "parameters": [
+          {
+            "name": "sprint",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "diagram": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "diagram"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "No such diagram in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The link to the diagram",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "diagram": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "diagram",
+                    "title"
+                  ]
+                },
+                "example": {
+                  "id": 106,
+                  "diagram": 886,
+                  "title": "Tempora atque quidem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such sprint in the current workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The links of a closed sprint no longer change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sprints/diagrams/{link}": {
+      "delete": {
+        "summary": "Remove sprint diagram",
+        "description": "Unlinks a diagram from a sprint that is not closed. The diagram itself stays",
+        "operationId": "removeSprintDiagram",
+        "parameters": [
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The diagram is unlinked"
           },
           "404": {
             "description": "No such link in the current workspace",

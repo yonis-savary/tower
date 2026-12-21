@@ -1,8 +1,9 @@
-import type { SprintDocPage, SprintLink } from '../stores/tasks'
+import type { SprintDiagram, SprintDocPage, SprintLink } from '../stores/tasks'
 
 export type SprintEntry =
   | { kind: 'url'; key: string; label: string; link: SprintLink }
   | { kind: 'doc'; key: string; label: string; docPage: SprintDocPage }
+  | { kind: 'diagram'; key: string; label: string; diagram: SprintDiagram }
 
 export function hostOf(url: string): string {
   try {
@@ -16,10 +17,11 @@ export function linkLabel(link: SprintLink): string {
   return link.label || hostOf(link.url)
 }
 
-export function sortedEntries(links: SprintLink[], docPages: SprintDocPage[]): SprintEntry[] {
+export function sortedEntries(links: SprintLink[], docPages: SprintDocPage[], diagrams: SprintDiagram[]): SprintEntry[] {
   const entries: SprintEntry[] = [
     ...links.map((link) => ({ kind: 'url' as const, key: `url-${link.id}`, label: linkLabel(link), link })),
     ...docPages.map((docPage) => ({ kind: 'doc' as const, key: `doc-${docPage.id}`, label: docPage.title, docPage })),
+    ...diagrams.map((diagram) => ({ kind: 'diagram' as const, key: `diagram-${diagram.id}`, label: diagram.title, diagram })),
   ]
   return entries.sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base', numeric: true }))
 }

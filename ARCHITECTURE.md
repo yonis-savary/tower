@@ -218,6 +218,12 @@ une grande modale (`DocPageDialog`) : à gauche la page et ses sous-pages non ar
 la page choisie en Markdown. Elle se lie et se retire comme un lien, tant que le sprint n'est pas
 clôturé ; supprimer la page la retire des sprints.
 
+**Diagrammes d'un sprint** (table `sprint_diagram`) : un diagramme lié au sprint, mêlé aux liens
+et aux pages par ordre alphabétique sous son titre courant ; au clic, il s'ouvre dans l'éditeur.
+Mêmes règles que les pages : il se lie et se retire tant que le sprint n'est pas clôturé, et
+supprimer le diagramme le retire des sprints. `list_sprints` donne aux agents l'id de chaque
+diagramme, qu'ils ouvrent avec `get_diagram`.
+
 ### Documentation
 
 Chaque workspace a sa documentation interne : des pages en Markdown (table `doc_page`), rangées
@@ -391,6 +397,7 @@ son parent à la purge, même plus jeune.
 | `sprint.created`, `sprint.opened`, `sprint.closed` |                                |
 | `sprint.link_added`, `sprint.link_updated`, `sprint.link_removed` | `link` : libellé, ou adresse |
 | `sprint.doc_page_added`, `sprint.doc_page_removed` | `page` : titre de la page de doc |
+| `sprint.diagram_added`, `sprint.diagram_removed` | `diagram` : titre du diagramme |
 | `event.triggered`             | événement lancé à la main, par une quick-action ou un flow, ou en réponse d'un appareil (`answering`) |
 | `pr.*`                        | changements vus par une intégration de forge (voir § Synchronisation et diff) |
 | `jira.issue.*`                | changements vus par l'intégration Jira, et transitions faites depuis Tower |
@@ -1302,6 +1309,7 @@ Conventions Cube : tables au singulier (le modèle généré porte le nom de la 
 | `sprint`          | `workspace`, `name`, `state`, `opened_at`, `closed_at`, `created_at`      |
 | `sprint_link`     | `sprint`, `label`, `url`, `created_at`                                    |
 | `sprint_doc_page` | `sprint`, `page` (unique ensemble), `created_at`                          |
+| `sprint_diagram`  | `sprint`, `diagram` (unique ensemble), `created_at`                       |
 | `history`         | `workspace`, `type`, `origin`, `user`, `task`, `parent` (ligne qui la regroupe), `details`, `created_at` |
 | `event_delivery`  | `history`, `access_key`, `connection_uuid`, `hostname`, `payload`, `status`, `exit_code`, `response`, `responded_at` |
 | `access_key`      | configurations : `workspace`, `created_by`, `name`, `client_id`, `secret_hash`, `listen`, `created_at`, `last_used_at`, `revoked_at` |

@@ -45,6 +45,18 @@ public sealed class TaskControllerTest : TowerTestCase
         UpdatedAt = DateTime.UtcNow,
     }.Save();
 
+    static Diagram NewDiagram(User author, string title) => new Diagram
+    {
+        Workspace = WorkspaceOf(author).Id,
+        Title = title,
+        Content = "{}",
+        Version = 1,
+        CreatedBy = author.Id,
+        UpdatedBy = author.Id,
+        CreatedAt = DateTime.UtcNow,
+        UpdatedAt = DateTime.UtcNow,
+    }.Save();
+
     [Fact]
     public async Task TheRoutesRequireAuthentication()
     {
@@ -272,6 +284,68 @@ public sealed class TaskControllerTest : TowerTestCase
         Assert.Equal(0, (await FirstSprint()).GetProperty("doc_pages").GetArrayLength());
         Assert.NotNull(DocPage.Find(guide.Id));
         Assert.Equal("Guide", announced.LastPayload.GetProperty("page").GetString());
+    }
+
+    [Fact]
+    public async Task SprintDiagramsChangeWhileTheSprintIsNotClosed()
+    {
+        var announced = await AnnouncedEvents.Listen();
+        var ada = await LoginAs();
+        var sprint = Id(await NewSprint());
+        var invoices = NewDiagram(ada, "Invoices");
+        var payments = NewDiagram(ada, "Payments");
+
+        var link = (await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = invoices.Id })).AssertCreated();
+        link.AssertJson(new { id = Id(link.Json()), diagram = invoices.Id, title = "Invoices" });
+        (await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = invoices.Id })).AssertCreated().AssertJson(new { id = Id(link.Json()), diagram = invoices.Id, title = "Invoices" });
+        (await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = 999 })).AssertUnprocessableContent();
+        (await PostJson("/api/sprints/999/diagrams", new { diagram = invoices.Id })).AssertNotFound();
+
+        (await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = payments.Id })).AssertCreated();
+        invoices.Title = "Invoice sending";
+        invoices.Save();
+        Assert.Equal(["Invoice sending", "Payments"], (await FirstSprint()).GetProperty("diagrams").EnumerateArray().Select(diagram => diagram.GetProperty("title").GetString()));
+
+        (await Post($"/api/sprints/{sprint}/open")).AssertOk();
+        (await Post($"/api/sprints/{sprint}/close")).AssertOk();
+        (await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = invoices.Id })).AssertConflict();
+        (await Delete($"/api/sprints/diagrams/{Id(link.Json())}")).AssertConflict();
+
+        Assert.Equal(["sprint.diagram_added", "sprint.diagram_added"], announced.Types.Where(type => type.StartsWith("sprint.diagram")));
+
+        await SwitchTo("grace@tower.test");
+        (await Delete($"/api/sprints/diagrams/{Id(link.Json())}")).AssertNotFound();
+        var own = Id(await NewSprint());
+        (await PostJson($"/api/sprints/{own}/diagrams", new { diagram = invoices.Id })).AssertUnprocessableContent();
+    }
+
+    [Fact]
+    public async Task RemovingASprintDiagramKeepsTheDiagram()
+    {
+        var announced = await AnnouncedEvents.Listen();
+        var ada = await LoginAs();
+        var sprint = Id(await NewSprint());
+        var invoices = NewDiagram(ada, "Invoices");
+        var link = Id((await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = invoices.Id })).AssertCreated().Json());
+
+        (await Delete($"/api/sprints/diagrams/{link}")).AssertNoContent();
+
+        Assert.Equal(0, (await FirstSprint()).GetProperty("diagrams").GetArrayLength());
+        Assert.NotNull(Diagram.Find(invoices.Id));
+        Assert.Equal("Invoices", announced.LastPayload.GetProperty("diagram").GetString());
+    }
+
+    [Fact]
+    public async Task DeletingADiagramUnlinksItFromItsSprints()
+    {
+        var ada = await LoginAs();
+        var sprint = Id(await NewSprint());
+        var invoices = NewDiagram(ada, "Invoices");
+        (await PostJson($"/api/sprints/{sprint}/diagrams", new { diagram = invoices.Id })).AssertCreated();
+
+        (await Delete($"/api/diagrams/{invoices.Id}")).AssertNoContent();
+
+        Assert.Equal(0, (await FirstSprint()).GetProperty("diagrams").GetArrayLength());
     }
 
     [Fact]

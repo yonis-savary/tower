@@ -48,4 +48,6 @@ public partial class Diagram : Model<Diagram>, IModelDescriptor
     public HasOne<User> UpdatedByRelation => HasOne<User>("_updated_by", "updated_by", "id");
 
     public HasMany<DiagramVersion> Versions => HasMany<DiagramVersion>("versions", "id", "diagram");
+
+    public HasMany<SprintDiagram> Sprints => HasMany<SprintDiagram>("sprints", "id", "diagram");
 }

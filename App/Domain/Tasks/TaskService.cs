@@ -19,7 +19,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
     public const string SprintActive = "active";
     public const string SprintClosed = "closed";
 
-    public static readonly IReadOnlyList<string> SprintRelations = ["links", "docPages._page"];
+    public static readonly IReadOnlyList<string> SprintRelations = ["links", "docPages._page", "diagrams._diagram"];
 
     sealed record Announcement(History Line, IReadOnlyDictionary<string, object?> Payload);
 
@@ -310,6 +310,49 @@ public sealed class TaskService(Database database, HistoryService history, Event
         await SprintDocPage.DeleteIdAsync(link.Id);
 
         await AnnounceSprint(sprint, "sprint.doc_page_removed", user, new Dictionary<string, object?> { ["page"] = title });
+
+        return true;
+    }
+
+    public async Task<SprintDiagram?> FindDiagramLink(long workspace, long id) =>
+        await SprintDiagram.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null ? link : null;
+
+    // A diagram already linked to the sprint is answered as is. null when the sprint is closed
+    public async Task<SprintDiagram?> AddDiagram(Sprint sprint, long user, Diagram diagram)
+    {
+        if (sprint.State == SprintClosed)
+            return null;
+
+        var existing = await SprintDiagram.Select()
+            .Where("sprint", sprint.Id)
+            .Where("diagram", diagram.Id)
+            .FirstAsync();
+        if (existing is not null)
+            return existing;
+
+        var link = await new SprintDiagram
+        {
+            Sprint = sprint.Id,
+            Diagram = diagram.Id,
+            CreatedAt = DateTime.UtcNow,
+        }.SaveAsync();
+
+        await AnnounceSprint(sprint, "sprint.diagram_added", user, new Dictionary<string, object?> { ["diagram"] = diagram.Title });
+
+        return link;
+    }
+
+    // false when the sprint is closed
+    public async Task<bool> RemoveDiagram(SprintDiagram link, long user)
+    {
+        var sprint = (await Sprint.FindAsync(link.Sprint))!;
+        if (sprint.State == SprintClosed)
+            return false;
+
+        var title = (await Diagram.FindAsync(link.Diagram))!.Title;
+        await SprintDiagram.DeleteIdAsync(link.Id);
+
+        await AnnounceSprint(sprint, "sprint.diagram_removed", user, new Dictionary<string, object?> { ["diagram"] = title });
 
         return true;
     }

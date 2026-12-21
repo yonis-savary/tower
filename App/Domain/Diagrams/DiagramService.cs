@@ -128,6 +128,7 @@ public sealed class DiagramService(Database database, HistoryService history)
 
         var ids = diagrams.Cast<object?>().ToList();
         await DiagramVersion.Delete().Where("diagram", ids).ExecuteAsync();
+        await SprintDiagram.Delete().Where("diagram", ids).ExecuteAsync();
         await Diagram.Delete().Where("id", ids).ExecuteAsync();
     }
 

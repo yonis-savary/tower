@@ -37,6 +37,8 @@ public partial class Sprint : Model<Sprint>, IModelDescriptor
 
     public HasOne<Workspace> WorkspaceRelation => HasOne<Workspace>("_workspace", "workspace", "id");
 
+    public HasMany<SprintDiagram> Diagrams => HasMany<SprintDiagram>("diagrams", "id", "sprint");
+
     public HasMany<SprintDocPage> DocPages => HasMany<SprintDocPage>("docPages", "id", "sprint");
 
     public HasMany<SprintLink> Links => HasMany<SprintLink>("links", "id", "sprint");

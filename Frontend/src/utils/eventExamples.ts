@@ -38,6 +38,8 @@ export const EVENT_EXAMPLES: Record<string, Payload> = {
   'sprint.link_removed': { ...SPRINT, link: 'https://example.com/notes' },
   'sprint.doc_page_added': { ...SPRINT, page: 'Deployment checklist' },
   'sprint.doc_page_removed': { ...SPRINT, page: 'Deployment checklist' },
+  'sprint.diagram_added': { ...SPRINT, diagram: 'Invoice sending' },
+  'sprint.diagram_removed': { ...SPRINT, diagram: 'Invoice sending' },
 
   'pr.opened': PULL_REQUEST,
   'pr.merged': PULL_REQUEST,

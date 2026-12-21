@@ -57,9 +57,10 @@ const columns = ref<Record<string, Task[]>>({})
 const shownSprintList = computed(() => store.activeSprints.filter(({ id }) => shownSprints.value.includes(id)))
 const shownLinks = computed(() => shownSprintList.value.flatMap(({ links }) => links))
 const shownDocPages = computed(() => shownSprintList.value.flatMap(({ doc_pages }) => doc_pages))
+const shownDiagrams = computed(() => shownSprintList.value.flatMap(({ diagrams }) => diagrams))
 
 // Hidden while there is nothing to finish nor to open. Counted before the sprint filter : hiding every sprint keeps the filter at hand
-const hasContent = computed(() => store.activeSprints.some(({ links, doc_pages }) => links.length + doc_pages.length > 0) || store.tasks.some((task) =>
+const hasContent = computed(() => store.activeSprints.some(({ links, doc_pages, diagrams }) => links.length + doc_pages.length + diagrams.length > 0) || store.tasks.some((task) =>
   HOME_STATUSES.includes(task.status) && store.activeSprints.some(({ id }) => id === task.sprint)))
 
 watch([() => store.loaded, hasContent], ([loaded, content]) => (filled.value = loaded ? content : null), { immediate: true })
@@ -127,7 +128,7 @@ async function drop(status: TaskStatus, event: { data: Task }) {
       </section>
     </div>
 
-    <SprintLinks class="home-links" :links="shownLinks" :doc-pages="shownDocPages" />
+    <SprintLinks class="home-links" :links="shownLinks" :doc-pages="shownDocPages" :diagrams="shownDiagrams" />
   </section>
 </template>
 

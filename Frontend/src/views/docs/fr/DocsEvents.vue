@@ -60,10 +60,11 @@ const quickActionExample = `
       <tr><td><code>sprint.closed</code></td><td>il est clôturé</td></tr>
       <tr><td><code>sprint.link_added</code>, <code>sprint.link_updated</code>, <code>sprint.link_removed</code></td><td>un lien du sprint est ajouté, modifié ou retiré ; <code>link</code> : son libellé, ou son adresse</td></tr>
       <tr><td><code>sprint.doc_page_added</code>, <code>sprint.doc_page_removed</code></td><td>une page de doc est liée au sprint ou retirée ; <code>page</code> : son titre</td></tr>
+      <tr><td><code>sprint.diagram_added</code>, <code>sprint.diagram_removed</code></td><td>un diagramme est lié au sprint ou retiré ; <code>diagram</code> : son titre</td></tr>
     </tbody>
   </table>
 
-<EventPayloadExamples :types="['sprint.created', 'sprint.opened', 'sprint.closed', 'sprint.link_added', 'sprint.link_updated', 'sprint.link_removed', 'sprint.doc_page_added', 'sprint.doc_page_removed']" />
+<EventPayloadExamples :types="['sprint.created', 'sprint.opened', 'sprint.closed', 'sprint.link_added', 'sprint.link_updated', 'sprint.link_removed', 'sprint.doc_page_added', 'sprint.doc_page_removed', 'sprint.diagram_added', 'sprint.diagram_removed']" />
 
   <h3>Merge requests</h3>
   <p>

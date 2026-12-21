@@ -5698,6 +5698,11 @@ export type ListSprintsResponses = {
             page: number;
             title: string;
         }>;
+        diagrams: Array<{
+            id: number;
+            diagram: number;
+            title: string;
+        }>;
     }>;
 };
 
@@ -5745,6 +5750,11 @@ export type CreateSprintResponses = {
         doc_pages: Array<{
             id: number;
             page: number;
+            title: string;
+        }>;
+        diagrams: Array<{
+            id: number;
+            diagram: number;
             title: string;
         }>;
     };
@@ -5796,6 +5806,11 @@ export type OpenSprintResponses = {
         doc_pages: Array<{
             id: number;
             page: number;
+            title: string;
+        }>;
+        diagrams: Array<{
+            id: number;
+            diagram: number;
             title: string;
         }>;
     };
@@ -5853,6 +5868,11 @@ export type CloseSprintResponses = {
         doc_pages: Array<{
             id: number;
             page: number;
+            title: string;
+        }>;
+        diagrams: Array<{
+            id: number;
+            diagram: number;
             title: string;
         }>;
     };
@@ -6124,6 +6144,100 @@ export type RemoveSprintDocPageResponses = {
 };
 
 export type RemoveSprintDocPageResponse = RemoveSprintDocPageResponses[keyof RemoveSprintDocPageResponses];
+
+export type AddSprintDiagramData = {
+    body: {
+        diagram: number;
+    };
+    path: {
+        sprint: number;
+    };
+    query?: never;
+    url: '/api/sprints/{sprint}/diagrams';
+};
+
+export type AddSprintDiagramErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such sprint in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The links of a closed sprint no longer change
+     */
+    409: {
+        error?: string;
+    };
+    /**
+     * No such diagram in the current workspace
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type AddSprintDiagramError = AddSprintDiagramErrors[keyof AddSprintDiagramErrors];
+
+export type AddSprintDiagramResponses = {
+    /**
+     * The link to the diagram
+     */
+    201: {
+        id: number;
+        diagram: number;
+        title: string;
+    };
+};
+
+export type AddSprintDiagramResponse = AddSprintDiagramResponses[keyof AddSprintDiagramResponses];
+
+export type RemoveSprintDiagramData = {
+    body?: never;
+    path: {
+        link: number;
+    };
+    query?: never;
+    url: '/api/sprints/diagrams/{link}';
+};
+
+export type RemoveSprintDiagramErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such link in the current workspace
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The links of a closed sprint no longer change
+     */
+    409: {
+        error?: string;
+    };
+};
+
+export type RemoveSprintDiagramError = RemoveSprintDiagramErrors[keyof RemoveSprintDiagramErrors];
+
+export type RemoveSprintDiagramResponses = {
+    /**
+     * The diagram is unlinked
+     */
+    204: void;
+};
+
+export type RemoveSprintDiagramResponse = RemoveSprintDiagramResponses[keyof RemoveSprintDiagramResponses];
 
 export type ListWorkspacesData = {
     body?: never;

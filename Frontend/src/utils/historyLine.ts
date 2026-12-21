@@ -75,6 +75,8 @@ export const HISTORY_ICONS: Record<string, string> = {
   'sprint.link_removed': 'pi pi-link',
   'sprint.doc_page_added': 'pi pi-book',
   'sprint.doc_page_removed': 'pi pi-book',
+  'sprint.diagram_added': 'pi pi-share-alt',
+  'sprint.diagram_removed': 'pi pi-share-alt',
   'beacon.created': 'pi pi-wave-pulse',
   'beacon.expired': 'pi pi-power-off',
   'doc.page.created': 'pi pi-file-plus',

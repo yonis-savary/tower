@@ -10,27 +10,29 @@ import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
 import DocPageDialog from './DocPageDialog.vue'
 import SprintLinkIcon from './SprintLinkIcon.vue'
-import { listDocPages, type ListDocPagesResponse } from '../client'
-import { useTasksStore, type SprintDocPage, type SprintLink } from '../stores/tasks'
+import { listDiagrams, listDocPages, type ListDiagramsResponse, type ListDocPagesResponse } from '../client'
+import { useTasksStore, type SprintDiagram, type SprintDocPage, type SprintLink } from '../stores/tasks'
 import { normalizedUrl, sortedEntries, type SprintEntry } from '../utils/sprintLinks'
 
-const props = defineProps<{ links: SprintLink[]; docPages: SprintDocPage[]; sprint?: number }>()
+const props = defineProps<{ links: SprintLink[]; docPages: SprintDocPage[]; diagrams: SprintDiagram[]; sprint?: number }>()
 
 const { t } = useI18n()
 const toast = useToast()
 const store = useTasksStore()
 
-const sorted = computed(() => sortedEntries(props.links, props.docPages))
+const sorted = computed(() => sortedEntries(props.links, props.docPages, props.diagrams))
 
 const visible = ref(false)
 const editing = ref<SprintLink | null>(null)
-const kind = ref<'url' | 'doc'>('url')
+const kind = ref<'url' | 'doc' | 'diagram'>('url')
 const kinds = computed(() => [
   { value: 'url', label: t('tasks.links.kindUrl') },
   { value: 'doc', label: t('tasks.links.kindDoc') },
+  { value: 'diagram', label: t('tasks.links.kindDiagram') },
 ])
-const form = ref({ url: '', label: '', page: null as number | null })
+const form = ref({ url: '', label: '', page: null as number | null, diagram: null as number | null })
 const pages = ref<ListDocPagesResponse>([])
+const diagrams = ref<ListDiagramsResponse>([])
 const reading = ref<SprintDocPage | null>(null)
 const saving = ref(false)
 const error = ref<string | null>(null)
@@ -38,15 +40,16 @@ const error = ref<string | null>(null)
 function edit(link: SprintLink | null) {
   editing.value = link
   kind.value = 'url'
-  form.value = { url: link?.url ?? '', label: link?.label ?? '', page: null }
+  form.value = { url: link?.url ?? '', label: link?.label ?? '', page: null, diagram: null }
   error.value = null
   visible.value = true
-  if (!link) void loadPages()
+  if (!link) void loadTargets()
 }
 
-async function loadPages() {
-  const { data } = await listDocPages()
-  pages.value = data ?? []
+async function loadTargets() {
+  const [docs, drawn] = await Promise.all([listDocPages(), listDiagrams()])
+  pages.value = docs.data ?? []
+  diagrams.value = drawn.data ?? []
 }
 
 async function save() {
@@ -62,6 +65,7 @@ async function save() {
 
 function saveEntry(): Promise<boolean> {
   if (kind.value === 'doc') return store.addDocPage(props.sprint!, form.value.page!)
+  if (kind.value === 'diagram') return store.addDiagram(props.sprint!, form.value.diagram!)
 
   const body = { url: normalizedUrl(form.value.url), label: form.value.label.trim() || null }
   return editing.value ? store.updateLink(editing.value.id, body) : store.addLink(props.sprint!, body)
@@ -69,8 +73,14 @@ function saveEntry(): Promise<boolean> {
 
 async function remove(entry: SprintEntry) {
   if (!window.confirm(t('tasks.links.removeConfirm', { label: entry.label }))) return
-  const removed = entry.kind === 'doc' ? await store.removeDocPage(entry.docPage.id) : await store.removeLink(entry.link.id)
+  const removed = await removeEntry(entry)
   if (!removed) toast.add({ severity: 'error', summary: t('tasks.links.saveError'), life: 5000 })
+}
+
+function removeEntry(entry: SprintEntry): Promise<boolean> {
+  if (entry.kind === 'doc') return store.removeDocPage(entry.docPage.id)
+  if (entry.kind === 'diagram') return store.removeDiagram(entry.diagram.id)
+  return store.removeLink(entry.link.id)
 }
 </script>
 
@@ -82,6 +92,10 @@ async function remove(entry: SprintEntry) {
           <SprintLinkIcon :link="entry.link" />
           <span class="label">{{ entry.label }}</span>
         </a>
+        <RouterLink v-else-if="entry.kind === 'diagram'" :to="{ name: 'diagram-editor', params: { id: entry.diagram.diagram } }" :title="t('tasks.links.openDiagram')">
+          <i class="pi pi-share-alt doc-icon" aria-hidden="true" />
+          <span class="label">{{ entry.label }}</span>
+        </RouterLink>
         <button v-else type="button" :title="t('tasks.links.openDoc')" @click="reading = entry.docPage">
           <i class="pi pi-book doc-icon" aria-hidden="true" />
           <span class="label">{{ entry.label }}</span>
@@ -104,6 +118,10 @@ async function remove(entry: SprintEntry) {
           <label :for="`link-page-${sprint}`">{{ t('tasks.links.page') }}</label>
           <Select :input-id="`link-page-${sprint}`" v-model="form.page" :options="pages" option-label="title" option-value="id" filter :empty-message="t('tasks.links.noPages')" fluid />
         </div>
+        <div v-else-if="kind === 'diagram'" class="field">
+          <label :for="`link-diagram-${sprint}`">{{ t('tasks.links.diagram') }}</label>
+          <Select :input-id="`link-diagram-${sprint}`" v-model="form.diagram" :options="diagrams" option-label="title" option-value="id" filter :empty-message="t('tasks.links.noDiagrams')" fluid />
+        </div>
         <template v-else>
           <div class="field">
             <label :for="`link-url-${sprint}`">{{ t('tasks.links.url') }}</label>
@@ -116,7 +134,7 @@ async function remove(entry: SprintEntry) {
           </div>
         </template>
         <div class="actions">
-          <Button type="submit" :label="t('tasks.save')" :loading="saving" :disabled="kind === 'doc' && form.page === null" />
+          <Button type="submit" :label="t('tasks.save')" :loading="saving" :disabled="(kind === 'doc' && form.page === null) || (kind === 'diagram' && form.diagram === null)" />
         </div>
       </form>
     </Dialog>

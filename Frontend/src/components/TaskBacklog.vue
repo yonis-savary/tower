@@ -131,7 +131,7 @@ function notifySprintError() {
     >
       <TaskCard v-for="task in item.tasks" :key="task.id" :task="task" show-status @open="emit('open', task)" />
     </VueDraggable>
-    <SprintLinks v-if="item.sprint" v-show="!isCollapsed(item)" class="section-links" :links="item.sprint.links" :doc-pages="item.sprint.doc_pages" :sprint="item.sprint.id" />
+    <SprintLinks v-if="item.sprint" v-show="!isCollapsed(item)" class="section-links" :links="item.sprint.links" :doc-pages="item.sprint.doc_pages" :diagrams="item.sprint.diagrams" :sprint="item.sprint.id" />
   </section>
 
   <section v-if="closedSections.length" class="panel">
@@ -159,7 +159,7 @@ function notifySprintError() {
         >
           <TaskCard v-for="task in item.tasks" :key="task.id" :task="task" show-status @open="emit('open', task)" />
         </VueDraggable>
-        <SprintLinks class="section-links" :links="item.sprint!.links" :doc-pages="item.sprint!.doc_pages" />
+        <SprintLinks class="section-links" :links="item.sprint!.links" :doc-pages="item.sprint!.doc_pages" :diagrams="item.sprint!.diagrams" />
       </div>
     </div>
   </section>

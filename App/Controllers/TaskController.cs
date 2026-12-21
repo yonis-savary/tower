@@ -1,3 +1,4 @@
+using App.Domain.Diagrams;
 using App.Domain.Documentation;
 using App.Domain.Tasks;
 using App.Domain.Tasks.Notes;
@@ -22,13 +23,15 @@ public sealed class TaskController(
     TaskNotesParser notesParser,
     TaskTimelineService timeline,
     DocumentationService documentation,
+    DiagramService diagrams,
     FaviconService favicons,
     DateTimeConfiguration dates,
     TaskResource taskResource,
     TaskHistoryResource historyResource,
     SprintResource sprintResource,
     SprintLinkResource linkResource,
-    SprintDocPageResource docPageResource) : Controller
+    SprintDocPageResource docPageResource,
+    SprintDiagramResource diagramResource) : Controller
 {
     public override void Routes(Router router)
     {
@@ -51,6 +54,8 @@ public sealed class TaskController(
             Route.Get("/sprints/links/{int:link}/icon", SprintLinkIcon),
             Route.Post("/sprints/{int:sprint}/doc-pages", AddSprintDocPage),
             Route.Delete("/sprints/doc-pages/{int:link}", RemoveSprintDocPage),
+            Route.Post("/sprints/{int:sprint}/diagrams", AddSprintDiagram),
+            Route.Delete("/sprints/diagrams/{int:link}", RemoveSprintDiagram),
         ]);
     }
 
@@ -144,13 +149,13 @@ public sealed class TaskController(
             ? historyResource.Of(await tasks.HistoryOf(found))
             : TaskNotFound();
 
-    [Endpoint("List sprints", Description = "The sprints of the current workspace, oldest first, with their links", OperationId = "listSprints")]
-    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page"], IsArray = true, Description = "The sprints")]
+    [Endpoint("List sprints", Description = "The sprints of the current workspace, oldest first, with their links, their documentation pages and their diagrams (open one with getDiagram)", OperationId = "listSprints")]
+    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page", "diagrams._diagram"], IsArray = true, Description = "The sprints")]
     [McpTool("list_sprints")]
     public async Task<object> ListSprints(Request request) => sprintResource.Of(await tasks.ListSprints(await CurrentWorkspaceId()));
 
     [Endpoint("Create sprint", Description = "Plans a new sprint in the current workspace", OperationId = "createSprint")]
-    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page"], Status = StatusCode.Created, Description = "The sprint")]
+    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page", "diagrams._diagram"], Status = StatusCode.Created, Description = "The sprint")]
     public async Task<Response> CreateSprint(CreateSprintRequest request)
     {
         var sprint = await tasks.CreateSprint(await CurrentWorkspaceId(), CurrentUserId(authentication), request.Validated<string>("name")!);
@@ -159,7 +164,7 @@ public sealed class TaskController(
     }
 
     [Endpoint("Open sprint", Description = "Makes a sprint active, alongside the other active sprints of the current workspace", OperationId = "openSprint")]
-    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page"], Description = "The sprint")]
+    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page", "diagrams._diagram"], Description = "The sprint")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Sprint not found"}""", Description = "No such sprint in the current workspace")]
     public async Task<object> OpenSprint(Request request, long sprint)
     {
@@ -172,7 +177,7 @@ public sealed class TaskController(
     }
 
     [Endpoint("Close sprint", Description = "Marks an active sprint as finished. Its tasks stay where they are", OperationId = "closeSprint")]
-    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page"], Description = "The sprint")]
+    [ResourceResponse(typeof(SprintResource), With = ["links", "docPages._page", "diagrams._diagram"], Description = "The sprint")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Sprint not found"}""", Description = "No such sprint in the current workspace")]
     [RawResponse(Status = StatusCode.Conflict, Json = """{"error": "This sprint is not active"}""", Description = "Only an active sprint can be closed")]
     public async Task<object> CloseSprint(Request request, long sprint)
@@ -273,6 +278,38 @@ public sealed class TaskController(
             return LinkNotFound();
 
         return await tasks.RemoveDocPage(found, CurrentUserId(authentication)) ? Response.NoContent() : SprintClosed();
+    }
+
+    [Endpoint("Add sprint diagram", Description = "Links a diagram (an id from listDiagrams) to a sprint that is not closed : the team opens it from the sprint, and an agent reading the sprint finds it there. A diagram already linked to the sprint is answered as is", OperationId = "addSprintDiagram")]
+    [ResourceResponse(typeof(SprintDiagramResource), With = ["_diagram"], Status = StatusCode.Created, Description = "The link to the diagram")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Sprint not found"}""", Description = "No such sprint in the current workspace")]
+    [RawResponse(Status = StatusCode.Conflict, Json = """{"error": "This sprint is closed"}""", Description = "The links of a closed sprint no longer change")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "Diagram not found"}""", Description = "No such diagram in the current workspace")]
+    [McpTool("add_sprint_diagram", write: true)]
+    public async Task<Response> AddSprintDiagram(AddSprintDiagramRequest request, long sprint)
+    {
+        if (await tasks.FindSprint(await CurrentWorkspaceId(), sprint) is not { } found)
+            return SprintNotFound();
+        if (await diagrams.Find(await CurrentWorkspaceId(), request.Validated<long>("diagram")) is not { } diagram)
+            return Response.Json(new { error = "Diagram not found" }, StatusCode.UnprocessableContent);
+
+        if (await tasks.AddDiagram(found, CurrentUserId(authentication), diagram) is not { } link)
+            return SprintClosed();
+
+        await link.LoadAsync(["_diagram"]);
+        return Response.Json(diagramResource.Of(link), StatusCode.Created);
+    }
+
+    [Endpoint("Remove sprint diagram", Description = "Unlinks a diagram from a sprint that is not closed. The diagram itself stays", OperationId = "removeSprintDiagram")]
+    [NoContentResponse("The diagram is unlinked")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Link not found"}""", Description = "No such link in the current workspace")]
+    [RawResponse(Status = StatusCode.Conflict, Json = """{"error": "This sprint is closed"}""", Description = "The links of a closed sprint no longer change")]
+    public async Task<Response> RemoveSprintDiagram(Request request, long link)
+    {
+        if (await tasks.FindDiagramLink(await CurrentWorkspaceId(), link) is not { } found)
+            return LinkNotFound();
+
+        return await tasks.RemoveDiagram(found, CurrentUserId(authentication)) ? Response.NoContent() : SprintClosed();
     }
 
     async Task<object> SprintOutput(Sprint sprint) => sprintResource.Of(await sprint.LoadAsync(TaskService.SprintRelations));

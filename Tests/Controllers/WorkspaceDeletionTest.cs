@@ -60,6 +60,7 @@ public sealed class WorkspaceDeletionTest : TowerTestCase
             Of(item),
             Of(diagram),
             Of(diagramVersion),
+            Of(new SprintDiagram { Sprint = sprint.Id, Diagram = diagram.Id, CreatedAt = DateTime.UtcNow }.Save()),
             Of(AgendaItemParticipant.Factory().Create(Values(("item", item.Id), ("user", user)))),
             Of(AgendaItemException.Factory().Create(Values(("item", item.Id)))),
             Of(ApiToken.Factory().Create(Values(("workspace", workspace), ("user", user), ("flow", flow.Id)))),

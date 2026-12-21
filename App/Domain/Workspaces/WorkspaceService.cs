@@ -132,6 +132,7 @@ public sealed class WorkspaceService(
             await History.Delete().Where("workspace", id).ExecuteAsync();
             await SprintLink.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
             await SprintDocPage.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
+            await SprintDiagram.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
             await TaskModel.Delete().Where("workspace", id).ExecuteAsync();
             await Sprint.Delete().Where("workspace", id).ExecuteAsync();
             foreach (var integration in await Integration.Select().Where("workspace", id).FetchAsync())
