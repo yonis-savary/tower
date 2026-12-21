@@ -70,6 +70,9 @@ public sealed partial class PullRequestService(
         return marked;
     }
 
+    public Task<PullRequestOutcome<PullRequestContent>> UpdateDescription(Integration forge, string repository, string number, string description) =>
+        integrations.ProviderFor(forge).UpdatePullRequestDescription(IntegrationService.RepositoryOf(forge, repository), number, description);
+
     public async Task<PullRequestOutcome<PullRequestComment>> Comment(Integration forge, long user, string repository, string number, string body, string? parent, string? path, long? line)
     {
         var provider = integrations.ProviderFor(forge);

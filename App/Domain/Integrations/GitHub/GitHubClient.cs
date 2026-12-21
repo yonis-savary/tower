@@ -71,9 +71,13 @@ public sealed class GitHubClient(string token) : HttpFetcher
         }
     }
 
-    public async Task<(JsonElement Body, PullRequestRefusal? Refusal)> PostChange(string path, object body)
+    public Task<(JsonElement Body, PullRequestRefusal? Refusal)> PostChange(string path, object body) => Change("POST", path, body);
+
+    public Task<(JsonElement Body, PullRequestRefusal? Refusal)> PatchChange(string path, object body) => Change("PATCH", path, body);
+
+    async Task<(JsonElement Body, PullRequestRefusal? Refusal)> Change(string method, string path, object body)
     {
-        var response = await Call("POST", path, body: body);
+        var response = await Call(method, path, body: body);
         if (response.IsOk)
             return (JsonPayload.Parse(response.Text), null);
 

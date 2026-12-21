@@ -44,6 +44,7 @@ public sealed class PullRequestController(
             Route.Post($"/repositories/{Repository}/pull-requests", Create),
             Route.Get($"/repositories/{Repository}/pull-requests/{{int:number}}", ReadInRepository),
             Route.Put($"/repositories/{Repository}/pull-requests/{{int:number}}/ready", MarkReady),
+            Route.Put($"/repositories/{Repository}/pull-requests/{{int:number}}/description", UpdateDescription),
             Route.Get($"/repositories/{Repository}/pull-requests/{{int:number}}/diff", Diff),
             Route.Post($"/repositories/{Repository}/pull-requests/{{int:number}}/comments", CommentPullRequest),
             Route.Put($"/repositories/{Repository}/pull-requests/{{int:number}}/comments/{{int:comment}}/resolution", ResolveThread),
@@ -192,6 +193,23 @@ public sealed class PullRequestController(
         return marked.Value is { } ready
             ? Response.Json((await pullRequests.SearchPayload(forge.Id, [ready]))[0])
             : Refused(marked.Refusal!);
+    }
+
+    [Endpoint("Update pull request description", Description = "Replaces the whole description, in Markdown, of a pull request of a repository of the forge opened by the account of the integration: the pull requests of others are refused, whatever the permissions of the token. Read the current description with readRepositoryPullRequest first. Needs the write permission on pull requests, like createPullRequest. Answers it as readRepositoryPullRequest does. " + RepositoryRule, OperationId = "updatePullRequestDescription")]
+    [RawResponse(Json = ContentExample, Description = "The pull request with its new description")]
+    [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Pull request not found"}""", Description = "No such forge integration, or no such pull request the account can read")]
+    [RawResponse(Status = StatusCode.UnprocessableContent, Json = """{"error": "This pull request was opened by Bob, not by the account of the integration: only its own pull requests can be changed"}""", Description = "A pull request of someone else, or the forge refused it, for example a token without the write permission; or several forges and no `source`")]
+    [McpTool("update_pull_request_description", write: true)]
+    public async Task<Response> UpdateDescription(UpdatePullRequestDescriptionRequest request, string repository, long number)
+    {
+        var choice = await Forge(request);
+        if (choice.Value is not { } forge)
+            return Refused(choice.Refusal!);
+
+        var updated = await pullRequests.UpdateDescription(forge, repository, number.ToString(), request.Validated<string>("description")!);
+        return updated.Value is { } content
+            ? Response.Json(await pullRequests.ContentPayload(forge.Id, content))
+            : Refused(updated.Refusal!);
     }
 
     [Endpoint("Comment pull request", Description = "Posts a comment in Markdown on a pull request of a repository of the forge, with the account of the integration (its token needs the write permission on pull requests). Answer a comment with `parent`, its id from readRepositoryPullRequest: the reply joins its thread, at its file and line (on GitHub, only a comment on a file starts a thread). Otherwise give `path` for a comment on a file, and `line` for one of its lines in the new version, or neither for a general comment. " + RepositoryRule, OperationId = "commentPullRequest")]

@@ -481,4 +481,41 @@ public sealed class GitHubTest : TowerTestCase
         (await Get("/api/repositories/api/pull-requests/30", new Dictionary<string, object?> { ["source"] = "bitbucket" })).AssertNotFound()
             .AssertJson(new { error = "No bitbucket integration in this workspace" });
     }
+
+    [Fact]
+    public async Task OnlyItsOwnPullRequestsGetANewDescriptionOnGitHub()
+    {
+        await LoginAs();
+        await Save();
+        var description = "## Why";
+        var changes = new List<JsonElement>();
+        Mock(
+            (operation, variables) => operation switch
+            {
+                "PullRequest" => new { repository = new { pullRequest = new Dictionary<string, object?>(FakeGitHub.Node(Pr("50"))) { ["body"] = description } } },
+                _ => Threads(operation),
+            },
+            Route.Get("/repos/acme/api/issues/50/comments", () => Response.Json(Array.Empty<object>())),
+            Route.Get("/repos/acme/api/pulls/50/reviews", () => Response.Json(Array.Empty<object>())),
+            Route.Get("/repos/acme/api/pulls/50/comments", () => Response.Json(Array.Empty<object>())),
+            Route.Get("/repos/acme/api/pulls/50/files", () => Response.Json(Array.Empty<object>())),
+            Route.Get("/repos/acme/api/pulls/50", () => Response.Json(new { number = 50, user = new { login = FakeGitHub.Account } })),
+            Route.Get("/repos/acme/api/pulls/51", () => Response.Json(new { number = 51, user = new { login = "bob" } })),
+            Route.Patch("/repos/acme/api/pulls/{int:number}", (Request request, long number) =>
+            {
+                var body = JsonDocument.Parse(request.Body).RootElement.Clone();
+                changes.Add(body);
+                description = body.GetProperty("body").GetString()!;
+                return Response.Json(new { number });
+            }));
+
+        var updated = (await PutJson("/api/repositories/api/pull-requests/50/description", new { description = "## Context" })).AssertOk().Json();
+
+        Assert.Equal("""{"body":"## Context"}""", changes.Single().GetRawText());
+        Assert.Equal("## Context", updated.GetProperty("description").GetString());
+
+        var refused = (await PutJson("/api/repositories/api/pull-requests/51/description", new { description = "## Mine" })).AssertUnprocessableContent().Json();
+        Assert.StartsWith("This pull request was opened by bob", refused.GetProperty("error").GetString());
+        Assert.Single(changes);
+    }
 }

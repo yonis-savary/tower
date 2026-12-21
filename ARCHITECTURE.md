@@ -1010,6 +1010,11 @@ la synchronisation, qui seule sait qu'un élément apparaît ou disparaît.
   - `PUT /api/repositories/{dépôt}/pull-requests/{numéro}/ready` (`mark_pull_request_ready`) :
     la sort du brouillon. Sur une merge request suivie, seul `draft` est stocké et le `pr.ready`
     écrit d'`origin` `user`.
+  - `PUT /api/repositories/{dépôt}/pull-requests/{numéro}/description`
+    (`update_pull_request_description`) : remplace toute sa description, en Markdown. **Seulement
+    une merge request ouverte par le compte de l'intégration** (uuid Bitbucket, login GitHub
+    comparés à ceux du token) : celle d'un autre est refusée, même quand le token aurait le droit
+    de l'écrire. Rien n'est stocké ni écrit dans l'historique.
   - Pas de reviewers à l'ouverture pour l'instant : ils s'ajoutent dans la forge.
 - **Commentaires**, pour qu'un agent mène une relecture jusqu'au bout, sur le même périmètre que
   la lecture à la demande et avec le compte de l'intégration, sans marque d'agent :

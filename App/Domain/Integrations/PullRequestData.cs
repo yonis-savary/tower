@@ -58,6 +58,9 @@ public sealed record PullRequestFile(string Path, string? PreviousPath, string S
 public sealed record PullRequestRefusal(string Message, bool NotFound = false)
 {
     public static PullRequestRefusal Missing(string message = "Pull request not found") => new(message, NotFound: true);
+
+    public static PullRequestRefusal NotOwn(string author) =>
+        new($"This pull request was opened by {author}, not by the account of the integration: only its own pull requests can be changed");
 }
 
 // What a forge answers to a change: its result, or why it refused it

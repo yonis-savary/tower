@@ -12414,6 +12414,201 @@
         }
       }
     },
+    "/api/repositories/{repository}/pull-requests/{number}/description": {
+      "put": {
+        "summary": "Update pull request description",
+        "description": "Replaces the whole description, in Markdown, of a pull request of a repository of the forge opened by the account of the integration: the pull requests of others are refused, whatever the permissions of the token. Read the current description with readRepositoryPullRequest first. Needs the write permission on pull requests, like createPullRequest. Answers it as readRepositoryPullRequest does. \u0060repository\u0060 is its slug, without the account of the forge (\u0060api\u0060 for \u0060team/api\u0060). \u0060source\u0060 names the forge, \u0060bitbucket\u0060 or \u0060github\u0060: needed only when the workspace has both.",
+        "operationId": "updatePullRequestDescription",
+        "parameters": [
+          {
+            "name": "repository",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "[A-Za-z0-9_-][A-Za-z0-9._-]*"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "bitbucket",
+                      "github"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A pull request of someone else, or the forge refused it, for example a token without the write permission; or several forges and no \u0060source\u0060",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The pull request with its new description",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "repository": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "draft": {
+                      "type": "boolean"
+                    },
+                    "source_branch": {
+                      "type": "string"
+                    },
+                    "target_branch": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "previous_path": {},
+                          "status": {
+                            "type": "string"
+                          },
+                          "lines_added": {
+                            "type": "integer"
+                          },
+                          "lines_removed": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "parent": {},
+                          "author": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "line": {
+                            "type": "integer"
+                          },
+                          "resolved": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such forge integration, or no such pull request the account can read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/repositories/{repository}/pull-requests/{number}/diff": {
       "get": {
         "summary": "Read pull request diff",

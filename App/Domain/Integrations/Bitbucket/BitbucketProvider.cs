@@ -25,9 +25,7 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
 
     public async Task<IReadOnlyList<PullRequestData>> OpenPullRequests()
     {
-        var user = (await client.Read("/user")) is { } account && account.Text("uuid") is { } uuid
-            ? uuid
-            : throw new InvalidOperationException("Bitbucket does not know the account of this token");
+        var user = await AccountUuid();
 
         // The uuid comes with curly braces
         var values = await client.ReadAll($"/workspaces/{workspace}/pullrequests/{Uri.EscapeDataString(user)}", new Dictionary<string, string>
@@ -107,6 +105,24 @@ public sealed class BitbucketProvider(BitbucketClient client, string workspace) 
         var (updated, refusal) = await client.PutChange(path, new { title = current.Text("title"), draft = false });
         return refusal is null ? ToData(updated) : refusal;
     }
+
+    public async Task<PullRequestOutcome<PullRequestContent>> UpdatePullRequestDescription(string repository, string externalId, string description)
+    {
+        var path = $"/repositories/{repository}/pullrequests/{externalId}";
+        if (await client.Read(path) is not { } current)
+            return PullRequestRefusal.Missing();
+        if (current.Text("author", "uuid") != await AccountUuid())
+            return PullRequestRefusal.NotOwn(current.Text("author", "display_name") ?? "someone else");
+
+        // Bitbucket asks for the title on every update of a pull request
+        var (_, refusal) = await client.PutChange(path, new { title = current.Text("title"), description });
+        return refusal ?? (PullRequestOutcome<PullRequestContent>)(await PullRequestContent(repository, externalId))!;
+    }
+
+    async Task<string> AccountUuid() =>
+        (await client.Read("/user")) is { } account && account.Text("uuid") is { } uuid
+            ? uuid
+            : throw new InvalidOperationException("Bitbucket does not know the account of this token");
 
     public async Task<PullRequestOutcome<PullRequestComment>> CommentPullRequest(string repository, string externalId, string body, string? parent, string? path, long? line)
     {

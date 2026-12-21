@@ -736,4 +736,43 @@ public sealed class BitbucketTest : TowerTestCase
         Assert.Equal("There are no changes to be pulled", refused.GetProperty("error").GetString());
         Assert.Null(PullRequest.Select().Where("external_id", "50").First());
     }
+
+    [Fact]
+    public async Task OnlyItsOwnPullRequestsGetANewDescription()
+    {
+        await LoginAs();
+        await Save();
+        var description = "## Why";
+        var changes = new List<JsonElement>();
+        Dictionary<string, object?> Current(string id, string author)
+        {
+            var current = FakeBitbucket.Json(Pr(id) with { Title = $"Change {id}" });
+            current["author"] = new { uuid = author, display_name = author == FakeBitbucket.AccountUuid ? "Me" : "Bob" };
+            current["summary"] = new { raw = description };
+            return current;
+        }
+        Mock(
+            Route.Get($"{Api}/repositories/team/api/pullrequests/50/comments", () => Response.Json(new { values = Array.Empty<object>() })),
+            Route.Get($"{Api}/repositories/team/api/pullrequests/50/diffstat", () => Response.Json(new { values = Array.Empty<object>() })),
+            Route.Get($"{Api}/repositories/team/api/pullrequests/50", () => Response.Json(Current("50", FakeBitbucket.AccountUuid))),
+            Route.Get($"{Api}/repositories/team/api/pullrequests/51", () => Response.Json(Current("51", "bob-uuid"))),
+            Route.Put(Api + "/repositories/team/api/pullrequests/{int:id}", (Request request, long id) =>
+            {
+                var body = JsonDocument.Parse(request.Body).RootElement.Clone();
+                changes.Add(body);
+                description = body.GetProperty("description").GetString()!;
+                return Response.Json(Current(id.ToString(), FakeBitbucket.AccountUuid));
+            }));
+
+        var updated = (await PutJson("/api/repositories/api/pull-requests/50/description", new { description = "## Context" })).AssertOk().Json();
+
+        Assert.Equal("""{"title":"Change 50","description":"## Context"}""", changes.Single().GetRawText());
+        Assert.Equal(("50", "## Context"), (updated.GetProperty("number").GetString(), updated.GetProperty("description").GetString()));
+
+        var refused = (await PutJson("/api/repositories/api/pull-requests/51/description", new { description = "## Mine" })).AssertUnprocessableContent().Json();
+        Assert.StartsWith("This pull request was opened by Bob", refused.GetProperty("error").GetString());
+        (await PutJson("/api/repositories/api/pull-requests/52/description", new { description = "## Mine" })).AssertNotFound();
+        (await PutJson("/api/repositories/api/pull-requests/50/description", new { })).AssertUnprocessableContent();
+        Assert.Single(changes);
+    }
 }

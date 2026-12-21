@@ -23,6 +23,9 @@ public interface IPullRequestProvider
 
     Task<PullRequestOutcome<PullRequestData>> MarkPullRequestReady(string repository, string externalId);
 
+    // Refused unless the account of the integration opened the pull request
+    Task<PullRequestOutcome<PullRequestContent>> UpdatePullRequestDescription(string repository, string externalId, string description);
+
     // `parent` is the comment answered, its thread then gives the file and the line; `path` the file of an inline
     // comment, `line` its line in the new version of the file
     Task<PullRequestOutcome<PullRequestComment>> CommentPullRequest(string repository, string externalId, string body, string? parent, string? path, long? line);

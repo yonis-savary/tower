@@ -5087,6 +5087,80 @@ export type MarkPullRequestReadyResponses = {
 
 export type MarkPullRequestReadyResponse = MarkPullRequestReadyResponses[keyof MarkPullRequestReadyResponses];
 
+export type UpdatePullRequestDescriptionData = {
+    body: {
+        source?: 'bitbucket' | 'github';
+        description: string;
+    };
+    path: {
+        repository: string;
+        number: number;
+    };
+    query?: never;
+    url: '/api/repositories/{repository}/pull-requests/{number}/description';
+};
+
+export type UpdatePullRequestDescriptionErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such forge integration, or no such pull request the account can read
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * A pull request of someone else, or the forge refused it, for example a token without the write permission; or several forges and no `source`
+     */
+    422: {
+        error?: string;
+    };
+};
+
+export type UpdatePullRequestDescriptionError = UpdatePullRequestDescriptionErrors[keyof UpdatePullRequestDescriptionErrors];
+
+export type UpdatePullRequestDescriptionResponses = {
+    /**
+     * The pull request with its new description
+     */
+    200: {
+        id?: number;
+        number?: string;
+        repository?: string;
+        url?: string;
+        title?: string;
+        author?: string;
+        state?: string;
+        draft?: boolean;
+        source_branch?: string;
+        target_branch?: string;
+        description?: string;
+        files?: Array<{
+            path?: string;
+            previous_path?: unknown;
+            status?: string;
+            lines_added?: number;
+            lines_removed?: number;
+        }>;
+        comments?: Array<{
+            id?: string;
+            parent?: unknown;
+            author?: string;
+            created?: string;
+            body?: string;
+            path?: string;
+            line?: number;
+            resolved?: boolean;
+        }>;
+    };
+};
+
+export type UpdatePullRequestDescriptionResponse = UpdatePullRequestDescriptionResponses[keyof UpdatePullRequestDescriptionResponses];
+
 export type ReadPullRequestDiffData = {
     body?: never;
     path: {

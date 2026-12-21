@@ -174,6 +174,18 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         return refusal is null ? ToData(data.At("markPullRequestReadyForReview", "pullRequest")!.Value) : refusal;
     }
 
+    public async Task<PullRequestOutcome<PullRequestContent>> UpdatePullRequestDescription(string repository, string externalId, string description)
+    {
+        var path = $"/repos/{repository}/pulls/{externalId}";
+        if (await client.Read(path) is not { } current)
+            return PullRequestRefusal.Missing();
+        if (current.Text("user", "login") is not { } author || author != await client.Account())
+            return PullRequestRefusal.NotOwn(current.Text("user", "login") ?? "someone else");
+
+        var (_, refusal) = await client.PatchChange(path, new { body = description });
+        return refusal ?? (PullRequestOutcome<PullRequestContent>)(await PullRequestContent(repository, externalId))!;
+    }
+
     // A reply joins a review thread; a comment on a file opens one on the head commit; any other is a general comment
     public async Task<PullRequestOutcome<PullRequestComment>> CommentPullRequest(string repository, string externalId, string body, string? parent, string? path, long? line)
     {
