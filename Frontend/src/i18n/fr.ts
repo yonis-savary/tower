@@ -500,6 +500,7 @@ export default {
       sprint_doc_page_removed: 'Page de doc retirée du sprint',
       sprint_diagram_added: 'Diagramme lié au sprint',
       sprint_diagram_removed: 'Diagramme retiré du sprint',
+      watch_status_changed: "Statut donné par l'agent",
       pr_opened: 'Merge request ouverte',
       pr_merged: 'Merge request fusionnée',
       pr_declined: 'Merge request refusée',
@@ -1253,6 +1254,18 @@ export default {
   degradedMode: {
     label: 'Mode dégradé',
     explanation: "Le dernier déploiement ne répondait plus (erreur {failing}) : Tower est revenu tout seul à sa version précédente le {since}. Les nouveautés de ce déploiement sont absentes, le reste fonctionne. Un administrateur doit corriger la cause puis redéployer.",
+  },
+  watch: {
+    open: 'Fenêtre Watch',
+    unsupported: 'Fenêtre Watch (navigateur non compatible)',
+    empty: 'Aucune tâche à suivre dans les sprints en cours.',
+    failed: 'Tower est injoignable, nouvel essai dans une minute.',
+    state: {
+      working: 'En cours',
+      waiting: "T'attend",
+      blocked: 'Bloqué',
+      done: 'Terminé',
+    },
   },
   nav: {
     mergeRequestsShort: 'MR',

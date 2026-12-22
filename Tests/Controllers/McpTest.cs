@@ -137,6 +137,22 @@ public sealed class McpTest : TowerTestCase
     }
 
     [Fact]
+    public async Task AnAgentGivesTheStatusOfATicket()
+    {
+        var user = await LoginAs();
+        await SetMcpAccess(user, "write");
+        var task = (await PostJson("/api/tasks", new { title = "Pay again" })).AssertCreated().Json().GetProperty("id").GetInt64();
+        var token = (await CreateToken()).GetProperty("value").GetString()!;
+        await LogOut();
+
+        var result = await CallTool(token, "set_ticket_status", new { ticket = task.ToString(), text = "Tests en cours", state = "working" });
+
+        Assert.False(IsError(result), TextOf(result));
+        Assert.Equal("Tests en cours", (await TaskModel.FindAsync(task))!.AgentStatus);
+        Assert.Contains("Claude Code", History.Select().Where("type", "watch.status_changed").First()!.Details);
+    }
+
+    [Fact]
     public async Task ABlockedWorkspaceRefusesTokens()
     {
         var user = await LoginAs();

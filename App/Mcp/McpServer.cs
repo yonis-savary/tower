@@ -24,7 +24,9 @@ public sealed class McpServer(McpToolCatalog catalog, ApiTokenService tokens, Wo
     const string Instructions = """
         Tower holds the tasks, sprints, Jira issues, merge requests, events and history of one workspace,
         the one the API token was created for. Tools whose description starts with [write] change data
-        or send events to devices : confirm with the user before calling them.
+        or send events to devices : confirm with the user before calling them. The exception is
+        set_ticket_status, which only informs the user : call it without asking, each time your work on a
+        ticket moves to another step, waits for the user or ends.
         """;
 
     const int ParseError = -32700;

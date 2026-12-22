@@ -8,6 +8,7 @@ import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useJiraStore } from '../stores/jira'
 import { usePullRequestsStore } from '../stores/pullRequests'
 import { useTasksStore } from '../stores/tasks'
+import { useWatchStore } from '../stores/watch'
 import { useWorkspaceStore, type WorkspaceSection } from '../stores/workspace'
 
 // `short` : the label of the tab bar of a phone, when the full one does not fit
@@ -32,6 +33,7 @@ export function useNavigation() {
   const tasks = useTasksStore()
   const jira = useJiraStore()
   const pullRequests = usePullRequestsStore()
+  const watchWindow = useWatchStore()
 
   const workspaceLabel = computed(() => workspace.current?.name ?? t('nav.workspace'))
 
@@ -45,6 +47,12 @@ export function useNavigation() {
           command: () => workspace.select(id),
         }))),
     { separator: true },
+    {
+      label: watchWindow.supported ? t('watch.open') : t('watch.unsupported'),
+      icon: 'pi pi-fw pi-eye',
+      disabled: !workspace.current || !watchWindow.supported,
+      command: () => void watchWindow.open(workspace.current!.id),
+    },
     { label: t('nav.manageWorkspaces'), icon: 'pi pi-fw pi-cog', command: () => (workspacesDialogVisible.value = true) },
   ])
 

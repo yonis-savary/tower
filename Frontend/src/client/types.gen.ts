@@ -6319,6 +6319,109 @@ export type RemoveSprintDiagramResponses = {
 
 export type RemoveSprintDiagramResponse = RemoveSprintDiagramResponses[keyof RemoveSprintDiagramResponses];
 
+export type WatchWorkspaceData = {
+    body?: never;
+    path: {
+        workspace: number;
+    };
+    query?: never;
+    url: '/api/workspaces/{workspace}/watch';
+};
+
+export type WatchWorkspaceErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * The workspace does not exist or the user is not a member of it
+     */
+    404: {
+        error?: string;
+    };
+};
+
+export type WatchWorkspaceError = WatchWorkspaceErrors[keyof WatchWorkspaceErrors];
+
+export type WatchWorkspaceResponses = {
+    /**
+     * The tickets. `key`, `url`, `agent_status`, `agent_state` and `agent_status_at` may be null
+     */
+    200: {
+        name?: string;
+        socket?: string;
+        tickets?: Array<{
+            task?: number;
+            key?: string;
+            title?: string;
+            url?: string;
+            agent_status?: string;
+            agent_state?: string;
+            agent_status_at?: string;
+            pull_requests?: Array<{
+                id?: number;
+                number?: string;
+                repository?: string;
+                url?: string;
+                pipeline_status?: string;
+                approvals?: number;
+            }>;
+        }>;
+    };
+};
+
+export type WatchWorkspaceResponse = WatchWorkspaceResponses[keyof WatchWorkspaceResponses];
+
+export type SetTicketStatusData = {
+    body: {
+        text: string | null;
+        state?: 'working' | 'waiting' | 'blocked' | 'done' | null;
+    };
+    path: {
+        ticket: string;
+    };
+    query?: never;
+    url: '/api/watch/{ticket}/status';
+};
+
+export type SetTicketStatusErrors = {
+    /**
+     * No active session
+     */
+    401: {
+        error?: string;
+    };
+    /**
+     * No such task in the current workspace, or a Jira issue without a task
+     */
+    404: {
+        error?: string;
+    };
+    /**
+     * The request does not follow its rules, errors are keyed by field
+     */
+    422: ValidationErrors;
+};
+
+export type SetTicketStatusError = SetTicketStatusErrors[keyof SetTicketStatusErrors];
+
+export type SetTicketStatusResponses = {
+    /**
+     * The status
+     */
+    200: {
+        task?: number;
+        key?: string;
+        agent_status?: string;
+        agent_state?: string;
+        agent_status_at?: string;
+    };
+};
+
+export type SetTicketStatusResponse = SetTicketStatusResponses[keyof SetTicketStatusResponses];
+
 export type ListWorkspacesData = {
     body?: never;
     path?: never;

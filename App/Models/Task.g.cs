@@ -25,7 +25,10 @@ public partial class Task : Model<Task>, IModelDescriptor
         ModelField.String("status", 20).NotNull(),
         ModelField.Integer("position").NotNull(),
         ModelField.Integer("jira_issue").References<JiraIssue>("id"),
-        ModelField.String("link", 2000));
+        ModelField.String("link", 2000),
+        ModelField.String("agent_status", 200),
+        ModelField.String("agent_state", 20),
+        ModelField.Datetime("agent_status_at"));
 
     public long Id { get => Get<long>("id"); set => Set("id", value); }
 
@@ -52,6 +55,12 @@ public partial class Task : Model<Task>, IModelDescriptor
     public long? JiraIssue { get => Get<long?>("jira_issue"); set => Set("jira_issue", value); }
 
     public string? Link { get => Get<string?>("link"); set => Set("link", value); }
+
+    public string? AgentStatus { get => Get<string?>("agent_status"); set => Set("agent_status", value); }
+
+    public string? AgentState { get => Get<string?>("agent_state"); set => Set("agent_state", value); }
+
+    public DateTime? AgentStatusAt { get => Get<DateTime?>("agent_status_at"); set => Set("agent_status_at", value); }
 
     public HasOne<Workspace> WorkspaceRelation => HasOne<Workspace>("_workspace", "workspace", "id");
 

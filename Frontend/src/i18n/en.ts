@@ -502,6 +502,7 @@ export default {
       sprint_doc_page_removed: 'Doc page removed from the sprint',
       sprint_diagram_added: 'Diagram linked to the sprint',
       sprint_diagram_removed: 'Diagram removed from the sprint',
+      watch_status_changed: 'Status given by the agent',
       pr_opened: 'Merge request opened',
       pr_merged: 'Merge request merged',
       pr_declined: 'Merge request declined',
@@ -1255,6 +1256,18 @@ export default {
   degradedMode: {
     label: 'Degraded mode',
     explanation: "The last deployment stopped answering (error {failing}): Tower went back to its previous version on its own on {since}. What that deployment brought is missing, the rest works. An administrator has to fix the cause, then deploy again.",
+  },
+  watch: {
+    open: 'Watch window',
+    unsupported: 'Watch window (browser not supported)',
+    empty: 'No task to follow in the active sprints.',
+    failed: 'Tower cannot be reached, trying again in a minute.',
+    state: {
+      working: 'Working',
+      waiting: 'Waiting for you',
+      blocked: 'Blocked',
+      done: 'Done',
+    },
   },
   nav: {
     mergeRequestsShort: 'MRs',

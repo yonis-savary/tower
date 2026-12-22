@@ -15654,6 +15654,250 @@
         }
       }
     },
+    "/api/workspaces/{workspace}/watch": {
+      "get": {
+        "summary": "Watch workspace",
+        "description": "What the Watch window of a workspace shows, whatever the workspace of the session : the unfinished tasks of its active sprints, with the status their agent gave, and the open merge requests naming their Jira key in their branch or title. \u0060socket\u0060 is the path of the websocket telling when to read it again",
+        "operationId": "watchWorkspace",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The tickets. \u0060key\u0060, \u0060url\u0060, \u0060agent_status\u0060, \u0060agent_state\u0060 and \u0060agent_status_at\u0060 may be null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "socket": {
+                      "type": "string"
+                    },
+                    "tickets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "task": {
+                            "type": "integer"
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "agent_status": {
+                            "type": "string"
+                          },
+                          "agent_state": {
+                            "type": "string"
+                          },
+                          "agent_status_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "pull_requests": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "integer"
+                                },
+                                "number": {
+                                  "type": "string"
+                                },
+                                "repository": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "pipeline_status": {
+                                  "type": "string"
+                                },
+                                "approvals": {
+                                  "type": "integer"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The workspace does not exist or the user is not a member of it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/watch/{ticket}/status": {
+      "put": {
+        "summary": "Set ticket status",
+        "description": "Tells the user where your work on a ticket stands, in the Watch window they keep open. Purely informative : call it without asking for confirmation, each time the work moves to another step, waits for the user or ends. \u0060ticket\u0060 is the key of a Jira issue that has a task in Tower (PLAT-12), or the id of a task. \u0060text\u0060 is one short line (200 characters at most) in the language of the user, null to remove the status. \u0060state\u0060 colors it : \u0060working\u0060, \u0060waiting\u0060 (for the user), \u0060blocked\u0060 or \u0060done\u0060. It replaces the previous status, and changes neither the task nor the Jira issue",
+        "operationId": "setTicketStatus",
+        "parameters": [
+          {
+            "name": "ticket",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "working",
+                      "waiting",
+                      "blocked",
+                      "done",
+                      null
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "No active session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request does not follow its rules, errors are keyed by field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrors"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task": {
+                      "type": "integer"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "agent_status": {
+                      "type": "string"
+                    },
+                    "agent_state": {
+                      "type": "string"
+                    },
+                    "agent_status_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such task in the current workspace, or a Jira issue without a task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/workspaces": {
       "get": {
         "summary": "List workspaces",

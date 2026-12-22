@@ -10,7 +10,12 @@ Bitbucket and GitHub merge requests, documentation, an agenda, a history of ever
   workspace. A read token only sees read tools; a write token also sees the tools whose
   description starts with `[write]`, if the workspace is open to writing.
 - **Confirm with the user before calling a `[write]` tool**: they change data or send events to
-  real devices.
+  real devices. `set_ticket_status` is the exception, see below.
+- **While you work on a ticket, keep its status up to date with `set_ticket_status`**, without asking:
+  the user follows it in a small window (*Watch*). Give the Jira key, one short line in their
+  language ("Review en cours"), and a `state`: `working`, `waiting` (you need the user), `blocked` or
+  `done`. Call it when the work moves to another step, not at every action. A Jira issue without a
+  task in Tower is refused: carry on without a status.
 - Everything you do is written in the history under the name of your token.
 - Lists that can grow take filters or pages: narrow them rather than reading everything.
 - Secrets, access management and deletions are never exposed.

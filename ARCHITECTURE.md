@@ -133,6 +133,7 @@ tâche, et c'est l'utilisateur qui déplace la tâche.
 | `jira_issue`   | ticket Jira d'origine, s'il y en a un (voir § Jira)     |
 | `link`         | lien unique http(s), facultatif, ouvert depuis la carte |
 | `done_at`      | renseigné quand la tâche passe à `done`, vidé sinon     |
+| `agent_status`, `agent_state`, `agent_status_at` | ce que l'agent dit de son travail sur la tâche (voir § Fenêtre Watch) |
 | `created_at`, `updated_at` |                                             |
 
 Statuts, fixes : `todo`, `in_progress`, `in_review`, `finalizing`, `done`, et `cancelled`,
@@ -398,6 +399,7 @@ son parent à la purge, même plus jeune.
 | `sprint.link_added`, `sprint.link_updated`, `sprint.link_removed` | `link` : libellé, ou adresse |
 | `sprint.doc_page_added`, `sprint.doc_page_removed` | `page` : titre de la page de doc |
 | `sprint.diagram_added`, `sprint.diagram_removed` | `diagram` : titre du diagramme |
+| `watch.status_changed`        | statut donné par un agent (`title`, `text`, `state`), voir § Fenêtre Watch ; jamais envoyé aux appareils |
 | `event.triggered`             | événement lancé à la main, par une quick-action ou un flow, ou en réponse d'un appareil (`answering`) |
 | `pr.*`                        | changements vus par une intégration de forge (voir § Synchronisation et diff) |
 | `jira.issue.*`                | changements vus par l'intégration Jira, et transitions faites depuis Tower |
@@ -1265,6 +1267,27 @@ les jobs échoués récents.
 Les navigateurs reçoivent les signaux du workspace sur leur WebSocket : `history.created` (`history_type`,
 `history`, `origin`, et pour un événement `event` et l'id du flow en
 `source`), `delivery.updated` (`history`, `device` : la connexion, `status`), `mcp.called` (`token`, `tool`, `ok`).
+
+### Fenêtre Watch
+
+Une petite fenêtre sans navigation, toujours au premier plan, ouverte depuis le menu du workspace
+(« Fenêtre Watch ») : les tâches non terminées des sprints actifs, une par bloc, avec leur clé Jira (ou leur
+titre), l'état du pipeline et une icône par approbation de chaque merge request ouverte qui porte la clé, puis
+le statut donné par l'agent, son état en couleur et son ancienneté.
+
+- C'est un Document Picture-in-Picture : `WatchWindow.vue` y est téléporté, avec une copie des styles de la
+  page. Une iframe est exclue, Tower interdit d'être encadré (`X-Frame-Options`). L'entrée du menu est
+  désactivée quand le navigateur n'a pas cette API, qui demande aussi HTTPS (ou localhost). La fenêtre se ferme
+  avec l'onglet qui l'a ouverte, quand il est rechargé, et à la déconnexion.
+- Elle est liée au **workspace**, pas à la session : `GET /api/workspaces/{id}/watch` prend le workspace dans
+  l'adresse et vérifie l'adhésion. Changer de workspace dans l'onglet ne la change pas ; elle a son propre
+  WebSocket.
+- Elle se relit à chaque signal `history.created`, et toutes les minutes : un pipeline qui démarre n'écrit
+  rien dans l'historique.
+- **Statut de l'agent** : outil MCP `set_ticket_status` (`PUT /api/watch/{ticket}/status`, par clé Jira ou id de
+  tâche), un texte de 200 caractères au plus et un état facultatif (`working`, `waiting`, `blocked`, `done`).
+  Il remplace le précédent, reste jusqu'au suivant et ne touche ni au statut de la tâche ni au ticket. Seul
+  outil d'écriture qu'un agent appelle sans confirmation : il ne fait qu'informer.
 
 ### Écrans
 

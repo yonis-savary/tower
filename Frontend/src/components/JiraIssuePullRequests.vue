@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePullRequestsStore } from '../stores/pullRequests'
+import { pipelineDisplay } from '../utils/pipelines'
 
 const props = defineProps<{ issueKey: string }>()
 
@@ -11,19 +12,11 @@ const store = usePullRequestsStore()
 // Beyond, the line would be too long for a card : the rest is counted
 const MAX_THUMBS = 5
 
-const PIPELINES: Record<string, { tone: string; icon: string | null }> = {
-  success: { tone: 'success', icon: 'pi pi-check' },
-  failed: { tone: 'failed', icon: 'pi pi-times' },
-  running: { tone: 'running', icon: 'pi pi-sync' },
-  pending: { tone: 'running', icon: 'pi pi-clock' },
-  none: { tone: 'running', icon: null },
-}
-
 const lines = computed(() =>
   store.openForIssue(props.issueKey).map((pullRequest) => ({
     pullRequest,
     approvals: store.approvalCountOf(pullRequest.id),
-    pipeline: PIPELINES[pullRequest.pipeline_status] ?? PIPELINES.none!,
+    pipeline: pipelineDisplay(pullRequest.pipeline_status),
   })),
 )
 </script>

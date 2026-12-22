@@ -77,6 +77,7 @@ export const HISTORY_ICONS: Record<string, string> = {
   'sprint.doc_page_removed': 'pi pi-book',
   'sprint.diagram_added': 'pi pi-share-alt',
   'sprint.diagram_removed': 'pi pi-share-alt',
+  'watch.status_changed': 'pi pi-eye',
   'beacon.created': 'pi pi-wave-pulse',
   'beacon.expired': 'pi pi-power-off',
   'doc.page.created': 'pi pi-file-plus',
@@ -130,6 +131,7 @@ function describe({ t, te }: HistoryI18n, type: string, parsed: Details): string
   if (type.startsWith('sprint.doc_page_')) return `${parsed.name} · ${parsed.page}`
   if (type.startsWith('beacon.')) return parsed.name
 
+  if (type === 'watch.status_changed') return `${parsed.title} · ${parsed.text ?? '∅'}`
   if (type === 'doc.page.moved') return `${parsed.title} → ${parsed.parent ?? '∅'}`
   if (type.startsWith('diagram.')) return parsed.previous_title ? `${parsed.previous_title} → ${parsed.title}` : parsed.title
   if (type.startsWith('doc.page.')) return parsed.sub_pages ? `${parsed.title} · ${t(parsed.sub_pages === 1 ? 'history.subPage' : 'history.subPages', { count: parsed.sub_pages })}` : parsed.title
