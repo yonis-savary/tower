@@ -13,10 +13,8 @@ import { useDeviceSocketStore, type WorkspaceSignal } from '../stores/deviceSock
 import { useJiraStore } from '../stores/jira'
 import { useTasksStore, type Task } from '../stores/tasks'
 import { useWorkspaceStore } from '../stores/workspace'
+import { debounced } from '../utils/debounced'
 import { EVENT_TYPE } from '../utils/historyLine'
-
-// A burst of signals (a sync, a task move) reloads once
-const RELOAD_DELAY_MS = 300
 
 const { t } = useI18n()
 const workspace = useWorkspaceStore()
@@ -56,14 +54,6 @@ function loadTasks() {
 }
 
 watch(() => [workspace.current?.id, showTasks.value], ([id]) => { if (id) loadTasks() }, { immediate: true })
-
-function debounced(reload: () => void): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  return () => {
-    clearTimeout(timer)
-    timer = setTimeout(reload, RELOAD_DELAY_MS)
-  }
-}
 
 const reloadTasks = debounced(loadTasks)
 const reloadActivity = debounced(() => void activity.value?.load())

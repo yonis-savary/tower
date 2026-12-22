@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
@@ -13,7 +13,9 @@ import {
 } from '../client'
 import AppIcon from '../components/AppIcon.vue'
 import EmptyState from '../components/EmptyState.vue'
+import { useDeviceSocketStore } from '../stores/deviceSocket'
 import { useWorkspaceStore } from '../stores/workspace'
+import { debounced } from '../utils/debounced'
 import { DELIVERY_SEVERITY, HISTORY_ICONS, historyDetail, historyLabel, isSent, parseDetails } from '../utils/historyLine'
 
 type Line = ListHistoryResponse[number] & { parsed: Record<string, any> }
@@ -23,6 +25,7 @@ const PAGE_SIZE = 50
 const { t, te, d } = useI18n()
 const i18n = { t, te }
 const workspace = useWorkspaceStore()
+const socket = useDeviceSocketStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -35,12 +38,21 @@ const deliveries = ref<ListEventDeliveriesResponse | null>(null)
 
 const parent = computed(() => Number(route.query.parent) || undefined)
 
+// Bumped each time the list starts over : what an older reading still brings belongs to another list
+let generation = 0
+
+const toLines = (data: ListHistoryResponse): Line[] => data.map((line) => ({ ...line, parsed: parseDetails(line.details) }))
+
 async function load(reset: boolean) {
+  if (reset) generation++
+  const started = generation
   loading.value = true
   error.value = null
 
   const before = reset ? undefined : lines.value.at(-1)?.id
   const { data } = await listHistory({ query: { before, parent: parent.value } })
+  if (started !== generation) return
+
   loading.value = false
 
   if (!data) {
@@ -48,9 +60,32 @@ async function load(reset: boolean) {
     return
   }
 
-  const page = data.map((line) => ({ ...line, parsed: parseDetails(line.details) }))
+  const page = toLines(data)
   lines.value = reset ? page : [...lines.value, ...page]
   hasMore.value = data.length === PAGE_SIZE
+}
+
+/** Puts the newest lines on top, and keeps the pages already loaded below them */
+async function refresh() {
+  if (!workspace.current) return
+
+  const started = generation
+  const { data } = await listHistory({ query: { parent: parent.value } })
+  if (!data || started !== generation) return
+
+  const page = toLines(data)
+  const oldest = page.at(-1)?.id ?? 0
+  const joins = lines.value.some(({ id }) => id >= oldest)
+  if (joins) {
+    lines.value = [...page, ...lines.value.filter(({ id }) => id < oldest)]
+    return
+  }
+
+  // More than a page was missed : the lines in between would be skipped
+  generation++
+  loading.value = false
+  lines.value = page
+  hasMore.value = page.length === PAGE_SIZE
 }
 
 watch(
@@ -120,9 +155,32 @@ async function toggle(line: Line) {
 
   openLine.value = line.id
   deliveries.value = null
-  const { data } = await listEventDeliveries({ path: { line: line.id } })
-  if (openLine.value === line.id) deliveries.value = data ?? []
+  await loadDeliveries()
 }
+
+async function loadDeliveries() {
+  const line = openLine.value
+  if (line === null) return
+
+  const { data } = await listEventDeliveries({ path: { line } })
+  if (openLine.value === line) deliveries.value = data ?? []
+}
+
+const reloadLines = debounced(() => void refresh())
+const reloadDeliveries = debounced(() => void loadDeliveries())
+
+const stopListening = socket.onSignal((signal) => {
+  if (signal.type === 'history.created') reloadLines()
+  if (signal.type === 'delivery.updated' && signal.history === openLine.value) reloadDeliveries()
+})
+onBeforeUnmount(stopListening)
+
+// The signals sent while the socket was down are lost : everything is read again
+watch(() => socket.status, (status, previous) => {
+  if (status !== 'connected' || previous === 'connected') return
+  reloadLines()
+  reloadDeliveries()
+})
 </script>
 
 <template>
