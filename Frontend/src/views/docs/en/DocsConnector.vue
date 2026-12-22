@@ -102,8 +102,7 @@ const chained = `
     </tbody>
   </table>
   <p>
-    <code>--once</code> is for a script or an agent that reacts to the next event and then takes over again (see
-    <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>). An event sent while it is not running is
+    <code>--once</code> is for a script or an agent that reacts to the next event and then takes over again. An event sent while it is not running is
     lost for it: the history keeps it.
   </p>
   <p>

@@ -105,8 +105,7 @@ const chained = `
     </tbody>
   </table>
   <p>
-    <code>--once</code> sert à un script ou à un agent qui veut réagir au prochain événement puis reprendre la main (voir
-    <a href="#" @click.prevent="$emit('open', 'agent-skills')">Agent Skills</a>). Un événement envoyé pendant qu'il ne tourne
+    <code>--once</code> sert à un script ou à un agent qui veut réagir au prochain événement puis reprendre la main. Un événement envoyé pendant qu'il ne tourne
     pas est perdu pour lui : l'historique le garde.
   </p>
   <p>

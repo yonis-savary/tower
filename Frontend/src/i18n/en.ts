@@ -988,16 +988,6 @@ export default {
       linuxService: 'Linux service',
       linuxServer: 'Headless server',
       agents: 'AI agents (MCP)',
-      agentSkills: 'Agent Skills',
-    },
-    agentKit: {
-      downloadAll: 'Download the kit (zip)',
-      command: 'Command',
-      commandHint: 'Installs or updates the kit from a terminal, to run again as is: it replaces the tower guidelines and skills in ~/.claude, and the connector in ~/tower. Your other skills and your CLAUDE.md are left untouched.',
-      download: 'Download {name}',
-      kind: { guidelines: 'Guidelines', skill: 'Skill' },
-      loadError: 'The kit could not be loaded.',
-      downloadError: 'The file could not be downloaded.',
     },
   },
   documentation: {

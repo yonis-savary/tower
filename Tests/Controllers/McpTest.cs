@@ -1,6 +1,5 @@
 using System.Text.Json;
 using App.Configuration;
-using App.Domain.AgentKit;
 using App.Models;
 using Cube.Core;
 using Cube.Env.Configuration;
@@ -451,25 +450,6 @@ public sealed class McpTest : TowerTestCase
             .GetProperty("error")
             .GetProperty("code")
             .GetInt32());
-    }
-
-
-    [Fact]
-    public async Task AnAgentReadsTheGuidelinesAsText()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!Directory.Exists(Path.Combine(directory!.FullName, "Agents")))
-            directory = directory.Parent;
-        Scope.Current.Provide(
-            Configuration.FromSource(new TowerConfiguration())
-                .Add(new AgentKitConfiguration(Path.Combine(directory.FullName, "Agents"))));
-        await LoginAs();
-        var token = (await CreateToken("read")).GetProperty("value").GetString()!;
-        await LogOut();
-
-        Assert.StartsWith(
-            "# Tower",
-            TextOf(await CallTool(token, "get_agent_kit_file", new { name = "tower_guidelines" })));
     }
 
 

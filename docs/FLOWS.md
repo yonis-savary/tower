@@ -86,8 +86,7 @@ run (`••••`) in the outputs of the nodes and in the messages and errors 
 workspace. For each script Tower creates a read token with the rights of the author of the flow
 (`api_token.flow`, hidden from the token list), revoked once the script ends and purged each night
 if a run died before: the sandbox relays the `tower.call()` of the script to `/mcp` with it, so the
-token never enters the jail. A busy sandbox fails the block instead of waiting. The SDK is described
-to agents in `Agents/tower_guidelines.md`.
+token never enters the jail. A busy sandbox fails the block instead of waiting.
 
 An **async** script does not hold the run: the block pushes it to `ScriptQueue`, which has a loop of its
 own, and goes on at once by `then`, with no output. The queue keeps the name of the secret, never its

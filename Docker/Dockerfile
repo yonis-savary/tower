@@ -74,7 +74,7 @@ COPY App/ App/
 RUN dotnet publish App/App.csproj --no-restore -c Release -o /out
 
 
-# Production : the published binary, the frontend build, the agent kit and the connector. The image never changes
+# Production : the published binary, the frontend build and the connector. The image never changes
 # once built; Storage/ and .env are mounted
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS prod
 
@@ -90,13 +90,12 @@ RUN apt-get update \
     && mkdir -p /var/tower/Storage \
     && chown -R tower:tower /var/tower
 
-# The working directory holds what Tower reads by a relative path : Storage/, .env, Frontend/dist and Agents/
+# The working directory holds what Tower reads by a relative path : Storage/, .env and Frontend/dist
 WORKDIR /var/tower
 
 COPY --from=build /out /opt/tower/app
 COPY --from=connector /build/tower-connector.pyz /opt/tower/tower-connector.pyz
 COPY --from=frontend /build/dist ./Frontend/dist
-COPY Agents/ ./Agents/
 
 # `App <command>` runs a command, such as App migrate:migrate ; App web:serve serves on ASPNETCORE_HTTP_PORTS
 ENV PATH="/opt/tower/app:${PATH}" \

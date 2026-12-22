@@ -43,7 +43,6 @@ Everything below is scoped to a **workspace**: separate *work* from *home*, each
 - **Automation**: graph **flows** triggered by an event, a webhook or a schedule, that launch events, scripts, HTTP
   calls or **push notifications** on your phone or computer, with secrets of their own
 - **AI agents** connected through **MCP**: Claude Code, Claude Desktop or any MCP client reads and acts on a workspace
-- **Agent Skills**: guidelines to download from the Help, which prepare an agent to work with Tower
 - A **history** of everything, with what each device answered, and a **search** across the whole workspace
 - Members, sections and a color per workspace
 - Light and dark themes, English and French

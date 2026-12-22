@@ -575,24 +575,6 @@ démarrage refuse les plages privées (base, autres conteneurs, hôte) à tout a
 Il répond sur un socket unix d'un volume partagé avec php-fpm et le worker, derrière un jeton
 (`SANDBOX_TOKEN`) ; sans jeton, le bloc Script échoue.
 
-### Kit agent
-
-Des guidelines et des skills qui préparent un agent à travailler avec Tower, dans le dossier
-`Agents/` du dépôt : `tower_*.md` pour les guidelines (à charger en permanence, depuis un
-`CLAUDE.md`), `skills/tower-*/SKILL.md` pour les skills (le nom d'un skill n'accepte que
-minuscules, chiffres et tirets, d'où `tower-` et non `tower_`). Ajouter un fichier qui suit ces
-noms suffit : `AgentKitService` les découvre.
-
-- `tower_guidelines.md` : Tower, l'accès MCP, les événements, et le fonctionnement complet d'un
-  connecteur (configuration, connexion et protocole, handlers, `--once`), pour qu'un agent écrive
-  lui-même les handlers dont l'utilisateur a besoin, et les scripts des flows avec leur SDK `tower`.
-- Aide → **Agent Skills** : chaque fichier, et le zip `tower-agent-kit.zip` (`GET /api/agent-kit/archive`),
-  qui ajoute `tower-connector.pyz` quand il est construit dans l'image. Le zip est la seule route
-  du kit **sans session** : il ne contient aucun secret, et le bouton *Commande* donne une ligne
-  `curl` + `unzip` qui installe ou met à jour le kit (guidelines et skills `tower` dans
-  `~/.claude`, connecteur dans `~/tower`), à relancer telle quelle.
-- En MCP : `list_agent_kit` et `get_agent_kit_file` (Markdown, rendu comme texte à l'agent).
-
 ### Notifications push
 
 Tower envoie lui-même des notifications natives (téléphone, ordinateur) par Web Push, sans
@@ -861,7 +843,7 @@ python3 tower-connector.pyz config.json --once [--event "probe.*"] [--timeout 60
   s'arrêter.
 
 Il n'y a plus de handler fourni par Tower : chacun écrit les siens, ou les fait écrire par un
-agent à partir des guidelines (§ Kit agent).
+agent.
 
 ## 3. Intégrations
 

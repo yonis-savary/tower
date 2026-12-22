@@ -986,16 +986,6 @@ export default {
       linuxService: 'Service Linux',
       linuxServer: 'Serveur sans écran',
       agents: 'Agents IA (MCP)',
-      agentSkills: 'Agent Skills',
-    },
-    agentKit: {
-      downloadAll: 'Télécharger le kit (zip)',
-      command: 'Commande',
-      commandHint: 'Installe ou met à jour le kit depuis un terminal, à relancer telle quelle : elle remplace les guidelines et skills tower de ~/.claude, et le connecteur de ~/tower. Tes autres skills et ton CLAUDE.md ne sont pas touchés.',
-      download: 'Télécharger {name}',
-      kind: { guidelines: 'Guidelines', skill: 'Skill' },
-      loadError: 'Le kit n’a pas pu être chargé.',
-      downloadError: 'Le fichier n’a pas pu être téléchargé.',
     },
   },
   documentation: {
