@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using App.Helpers;
-using App.Requests;
+using App.Requests.Events;
 
 namespace App.Domain.Flows.Nodes;
 

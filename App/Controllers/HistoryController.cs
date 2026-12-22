@@ -1,7 +1,7 @@
 using App.Domain.Histories;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
-using App.Requests;
+using App.Requests.Histories;
 using App.Resources;
 using Cube.Web;
 using Cube.Web.Http;

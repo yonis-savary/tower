@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using App.Requests;
+using App.Requests.Tasks;
 
 namespace App.Domain.Tasks.Notes;
 

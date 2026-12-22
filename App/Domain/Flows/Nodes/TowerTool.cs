@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using Cube.Web.Http;
 
 namespace App.Domain.Flows.Nodes;

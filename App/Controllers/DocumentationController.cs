@@ -1,8 +1,8 @@
 using App.Domain.Documentation;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Documentation;
 using App.Requests.Rules;
 using App.Resources;
 using Cube.Security;

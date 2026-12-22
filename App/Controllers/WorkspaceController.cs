@@ -1,10 +1,10 @@
 using App.Channels;
 using App.Domain.AccessKeys;
 using App.Domain.Workspaces;
-using App.Favicons;
+using App.Infrastructure.Favicons;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Workspaces;
 using App.Resources;
 using Cube.Security;
 using Cube.Web;

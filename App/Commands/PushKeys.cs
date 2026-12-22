@@ -1,4 +1,4 @@
-using App.Push;
+using App.Infrastructure.Push;
 using Cube.Cli;
 
 namespace App.Commands;

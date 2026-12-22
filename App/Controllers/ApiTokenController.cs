@@ -1,9 +1,9 @@
 using App.Domain.Histories;
 using App.Domain.Workspaces;
+using App.Infrastructure.Security;
 using App.Middlewares;
-using App.Requests;
+using App.Requests.Accounts;
 using App.Resources;
-using App.Security;
 using Cube.Security;
 using Cube.Web;
 using Cube.Web.Http;

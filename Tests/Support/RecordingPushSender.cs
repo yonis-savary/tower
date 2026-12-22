@@ -1,5 +1,5 @@
+using App.Infrastructure.Push;
 using App.Models;
-using App.Push;
 
 namespace Tests.Support;
 

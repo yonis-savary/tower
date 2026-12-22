@@ -1,10 +1,10 @@
 using App.Channels;
 using App.Domain.Watch;
 using App.Domain.Workspaces;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Watch;
 using Cube.Security;
 using Cube.Web;
 using Cube.Web.Http;

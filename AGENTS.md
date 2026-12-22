@@ -13,9 +13,12 @@ replaces is kept in `Legacy/` as the reference for the port, with its own rules 
 
 ## Where code goes
 
-The same layout as `Legacy/App`: business code in `App/Domain/<Feature>/`, the HTTP layer
-(`Controllers`, `Requests`, `Resources`, `Middlewares`) and the infrastructure (`Channels`,
-`Security`, `Web`...) at the root of `App/`. A `Domain` folder named after a model is in the plural
+Business code in `App/Domain/<Feature>/`, the HTTP layer
+(`Controllers`, `Requests`, `Resources`, `Middlewares`) and the other framework folders (`Models`,
+`Commands`, `Channels`, `Queues`...) at the root of `App/`. The technical code that serves the domains
+without being business code (`Favicons`, `Mcp`, `Push`, `Sandbox`, `Security`, `Web`) goes in
+`App/Infrastructure/<Name>/`. Requests are grouped by domain, in `App/Requests/<Feature>/`, and the
+field rules they share in `App/Requests/Rules/`. A `Domain` folder named after a model is in the plural
 (`Workspaces`, `AccessKeys`, `Histories`): a namespace `App.Domain.Workspace` would hide the
 `Workspace` model inside it. Hand-written members of a model go in `App/Models/<Model>.cs`, never in
 its `.g.cs`.

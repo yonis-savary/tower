@@ -1,5 +1,5 @@
-using App.Mcp;
-using App.Security;
+using App.Infrastructure.Mcp;
+using App.Infrastructure.Security;
 using Cube.Security;
 using Cube.Web;
 using Cube.Web.Http;

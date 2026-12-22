@@ -1,8 +1,8 @@
 using System.Text.Json;
 using App.Configuration;
 using App.Domain.Notifications;
+using App.Infrastructure.Push;
 using App.Models;
-using App.Push;
 using App.Queues;
 using Cube.Core;
 using Cube.Env.Configuration;

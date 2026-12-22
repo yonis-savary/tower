@@ -1,8 +1,8 @@
 using App.Domain.Search;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Search;
 using Cube.Web;
 using Cube.Web.Http;
 using Cube.Web.OpenApi.Attributes;

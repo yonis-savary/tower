@@ -4,7 +4,7 @@ using App.Domain.Events.Types;
 using App.Domain.Histories;
 using App.Helpers;
 using App.Models;
-using App.Requests;
+using App.Requests.Events;
 using Cube.Data;
 using Cube.Env.Logging;
 using Microsoft.Extensions.Logging;

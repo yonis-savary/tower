@@ -6,7 +6,7 @@ using App.Domain.AccessKeys.Connector;
 using App.Domain.Histories;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.AccessKeys;
 using App.Resources;
 using Cube.Security;
 using Cube.Web;

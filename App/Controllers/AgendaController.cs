@@ -1,9 +1,9 @@
 using App.Domain.Agenda;
 using App.Domain.Workspaces;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Agenda;
 using App.Resources;
 using Cube.Data;
 using Cube.Security;

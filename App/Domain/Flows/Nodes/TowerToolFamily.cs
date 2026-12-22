@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 
 namespace App.Domain.Flows.Nodes;
 

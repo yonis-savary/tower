@@ -6,7 +6,7 @@ using App.Domain.AccessKeys;
 using App.Domain.Events;
 using App.Domain.Histories;
 using App.Models;
-using App.Requests;
+using App.Requests.Events;
 using Cube.Data;
 using Cube.Helpers;
 using Cube.Web.Http;

@@ -1,5 +1,5 @@
+using App.Infrastructure.Security;
 using App.Models;
-using App.Security;
 using Cube.Security.Providers;
 
 namespace App.Domain.Accounts;

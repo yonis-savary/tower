@@ -1,8 +1,9 @@
 using App.Domain.Integrations.Jira;
 using App.Domain.Tasks;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
-using App.Requests;
+using App.Requests.Integrations;
+using App.Requests.Tasks;
 using App.Resources;
 using Cube.Data;
 using Cube.Security;

@@ -17,7 +17,7 @@ RUN pip install --no-compile --target app -r requirements.txt \
     && python -m zipapp app --compress --output tower-connector.pyz
 
 
-# Frontend build, served by App/Web/FrontendServer
+# Frontend build, served by App/Infrastructure/Web/FrontendServer
 FROM node:22-alpine AS frontend
 
 WORKDIR /build

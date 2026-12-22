@@ -1,6 +1,6 @@
 using App.Domain.Notifications;
 using App.Middlewares;
-using App.Requests;
+using App.Requests.Notifications;
 using App.Resources;
 using Cube.Security;
 using Cube.Web;

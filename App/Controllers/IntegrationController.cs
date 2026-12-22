@@ -1,7 +1,7 @@
 using App.Domain.Integrations;
 using App.Domain.Integrations.Jira;
 using App.Middlewares;
-using App.Requests;
+using App.Requests.Integrations;
 using App.Resources;
 using Cube.Web;
 using Cube.Web.Http;

@@ -1,9 +1,9 @@
 using System.Text;
 using App.Domain.Integrations;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Integrations;
 using App.Requests.Rules;
 using App.Resources;
 using Cube.Data.Sql;

@@ -1,7 +1,7 @@
 using App.Domain.Events;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
-using App.Requests;
+using App.Requests.Events;
 using App.Resources;
 using Cube.Security;
 using Cube.Web;

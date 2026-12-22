@@ -1,4 +1,4 @@
-using App.Favicons;
+using App.Infrastructure.Favicons;
 using Cube.Web.Http.Client;
 
 namespace Tests.Favicons;

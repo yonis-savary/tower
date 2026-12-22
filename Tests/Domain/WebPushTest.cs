@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using App.Push;
+using App.Infrastructure.Push;
 
 namespace Tests.Domain;
 

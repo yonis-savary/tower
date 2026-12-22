@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Security;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
-using App.Favicons;
+using App.Infrastructure.Favicons;
 using App.Models;
 using Cube.Env;
 using Cube.Web.Http;

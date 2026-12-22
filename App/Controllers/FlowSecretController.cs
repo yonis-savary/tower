@@ -1,9 +1,9 @@
 using App.Domain.Flows;
 using App.Domain.Workspaces;
-using App.Mcp;
+using App.Infrastructure.Mcp;
 using App.Middlewares;
 using App.Models;
-using App.Requests;
+using App.Requests.Flows;
 using App.Resources;
 using Cube.Security;
 using Cube.Web;

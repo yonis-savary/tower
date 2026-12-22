@@ -1,9 +1,9 @@
 using App.Domain.Documentation;
-using App.Push;
+using App.Infrastructure.Push;
+using App.Infrastructure.Sandbox;
+using App.Infrastructure.Security;
+using App.Infrastructure.Web;
 using App.Queues;
-using App.Sandbox;
-using App.Security;
-using App.Web;
 using Cube.Data;
 using Cube.Data.Sql;
 using Cube.Env.Caches;

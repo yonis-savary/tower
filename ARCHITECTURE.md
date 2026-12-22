@@ -206,7 +206,7 @@ libellé, le nom du site). Ils se gèrent dans le backlog tant que le sprint n'e
 s'affichent par ordre alphabétique sur le tableau et à l'accueil (sprints affichés seulement).
 
 Chaque lien porte l'icône de son site : `GET /api/sprints/links/{id}/icon`, lue par Tower
-(`App/Favicons`) dans la page d'accueil du site (`<link rel="icon">`, puis `apple-touch-icon`),
+(`App/Infrastructure/Favicons`) dans la page d'accueil du site (`<link rel="icon">`, puis `apple-touch-icon`),
 sinon `/favicon.ico`. Elle est gardée **un mois** dans le cache, par origine ; un site sans
 icône est redemandé le lendemain. Seules les adresses **publiques** sont lues (résolution DNS
 vérifiée puis épinglée, redirections revérifiées, 5 s, 1 Mio par page et 256 Kio par icône) :
