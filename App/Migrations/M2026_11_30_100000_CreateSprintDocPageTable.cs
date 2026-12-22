@@ -12,8 +12,12 @@ public sealed class M2026_11_30_100000_CreateSprintDocPageTable : Migration
     {
         plan.Create("sprint_doc_page", [
             ModelField.Id(),
-            ModelField.Integer("sprint").NotNull().References("sprint", "id"),
-            ModelField.Integer("page").NotNull().References("doc_page", "id"),
+            ModelField.Integer("sprint")
+                .NotNull()
+                .References("sprint", "id"),
+            ModelField.Integer("page")
+                .NotNull()
+                .References("doc_page", "id"),
             ModelField.Datetime("created_at").NotNull(),
         ]);
         plan.AddUniqueIndex("sprint_doc_page", "sprint", "page");

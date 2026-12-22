@@ -13,20 +13,25 @@ public sealed class DiagramService(Database database, HistoryService history)
 
     static readonly string[] WithAuthor = ["_updated_by"];
 
+
     public Task<Bunch<Diagram>> List(long workspace, string? search = null)
     {
         var query = Diagram.Select(WithAuthor).Where("workspace", workspace);
         if (!string.IsNullOrEmpty(search))
             query.Where("title", $"%{Query.EscapeLike(search)}%", "LIKE");
 
-        return query.Order("title", "ASC").Order("id", "ASC").ToBunchAsync();
+        return query.Order("title", "ASC")
+            .Order("id", "ASC")
+            .ToBunchAsync();
     }
+
 
     public Task<Diagram?> Find(long workspace, long id) =>
         Diagram.Select(WithAuthor)
             .Where("id", id)
             .Where("workspace", workspace)
             .FirstAsync();
+
 
     public async Task<DiagramOutcome<Diagram>> Create(long workspace, long user, string title, string? content)
     {
@@ -53,8 +58,14 @@ public sealed class DiagramService(Database database, HistoryService history)
         return (await Find(workspace, diagram.Id))!;
     }
 
+
     // `expectedVersion` is the version the change was made from: null overwrites whatever is there
-    public async Task<DiagramOutcome<Diagram>> Update(Diagram diagram, long user, long? expectedVersion, string title, string content)
+    public async Task<DiagramOutcome<Diagram>> Update(
+        Diagram diagram,
+        long user,
+        long? expectedVersion,
+        string title,
+        string content)
     {
         if (expectedVersion is not null && expectedVersion != diagram.Version)
             return DiagramRefusal.Conflict(expectedVersion.Value, diagram.Version);
@@ -74,10 +85,15 @@ public sealed class DiagramService(Database database, HistoryService history)
         await diagram.SaveAsync();
 
         await SaveVersion(diagram, user);
-        await Log(diagram, "diagram.updated", user, previousTitle != title ? new() { ["previous_title"] = previousTitle } : null);
+        await Log(
+            diagram,
+            "diagram.updated",
+            user,
+            previousTitle != title ? new() { ["previous_title"] = previousTitle } : null);
 
         return (await Find(diagram.Workspace, diagram.Id))!;
     }
+
 
     public async Task<DiagramRefusal?> Delete(Diagram diagram, long user)
     {
@@ -85,21 +101,29 @@ public sealed class DiagramService(Database database, HistoryService history)
             return DiagramRefusal.CannotDelete(diagram.Id);
 
         await database.TransactionAsync(_ => DeleteAll([diagram.Id]));
-        await history.Log(diagram.Workspace, "diagram.deleted", new Dictionary<string, object?>
-        {
-            ["title"] = diagram.Title,
-            ["diagram"] = diagram.Id,
-        }, user: user);
+        await history.Log(
+            diagram.Workspace,
+            "diagram.deleted",
+            new Dictionary<string, object?>
+            {
+                ["title"] = diagram.Title,
+                ["diagram"] = diagram.Id,
+            },
+            user: user);
 
         return null;
     }
 
+
     // Inside the transaction of the caller
     public async Task DeleteWorkspaceDiagrams(long workspace)
     {
-        var diagrams = await Diagram.Select().Where("workspace", workspace).FetchAsync();
+        var diagrams = await Diagram.Select()
+            .Where("workspace", workspace)
+            .FetchAsync();
         await DeleteAll([.. diagrams.Select(diagram => diagram.Id)]);
     }
+
 
     public Task<Bunch<DiagramVersion>> VersionsOf(Diagram diagram) =>
         DiagramVersion.Select(["_user"])
@@ -107,10 +131,14 @@ public sealed class DiagramService(Database database, HistoryService history)
             .Order("version", "DESC")
             .ToBunchAsync();
 
+
     public async Task<DiagramVersion?> FindVersion(long workspace, long id) =>
-        await DiagramVersion.Select(["_user"]).Where("id", id).FirstAsync() is { } version && await Find(workspace, version.Diagram) is not null
+        await DiagramVersion.Select(["_user"])
+            .Where("id", id)
+            .FirstAsync() is { } version && await Find(workspace, version.Diagram) is not null
             ? version
             : null;
+
 
     // The version a diagram is at is kept whatever its age: the history pane always shows who drew it
     public void PurgeExpiredVersions(HistoryConfiguration configuration) =>
@@ -121,16 +149,24 @@ public sealed class DiagramService(Database database, HistoryService history)
             """,
             DateTime.UtcNow.AddDays(-configuration.RetentionDays));
 
+
     static async Task DeleteAll(IReadOnlyList<long> diagrams)
     {
         if (diagrams.Count == 0)
             return;
 
         var ids = diagrams.Cast<object?>().ToList();
-        await DiagramVersion.Delete().Where("diagram", ids).ExecuteAsync();
-        await SprintDiagram.Delete().Where("diagram", ids).ExecuteAsync();
-        await Diagram.Delete().Where("id", ids).ExecuteAsync();
+        await DiagramVersion.Delete()
+            .Where("diagram", ids)
+            .ExecuteAsync();
+        await SprintDiagram.Delete()
+            .Where("diagram", ids)
+            .ExecuteAsync();
+        await Diagram.Delete()
+            .Where("id", ids)
+            .ExecuteAsync();
     }
+
 
     static Task<DiagramVersion> SaveVersion(Diagram diagram, long user) =>
         new DiagramVersion
@@ -144,9 +180,15 @@ public sealed class DiagramService(Database database, HistoryService history)
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
 
+
     Task<History> Log(Diagram diagram, string type, long user, Dictionary<string, object?>? details = null)
     {
-        var written = new Dictionary<string, object?> { ["title"] = diagram.Title, ["diagram"] = diagram.Id, ["version"] = diagram.Version };
+        var written = new Dictionary<string, object?>
+        {
+            ["title"] = diagram.Title,
+            ["diagram"] = diagram.Id,
+            ["version"] = diagram.Version,
+        };
         foreach (var (key, value) in details ?? [])
             written[key] = value;
 

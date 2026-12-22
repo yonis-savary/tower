@@ -12,8 +12,12 @@ public sealed class M2026_11_10_100000_CreateJiraIssueTable : Migration
     {
         plan.Create("jira_issue", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("integration").NotNull().References("integration", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("integration")
+                .NotNull()
+                .References("integration", "id"),
             ModelField.String("external_id", 64).NotNull(),
             ModelField.String("issue_key", 64).NotNull(),
             ModelField.String("summary", 500).NotNull(),

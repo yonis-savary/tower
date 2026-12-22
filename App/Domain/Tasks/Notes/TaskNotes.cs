@@ -4,11 +4,37 @@ public sealed record TaskNotes(IReadOnlyList<NoteTask> Tasks, IReadOnlyList<Note
 {
     public bool IsCreatable => Tasks.Count > 0 && Errors.Count == 0;
 
-    public object ToOutput() => new { tasks = TaskOutputs(), errors = ErrorOutputs() };
 
-    public object ToRefusal() => new { error = "Invalid notes", tasks = TaskOutputs(), errors = ErrorOutputs() };
+    public object ToOutput() =>
+        new
+        {
+            tasks = TaskOutputs(),
+            errors = ErrorOutputs(),
+        };
 
-    IEnumerable<object> TaskOutputs() => Tasks.Select(task => new { line = task.Line, title = task.Title, description = task.Description });
 
-    IEnumerable<object> ErrorOutputs() => Errors.Select(error => new { line = error.Line, error = error.Error });
+    public object ToRefusal() =>
+        new
+        {
+            error = "Invalid notes",
+            tasks = TaskOutputs(),
+            errors = ErrorOutputs(),
+        };
+
+
+    IEnumerable<object> TaskOutputs() =>
+        Tasks.Select(task => new
+        {
+            line = task.Line,
+            title = task.Title,
+            description = task.Description,
+        });
+
+
+    IEnumerable<object> ErrorOutputs() =>
+        Errors.Select(error => new
+        {
+            line = error.Line,
+            error = error.Error,
+        });
 }

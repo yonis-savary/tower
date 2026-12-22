@@ -12,5 +12,6 @@ public sealed class ListAgendaItemsRequest : AgendaRangeRequest
         return rules;
     }
 
+
     public IReadOnlyList<long>? Participants() => Ids("participants");
 }

@@ -25,11 +25,13 @@ public sealed class TowerTool(McpToolRoute tool) : FlowAction
 
     public override string? Description => tool.Description;
 
-    protected override IReadOnlyList<FlowPin> DataInputs => [.. argumentTypes.Select(argument => PinOf(argument.Key, argument.Value))];
+    protected override IReadOnlyList<FlowPin> DataInputs =>
+        [.. argumentTypes.Select(argument => PinOf(argument.Key, argument.Value))];
 
     protected override IReadOnlyList<FlowPin> DataOutputs => [FlowPin.Json("result"), FlowPin.Text("error")];
 
     protected override IReadOnlyList<string> ExecOutputs => [Then, Failed];
+
 
     public override async Task<string?> Execute(FlowStep step)
     {
@@ -45,9 +47,11 @@ public sealed class TowerTool(McpToolRoute tool) : FlowAction
         try
         {
             if (await run.Tokens.IsBlocked(token))
-                throw new FlowNodeFailure("AI agent access (MCP) is blocked in this workspace: its settings must open it for reading");
+                throw new FlowNodeFailure(
+                    "AI agent access (MCP) is blocked in this workspace: its settings must open it for reading");
 
-            var (result, refusal) = await Inject<McpServer>().CallTool(token, tool.Name, arguments, new Request("POST", "/mcp", scheme: "https"));
+            var (result, refusal) = await Inject<McpServer>()
+                .CallTool(token, tool.Name, arguments, new Request("POST", "/mcp", scheme: "https"));
             var text = result?["content"]?[0]?["text"]?.GetValue<string>();
             if (result is null || result["isError"]?.GetValue<bool>() == true)
             {
@@ -66,31 +70,41 @@ public sealed class TowerTool(McpToolRoute tool) : FlowAction
         }
     }
 
+
     static JsonElement? ArgumentOf(string name, string type, JsonNode? value)
     {
-        if (value is null || value is JsonValue scalar && scalar.GetValueKind() == JsonValueKind.String && scalar.GetValue<string>() == "")
+        if (value is null || value is JsonValue scalar && scalar.GetValueKind() == JsonValueKind.String
+                                                       && scalar.GetValue<string>() == "")
             return null;
 
         return type switch
         {
-            "integer" => JsonSerializer.SerializeToElement(FlowValues.Number(value) is { } number && number % 1 == 0 ? (long)number : throw NotA(name, "whole number", value)),
-            "number" => JsonSerializer.SerializeToElement(FlowValues.Number(value) ?? throw NotA(name, "number", value)),
+            "integer" => JsonSerializer.SerializeToElement(
+                FlowValues.Number(value) is { } number && number % 1 == 0
+                    ? (long)number
+                    : throw NotA(name, "whole number", value)),
+            "number" => JsonSerializer.SerializeToElement(
+                FlowValues.Number(value) ?? throw NotA(name, "number", value)),
             "boolean" => JsonSerializer.SerializeToElement(FlowValues.Boolean(value)),
             "string" => JsonSerializer.SerializeToElement(FlowValues.Text(value)),
             _ => FlowValues.Element(value),
         };
     }
 
+
     static FlowNodeFailure NotA(string name, string expected, JsonNode value) =>
         new($"{name} must be a {expected}, got {FlowValues.Text(value)}");
 
+
     // Scalars are written as text, so that an empty field leaves the argument out; a boolean starts unset
-    static FlowPin PinOf(string name, string type) => type switch
-    {
-        "integer" or "number" or "string" => FlowPin.Text(name, null),
-        "boolean" => new FlowPin(name, FlowPinType.Boolean),
-        _ => FlowPin.Json(name),
-    };
+    static FlowPin PinOf(string name, string type) =>
+        type switch
+        {
+            "integer" or "number" or "string" => FlowPin.Text(name, null),
+            "boolean" => new FlowPin(name, FlowPinType.Boolean),
+            _ => FlowPin.Json(name),
+        };
+
 
     static JsonNode? ValueOf(string? text)
     {
@@ -107,6 +121,7 @@ public sealed class TowerTool(McpToolRoute tool) : FlowAction
         }
     }
 
+
     // A nullable argument is described as ["integer", "null"]: its type is the other one
     static Dictionary<string, string> ArgumentTypesOf(McpToolRoute tool) =>
         (tool.InputSchema["properties"] as JsonObject ?? []).ToDictionary(
@@ -114,7 +129,8 @@ public sealed class TowerTool(McpToolRoute tool) : FlowAction
             property => property.Value?["type"] switch
             {
                 JsonValue single => single.GetValue<string>(),
-                JsonArray several => several.Select(type => type?.GetValue<string>()).FirstOrDefault(type => type is not "null") ?? "json",
+                JsonArray several => several.Select(type => type?.GetValue<string>())
+                    .FirstOrDefault(type => type is not "null") ?? "json",
                 _ => "json",
             });
 }

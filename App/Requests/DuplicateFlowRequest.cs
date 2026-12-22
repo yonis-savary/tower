@@ -6,8 +6,10 @@ namespace App.Requests;
 
 public sealed class DuplicateFlowRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["name"] = FlowName.Param().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["name"] = FlowName.Param().Optional(),
+            });
 }

@@ -15,21 +15,25 @@ public static class ImageTypes
         ("image/vnd.microsoft.icon", [0x00, 0x00, 0x01, 0x00], 0),
     ];
 
+
     // null when the content is not an image
     public static string? Of(byte[] content)
     {
         foreach (var (type, signature, offset) in Signatures)
         {
-            if (content.Length >= offset + signature.Length && content.AsSpan(offset, signature.Length).SequenceEqual(signature))
+            if (content.Length >= offset + signature.Length
+                && content.AsSpan(offset, signature.Length).SequenceEqual(signature))
                 return type;
         }
 
         return IsSvg(content) ? "image/svg+xml" : null;
     }
 
+
     static bool IsSvg(byte[] content)
     {
-        var start = Encoding.UTF8.GetString(content, 0, Math.Min(content.Length, 4096)).TrimStart('﻿', ' ', '\t', '\r', '\n');
+        var start = Encoding.UTF8.GetString(content, 0, Math.Min(content.Length, 4096))
+            .TrimStart('﻿', ' ', '\t', '\r', '\n');
         return start.StartsWith('<') && start.Contains("<svg", StringComparison.OrdinalIgnoreCase);
     }
 }

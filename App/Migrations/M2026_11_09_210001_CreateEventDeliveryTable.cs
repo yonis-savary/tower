@@ -11,7 +11,9 @@ public sealed class M2026_11_09_210001_CreateEventDeliveryTable : Migration
     public override void Up(Plan plan, Database database) =>
         plan.Create("event_delivery", [
             ModelField.Id(),
-            ModelField.Integer("history").NotNull().References("history", "id"),
+            ModelField.Integer("history")
+                .NotNull()
+                .References("history", "id"),
             ModelField.String("connection_uuid", 36).NotNull(),
             ModelField.String("hostname", 150),
             ModelField.String("payload").NotNull(),

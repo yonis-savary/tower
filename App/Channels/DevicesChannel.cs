@@ -35,25 +35,36 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
 
     public override string Route => "/devices";
 
+
     public override async Task<string?> Authorize(IReadOnlyDictionary<string, string> slugs, Request request) =>
         await Authenticate(request) is null ? "Invalid credentials" : null;
+
 
     public override async Task OnSubscribe(ChannelSubscriber subscriber)
     {
         var key = await Authenticate(subscriber.Request)
-            ?? throw new InvalidOperationException("The access key of an accepted device no longer authenticates");
+                  ?? throw new InvalidOperationException(
+                      "The access key of an accepted device no longer authenticates");
 
         connections[subscriber.Id] = new Connection(key.Id, key.SecretHash);
         await keys.MarkUsed(key);
 
         var uuid = Guid.NewGuid().ToString();
         var workspace = (await Workspace.FindAsync(key.Workspace))!;
-        await subscriber.Send(new { type = "connection", uuid, workspace = workspace.Id, workspace_name = workspace.Name });
+        await subscriber.Send(
+            new
+            {
+                type = "connection",
+                uuid,
+                workspace = workspace.Id,
+                workspace_name = workspace.Name,
+            });
 
         var device = Describe(subscriber.Request, key.Name, uuid);
         await ConnectedDevices.Instance.Add(subscriber.Id, key.Workspace, device);
         await history.Log(key.Workspace, "device.connected", device.ToDetails(), HistoryService.OriginDevice);
     }
+
 
     public override async Task OnUnsubscribe(ChannelSubscriber subscriber)
     {
@@ -63,14 +74,19 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
         if (await ConnectedDevices.Instance.Remove(subscriber.Id) is not { } removed)
             return;
 
-        await history.Log(removed.Workspace, "device.disconnected", new Dictionary<string, object?>
-        {
-            ["uuid"] = removed.Device.Uuid,
-            ["hostname"] = removed.Device.Hostname,
-            ["access_key"] = removed.Device.AccessKey,
-            ["reason"] = reason,
-        }, HistoryService.OriginDevice);
+        await history.Log(
+            removed.Workspace,
+            "device.disconnected",
+            new Dictionary<string, object?>
+            {
+                ["uuid"] = removed.Device.Uuid,
+                ["hostname"] = removed.Device.Hostname,
+                ["access_key"] = removed.Device.AccessKey,
+                ["reason"] = reason,
+            },
+            HistoryService.OriginDevice);
     }
+
 
     public ConnectedDevice Describe(Request request, string accessKey, string uuid)
     {
@@ -82,29 +98,58 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
             type is not null && DeviceTypes.Contains(type) ? type : "unknown",
             CleanHeader(request.GetHeader("User-Agent")),
             accessKey,
-            DateTimeConfiguration.Resolve().Now().ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture));
+            DateTimeConfiguration.Resolve()
+                .Now()
+                .ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture));
     }
+
 
     // Written by the client, shown in the browsers: no control character, no unbounded length
     static string? CleanHeader(string? value)
     {
         var printable = (value ?? "")
             .EnumerateRunes()
-            .Where(rune => Rune.GetUnicodeCategory(rune) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned))
+            .Where(rune => Rune.GetUnicodeCategory(rune) is not (UnicodeCategory.Control or UnicodeCategory.Format
+                or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned))
             .Take(MaxHeaderLength);
         var clean = string.Concat(printable.Select(rune => rune.ToString())).Trim();
 
         return clean == "" ? null : clean;
     }
 
+
     public Task SendEvent(long workspace, long id, string @event, string payload) =>
-        Emit(new { type = "event", workspace, id, @event, payload });
+        Emit(
+            new
+            {
+                type = "event",
+                workspace,
+                id,
+                @event,
+                payload,
+            });
+
 
     public Task DisconnectDevice(long workspace, string uuid, string reason) =>
-        Emit(new { type = "disconnect", workspace, uuid, reason });
+        Emit(
+            new
+            {
+                type = "disconnect",
+                workspace,
+                uuid,
+                reason,
+            });
+
 
     public Task DisconnectKey(long accessKey, string reason) =>
-        Emit(new { type = "disconnect", access_key = accessKey, reason });
+        Emit(
+            new
+            {
+                type = "disconnect",
+                access_key = accessKey,
+                reason,
+            });
+
 
     public override Task<bool> Deliver(ChannelSubscriber subscriber, WebsocketSignal signal)
     {
@@ -118,12 +163,14 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
         };
     }
 
+
     // The listened patterns are read at each event: a change made in the front applies without reconnecting
     async Task<bool> DeliverEvent(ChannelSubscriber subscriber, IReadOnlyDictionary<string, object?> data)
     {
         var workspace = Convert.ToInt64(data["workspace"]);
         var connected = ConnectedDevices.Instance;
-        if (!connections.TryGetValue(subscriber.Id, out var connection) || !connected.ConnectionsIn(workspace).Contains(subscriber.Id))
+        if (!connections.TryGetValue(subscriber.Id, out var connection)
+            || !connected.ConnectionsIn(workspace).Contains(subscriber.Id))
             return false;
 
         var key = await AccessKey.FindAsync(connection.AccessKey);
@@ -139,9 +186,19 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
         var device = connected.DeviceOf(subscriber.Id);
         var delivery = await history.LogDelivery(id, device.Uuid, device.Hostname, payload, key.Id);
 
-        await subscriber.Send(new { type = "event", id, delivery = delivery.Id, workspace, @event, payload = JsonHelpers.Parse(payload) });
+        await subscriber.Send(
+            new
+            {
+                type = "event",
+                id,
+                delivery = delivery.Id,
+                workspace,
+                @event,
+                payload = JsonHelpers.Parse(payload),
+            });
         return true;
     }
+
 
     async Task<bool> Disconnect(ChannelSubscriber subscriber, IReadOnlyDictionary<string, object?> data)
     {
@@ -156,26 +213,39 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
 
         var reason = (string)data["reason"]!;
         closeReasons[subscriber.Id] = reason;
-        await subscriber.Send(new { type = "disconnect", reason });
+        await subscriber.Send(
+            new
+            {
+                type = "disconnect",
+                reason,
+            });
         await subscriber.Close(WebSocketCloseStatus.NormalClosure, reason);
         return true;
     }
 
-    public override Rule? GetMessageRule() => Param.Object(new()
-    {
-        ["type"] = Param.String().InArray(["response"]),
-        ["delivery"] = Param.Integer(),
-        ["status"] = Param.String().InArray(HistoryService.DeliveryAnswers),
-        ["exit_code"] = Param.Integer(nullable: true).Optional(),
-        ["output"] = Param.String(trim: false, nullable: true).Optional(),
-        ["next"] = Param.Array(Param.Object(new()
-        {
-            ["type"] = TriggerEventRequest.TypeRule(),
-            ["payload"] = TriggerEventRequest.ObjectPayloadRule().Optional(),
-        }))
-            .WithValueCondition(next => ((IEnumerable<object?>)next!).Count() <= EventService.MaxNextEvents, $"{{key}} lists {EventService.MaxNextEvents} events at most")
-            .Optional(),
-    });
+
+    public override Rule? GetMessageRule() =>
+        Param.Object(
+            new()
+            {
+                ["type"] = Param.String().InArray(["response"]),
+                ["delivery"] = Param.Integer(),
+                ["status"] = Param.String().InArray(HistoryService.DeliveryAnswers),
+                ["exit_code"] = Param.Integer(nullable: true).Optional(),
+                ["output"] = Param.String(trim: false, nullable: true).Optional(),
+                ["next"] = Param.Array(
+                        Param.Object(
+                            new()
+                            {
+                                ["type"] = TriggerEventRequest.TypeRule(),
+                                ["payload"] = TriggerEventRequest.ObjectPayloadRule().Optional(),
+                            }))
+                    .WithValueCondition(
+                        next => ((IEnumerable<object?>)next!).Count() <= EventService.MaxNextEvents,
+                        $"{{key}} lists {EventService.MaxNextEvents} events at most")
+                    .Optional(),
+            });
+
 
     // What a connector answers for a delivery: `running` when its handler starts, then the result
     public override async Task OnMessage(ChannelSubscriber from, object? data)
@@ -198,12 +268,15 @@ public sealed class DevicesChannel(AccessKeyService keys, HistoryService history
             return;
 
         // Resolved here: the service announces through this channel
-        await Inject<EventService>().TriggerNext(Convert.ToInt64(message["delivery"]), next.Cast<IReadOnlyDictionary<string, object?>>());
+        await Inject<EventService>()
+            .TriggerNext(Convert.ToInt64(message["delivery"]), next.Cast<IReadOnlyDictionary<string, object?>>());
     }
+
 
     // Revoking or rotating a key closes its connections through an emit, which may not arrive, and disabling its creator through nothing
     async Task<bool> IsStillValid(AccessKey key, Connection connection) =>
         key.RevokedAt is null && key.SecretHash == connection.SecretHash && await keys.CreatorAllows(key);
+
 
     Task<AccessKey?> Authenticate(Request request) =>
         keys.Authenticate(request.GetHeader(HeaderClientId) ?? "", request.GetHeader(HeaderSecret) ?? "");

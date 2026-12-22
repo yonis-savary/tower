@@ -4,5 +4,6 @@ public interface IEventTypeSource
 {
     string Name { get; }
 
+
     Task<IReadOnlyList<string>> TypesOf(long workspace);
 }

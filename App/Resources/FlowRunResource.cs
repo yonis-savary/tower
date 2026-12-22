@@ -9,15 +9,16 @@ namespace App.Resources;
 [NullableKeys("history")]
 public sealed class FlowRunResource : ModelResource<FlowRun>
 {
-    public override object ToOutput(FlowRun run) => new
-    {
-        id = run.Id,
-        history = run.History,
-        @event = run.Event,
-        manual = run.Manual,
-        status = run.Status,
-        steps = JsonPayload.Parse(run.Steps),
-        duration_ms = run.DurationMs,
-        created_at = run.CreatedAt,
-    };
+    public override object ToOutput(FlowRun run) =>
+        new
+        {
+            id = run.Id,
+            history = run.History,
+            @event = run.Event,
+            manual = run.Manual,
+            status = run.Status,
+            steps = JsonPayload.Parse(run.Steps),
+            duration_ms = run.DurationMs,
+            created_at = run.CreatedAt,
+        };
 }

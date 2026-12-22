@@ -7,11 +7,14 @@ namespace App.Requests;
 
 public sealed class ImportFlowRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["code"] = Param.String().WithValueCondition(
-            code => ((string)code!).Length <= FlowCode.MaxLength,
-            $"{{key}} must contain {FlowCode.MaxLength} characters at most"),
-        ["name"] = FlowName.Param().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["code"] = Param.String()
+                    .WithValueCondition(
+                        code => ((string)code!).Length <= FlowCode.MaxLength,
+                        $"{{key}} must contain {FlowCode.MaxLength} characters at most"),
+                ["name"] = FlowName.Param().Optional(),
+            });
 }

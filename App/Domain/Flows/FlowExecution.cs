@@ -10,7 +10,14 @@ using App.Security;
 
 namespace App.Domain.Flows;
 
-public sealed record FlowRunStep(string Node, string Type, string? Next, string? Message, string? Error, long DurationMs, string? Debug = null);
+public sealed record FlowRunStep(
+    string Node,
+    string Type,
+    string? Next,
+    string? Message,
+    string? Error,
+    long DurationMs,
+    string? Debug = null);
 
 public sealed class FlowNodeFailure(string message) : Exception(message);
 
@@ -35,12 +42,17 @@ public sealed class FlowExecution(
     readonly List<FlowRunStep> steps = [];
     readonly HashSet<string> evaluating = [];
     readonly JsonElement payloadElement = FlowValues.Element(signal.Payload);
+
     readonly Dictionary<string, string> placeholderValues = new Dictionary<string, string>
-    {
-        ["event"] = signal.Name,
-        ["workspace"] = workspace.Name,
-        ["payload"] = JsonPayload.Of(signal.Payload),
-    }.Concat(graph.Variables.Select(variable => KeyValuePair.Create(VariablePrefix + variable.Name, FlowValues.Text(variable.Value)))).ToDictionary();
+        {
+            ["event"] = signal.Name,
+            ["workspace"] = workspace.Name,
+            ["payload"] = JsonPayload.Of(signal.Payload),
+        }.Concat(
+            graph.Variables.Select(variable => KeyValuePair.Create(
+                VariablePrefix + variable.Name,
+                FlowValues.Text(variable.Value))))
+        .ToDictionary();
 
     public const string VariablePrefix = "var.";
 
@@ -69,6 +81,7 @@ public sealed class FlowExecution(
 
     public IReadOnlyList<FlowRunStep> Steps => steps;
 
+
     public async Task<bool> Run(FlowNode start, FlowTrigger trigger)
     {
         var step = new FlowStep(this, start);
@@ -87,7 +100,9 @@ public sealed class FlowExecution(
         }
     }
 
+
     public bool IsConnected(FlowNode node, string pin) => graph.EdgeInto(node.Id, pin) is not null;
+
 
     public async Task<JsonNode?> ValueOf(FlowNode node, FlowPin pin)
     {
@@ -101,35 +116,58 @@ public sealed class FlowExecution(
         return outputs.GetValueOrDefault((source.Id, edge.SourcePin))?.DeepClone();
     }
 
+
     // FlowGraphCheck refused a graph naming a variable it does not define: only a graph saved before the check could
     public JsonNode? VariableOf(string name) =>
-        graph.VariableOf(name) is { } variable ? variable.Value?.DeepClone() : throw new FlowNodeFailure($"the variable \"{name}\" does not exist");
+        graph.VariableOf(name) is { } variable
+            ? variable.Value?.DeepClone()
+            : throw new FlowNodeFailure($"the variable \"{name}\" does not exist");
+
 
     public void SetOutput(FlowNode node, string pin, JsonNode? value) => outputs[(node.Id, pin)] = Masking(value);
+
 
     public string? SecretOf(FlowNode node)
     {
         if (FlowNodeType.Find(node.Type)!.SecretNameOf(node) is not { } name)
             return null;
 
-        return secrets.TryGetValue(name, out var value) ? value : throw new FlowNodeFailure($"the secret \"{name}\" does not exist");
+        return secrets.TryGetValue(name, out var value)
+            ? value
+            : throw new FlowNodeFailure($"the secret \"{name}\" does not exist");
     }
+
 
     // A server or a script may answer with the secret it received: what a run keeps never holds one
     public string Mask(string text) =>
-        secrets.Values.Where(value => value != "").Aggregate(text, (masked, value) => masked.Replace(value, Masked, StringComparison.Ordinal));
+        secrets.Values.Where(value => value != "")
+            .Aggregate(text, (masked, value) => masked.Replace(value, Masked, StringComparison.Ordinal));
 
-    JsonNode? Masking(JsonNode? value) => value switch
-    {
-        _ when secrets.Count == 0 => value,
-        JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String => JsonValue.Create(Mask(scalar.GetValue<string>())),
-        JsonObject values => new JsonObject(values.Select(entry => KeyValuePair.Create(entry.Key, Masking(entry.Value)))),
-        JsonArray list => new JsonArray([.. list.Select(Masking)]),
-        _ => value?.DeepClone(),
-    };
+
+    JsonNode? Masking(JsonNode? value) =>
+        value switch
+        {
+            _ when secrets.Count == 0 => value,
+            JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String => JsonValue.Create(
+                Mask(scalar.GetValue<string>())),
+            JsonObject values => new JsonObject(
+                values.Select(entry => KeyValuePair.Create(entry.Key, Masking(entry.Value)))),
+            JsonArray list => new JsonArray([.. list.Select(Masking)]),
+            _ => value?.DeepClone(),
+        };
+
 
     void Record(FlowStep step, FlowNodeType kind, string? next, string? error, Stopwatch clock) =>
-        steps.Add(new FlowRunStep(step.Node.Id, step.Node.Type, next, Kept(step.Message), Kept(error), clock.ElapsedMilliseconds, step.Node.Debug ? Kept(kind.Describe(step)) : null));
+        steps.Add(
+            new FlowRunStep(
+                step.Node.Id,
+                step.Node.Type,
+                next,
+                Kept(step.Message),
+                Kept(error),
+                clock.ElapsedMilliseconds,
+                step.Node.Debug ? Kept(kind.Describe(step)) : null));
+
 
     // Masked before it is cut, so that a cut never leaves part of a secret; a webhook payload may weigh 1 MiB
     string? Kept(string? text)
@@ -140,6 +178,7 @@ public sealed class FlowExecution(
         var masked = Mask(text);
         return masked.Length > MaxStepTextLength ? masked[..MaxStepTextLength] + "…" : masked;
     }
+
 
     async Task Follow(FlowNode node, string? pin)
     {
@@ -153,6 +192,7 @@ public sealed class FlowExecution(
                 await Follow(target, await Execute(target, action));
         }
     }
+
 
     async Task<string?> Execute(FlowNode node, FlowAction action)
     {
@@ -174,6 +214,7 @@ public sealed class FlowExecution(
         }
     }
 
+
     async Task Evaluate(FlowNode node, FlowFunction function)
     {
         if (!evaluating.Add(node.Id))
@@ -194,6 +235,7 @@ public sealed class FlowExecution(
         }
     }
 
+
     // The strings of an inline value are templates on the event: {event}, {workspace}, {payload.author.name}, the
     // variables of the flow ({var.name}), and {secret} on a node naming a secret. Only inline values are rendered, so a payload cannot ask for the secret
     JsonNode? Inline(FlowNode node, FlowPin pin)
@@ -202,18 +244,23 @@ public sealed class FlowExecution(
         if (!pin.Connectable)
             return value?.DeepClone();
 
-        var values = SecretOf(node) is { } secret ? new Dictionary<string, string>(placeholderValues) { [FlowPin.SecretName] = secret } : placeholderValues;
+        var values = SecretOf(node) is { } secret
+            ? new Dictionary<string, string>(placeholderValues) { [FlowPin.SecretName] = secret }
+            : placeholderValues;
         return Rendered(value, values);
     }
 
-    JsonNode? Rendered(JsonNode? value, IReadOnlyDictionary<string, string> values) => value switch
-    {
-        JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String =>
-            JsonValue.Create(EventPlaceholders.Render(scalar.GetValue<string>(), values, payloadElement)),
-        JsonObject entries => new JsonObject(entries.Select(entry => KeyValuePair.Create(entry.Key, Rendered(entry.Value, values)))),
-        JsonArray list => new JsonArray([.. list.Select(item => Rendered(item, values))]),
-        _ => value?.DeepClone(),
-    };
+
+    JsonNode? Rendered(JsonNode? value, IReadOnlyDictionary<string, string> values) =>
+        value switch
+        {
+            JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String =>
+                JsonValue.Create(EventPlaceholders.Render(scalar.GetValue<string>(), values, payloadElement)),
+            JsonObject entries => new JsonObject(
+                entries.Select(entry => KeyValuePair.Create(entry.Key, Rendered(entry.Value, values)))),
+            JsonArray list => new JsonArray([.. list.Select(item => Rendered(item, values))]),
+            _ => value?.DeepClone(),
+        };
 }
 
 public sealed class FlowStep(FlowExecution run, FlowNode node)
@@ -231,11 +278,15 @@ public sealed class FlowStep(FlowExecution run, FlowNode node)
 
     public IReadOnlyDictionary<string, JsonNode?> Written => written;
 
+
     public string ShownInput(string pin) => FlowValues.Shown(read.GetValueOrDefault(pin));
+
 
     public string ShownOutput(string pin) => FlowValues.Shown(written.GetValueOrDefault(pin));
 
+
     public string ReadText(string pin) => FlowValues.Text(read.GetValueOrDefault(pin));
+
 
     public async Task<JsonNode?> Value(string pin)
     {
@@ -244,17 +295,22 @@ public sealed class FlowStep(FlowExecution run, FlowNode node)
         return value;
     }
 
+
     public async Task<string> Text(string pin) => FlowValues.Text(await Value(pin));
+
 
     public async Task<bool> Boolean(string pin) => FlowValues.Boolean(await Value(pin));
 
+
     public bool IsConnected(string pin) => run.IsConnected(node, pin);
+
 
     public void Output(string pin, JsonNode? value)
     {
         run.SetOutput(node, pin, value);
         written[pin] = value?.DeepClone();
     }
+
 
     public void Note(string message) => Message = message;
 }

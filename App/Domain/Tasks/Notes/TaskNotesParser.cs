@@ -14,6 +14,7 @@ public sealed partial class TaskNotesParser
 
     sealed record Block(int Line, string Title, List<string> Body);
 
+
     public TaskNotes Parse(string text)
     {
         var blocks = new List<Block>();
@@ -51,7 +52,9 @@ public sealed partial class TaskNotesParser
         return new TaskNotes(tasks, [.. errors, .. LimitErrors(tasks)]);
     }
 
+
     static bool IsIndented(string line) => line.StartsWith(' ') || line.StartsWith('\t');
+
 
     static string Description(List<string> body)
     {
@@ -61,8 +64,15 @@ public sealed partial class TaskNotesParser
         return string.Join("\n", lines.Select(line => line == "" ? "" : line[indentation.Length..]));
     }
 
+
     static List<string> WithoutSurroundingBlanks(List<string> lines) =>
-        [.. lines.SkipWhile(line => line == "").Reverse().SkipWhile(line => line == "").Reverse()];
+    [
+        .. lines.SkipWhile(line => line == "")
+            .Reverse()
+            .SkipWhile(line => line == "")
+            .Reverse()
+    ];
+
 
     static string CommonIndentation(List<string> lines)
     {
@@ -80,6 +90,7 @@ public sealed partial class TaskNotesParser
         return common ?? "";
     }
 
+
     static string SharedPrefix(string first, string second)
     {
         var length = 0;
@@ -88,6 +99,7 @@ public sealed partial class TaskNotesParser
 
         return first[..length];
     }
+
 
     static IEnumerable<NoteError> LimitErrors(List<NoteTask> tasks)
     {
@@ -103,9 +115,11 @@ public sealed partial class TaskNotesParser
         }
     }
 
+
     // What PCRE matches with \R
     [GeneratedRegex(@"\r\n|[\n\v\f\r\u0085\u2028\u2029]")]
     private static partial Regex LineBreak();
+
 
     [GeneratedRegex("^[ \t]*")]
     private static partial Regex Indentation();

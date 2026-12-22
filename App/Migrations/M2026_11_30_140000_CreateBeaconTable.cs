@@ -10,22 +10,32 @@ public sealed class M2026_11_30_140000_CreateBeaconTable : Migration
 
     public override void Up(Plan plan, Database database)
     {
-        plan.AddColumn("history", ModelField.Integer("parent").Nullable().References("history", "id"));
+        plan.AddColumn("history", ModelField.Integer("parent")
+            .Nullable()
+            .References("history", "id"));
 
         plan.Create("beacon", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("name", 100).NotNull(),
             // No foreign key: the history purge and the beacon purge run in no given order
             ModelField.Integer("history").NotNull(),
-            ModelField.Integer("created_by").NotNull().References("user", "id"),
+            ModelField.Integer("created_by")
+                .NotNull()
+                .References("user", "id"),
             ModelField.Datetime("expires_at").NotNull(),
             ModelField.Datetime("expired_at"),
             ModelField.Datetime("created_at").NotNull(),
         ]);
 
-        plan.AddColumn("webhook", ModelField.Integer("beacon").Nullable().References("beacon", "id"));
-        plan.AddColumn("access_key", ModelField.Integer("beacon").Nullable().References("beacon", "id"));
+        plan.AddColumn("webhook", ModelField.Integer("beacon")
+            .Nullable()
+            .References("beacon", "id"));
+        plan.AddColumn("access_key", ModelField.Integer("beacon")
+            .Nullable()
+            .References("beacon", "id"));
     }
 
     public override void Down(Plan plan, Database database)

@@ -13,10 +13,18 @@ using Cube.Data;
 
 namespace App.Domain.Flows;
 
-public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, EventService events, PushService push, SandboxClient sandbox, ApiTokenService tokens, DateTimeConfiguration dates)
+public sealed class FlowRunner(
+    FlowService flows,
+    FlowSecretService secrets,
+    EventService events,
+    PushService push,
+    SandboxClient sandbox,
+    ApiTokenService tokens,
+    DateTimeConfiguration dates)
 {
     public const string StatusSucceeded = "succeeded";
     public const string StatusFailed = "failed";
+
 
     // The flows are read again for each signal: a change applies at once
     public async Task Deliver(QueuedFlowSignal item)
@@ -28,7 +36,11 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
         if (item.Flow is { } flowId)
         {
             if (await flows.Find(workspace.Id, flowId) is { Enabled: true } flow)
-                await Run(flow, workspace, new FlowSignal(item.Kind, item.Name, payload, Node: item.Node), manual: false);
+                await Run(
+                    flow,
+                    workspace,
+                    new FlowSignal(item.Kind, item.Name, payload, Node: item.Node),
+                    manual: false);
             return;
         }
 
@@ -37,6 +49,7 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
             await Run(flow, workspace, FlowSignal.ForEvent(item.Name, payload, line), manual: false);
     }
 
+
     // The queue is built here, it needs this runner
     public async Task QueueDueSchedules()
     {
@@ -44,6 +57,7 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
         foreach (var signal in await DueSchedules(DateTime.UtcNow))
             await queue.PushAsync(signal);
     }
+
 
     public async Task<IReadOnlyList<QueuedFlowSignal>> DueSchedules(DateTime moment)
     {
@@ -54,18 +68,30 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
         var due = new List<QueuedFlowSignal>();
         foreach (var flow in await flows.EnabledFlows())
         {
-            foreach (var node in FlowGraph.Parse(flow.Graph).Nodes.Where(node => FlowNodeType.Find(node.Type) is ScheduledTrigger schedule && schedule.IsDue(node, localMinute)))
-                due.Add(new QueuedFlowSignal(flow.Workspace, FlowSignalKind.Schedule, "schedule", payload, Flow: flow.Id, Node: node.Id));
+            foreach (var node in FlowGraph.Parse(flow.Graph)
+                         .Nodes.Where(node =>
+                             FlowNodeType.Find(node.Type) is ScheduledTrigger schedule
+                             && schedule.IsDue(node, localMinute)))
+                due.Add(
+                    new QueuedFlowSignal(
+                        flow.Workspace,
+                        FlowSignalKind.Schedule,
+                        "schedule",
+                        payload,
+                        Flow: flow.Id,
+                        Node: node.Id));
         }
 
         return due;
     }
 
+
     // Saved, paused or not: a test run aimed at `node` starts from that trigger alone, else from the event triggers
     // listening to `event`
     public Task<FlowRun> RunManually(Flow flow, Workspace workspace, string @event, string payload, string? node)
     {
-        var kind = node is not null && FlowGraph.Parse(flow.Graph).NodeOf(node) is { } start && FlowNodeType.Find(start.Type) is FlowTrigger trigger
+        var kind = node is not null && FlowGraph.Parse(flow.Graph).NodeOf(node) is { } start
+                                    && FlowNodeType.Find(start.Type) is FlowTrigger trigger
             ? trigger.SignalKind
             : FlowSignalKind.Event;
         var signal = kind == FlowSignalKind.Event
@@ -75,13 +101,26 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
         return Run(flow, workspace, signal, manual: true);
     }
 
+
     // Every trigger of the graph answering the signal starts the run once, in the order of the graph
     async Task<FlowRun> Run(Flow flow, Workspace workspace, FlowSignal signal, bool manual)
     {
         var clock = Stopwatch.StartNew();
         var graph = FlowGraph.Parse(flow.Graph);
-        var names = graph.Nodes.Select(node => FlowNodeType.Find(node.Type)!.SecretNameOf(node)).OfType<string>().ToHashSet();
-        var execution = new FlowExecution(flow, workspace, signal, manual, graph, events, push, sandbox, tokens, await secrets.ValuesFor(flow, names));
+        var names = graph.Nodes.Select(node => FlowNodeType.Find(node.Type)!.SecretNameOf(node))
+            .OfType<string>()
+            .ToHashSet();
+        var execution = new FlowExecution(
+            flow,
+            workspace,
+            signal,
+            manual,
+            graph,
+            events,
+            push,
+            sandbox,
+            tokens,
+            await secrets.ValuesFor(flow, names));
 
         var succeeded = true;
         foreach (var node in graph.Nodes)
@@ -97,7 +136,17 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
             Event = signal.Name,
             Manual = manual,
             Status = succeeded ? StatusSucceeded : StatusFailed,
-            Steps = JsonPayload.Of(execution.Steps.Select(step => new { node = step.Node, type = step.Type, next = step.Next, message = step.Message, error = step.Error, duration_ms = step.DurationMs, debug = step.Debug })),
+            Steps = JsonPayload.Of(
+                execution.Steps.Select(step => new
+                {
+                    node = step.Node,
+                    type = step.Type,
+                    next = step.Next,
+                    message = step.Message,
+                    error = step.Error,
+                    duration_ms = step.DurationMs,
+                    debug = step.Debug,
+                })),
             DurationMs = clock.ElapsedMilliseconds,
             CreatedAt = DateTime.UtcNow,
         };
@@ -105,6 +154,7 @@ public sealed class FlowRunner(FlowService flows, FlowSecretService secrets, Eve
 
         return run;
     }
+
 
     static JsonObject PayloadOf(string payload) => JsonNode.Parse(payload) as JsonObject ?? [];
 }

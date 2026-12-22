@@ -5,7 +5,11 @@ using System.Text.RegularExpressions;
 namespace App.Domain.Flows;
 
 // `Inputs` holds the inline values of the pins of the node, used while no edge reaches them
-public sealed record FlowNode(string Id, string Type, IReadOnlyDictionary<string, JsonNode?> Inputs, bool Debug = false);
+public sealed record FlowNode(
+    string Id,
+    string Type,
+    IReadOnlyDictionary<string, JsonNode?> Inputs,
+    bool Debug = false);
 
 public sealed record FlowEdge(string Source, string SourcePin, string Target, string TargetPin);
 
@@ -13,7 +17,10 @@ public sealed record FlowEdge(string Source, string SourcePin, string Target, st
 public sealed record FlowVariable(string Name, FlowPinType Type, JsonNode? Value);
 
 // The position and the comment of a node only matter to the editor: kept in the stored document, never read here
-public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyList<FlowEdge> edges, IReadOnlyList<FlowVariable>? variables = null)
+public sealed partial class FlowGraph(
+    IReadOnlyList<FlowNode> nodes,
+    IReadOnlyList<FlowEdge> edges,
+    IReadOnlyList<FlowVariable>? variables = null)
 {
     public const int MaxCommentLength = 2000;
     public const int MaxVariables = 50;
@@ -33,13 +40,20 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
 
     public IReadOnlyList<FlowVariable> Variables { get; } = variables ?? [];
 
+
     public FlowVariable? VariableOf(string name) => Variables.FirstOrDefault(variable => variable.Name == name);
+
 
     public FlowNode? NodeOf(string id) => Nodes.FirstOrDefault(node => node.Id == id);
 
-    public IEnumerable<FlowEdge> EdgesFrom(string node, string pin) => Edges.Where(edge => edge.Source == node && edge.SourcePin == pin);
 
-    public FlowEdge? EdgeInto(string node, string pin) => Edges.FirstOrDefault(edge => edge.Target == node && edge.TargetPin == pin);
+    public IEnumerable<FlowEdge> EdgesFrom(string node, string pin) =>
+        Edges.Where(edge => edge.Source == node && edge.SourcePin == pin);
+
+
+    public FlowEdge? EdgeInto(string node, string pin) =>
+        Edges.FirstOrDefault(edge => edge.Target == node && edge.TargetPin == pin);
+
 
     public static FlowGraph Parse(string json)
     {
@@ -51,6 +65,7 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
             VariablesOf(ListOf(root, "variables")));
     }
 
+
     static IReadOnlyList<FlowVariable> VariablesOf(JsonArray list)
     {
         if (list.Count > MaxVariables)
@@ -58,10 +73,12 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
 
         var variables = list.Select((variable, index) => VariableOf(variable, index)).ToList();
         if (variables.GroupBy(variable => variable.Name).FirstOrDefault(same => same.Count() > 1) is { } repeated)
-            throw new FormatException($"variable names must be unique, {repeated.Key} is used {repeated.Count()} times");
+            throw new FormatException(
+                $"variable names must be unique, {repeated.Key} is used {repeated.Count()} times");
 
         return variables;
     }
+
 
     static FlowVariable VariableOf(JsonNode? variable, int index)
     {
@@ -69,13 +86,19 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
         if (variable is not JsonObject values)
             throw new FormatException($"{path} must be an object");
 
-        var name = values["name"] is JsonValue given && given.GetValueKind() == JsonValueKind.String ? given.GetValue<string>() : "";
+        var name = values["name"] is JsonValue given && given.GetValueKind() == JsonValueKind.String
+            ? given.GetValue<string>()
+            : "";
         if (!VariableName().IsMatch(name))
-            throw new FormatException($"{path}.name must be a letter or _ followed by up to 63 letters, digits or _, got \"{name}\"");
+            throw new FormatException(
+                $"{path}.name must be a letter or _ followed by up to 63 letters, digits or _, got \"{name}\"");
 
-        var typeName = values["type"] is JsonValue type && type.GetValueKind() == JsonValueKind.String ? type.GetValue<string>() : "";
+        var typeName = values["type"] is JsonValue type && type.GetValueKind() == JsonValueKind.String
+            ? type.GetValue<string>()
+            : "";
         if (!VariableTypes.TryGetValue(typeName, out var kind))
-            throw new FormatException($"{path}.type must be one of {string.Join(", ", VariableTypes.Keys)}, got \"{typeName}\"");
+            throw new FormatException(
+                $"{path}.type must be one of {string.Join(", ", VariableTypes.Keys)}, got \"{typeName}\"");
 
         var value = values["value"]?.DeepClone();
         var valid = kind switch
@@ -91,9 +114,11 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
         return new FlowVariable(name, kind, value);
     }
 
+
     // The name of a variable is written in {var.name}: no dot, so that it never reads as a path
     [GeneratedRegex("^[A-Za-z_][A-Za-z0-9_]{0,63}$")]
     private static partial Regex VariableName();
+
 
     static JsonArray ListOf(JsonObject root, string key) =>
         root[key] switch
@@ -102,6 +127,7 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
             JsonArray list => list,
             _ => throw new FormatException($"{key} must be a list"),
         };
+
 
     static FlowNode NodeOf(JsonNode? node, int index)
     {
@@ -115,18 +141,26 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
             _ => throw new FormatException($"nodes.{index}.inputs must be an object"),
         };
 
-        if (values["comment"] is { } comment && (comment.GetValueKind() != JsonValueKind.String || comment.GetValue<string>().Length > MaxCommentLength))
-            throw new FormatException($"nodes.{index}.comment must be a string of {MaxCommentLength} characters at most");
+        if (values["comment"] is { } comment && (comment.GetValueKind() != JsonValueKind.String
+                                                 || comment.GetValue<string>().Length > MaxCommentLength))
+            throw new FormatException(
+                $"nodes.{index}.comment must be a string of {MaxCommentLength} characters at most");
 
         var debug = values["debug"] switch
         {
             null => false,
-            JsonValue flag when flag.GetValueKind() is JsonValueKind.True or JsonValueKind.False => flag.GetValue<bool>(),
+            JsonValue flag when flag.GetValueKind() is JsonValueKind.True or JsonValueKind.False =>
+                flag.GetValue<bool>(),
             _ => throw new FormatException($"nodes.{index}.debug must be a boolean"),
         };
 
-        return new FlowNode(TextOf(values, "id", $"nodes.{index}"), TextOf(values, "type", $"nodes.{index}"), inputs, debug);
+        return new FlowNode(
+            TextOf(values, "id", $"nodes.{index}"),
+            TextOf(values, "type", $"nodes.{index}"),
+            inputs,
+            debug);
     }
+
 
     static FlowEdge EdgeOf(JsonNode? edge, int index)
     {
@@ -134,11 +168,17 @@ public sealed partial class FlowGraph(IReadOnlyList<FlowNode> nodes, IReadOnlyLi
             throw new FormatException($"edges.{index} must be an object");
 
         var path = $"edges.{index}";
-        return new FlowEdge(TextOf(values, "source", path), TextOf(values, "source_pin", path), TextOf(values, "target", path), TextOf(values, "target_pin", path));
+        return new FlowEdge(
+            TextOf(values, "source", path),
+            TextOf(values, "source_pin", path),
+            TextOf(values, "target", path),
+            TextOf(values, "target_pin", path));
     }
 
+
     static string TextOf(JsonObject values, string key, string path) =>
-        values[key] is JsonValue value && value.GetValueKind() == JsonValueKind.String && value.GetValue<string>() is { Length: > 0 and <= 100 } text
+        values[key] is JsonValue value && value.GetValueKind() == JsonValueKind.String
+                                       && value.GetValue<string>() is { Length: > 0 and <= 100 } text
             ? text
             : throw new FormatException($"{path}.{key} must be a string of 1 to 100 characters");
 }

@@ -9,6 +9,7 @@ public sealed class SandboxClient
 {
     const string Address = "http://sandbox/runs";
 
+
     // `towerToken` lets the handler read the workspace through the MCP server while it runs
     public async Task<SandboxRun> Run(string pair, string language, string source, object message, string? towerToken)
     {
@@ -16,15 +17,16 @@ public sealed class SandboxClient
         if (!configuration.IsEnabled)
             return SandboxRun.NotRun("The sandbox is not set up on this server: SANDBOX_TOKEN is empty");
 
-        var body = JsonPayload.Of(new
-        {
-            pair,
-            language,
-            source,
-            @event = message,
-            timeout = configuration.TimeoutSeconds,
-            tower_token = towerToken,
-        });
+        var body = JsonPayload.Of(
+            new
+            {
+                pair,
+                language,
+                source,
+                @event = message,
+                timeout = configuration.TimeoutSeconds,
+                tower_token = towerToken,
+            });
         var headers = new Dictionary<string, string>
         {
             ["Content-Type"] = "application/json",
@@ -32,12 +34,14 @@ public sealed class SandboxClient
         };
 
         using var fetcher = new SandboxFetcher(configuration);
-        var result = await fetcher.Send(new HttpFetchRequest("POST", new Uri(Address), headers, Encoding.UTF8.GetBytes(body)));
+        var result = await fetcher.Send(
+            new HttpFetchRequest("POST", new Uri(Address), headers, Encoding.UTF8.GetBytes(body)));
         if (result.Response is not { } response)
             return SandboxRun.NotRun($"The sandbox cannot be reached: {result.Message}");
 
         var answer = AnswerOf(response.Text);
-        var error = answer is { ValueKind: JsonValueKind.Object } found && found.TryGetProperty("error", out var given) && given.ValueKind == JsonValueKind.String
+        var error = answer is { ValueKind: JsonValueKind.Object } found && found.TryGetProperty("error", out var given)
+                                                                        && given.ValueKind == JsonValueKind.String
             ? given.GetString()
             : null;
 
@@ -48,6 +52,7 @@ public sealed class SandboxClient
 
         return SandboxRun.FromAnswer(run);
     }
+
 
     static JsonElement? AnswerOf(string text)
     {
@@ -60,6 +65,7 @@ public sealed class SandboxClient
             return null;
         }
     }
+
 
     static string Cut(string text, int length) => text.Length <= length ? text : text[..length];
 }

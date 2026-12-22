@@ -5,7 +5,8 @@ namespace App.Domain.Flows.Nodes;
 // `round` rounds `a` to `b` decimals
 public sealed class MathOperation : FlowFunction
 {
-    static readonly IReadOnlyList<string> Operators = ["add", "subtract", "multiply", "divide", "modulo", "min", "max", "round"];
+    static readonly IReadOnlyList<string> Operators =
+        ["add", "subtract", "multiply", "divide", "modulo", "min", "max", "round"];
 
     static readonly IReadOnlyDictionary<string, string> Symbols = new Dictionary<string, string>
     {
@@ -18,9 +19,11 @@ public sealed class MathOperation : FlowFunction
 
     public override string Type => "value.math";
 
-    public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Number("a"), FlowPin.Choice("operator", Operators), FlowPin.Number("b")];
+    public override IReadOnlyList<FlowPin> Inputs =>
+        [FlowPin.Number("a"), FlowPin.Choice("operator", Operators), FlowPin.Number("b")];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Number("result")];
+
 
     public override async Task Evaluate(FlowStep step)
     {
@@ -44,6 +47,7 @@ public sealed class MathOperation : FlowFunction
         step.Output("result", JsonValue.Create(result));
     }
 
+
     public override string Describe(FlowStep step)
     {
         var (a, b, @operator) = (step.ShownInput("a"), step.ShownInput("b"), step.ReadText("operator"));
@@ -51,9 +55,11 @@ public sealed class MathOperation : FlowFunction
         return $"{operation} → {step.ShownOutput("result")}";
     }
 
+
     static async Task<double> NumberOf(FlowStep step, string pin)
     {
         var value = await step.Value(pin);
-        return FlowValues.Number(value) ?? throw new FlowNodeFailure($"{pin} of node {step.Node.Id} must be a number, got {FlowValues.Text(value)}");
+        return FlowValues.Number(value) ?? throw new FlowNodeFailure(
+            $"{pin} of node {step.Node.Id} must be a number, got {FlowValues.Text(value)}");
     }
 }

@@ -7,10 +7,12 @@ namespace App.Push;
 public sealed record WebPushMessage(byte[] Body, IReadOnlyDictionary<string, string> Headers)
 {
     public const string Aes128Gcm = "aes128gcm";
+
     // The draft encoding older browsers announce
     public const string AesGcm = "aesgcm";
 
     const int RecordSize = 4096;
+
 
     // `p256dh` and `auth` are the keys of the subscription, base64url
     public static WebPushMessage Encrypt(byte[] plaintext, string p256dh, string auth, string contentEncoding)
@@ -22,7 +24,12 @@ public sealed record WebPushMessage(byte[] Body, IReadOnlyDictionary<string, str
 
         using var local = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
         var localKey = PublicKeyOf(local.ExportParameters(false));
-        using var browser = ECDiffieHellman.Create(new ECParameters { Curve = ECCurve.NamedCurves.nistP256, Q = PointOf(browserKey) });
+        using var browser = ECDiffieHellman.Create(
+            new ECParameters
+            {
+                Curve = ECCurve.NamedCurves.nistP256,
+                Q = PointOf(browserKey),
+            });
         var shared = local.DeriveRawSecretAgreement(browser.PublicKey);
         var salt = RandomNumberGenerator.GetBytes(16);
 
@@ -31,12 +38,29 @@ public sealed record WebPushMessage(byte[] Body, IReadOnlyDictionary<string, str
             : EncryptAes128Gcm(plaintext, browserKey, localKey, authSecret, shared, salt);
     }
 
-    static WebPushMessage EncryptAes128Gcm(byte[] plaintext, byte[] browserKey, byte[] localKey, byte[] authSecret, byte[] shared, byte[] salt)
+
+    static WebPushMessage EncryptAes128Gcm(
+        byte[] plaintext,
+        byte[] browserKey,
+        byte[] localKey,
+        byte[] authSecret,
+        byte[] shared,
+        byte[] salt)
     {
         var keyInfo = Concat("WebPush: info\0"u8.ToArray(), browserKey, localKey);
         var inputKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, shared, 32, authSecret, keyInfo);
-        var contentKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, inputKey, 16, salt, "Content-Encoding: aes128gcm\0"u8.ToArray());
-        var nonce = HKDF.DeriveKey(HashAlgorithmName.SHA256, inputKey, 12, salt, "Content-Encoding: nonce\0"u8.ToArray());
+        var contentKey = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            inputKey,
+            16,
+            salt,
+            "Content-Encoding: aes128gcm\0"u8.ToArray());
+        var nonce = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            inputKey,
+            12,
+            salt,
+            "Content-Encoding: nonce\0"u8.ToArray());
 
         // One record, ended by the delimiter of the last one
         var encrypted = Seal(contentKey, nonce, Concat(plaintext, [0x02]));
@@ -45,26 +69,58 @@ public sealed record WebPushMessage(byte[] Body, IReadOnlyDictionary<string, str
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(16), RecordSize);
         header[20] = (byte)localKey.Length;
 
-        return new WebPushMessage(Concat(header, localKey, encrypted), new Dictionary<string, string> { ["Content-Encoding"] = Aes128Gcm });
+        return new WebPushMessage(
+            Concat(header, localKey, encrypted),
+            new Dictionary<string, string> { ["Content-Encoding"] = Aes128Gcm });
     }
 
-    static WebPushMessage EncryptAesGcm(byte[] plaintext, byte[] browserKey, byte[] localKey, byte[] authSecret, byte[] shared, byte[] salt)
+
+    static WebPushMessage EncryptAesGcm(
+        byte[] plaintext,
+        byte[] browserKey,
+        byte[] localKey,
+        byte[] authSecret,
+        byte[] shared,
+        byte[] salt)
     {
-        var inputKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, shared, 32, authSecret, "Content-Encoding: auth\0"u8.ToArray());
-        var context = Concat("P-256\0"u8.ToArray(), [0, (byte)browserKey.Length], browserKey, [0, (byte)localKey.Length], localKey);
-        var contentKey = HKDF.DeriveKey(HashAlgorithmName.SHA256, inputKey, 16, salt, Concat("Content-Encoding: aesgcm\0"u8.ToArray(), context));
-        var nonce = HKDF.DeriveKey(HashAlgorithmName.SHA256, inputKey, 12, salt, Concat("Content-Encoding: nonce\0"u8.ToArray(), context));
+        var inputKey = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            shared,
+            32,
+            authSecret,
+            "Content-Encoding: auth\0"u8.ToArray());
+        var context = Concat(
+            "P-256\0"u8.ToArray(),
+            [0, (byte)browserKey.Length],
+            browserKey,
+            [0, (byte)localKey.Length],
+            localKey);
+        var contentKey = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            inputKey,
+            16,
+            salt,
+            Concat("Content-Encoding: aesgcm\0"u8.ToArray(), context));
+        var nonce = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            inputKey,
+            12,
+            salt,
+            Concat("Content-Encoding: nonce\0"u8.ToArray(), context));
 
         // Two bytes giving the length of the padding, none here
         var encrypted = Seal(contentKey, nonce, Concat([0, 0], plaintext));
 
-        return new WebPushMessage(encrypted, new Dictionary<string, string>
-        {
-            ["Content-Encoding"] = AesGcm,
-            ["Encryption"] = $"salt={Base64Url.Encode(salt)}",
-            ["Crypto-Key"] = $"dh={Base64Url.Encode(localKey)}",
-        });
+        return new WebPushMessage(
+            encrypted,
+            new Dictionary<string, string>
+            {
+                ["Content-Encoding"] = AesGcm,
+                ["Encryption"] = $"salt={Base64Url.Encode(salt)}",
+                ["Crypto-Key"] = $"dh={Base64Url.Encode(localKey)}",
+            });
     }
+
 
     static byte[] Seal(byte[] key, byte[] nonce, byte[] plaintext)
     {
@@ -75,9 +131,17 @@ public sealed record WebPushMessage(byte[] Body, IReadOnlyDictionary<string, str
         return Concat(ciphertext, tag);
     }
 
-    public static ECPoint PointOf(byte[] uncompressed) => new() { X = uncompressed[1..33], Y = uncompressed[33..65] };
+
+    public static ECPoint PointOf(byte[] uncompressed) =>
+        new()
+        {
+            X = uncompressed[1..33],
+            Y = uncompressed[33..65],
+        };
+
 
     public static byte[] PublicKeyOf(ECParameters parameters) => Concat([0x04], parameters.Q.X!, parameters.Q.Y!);
+
 
     static byte[] Concat(params byte[][] parts)
     {
@@ -91,6 +155,7 @@ public sealed record WebPushMessage(byte[] Body, IReadOnlyDictionary<string, str
 
         return all;
     }
+
 
     public static byte[] Utf8(string text) => Encoding.UTF8.GetBytes(text);
 }

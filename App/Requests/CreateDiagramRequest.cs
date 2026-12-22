@@ -6,9 +6,11 @@ namespace App.Requests;
 
 public sealed class CreateDiagramRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["title"] = DiagramFields.Title(),
-        ["content"] = DiagramFields.Content().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["title"] = DiagramFields.Title(),
+                ["content"] = DiagramFields.Content().Optional(),
+            });
 }

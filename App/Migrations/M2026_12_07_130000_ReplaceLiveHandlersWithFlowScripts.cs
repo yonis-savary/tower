@@ -18,7 +18,9 @@ public sealed class M2026_12_07_130000_ReplaceLiveHandlersWithFlowScripts : Migr
         if (plan is MySqlPlan)
             plan.DropConstraint("api_token", "api_token_ibfk_3");
         plan.DropColumn("api_token", "live_handler");
-        plan.AddColumn("api_token", ModelField.Integer("flow").Nullable().References("flow", "id"));
+        plan.AddColumn("api_token", ModelField.Integer("flow")
+            .Nullable()
+            .References("flow", "id"));
 
         plan.DropTable("live_handler_run");
         plan.DropTable("live_handler_version");
@@ -34,8 +36,12 @@ public sealed class M2026_12_07_130000_ReplaceLiveHandlersWithFlowScripts : Migr
 
         plan.Create("live_handler", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.Integer("position").NotNull(),
             ModelField.String("language", 10).NotNull(),
@@ -50,21 +56,27 @@ public sealed class M2026_12_07_130000_ReplaceLiveHandlersWithFlowScripts : Migr
 
         plan.Create("live_handler_version", [
             ModelField.Id(),
-            ModelField.Integer("live_handler").NotNull().References("live_handler", "id"),
+            ModelField.Integer("live_handler")
+                .NotNull()
+                .References("live_handler", "id"),
             ModelField.Integer("version").NotNull(),
             ModelField.String("name", 100).NotNull(),
             ModelField.String("language", 10).NotNull(),
             ModelField.String("source").NotNull(),
             ModelField.String("config").NotNull(),
             ModelField.String("listen", 2500).NotNull(),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             ModelField.String("origin", 20).NotNull(),
             ModelField.Datetime("created_at").NotNull(),
         ]);
 
         plan.Create("live_handler_run", [
             ModelField.Id(),
-            ModelField.Integer("live_handler").NotNull().References("live_handler", "id"),
+            ModelField.Integer("live_handler")
+                .NotNull()
+                .References("live_handler", "id"),
             ModelField.Integer("version").NotNull(),
             ModelField.Integer("history"),
             ModelField.String("event", 100).NotNull(),
@@ -78,6 +90,8 @@ public sealed class M2026_12_07_130000_ReplaceLiveHandlersWithFlowScripts : Migr
             ModelField.Datetime("created_at").NotNull(),
         ]);
 
-        plan.AddColumn("api_token", ModelField.Integer("live_handler").Nullable().References("live_handler", "id"));
+        plan.AddColumn("api_token", ModelField.Integer("live_handler")
+            .Nullable()
+            .References("live_handler", "id"));
     }
 }

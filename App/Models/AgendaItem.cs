@@ -10,7 +10,11 @@ public partial class AgendaItem
     public AgendaItem Series => series ?? this;
 
     // With `participants._user` loaded
-    public IReadOnlyList<User> ParticipantUsers => [.. Series.Participants.Values.Select(participant => participant.UserRelation.Value!)];
+    public IReadOnlyList<User> ParticipantUsers =>
+    [
+        .. Series.Participants.Values.Select(participant => participant.UserRelation.Value!)
+    ];
+
 
     // A copy of the item with the dates (UTC) of one of its occurrences, never saved
     public AgendaItem Occurrence(DateTime startsAt, DateTime endsAt)

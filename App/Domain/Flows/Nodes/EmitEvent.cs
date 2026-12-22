@@ -8,7 +8,9 @@ public sealed class EmitEvent : FlowAction
 {
     public override string Type => "action.emit";
 
-    protected override IReadOnlyList<FlowPin> DataInputs => [FlowPin.Text("type"), FlowPin.Json("payload", new JsonObject())];
+    protected override IReadOnlyList<FlowPin> DataInputs =>
+        [FlowPin.Text("type"), FlowPin.Json("payload", new JsonObject())];
+
 
     public override async Task<string?> Execute(FlowStep step)
     {
@@ -18,7 +20,8 @@ public sealed class EmitEvent : FlowAction
 
         var payload = await step.Value("payload") is JsonObject values ? JsonPayload.Of(values) : null;
         if (payload is null || !TriggerEventRequest.IsPayload(payload))
-            throw new FlowNodeFailure($"payload must be a JSON object of {TriggerEventRequest.MaxPayloadBytes} bytes at most");
+            throw new FlowNodeFailure(
+                $"payload must be a JSON object of {TriggerEventRequest.MaxPayloadBytes} bytes at most");
 
         if (step.Run.Manual)
         {

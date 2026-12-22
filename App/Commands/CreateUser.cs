@@ -7,7 +7,9 @@ namespace App.Commands;
 
 public sealed class CreateUser(UserRegistration registration) : Command
 {
-    public override string Description => "Create an account and print its temporary password (app:create-user alice@example.com)";
+    public override string Description =>
+        "Create an account and print its temporary password (app:create-user alice@example.com)";
+
 
     public override int Execute(Args args)
     {
@@ -16,11 +18,16 @@ public sealed class CreateUser(UserRegistration registration) : Command
             return Abort($"Expected an e-mail address, got [{email}]");
 
         var password = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12));
-        if (registration.Register(email, password).GetAwaiter().GetResult() is null)
+        if (registration.Register(email, password)
+                .GetAwaiter()
+                .GetResult() is null)
             return Abort($"An account already uses {email}");
 
         // Printed, never logged
-        Terminal.Instance.Print($"Account created for {email}", $"Temporary password : {password}", "Change it from the account settings after the first login");
+        Terminal.Instance.Print(
+            $"Account created for {email}",
+            $"Temporary password : {password}",
+            "Change it from the account settings after the first login");
         return 0;
     }
 }

@@ -9,5 +9,7 @@ public sealed class TowerToolFamily : IFlowNodeFamily
     static readonly ConditionalWeakTable<McpToolCatalog, IReadOnlyList<FlowNodeType>> built = [];
 
     public IReadOnlyList<FlowNodeType> Types =>
-        built.GetValue(McpToolCatalog.Instance, catalog => [.. catalog.Tools.Where(tool => !tool.Write).Select(tool => new TowerTool(tool))]);
+        built.GetValue(
+            McpToolCatalog.Instance,
+            catalog => [.. catalog.Tools.Where(tool => !tool.Write).Select(tool => new TowerTool(tool))]);
 }

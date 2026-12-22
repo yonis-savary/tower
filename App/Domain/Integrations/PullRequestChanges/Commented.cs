@@ -10,7 +10,17 @@ public sealed class Commented : IPullRequestChangeDetector
         var to = after.PullRequest.CommentCount;
 
         return to > from
-            ? [new IntegrationChange("pr.commented", new Dictionary<string, object?> { ["count"] = to - from, ["from"] = from, ["to"] = to })]
+            ?
+            [
+                new IntegrationChange(
+                    "pr.commented",
+                    new Dictionary<string, object?>
+                    {
+                        ["count"] = to - from,
+                        ["from"] = from,
+                        ["to"] = to,
+                    })
+            ]
             : [];
     }
 }

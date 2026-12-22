@@ -15,22 +15,30 @@ public sealed class TaskTimelineService
         [TaskService.StatusCancelled] = TimelineSpan.Done,
     };
 
+
     // [start, end[ in UTC; oldest start first
     public async Task<IReadOnlyList<object>> Timeline(long workspace, DateTime start, DateTime end)
     {
         var changes = await StatusChanges(workspace);
-        var tasks = await TaskModel.Select("_sprint").Where("workspace", workspace).FetchAsync();
+        var tasks = await TaskModel.Select("_sprint")
+            .Where("workspace", workspace)
+            .FetchAsync();
 
-        return [.. tasks
-            .Select(task => (task, span: Place(task, changes.GetValueOrDefault(task.Id, []), start, end)))
-            .Where(entry => entry.span is not null)
-            .OrderBy(entry => entry.span!.StartedAt ?? entry.span.CreatedAt)
-            .ThenBy(entry => entry.task.Id)
-            .Select(entry => Entry(entry.task, entry.span!))];
+        return
+        [
+            .. tasks
+                .Select(task => (task, span: Place(task, changes.GetValueOrDefault(task.Id, []), start, end)))
+                .Where(entry => entry.span is not null)
+                .OrderBy(entry => entry.span!.StartedAt ?? entry.span.CreatedAt)
+                .ThenBy(entry => entry.task.Id)
+                .Select(entry => Entry(entry.task, entry.span!))
+        ];
     }
+
 
     public static string CategoryOf(string? status) =>
         status is not null && Categories.TryGetValue(status, out var category) ? category : TimelineSpan.InProgress;
+
 
     static TimelineSpan? Place(TaskModel task, IReadOnlyList<StatusChange> changes, DateTime start, DateTime end)
     {
@@ -38,22 +46,25 @@ public sealed class TaskTimelineService
         return TimelineSpan.Place(changes, CategoryOf(task.Status), task.CreatedAt, ended, start, end);
     }
 
-    static object Entry(TaskModel task, TimelineSpan span) => new
-    {
-        id = task.Id,
-        title = task.Title,
-        status = task.Status,
-        status_category = CategoryOf(task.Status),
-        sprint = task.Sprint,
-        sprint_name = task.SprintRelation.Value?.Name,
-        jira_issue = task.JiraIssue,
-        link = task.Link,
-        created_at = span.CreatedAt,
-        started_at = span.StartedAt,
-        ended_at = span.EndedAt,
-        initial_category = span.InitialCategory,
-        changes = span.Changes,
-    };
+
+    static object Entry(TaskModel task, TimelineSpan span) =>
+        new
+        {
+            id = task.Id,
+            title = task.Title,
+            status = task.Status,
+            status_category = CategoryOf(task.Status),
+            sprint = task.Sprint,
+            sprint_name = task.SprintRelation.Value?.Name,
+            jira_issue = task.JiraIssue,
+            link = task.Link,
+            created_at = span.CreatedAt,
+            started_at = span.StartedAt,
+            ended_at = span.EndedAt,
+            initial_category = span.InitialCategory,
+            changes = span.Changes,
+        };
+
 
     // By task, oldest first
     static async Task<Dictionary<long, List<StatusChange>>> StatusChanges(long workspace)
@@ -80,6 +91,9 @@ public sealed class TaskTimelineService
         return changes;
     }
 
+
     static string? StatusOf(Dictionary<string, JsonElement> details, string key) =>
-        details.TryGetValue(key, out var status) && status.ValueKind == JsonValueKind.String ? status.GetString() : null;
+        details.TryGetValue(key, out var status) && status.ValueKind == JsonValueKind.String
+            ? status.GetString()
+            : null;
 }

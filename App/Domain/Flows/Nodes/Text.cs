@@ -10,5 +10,7 @@ public sealed class Text : FlowFunction
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Text("text")];
 
-    public override async Task Evaluate(FlowStep step) => step.Output("text", JsonValue.Create(await step.Text("template")));
+
+    public override async Task Evaluate(FlowStep step) =>
+        step.Output("text", JsonValue.Create(await step.Text("template")));
 }

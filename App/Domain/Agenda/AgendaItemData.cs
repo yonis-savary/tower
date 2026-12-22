@@ -15,7 +15,9 @@ public sealed record AgendaItemData(
     IReadOnlyList<long> Participants,
     Recurrence? Recurrence = null)
 {
-    public static AgendaItemData FromValidated(IReadOnlyDictionary<string, object?> validated, DateTimeConfiguration dates)
+    public static AgendaItemData FromValidated(
+        IReadOnlyDictionary<string, object?> validated,
+        DateTimeConfiguration dates)
     {
         var link = ((string?)validated.GetValueOrDefault("link"))?.Trim();
         var startsAt = Instant.ToUniversalTime((string)validated["starts_at"]!);
@@ -28,7 +30,12 @@ public sealed record AgendaItemData(
             validated.GetValueOrDefault("all_day") is true,
             string.IsNullOrEmpty(link) ? null : link,
             ((string?)validated.GetValueOrDefault("color"))?.ToLowerInvariant(),
-            [.. (validated.GetValueOrDefault("participants") as IEnumerable<object?> ?? []).Select(Convert.ToInt64).Distinct()],
-            Recurrence.FromValidated(validated.GetValueOrDefault("recurrence") as IReadOnlyDictionary<string, object?>, dates.ToApplicationTime(startsAt).DateTime));
+            [
+                .. (validated.GetValueOrDefault("participants") as IEnumerable<object?> ?? []).Select(Convert.ToInt64)
+                .Distinct()
+            ],
+            Recurrence.FromValidated(
+                validated.GetValueOrDefault("recurrence") as IReadOnlyDictionary<string, object?>,
+                dates.ToApplicationTime(startsAt).DateTime));
     }
 }

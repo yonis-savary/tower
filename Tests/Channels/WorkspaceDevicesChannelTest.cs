@@ -15,13 +15,32 @@ public sealed class WorkspaceDevicesChannelTest : CubeTestCase
     readonly Workspace workspace;
     readonly Workspace other;
 
+
     public WorkspaceDevicesChannelTest()
     {
-        user = new User { Email = "ada@tower.test", PasswordHash = "x", CreatedAt = DateTime.UtcNow }.Save();
-        workspace = new Workspace { Name = "Tower", Author = user.Id }.Save();
-        new WorkspaceMember { Workspace = workspace.Id, User = user.Id }.Save();
-        other = new Workspace { Name = "Someone else's", Author = user.Id }.Save();
+        user = new User
+        {
+            Email = "ada@tower.test",
+            PasswordHash = "x",
+            CreatedAt = DateTime.UtcNow,
+        }.Save();
+        workspace = new Workspace
+        {
+            Name = "Tower",
+            Author = user.Id,
+        }.Save();
+        new WorkspaceMember
+        {
+            Workspace = workspace.Id,
+            User = user.Id,
+        }.Save();
+        other = new Workspace
+        {
+            Name = "Someone else's",
+            Author = user.Id,
+        }.Save();
     }
+
 
     [Fact]
     public async Task OnlyAMemberFollowsTheDevicesOfAWorkspace()
@@ -34,6 +53,7 @@ public sealed class WorkspaceDevicesChannelTest : CubeTestCase
         Assert.Null(await Authorize(workspace));
     }
 
+
     [Fact]
     public async Task ASubscribedBrowserReceivesTheConnectedDevices()
     {
@@ -43,8 +63,15 @@ public sealed class WorkspaceDevicesChannelTest : CubeTestCase
 
         await channel.OnSubscribe(subscriber);
 
-        Assert.Equal(new Dictionary<string, object?> { ["type"] = "devices.list", ["devices"] = new List<object?>() }, socket.Sent.Single());
+        Assert.Equal(
+            new Dictionary<string, object?>
+            {
+                ["type"] = "devices.list",
+                ["devices"] = new List<object?>(),
+            },
+            socket.Sent.Single());
     }
+
 
     Task<string?> Authorize(Workspace target)
     {

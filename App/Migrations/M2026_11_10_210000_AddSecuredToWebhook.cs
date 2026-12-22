@@ -11,7 +11,9 @@ public sealed class M2026_11_10_210000_AddSecuredToWebhook : Migration
     public override void Up(Plan plan, Database database)
     {
         // Chosen at creation, never changed: an unsecured webhook has no secret, its address is enough
-        plan.AddColumn("webhook", ModelField.Boolean("secured").NotNull().Default(true));
+        plan.AddColumn("webhook", ModelField.Boolean("secured")
+            .NotNull()
+            .Default(true));
         // For a database created before the secret became nullable in CreateWebhookTables
         plan.AlterColumn("webhook", "secret", ModelField.String("secret", 500));
     }

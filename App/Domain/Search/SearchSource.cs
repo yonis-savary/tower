@@ -14,6 +14,7 @@ public interface ISearchSource
     // The section of the workspace showing it: a hidden section is not searched. Null: always searched
     string? Section { get; }
 
+
     Task<IReadOnlyList<SearchResult>> Search(long workspace, string text, int limit);
 }
 
@@ -25,13 +26,17 @@ public abstract class SearchSource<TModel> : ISearchSource where TModel : Model<
 
     public abstract string? Section { get; }
 
+
     // `pattern` is ready for LIKE
     protected abstract Query<TModel> Matching(long workspace, string pattern);
+
 
     // Null: this source has nothing that can be done
     protected abstract Query<TModel>? RestrictToDone(Query<TModel> query, bool done);
 
+
     protected abstract SearchResult ToResult(TModel model);
+
 
     // The unfinished ones first, the most recent first
     public async Task<IReadOnlyList<SearchResult>> Search(long workspace, string text, int limit)

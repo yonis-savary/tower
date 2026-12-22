@@ -14,6 +14,7 @@ public sealed class WatchService(TaskService tasks, HistoryService history)
 
     static readonly IReadOnlyList<string> FinishedStatuses = [TaskService.StatusDone, TaskService.StatusCancelled];
 
+
     // The unfinished tasks of the active sprints, oldest sprint first, in the order of the board
     public async Task<IReadOnlyList<WatchedTicket>> Tickets(long workspace)
     {
@@ -32,15 +33,22 @@ public sealed class WatchService(TaskService tasks, HistoryService history)
         return [.. watched.Select(task => new WatchedTicket(task, PullRequestsOf(task, pullRequests)))];
     }
 
+
     // `ticket` is the key of a Jira issue, or the id of a task
     public async Task<TaskModel?> FindTicket(long workspace, string ticket)
     {
         if (long.TryParse(ticket, out var id))
-            return await tasks.FindTask(workspace, id) is { } task ? await task.LoadAsync(TaskService.TaskRelations) : null;
+            return await tasks.FindTask(workspace, id) is { } task
+                ? await task.LoadAsync(TaskService.TaskRelations)
+                : null;
 
         return (await tasks.ListTasks(workspace))
-            .FirstOrDefault(candidate => string.Equals(candidate.JiraIssueRelation.Value?.IssueKey, ticket, StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(candidate => string.Equals(
+                candidate.JiraIssueRelation.Value?.IssueKey,
+                ticket,
+                StringComparison.OrdinalIgnoreCase));
     }
+
 
     // A null text removes the status
     public async Task<TaskModel> SetStatus(TaskModel task, long user, string? text, string? state)
@@ -57,12 +65,18 @@ public sealed class WatchService(TaskService tasks, HistoryService history)
             await history.Log(
                 task.Workspace,
                 StatusChanged,
-                new Dictionary<string, object?> { ["title"] = task.Title, ["text"] = text, ["state"] = shownState },
+                new Dictionary<string, object?>
+                {
+                    ["title"] = task.Title,
+                    ["text"] = text,
+                    ["state"] = shownState,
+                },
                 user: user,
                 task: task.Id);
 
         return task;
     }
+
 
     static async Task<IReadOnlyList<WatchedPullRequest>> OpenPullRequests(long workspace)
     {
@@ -72,18 +86,30 @@ public sealed class WatchService(TaskService tasks, HistoryService history)
             .Order("id", "ASC")
             .FetchAsync();
 
-        return [.. open.Select(pullRequest => new WatchedPullRequest(
-            pullRequest,
-            pullRequest.Approvals.Values.Count(approval => approval.Status == PullRequestData.ReviewApproved)))];
+        return
+        [
+            .. open.Select(pullRequest => new WatchedPullRequest(
+                pullRequest,
+                pullRequest.Approvals.Values.Count(approval => approval.Status == PullRequestData.ReviewApproved)))
+        ];
     }
 
-    static IReadOnlyList<WatchedPullRequest> PullRequestsOf(TaskModel task, IReadOnlyList<WatchedPullRequest> pullRequests)
+
+    static IReadOnlyList<WatchedPullRequest> PullRequestsOf(
+        TaskModel task,
+        IReadOnlyList<WatchedPullRequest> pullRequests)
     {
         if (task.JiraIssueRelation.Value?.IssueKey is not { } key)
             return [];
 
         // ABC-12 must match neither ABC-123 nor XABC-12
-        var pattern = new Regex($"(^|[^a-z0-9]){Regex.Escape(key)}(?![0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        return [.. pullRequests.Where(watched => pattern.IsMatch(watched.PullRequest.SourceBranch) || pattern.IsMatch(watched.PullRequest.Title))];
+        var pattern = new Regex(
+            $"(^|[^a-z0-9]){Regex.Escape(key)}(?![0-9])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return
+        [
+            .. pullRequests.Where(watched =>
+                pattern.IsMatch(watched.PullRequest.SourceBranch) || pattern.IsMatch(watched.PullRequest.Title))
+        ];
     }
 }

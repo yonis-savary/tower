@@ -12,15 +12,20 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
 {
     const int MaxErrorLength = 500;
 
-    static readonly IReadOnlyList<string> UnfinishedPipelines = [PullRequestData.PipelinePending, PullRequestData.PipelineRunning];
+    static readonly IReadOnlyList<string> UnfinishedPipelines =
+        [PullRequestData.PipelinePending, PullRequestData.PipelineRunning];
 
     sealed record OpenPullRequest(PullRequestData PullRequest, string Pipeline);
 
     sealed record ClosedPullRequest(PullRequest Row, PullRequestData? Final);
 
-    sealed record ForgeReading(IReadOnlyDictionary<string, PullRequest> Stored, IReadOnlyList<OpenPullRequest> Open, IReadOnlyList<ClosedPullRequest> Closed);
+    sealed record ForgeReading(
+        IReadOnlyDictionary<string, PullRequest> Stored,
+        IReadOnlyList<OpenPullRequest> Open,
+        IReadOnlyList<ClosedPullRequest> Closed);
 
     Bunch<IPullRequestChangeDetector>? detectors;
+
 
     public async Task SyncAll()
     {
@@ -31,6 +36,7 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         foreach (var integration in forges)
             await Sync(integration);
     }
+
 
     public async Task Sync(Integration integration)
     {
@@ -45,30 +51,47 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         }
         catch (Exception exception)
         {
-            Logger.Instance.LogError(exception, "The sync of the {Type} integration {Integration} failed", integration.Type, integration.Id);
-            integration.LastError = exception.Message.Length > MaxErrorLength ? exception.Message[..MaxErrorLength] : exception.Message;
+            Logger.Instance.LogError(
+                exception,
+                "The sync of the {Type} integration {Integration} failed",
+                integration.Type,
+                integration.Id);
+            integration.LastError = exception.Message.Length > MaxErrorLength
+                ? exception.Message[..MaxErrorLength]
+                : exception.Message;
         }
 
         await integration.SaveAsync();
     }
 
+
     // Stored right away, so the next sync does not announce it a second time
     public async Task Follow(Integration integration, PullRequestData pullRequest, long user)
     {
-        var known = await PullRequest.ExistsWhereAsync(new Dictionary<string, object?>
-        {
-            ["integration"] = integration.Id,
-            ["repository"] = pullRequest.Repository,
-            ["external_id"] = pullRequest.ExternalId,
-        });
+        var known = await PullRequest.ExistsWhereAsync(
+            new Dictionary<string, object?>
+            {
+                ["integration"] = integration.Id,
+                ["repository"] = pullRequest.Repository,
+                ["external_id"] = pullRequest.ExternalId,
+            });
         if (known)
             return;
 
         // Pending: the next sync reads the pipeline the forge starts on opening
         var row = await Store(integration, null, pullRequest, PullRequestData.PipelinePending);
         await StoreReviewers(row, pullRequest);
-        await events.Announce([await events.LogPullRequest(integration, row, new IntegrationChange("pr.opened"), HistoryService.OriginUser, user)]);
+        await events.Announce(
+        [
+            await events.LogPullRequest(
+                integration,
+                row,
+                new IntegrationChange("pr.opened"),
+                HistoryService.OriginUser,
+                user)
+        ]);
     }
+
 
     async Task<ForgeReading> Read(Integration integration, IPullRequestProvider provider)
     {
@@ -83,7 +106,8 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         {
             var key = Key(pullRequest.Repository, pullRequest.ExternalId);
             seen.Add(key);
-            open.Add(new OpenPullRequest(pullRequest, await Pipeline(provider, pullRequest, stored.GetValueOrDefault(key))));
+            open.Add(
+                new OpenPullRequest(pullRequest, await Pipeline(provider, pullRequest, stored.GetValueOrDefault(key))));
         }
 
         var closed = new List<ClosedPullRequest>();
@@ -96,14 +120,17 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         return new ForgeReading(stored, open, closed);
     }
 
+
     // Each status is one more call to the forge: only asked when it can have changed
     static async Task<string> Pipeline(IPullRequestProvider provider, PullRequestData pullRequest, PullRequest? row)
     {
-        if (row is not null && row.SourceCommit == pullRequest.SourceCommit && !UnfinishedPipelines.Contains(row.PipelineStatus))
+        if (row is not null && row.SourceCommit == pullRequest.SourceCommit
+                            && !UnfinishedPipelines.Contains(row.PipelineStatus))
             return row.PipelineStatus;
 
         return await provider.PipelineStatus(pullRequest.Repository, pullRequest.ExternalId);
     }
+
 
     // The lines to announce
     async Task<List<History>> Apply(Integration integration, ForgeReading reading)
@@ -116,8 +143,11 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         foreach (var (pullRequest, pipeline) in reading.Open)
         {
             var row = reading.Stored.GetValueOrDefault(Key(pullRequest.Repository, pullRequest.ExternalId));
-            var before = row?.ToState(reviewers.GetValueOrDefault(row.Id) ?? new Dictionary<string, PullRequestReviewer>());
-            var found = before is null ? [new IntegrationChange("pr.opened")] : Detect(before, new PullRequestState(pullRequest, pipeline));
+            var before = row?.ToState(
+                reviewers.GetValueOrDefault(row.Id) ?? new Dictionary<string, PullRequestReviewer>());
+            var found = before is null
+                ? [new IntegrationChange("pr.opened")]
+                : Detect(before, new PullRequestState(pullRequest, pipeline));
 
             var saved = await Store(integration, row, pullRequest, pipeline);
             if (before is null || Statuses(before.PullRequest.Reviewers) != Statuses(pullRequest.Reviewers))
@@ -148,18 +178,25 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         return lines;
     }
 
+
     List<IntegrationChange> Detect(PullRequestState before, PullRequestState after)
     {
         detectors ??= Bunch.FromImplements<IPullRequestChangeDetector>();
         return [.. detectors.SelectMany(detector => detector.Detect(before, after))];
     }
 
+
     static IntegrationChange Closing(PullRequestData? final) =>
         final?.State == PullRequestData.StateMerged
             ? new IntegrationChange("pr.merged")
             : new IntegrationChange("pr.declined", new Dictionary<string, object?> { ["state"] = final?.State });
 
-    static Task<PullRequest> Store(Integration integration, PullRequest? row, PullRequestData pullRequest, string pipeline)
+
+    static Task<PullRequest> Store(
+        Integration integration,
+        PullRequest? row,
+        PullRequestData pullRequest,
+        string pipeline)
     {
         row ??= new PullRequest
         {
@@ -183,11 +220,17 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         return row.SaveAsync();
     }
 
+
     static string Statuses(IReadOnlyDictionary<string, PullRequestReviewer> reviewers) =>
-        string.Join(",", reviewers.OrderBy(reviewer => reviewer.Key, StringComparer.Ordinal).Select(reviewer => $"{reviewer.Key}={reviewer.Value.Status}"));
+        string.Join(
+            ",",
+            reviewers.OrderBy(reviewer => reviewer.Key, StringComparer.Ordinal)
+                .Select(reviewer => $"{reviewer.Key}={reviewer.Value.Status}"));
+
 
     // By pull request id, then external user id
-    static async Task<Dictionary<long, Dictionary<string, PullRequestReviewer>>> StoredReviewers(Integration integration)
+    static async Task<Dictionary<long, Dictionary<string, PullRequestReviewer>>> StoredReviewers(
+        Integration integration)
     {
         var pullRequests = Query.Select("pull_request")
             .SelectField("id", "pull_request")
@@ -207,9 +250,12 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         return reviewers;
     }
 
+
     static async Task StoreReviewers(PullRequest row, PullRequestData pullRequest)
     {
-        await PullRequestApprovals.Delete().Where("pull_request", row.Id).ExecuteAsync();
+        await PullRequestApprovals.Delete()
+            .Where("pull_request", row.Id)
+            .ExecuteAsync();
         foreach (var (id, reviewer) in pullRequest.Reviewers)
         {
             await new PullRequestApprovals
@@ -222,11 +268,15 @@ public sealed class PullRequestSync(Database database, IntegrationService integr
         }
     }
 
+
     static async Task Forget(PullRequest row)
     {
-        await PullRequestApprovals.Delete().Where("pull_request", row.Id).ExecuteAsync();
+        await PullRequestApprovals.Delete()
+            .Where("pull_request", row.Id)
+            .ExecuteAsync();
         await PullRequest.DeleteIdAsync(row.Id);
     }
+
 
     static string Key(string repository, string externalId) => $"{repository}#{externalId}";
 }

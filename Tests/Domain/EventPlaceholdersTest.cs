@@ -7,8 +7,10 @@ public sealed class EventPlaceholdersTest
 {
     static readonly Dictionary<string, string> Values = new() { ["event"] = "pr.opened" };
 
+
     static string Render(string template, string payload = """{"branch": "hotfix", "author": null, "empty": ""}""") =>
         EventPlaceholders.Render(template, Values, JsonDocument.Parse(payload).RootElement);
+
 
     [Fact]
     public void AFieldThatIsPresentIgnoresItsDefault()
@@ -16,6 +18,7 @@ public sealed class EventPlaceholdersTest
         Assert.Equal("hotfix", Render("{payload.branch:main}"));
         Assert.Equal("", Render("{payload.empty:none}"));
     }
+
 
     [Fact]
     public void AMissingOrNullFieldTakesItsDefault()
@@ -25,6 +28,7 @@ public sealed class EventPlaceholdersTest
         Assert.Equal("", Render("{payload.target:}"));
         Assert.Equal("see http://tower.test/a", Render("see {payload.url:http://tower.test/a}"));
     }
+
 
     [Fact]
     public void OnlyAPayloadFieldTakesADefault()

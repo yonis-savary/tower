@@ -10,8 +10,12 @@ public sealed class M2026_12_21_100000_CreateSprintDiagramTable : Migration
     {
         plan.Create("sprint_diagram", [
             ModelField.Id(),
-            ModelField.Integer("sprint").NotNull().References("sprint", "id"),
-            ModelField.Integer("diagram").NotNull().References("diagram", "id"),
+            ModelField.Integer("sprint")
+                .NotNull()
+                .References("sprint", "id"),
+            ModelField.Integer("diagram")
+                .NotNull()
+                .References("diagram", "id"),
             ModelField.Datetime("created_at").NotNull(),
         ]);
         plan.AddUniqueIndex("sprint_diagram", "sprint", "diagram");

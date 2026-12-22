@@ -12,9 +12,13 @@ public sealed class M2026_11_10_200000_CreateWebhookTables : Migration
     {
         plan.Create("webhook", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("name", 100).NotNull(),
-            ModelField.String("uuid", 36).NotNull().Unique(),
+            ModelField.String("uuid", 36)
+                .NotNull()
+                .Unique(),
             // Encrypted with APP_KEY, not hashed: an HMAC signature can only be checked with the secret itself
             ModelField.String("secret", 500),
             ModelField.String("events", 2500).NotNull(),
@@ -25,7 +29,9 @@ public sealed class M2026_11_10_200000_CreateWebhookTables : Migration
 
         plan.Create("webhook_call", [
             ModelField.Id(),
-            ModelField.Integer("webhook").NotNull().References("webhook", "id"),
+            ModelField.Integer("webhook")
+                .NotNull()
+                .References("webhook", "id"),
             ModelField.String("status", 20).NotNull(),
             ModelField.String("ip", 45),
             ModelField.String("user_agent", 255),

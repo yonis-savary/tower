@@ -3,7 +3,11 @@ using System.Text.Json.Nodes;
 
 namespace App.Domain.Diagrams;
 
-public sealed record DiagramNodeType(string Type, string Section, bool LabelRequired, IReadOnlyList<DiagramField> Fields);
+public sealed record DiagramNodeType(
+    string Type,
+    string Section,
+    bool LabelRequired,
+    IReadOnlyList<DiagramField> Fields);
 
 public sealed record DiagramEdgeType(string Type, IReadOnlyList<DiagramField> Fields);
 
@@ -38,16 +42,28 @@ public static class DiagramFormat
     [
         new("step", "flowchart", true, []),
         new("decision", "flowchart", true, []),
-        new("result", "flowchart", false, [new DiagramText("expected", MaxDescriptionLength), new DiagramText("actual", MaxDescriptionLength), new DiagramFlag("challenge")]),
+        new(
+            "result",
+            "flowchart",
+            false,
+            [
+                new DiagramText("expected", MaxDescriptionLength), new DiagramText("actual", MaxDescriptionLength),
+                new DiagramFlag("challenge")
+            ]),
         new("state", "states", true, []),
         new("initial", "states", false, []),
         new("final", "states", false, []),
         new("class", "classes", true, [new DiagramFlag("abstract"), Attributes, Methods]),
         new("interface", "classes", true, [Attributes, Methods]),
-        new("enum", "classes", true, [new DiagramList("values", MaxMembers, new DiagramText("", MaxLabelLength, Required: true))]),
+        new(
+            "enum",
+            "classes",
+            true,
+            [new DiagramList("values", MaxMembers, new DiagramText("", MaxLabelLength, Required: true))]),
     ];
 
-    static readonly DiagramField[] Cardinalities = [new DiagramText("from_cardinality", 20), new DiagramText("to_cardinality", 20)];
+    static readonly DiagramField[] Cardinalities =
+        [new DiagramText("from_cardinality", 20), new DiagramText("to_cardinality", 20)];
 
     public static readonly IReadOnlyList<DiagramEdgeType> EdgeTypes =
     [
@@ -72,27 +88,35 @@ public static class DiagramFormat
         new DiagramChoice("type", [.. EdgeTypes.Select(type => type.Type)]),
         new DiagramText("label", MaxLabelLength));
 
-    public static readonly DiagramShape Position = new(new DiagramNumber("x", Required: true), new DiagramNumber("y", Required: true));
+    public static readonly DiagramShape Position = new(
+        new DiagramNumber("x", Required: true),
+        new DiagramNumber("y", Required: true));
 
-    public static Dictionary<string, object?> Describe() => new()
-    {
-        ["node"] = Node.Describe()["fields"],
-        ["node_types"] = NodeTypes.Select(type => new Dictionary<string, object?>
+
+    public static Dictionary<string, object?> Describe() =>
+        new()
         {
-            ["type"] = type.Type,
-            ["section"] = type.Section,
-            ["label_required"] = type.LabelRequired,
-            ["fields"] = type.Fields.Select(field => field.Describe()).ToList(),
-        }).ToList(),
-        ["edge"] = Edge.Describe()["fields"],
-        ["edge_types"] = EdgeTypes.Select(type => new Dictionary<string, object?>
-        {
-            ["type"] = type.Type,
-            ["fields"] = type.Fields.Select(field => field.Describe()).ToList(),
-        }).ToList(),
-    };
+            ["node"] = Node.Describe()["fields"],
+            ["node_types"] = NodeTypes.Select(type => new Dictionary<string, object?>
+                {
+                    ["type"] = type.Type,
+                    ["section"] = type.Section,
+                    ["label_required"] = type.LabelRequired,
+                    ["fields"] = type.Fields.Select(field => field.Describe()).ToList(),
+                })
+                .ToList(),
+            ["edge"] = Edge.Describe()["fields"],
+            ["edge_types"] = EdgeTypes.Select(type => new Dictionary<string, object?>
+                {
+                    ["type"] = type.Type,
+                    ["fields"] = type.Fields.Select(field => field.Describe()).ToList(),
+                })
+                .ToList(),
+        };
+
 
     public static DiagramNodeType? NodeTypeOf(string type) => NodeTypes.FirstOrDefault(known => known.Type == type);
+
 
     public static DiagramEdgeType? EdgeTypeOf(string type) => EdgeTypes.FirstOrDefault(known => known.Type == type);
 }

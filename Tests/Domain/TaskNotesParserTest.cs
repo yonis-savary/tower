@@ -6,18 +6,26 @@ public sealed class TaskNotesParserTest
 {
     static TaskNotes Parse(string text) => new TaskNotesParser().Parse(text);
 
+
     [Fact]
     public void LinesWithoutIndentationAreTitlesAndIndentedLinesTheirDescription()
     {
-        var notes = Parse("Refonte du bandeau\n\tBouton visible sur mobile\n\t- vérifier le wording\n\t\t- avec le content\nCorriger la synchro\nPréparer la démo");
+        var notes = Parse(
+            "Refonte du bandeau\n\tBouton visible sur mobile\n\t- vérifier le wording\n\t\t- avec le content\nCorriger la synchro\nPréparer la démo");
 
-        Assert.Equal([
-            new NoteTask(1, "Refonte du bandeau", "Bouton visible sur mobile\n- vérifier le wording\n\t- avec le content"),
-            new NoteTask(5, "Corriger la synchro", ""),
-            new NoteTask(6, "Préparer la démo", ""),
-        ], notes.Tasks);
+        Assert.Equal(
+            [
+                new NoteTask(
+                    1,
+                    "Refonte du bandeau",
+                    "Bouton visible sur mobile\n- vérifier le wording\n\t- avec le content"),
+                new NoteTask(5, "Corriger la synchro", ""),
+                new NoteTask(6, "Préparer la démo", ""),
+            ],
+            notes.Tasks);
         Assert.Empty(notes.Errors);
     }
+
 
     [Fact]
     public void SpacesIndentLikeTabsAndOnlyTheCommonIndentationIsRemoved()
@@ -27,13 +35,16 @@ public sealed class TaskNotesParserTest
         Assert.Equal("premier point\n  détail\nsecond point", notes.Tasks[0].Description);
     }
 
+
     [Fact]
     public void CommentLinesAreIgnoredOnlyWithoutIndentation()
     {
-        var notes = Parse("// Décision : on attend le design\nTâche\n\t// gardé dans la description\n// ignoré\n\tsuite");
+        var notes = Parse(
+            "// Décision : on attend le design\nTâche\n\t// gardé dans la description\n// ignoré\n\tsuite");
 
         Assert.Equal("// gardé dans la description\nsuite", Assert.Single(notes.Tasks).Description);
     }
+
 
     [Fact]
     public void BlankLinesAreKeptInsideADescriptionOnly()
@@ -44,6 +55,7 @@ public sealed class TaskNotesParserTest
         Assert.Equal("", notes.Tasks[1].Description);
     }
 
+
     [Fact]
     public void WindowsLineEndingsAreSupported()
     {
@@ -52,6 +64,7 @@ public sealed class TaskNotesParserTest
         Assert.Equal(["Tâche", "Autre"], notes.Tasks.Select(task => task.Title));
         Assert.Equal("détail", notes.Tasks[0].Description);
     }
+
 
     [Fact]
     public void ADescriptionBeforeTheFirstTitleIsReportedOnce()
@@ -62,13 +75,17 @@ public sealed class TaskNotesParserTest
         Assert.Equal(["Tâche"], notes.Tasks.Select(task => task.Title));
     }
 
+
     [Fact]
     public void TooLongTitlesAndDescriptionsAreReportedOnTheTitleLine()
     {
         var notes = Parse("Courte\n" + new string('t', 256) + "\nAvec description\n\t" + new string('d', 20001));
 
-        Assert.Equal([new NoteError(2, NoteError.TitleTooLong), new NoteError(3, NoteError.DescriptionTooLong)], notes.Errors);
+        Assert.Equal(
+            [new NoteError(2, NoteError.TitleTooLong), new NoteError(3, NoteError.DescriptionTooLong)],
+            notes.Errors);
     }
+
 
     [Fact]
     public void TheFiftyFirstTaskIsReported()
@@ -78,6 +95,7 @@ public sealed class TaskNotesParserTest
         Assert.Equal(51, notes.Tasks.Count);
         Assert.Equal([new NoteError(51, NoteError.TooManyTasks)], notes.Errors);
     }
+
 
     [Fact]
     public void EmptyNotesHaveNoTaskAndCannotBeCreated()

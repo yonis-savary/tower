@@ -12,9 +12,13 @@ public sealed class M2026_11_16_200000_CreatePushTables : Migration
     {
         plan.Create("push_subscription", [
             ModelField.Id(),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             // Given by the push service of the browser, unique to this browser
-            ModelField.String("endpoint", 500).NotNull().Unique(),
+            ModelField.String("endpoint", 500)
+                .NotNull()
+                .Unique(),
             ModelField.String("p256dh", 200).NotNull(),
             ModelField.String("auth", 100).NotNull(),
             ModelField.String("content_encoding", 20).NotNull(),
@@ -25,8 +29,12 @@ public sealed class M2026_11_16_200000_CreatePushTables : Migration
 
         plan.Create("notification_rule", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.String("listen", 2500).NotNull(),
             // Null for the default text

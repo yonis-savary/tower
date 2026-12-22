@@ -13,7 +13,8 @@ public sealed class TaskService(Database database, HistoryService history, Event
     public const string StatusDone = "done";
     public const string StatusCancelled = "cancelled";
 
-    public static readonly IReadOnlyList<string> Statuses = [StatusTodo, "in_progress", "in_review", "finalizing", StatusDone, StatusCancelled];
+    public static readonly IReadOnlyList<string> Statuses =
+        [StatusTodo, "in_progress", "in_review", "finalizing", StatusDone, StatusCancelled];
 
     public const string SprintPlanned = "planned";
     public const string SprintActive = "active";
@@ -25,6 +26,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
 
     sealed record Announcement(History Line, IReadOnlyDictionary<string, object?> Payload);
 
+
     public Task<Bunch<TaskModel>> ListTasks(long workspace) =>
         TaskModel.Select(TaskRelations)
             .Where("workspace", workspace)
@@ -32,23 +34,45 @@ public sealed class TaskService(Database database, HistoryService history, Event
             .Order("id", "ASC")
             .ToBunchAsync();
 
+
     public async Task<TaskModel?> FindTask(long workspace, long id) =>
         await TaskModel.FindAsync(id) is { } task && task.Workspace == workspace ? task : null;
 
+
     // null when the sprint cannot receive tasks
-    public async Task<TaskModel?> CreateTask(long workspace, long user, string title, string description, long? sprint, long? jiraIssue = null, string? link = null)
+    public async Task<TaskModel?> CreateTask(
+        long workspace,
+        long user,
+        string title,
+        string description,
+        long? sprint,
+        long? jiraIssue = null,
+        string? link = null)
     {
         if (!await AcceptsTasks(workspace, sprint))
             return null;
 
-        var task = await NewTask(workspace, sprint, title, description, await NextPosition(workspace, sprint), jiraIssue, link).SaveAsync();
+        var task = await NewTask(
+                workspace,
+                sprint,
+                title,
+                description,
+                await NextPosition(workspace, sprint),
+                jiraIssue,
+                link)
+            .SaveAsync();
         await Announce(await Log(task, "task.created", user));
 
         return task;
     }
 
+
     // null when the sprint cannot receive tasks
-    public async Task<IReadOnlyList<TaskModel>?> CreateTasks(long workspace, long user, IReadOnlyList<NoteTask> notes, long? sprint)
+    public async Task<IReadOnlyList<TaskModel>?> CreateTasks(
+        long workspace,
+        long user,
+        IReadOnlyList<NoteTask> notes,
+        long? sprint)
     {
         if (!await AcceptsTasks(workspace, sprint))
             return null;
@@ -76,6 +100,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return tasks;
     }
 
+
     public async Task<TaskModel> UpdateTask(TaskModel task, long user, string title, string description, string? link)
     {
         if (task.Title == title && task.Description == description && task.Link == link)
@@ -88,14 +113,21 @@ public sealed class TaskService(Database database, HistoryService history, Event
         task.UpdatedAt = DateTime.UtcNow;
         await task.SaveAsync();
 
-        await Announce(await Log(task, "task.updated", user, new Dictionary<string, object?> { ["previous_title"] = previous }));
+        await Announce(
+            await Log(task, "task.updated", user, new Dictionary<string, object?> { ["previous_title"] = previous }));
 
         return task;
     }
 
+
     // `ordered` lists the tasks of the destination list in their new order, null keeps the positions.
     // null when the sprint cannot receive tasks, or a listed task is not in this workspace
-    public async Task<TaskModel?> MoveTask(TaskModel task, long user, long? sprint, string status, IReadOnlyList<long>? ordered)
+    public async Task<TaskModel?> MoveTask(
+        TaskModel task,
+        long user,
+        long? sprint,
+        string status,
+        IReadOnlyList<long>? ordered)
     {
         var sprintChanged = task.Sprint != sprint;
         if (sprintChanged && !await AcceptsTasks(task.Workspace, sprint))
@@ -108,7 +140,10 @@ public sealed class TaskService(Database database, HistoryService history, Event
             if (!order.Contains(task.Id))
                 return null;
 
-            neighbours = await TaskModel.Select().Where("workspace", task.Workspace).WhereIn("id", order).FetchAsync();
+            neighbours = await TaskModel.Select()
+                .Where("workspace", task.Workspace)
+                .WhereIn("id", order)
+                .FetchAsync();
             if (neighbours.Count != order.Count)
                 return null;
         }
@@ -136,9 +171,27 @@ public sealed class TaskService(Database database, HistoryService history, Event
             await task.SaveAsync();
 
             if (statusChanged)
-                announcements.Add(await Log(task, "task.status_changed", user, new Dictionary<string, object?> { ["from"] = previousStatus, ["to"] = status }));
+                announcements.Add(
+                    await Log(
+                        task,
+                        "task.status_changed",
+                        user,
+                        new Dictionary<string, object?>
+                        {
+                            ["from"] = previousStatus,
+                            ["to"] = status,
+                        }));
             if (sprintChanged)
-                announcements.Add(await Log(task, "task.sprint_changed", user, new Dictionary<string, object?> { ["from"] = await SprintName(previousSprint), ["to"] = await SprintName(sprint) }));
+                announcements.Add(
+                    await Log(
+                        task,
+                        "task.sprint_changed",
+                        user,
+                        new Dictionary<string, object?>
+                        {
+                            ["from"] = await SprintName(previousSprint),
+                            ["to"] = await SprintName(sprint),
+                        }));
 
             return announcements;
         });
@@ -150,6 +203,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return task;
     }
 
+
     // Newest first, with their author
     public Task<Bunch<History>> HistoryOf(TaskModel task) =>
         History.Select("_user")
@@ -157,12 +211,14 @@ public sealed class TaskService(Database database, HistoryService history, Event
             .Order("id", "DESC")
             .ToBunchAsync();
 
+
     // Oldest first
     public Task<Bunch<Sprint>> ListSprints(long workspace) =>
         Sprint.Select(SprintRelations)
             .Where("workspace", workspace)
             .Order("id", "ASC")
             .ToBunchAsync();
+
 
     public async Task<Sprint?> SoleActiveSprint(long workspace)
     {
@@ -175,8 +231,10 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return active.Count == 1 ? active[0] : null;
     }
 
+
     public async Task<Sprint?> FindSprint(long workspace, long id) =>
         await Sprint.FindAsync(id) is { } sprint && sprint.Workspace == workspace ? sprint : null;
+
 
     public async Task<Sprint> CreateSprint(long workspace, long user, string name)
     {
@@ -193,6 +251,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return sprint;
     }
 
+
     public async Task OpenSprint(Sprint sprint, long user)
     {
         if (sprint.State == SprintActive)
@@ -205,6 +264,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
 
         await AnnounceSprint(sprint, "sprint.opened", user);
     }
+
 
     // Only marks the sprint as finished: its tasks stay where they are. false when the sprint is not active
     public async Task<bool> CloseSprint(Sprint sprint, long user)
@@ -221,8 +281,12 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return true;
     }
 
+
     public async Task<SprintLink?> FindLink(long workspace, long id) =>
-        await SprintLink.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null ? link : null;
+        await SprintLink.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null
+            ? link
+            : null;
+
 
     // null when the sprint is closed
     public async Task<SprintLink?> AddLink(Sprint sprint, long user, string url, string? label)
@@ -238,10 +302,15 @@ public sealed class TaskService(Database database, HistoryService history, Event
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
 
-        await AnnounceSprint(sprint, "sprint.link_added", user, new Dictionary<string, object?> { ["link"] = label ?? url });
+        await AnnounceSprint(
+            sprint,
+            "sprint.link_added",
+            user,
+            new Dictionary<string, object?> { ["link"] = label ?? url });
 
         return link;
     }
+
 
     // false when the sprint is closed
     public async Task<bool> UpdateLink(SprintLink link, long user, string url, string? label)
@@ -254,10 +323,15 @@ public sealed class TaskService(Database database, HistoryService history, Event
         link.Label = label;
         await link.SaveAsync();
 
-        await AnnounceSprint(sprint, "sprint.link_updated", user, new Dictionary<string, object?> { ["link"] = label ?? url });
+        await AnnounceSprint(
+            sprint,
+            "sprint.link_updated",
+            user,
+            new Dictionary<string, object?> { ["link"] = label ?? url });
 
         return true;
     }
+
 
     // false when the sprint is closed
     public async Task<bool> RemoveLink(SprintLink link, long user)
@@ -268,13 +342,21 @@ public sealed class TaskService(Database database, HistoryService history, Event
 
         await SprintLink.DeleteIdAsync(link.Id);
 
-        await AnnounceSprint(sprint, "sprint.link_removed", user, new Dictionary<string, object?> { ["link"] = link.Label ?? link.Url });
+        await AnnounceSprint(
+            sprint,
+            "sprint.link_removed",
+            user,
+            new Dictionary<string, object?> { ["link"] = link.Label ?? link.Url });
 
         return true;
     }
 
+
     public async Task<SprintDocPage?> FindDocPageLink(long workspace, long id) =>
-        await SprintDocPage.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null ? link : null;
+        await SprintDocPage.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null
+            ? link
+            : null;
+
 
     // A page already linked to the sprint is answered as is. null when the sprint is closed
     public async Task<SprintDocPage?> AddDocPage(Sprint sprint, long user, DocPage page)
@@ -296,10 +378,15 @@ public sealed class TaskService(Database database, HistoryService history, Event
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
 
-        await AnnounceSprint(sprint, "sprint.doc_page_added", user, new Dictionary<string, object?> { ["page"] = page.Title });
+        await AnnounceSprint(
+            sprint,
+            "sprint.doc_page_added",
+            user,
+            new Dictionary<string, object?> { ["page"] = page.Title });
 
         return link;
     }
+
 
     // false when the sprint is closed
     public async Task<bool> RemoveDocPage(SprintDocPage link, long user)
@@ -311,13 +398,21 @@ public sealed class TaskService(Database database, HistoryService history, Event
         var title = (await DocPage.FindAsync(link.Page))!.Title;
         await SprintDocPage.DeleteIdAsync(link.Id);
 
-        await AnnounceSprint(sprint, "sprint.doc_page_removed", user, new Dictionary<string, object?> { ["page"] = title });
+        await AnnounceSprint(
+            sprint,
+            "sprint.doc_page_removed",
+            user,
+            new Dictionary<string, object?> { ["page"] = title });
 
         return true;
     }
 
+
     public async Task<SprintDiagram?> FindDiagramLink(long workspace, long id) =>
-        await SprintDiagram.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null ? link : null;
+        await SprintDiagram.FindAsync(id) is { } link && await FindSprint(workspace, link.Sprint) is not null
+            ? link
+            : null;
+
 
     // A diagram already linked to the sprint is answered as is. null when the sprint is closed
     public async Task<SprintDiagram?> AddDiagram(Sprint sprint, long user, Diagram diagram)
@@ -339,10 +434,15 @@ public sealed class TaskService(Database database, HistoryService history, Event
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
 
-        await AnnounceSprint(sprint, "sprint.diagram_added", user, new Dictionary<string, object?> { ["diagram"] = diagram.Title });
+        await AnnounceSprint(
+            sprint,
+            "sprint.diagram_added",
+            user,
+            new Dictionary<string, object?> { ["diagram"] = diagram.Title });
 
         return link;
     }
+
 
     // false when the sprint is closed
     public async Task<bool> RemoveDiagram(SprintDiagram link, long user)
@@ -354,12 +454,24 @@ public sealed class TaskService(Database database, HistoryService history, Event
         var title = (await Diagram.FindAsync(link.Diagram))!.Title;
         await SprintDiagram.DeleteIdAsync(link.Id);
 
-        await AnnounceSprint(sprint, "sprint.diagram_removed", user, new Dictionary<string, object?> { ["diagram"] = title });
+        await AnnounceSprint(
+            sprint,
+            "sprint.diagram_removed",
+            user,
+            new Dictionary<string, object?> { ["diagram"] = title });
 
         return true;
     }
 
-    static TaskModel NewTask(long workspace, long? sprint, string title, string description, long position, long? jiraIssue = null, string? link = null)
+
+    static TaskModel NewTask(
+        long workspace,
+        long? sprint,
+        string title,
+        string description,
+        long position,
+        long? jiraIssue = null,
+        string? link = null)
     {
         var now = DateTime.UtcNow;
         return new TaskModel
@@ -377,6 +489,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
         };
     }
 
+
     static async Task Reposition(TaskModel moved, TaskModel neighbour, long position)
     {
         if (neighbour.Id == moved.Id)
@@ -384,12 +497,14 @@ public sealed class TaskService(Database database, HistoryService history, Event
             moved.Position = position;
             return;
         }
+
         if (neighbour.Position == position)
             return;
 
         neighbour.Position = position;
         await neighbour.SaveAsync();
     }
+
 
     async Task<bool> AcceptsTasks(long workspace, long? sprint)
     {
@@ -398,6 +513,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
 
         return await FindSprint(workspace, sprint.Value) is { State: not SprintClosed };
     }
+
 
     static async Task<long> NextPosition(long workspace, long? sprint)
     {
@@ -410,10 +526,16 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return last is null ? 0 : last.Position + 1;
     }
 
+
     static async Task<string?> SprintName(long? sprint) =>
         sprint is null ? null : (await Sprint.FindAsync(sprint.Value))?.Name;
 
-    async Task<Announcement> Log(TaskModel task, string type, long user, IReadOnlyDictionary<string, object?>? details = null)
+
+    async Task<Announcement> Log(
+        TaskModel task,
+        string type,
+        long user,
+        IReadOnlyDictionary<string, object?>? details = null)
     {
         var written = new Dictionary<string, object?> { ["title"] = task.Title };
         var payload = new Dictionary<string, object?>
@@ -433,10 +555,19 @@ public sealed class TaskService(Database database, HistoryService history, Event
         return new Announcement(line, payload);
     }
 
-    async Task AnnounceSprint(Sprint sprint, string type, long user, IReadOnlyDictionary<string, object?>? details = null)
+
+    async Task AnnounceSprint(
+        Sprint sprint,
+        string type,
+        long user,
+        IReadOnlyDictionary<string, object?>? details = null)
     {
         var written = new Dictionary<string, object?> { ["name"] = sprint.Name };
-        var payload = new Dictionary<string, object?> { ["sprint"] = sprint.Id, ["name"] = sprint.Name };
+        var payload = new Dictionary<string, object?>
+        {
+            ["sprint"] = sprint.Id,
+            ["name"] = sprint.Name,
+        };
         foreach (var (key, value) in details ?? new Dictionary<string, object?>())
         {
             written[key] = value;
@@ -445,6 +576,7 @@ public sealed class TaskService(Database database, HistoryService history, Event
 
         await Announce(new Announcement(await history.Log(sprint.Workspace, type, written, user: user), payload));
     }
+
 
     Task Announce(Announcement announcement) => announcer.Announce(announcement.Line, announcement.Payload);
 }

@@ -9,7 +9,9 @@ public sealed class RecentEventResource : ModelResource<History>
 {
     public override object ToOutput(History line)
     {
-        var statuses = line.EventDeliveries.IsLoaded ? line.EventDeliveries.Values.Select(delivery => delivery.Status).ToList() : [];
+        var statuses = line.EventDeliveries.IsLoaded
+            ? line.EventDeliveries.Values.Select(delivery => delivery.Status).ToList()
+            : [];
 
         return new
         {
@@ -21,9 +23,11 @@ public sealed class RecentEventResource : ModelResource<History>
             deliveries = new
             {
                 // received: the handler has no answer to give, the device got the event
-                succeeded = statuses.Count(status => status is HistoryService.DeliverySucceeded or HistoryService.DeliveryReceived),
+                succeeded = statuses.Count(status =>
+                    status is HistoryService.DeliverySucceeded or HistoryService.DeliveryReceived),
                 failed = statuses.Count(status => status is HistoryService.DeliveryFailed),
-                waiting = statuses.Count(status => status is HistoryService.DeliveryPending or HistoryService.DeliveryRunning),
+                waiting = statuses.Count(status =>
+                    status is HistoryService.DeliveryPending or HistoryService.DeliveryRunning),
             },
         };
     }

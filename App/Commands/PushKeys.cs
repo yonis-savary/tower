@@ -8,6 +8,7 @@ public sealed class PushKeys : Command
 {
     public override string Description => "Print a new pair of VAPID keys for the push notifications";
 
+
     public override int Execute(Args args)
     {
         var (publicKey, privateKey) = Vapid.CreateKeys();

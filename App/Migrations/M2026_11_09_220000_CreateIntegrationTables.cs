@@ -12,7 +12,9 @@ public sealed class M2026_11_09_220000_CreateIntegrationTables : Migration
     {
         plan.Create("integration", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("type", 30).NotNull(),
             ModelField.String("settings").NotNull(),
             ModelField.String("credentials").NotNull(),
@@ -24,8 +26,12 @@ public sealed class M2026_11_09_220000_CreateIntegrationTables : Migration
 
         plan.Create("pull_request", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("integration").NotNull().References("integration", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("integration")
+                .NotNull()
+                .References("integration", "id"),
             ModelField.String("external_id", 64).NotNull(),
             ModelField.String("repository", 150).NotNull(),
             ModelField.String("source_branch", 255).NotNull(),
@@ -44,7 +50,9 @@ public sealed class M2026_11_09_220000_CreateIntegrationTables : Migration
 
         plan.Create("pull_request_approvals", [
             ModelField.Id(),
-            ModelField.Integer("pull_request").NotNull().References("pull_request", "id"),
+            ModelField.Integer("pull_request")
+                .NotNull()
+                .References("pull_request", "id"),
             ModelField.String("external_user_id", 64).NotNull(),
             ModelField.String("display_name", 255).NotNull(),
             ModelField.String("status", 20).NotNull(),

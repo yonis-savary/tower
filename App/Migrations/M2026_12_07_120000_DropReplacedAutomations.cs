@@ -31,8 +31,12 @@ public sealed class M2026_12_07_120000_DropReplacedAutomations : Migration
     {
         plan.Create("notification_rule", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.Json("listen").NotNull(),
             ModelField.String("title", 500),
@@ -43,7 +47,9 @@ public sealed class M2026_12_07_120000_DropReplacedAutomations : Migration
 
         plan.Create("scheduled_event", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.String("type", 100).NotNull(),
             ModelField.String("payload").NotNull(),
@@ -56,34 +62,48 @@ public sealed class M2026_12_07_120000_DropReplacedAutomations : Migration
 
         plan.Create("beacon", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.Integer("history").NotNull(),
-            ModelField.Integer("created_by").NotNull().References("user", "id"),
+            ModelField.Integer("created_by")
+                .NotNull()
+                .References("user", "id"),
             ModelField.Datetime("expires_at").NotNull(),
             ModelField.Datetime("expired_at"),
             ModelField.Datetime("created_at").NotNull(),
             ModelField.Json("receive_workspace"),
-            ModelField.Boolean("emit_to_workspace").NotNull().Default(false),
+            ModelField.Boolean("emit_to_workspace")
+                .NotNull()
+                .Default(false),
         ]);
 
         plan.Create("webhook", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("name", 100).NotNull(),
-            ModelField.String("uuid", 36).NotNull().Unique(),
+            ModelField.String("uuid", 36)
+                .NotNull()
+                .Unique(),
             ModelField.String("secret", 500),
             ModelField.Json("events").NotNull(),
             ModelField.Boolean("enabled").NotNull(),
             ModelField.Datetime("created_at").NotNull(),
             ModelField.Datetime("last_called_at"),
-            ModelField.Boolean("secured").NotNull().Default(true),
+            ModelField.Boolean("secured")
+                .NotNull()
+                .Default(true),
             ModelField.Integer("beacon").References("beacon", "id"),
         ]);
 
         plan.Create("webhook_call", [
             ModelField.Id(),
-            ModelField.Integer("webhook").NotNull().References("webhook", "id"),
+            ModelField.Integer("webhook")
+                .NotNull()
+                .References("webhook", "id"),
             ModelField.String("status", 20).NotNull(),
             ModelField.String("ip", 45),
             ModelField.String("user_agent", 255),
@@ -91,6 +111,8 @@ public sealed class M2026_12_07_120000_DropReplacedAutomations : Migration
             ModelField.Datetime("created_at").NotNull(),
         ]);
 
-        plan.AddColumn("access_key", ModelField.Integer("beacon").Nullable().References("beacon", "id"));
+        plan.AddColumn("access_key", ModelField.Integer("beacon")
+            .Nullable()
+            .References("beacon", "id"));
     }
 }

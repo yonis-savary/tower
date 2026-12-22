@@ -6,7 +6,10 @@ using Cube.Web.OpenApi.Attributes;
 
 namespace App.Middlewares;
 
-[RawResponse(Status = StatusCode.Unauthorized, Json = """{"error": "Authentication required"}""", Description = "No active session")]
+[RawResponse(
+    Status = StatusCode.Unauthorized,
+    Json = """{"error": "Authentication required"}""",
+    Description = "No active session")]
 public sealed class IsAuthenticated(Authentication authentication) : IRouteMiddleware
 {
     public async Task<Response> Handle(Request request, Func<Request, Task<Response>> next)
@@ -23,6 +26,7 @@ public sealed class IsAuthenticated(Authentication authentication) : IRouteMiddl
 
         return await next(request);
     }
+
 
     static Response Refused() => Response.Json(new { error = "Authentication required" }, StatusCode.Unauthorized);
 }

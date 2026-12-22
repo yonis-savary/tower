@@ -14,8 +14,12 @@ public sealed class M2026_11_17_100000_DropUserPushSubscription : Migration
     public override void Down(Plan plan, Database database) =>
         plan.Create("push_subscription", [
             ModelField.Id(),
-            ModelField.Integer("user").NotNull().References("user", "id"),
-            ModelField.String("endpoint", 500).NotNull().Unique(),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
+            ModelField.String("endpoint", 500)
+                .NotNull()
+                .Unique(),
             ModelField.String("p256dh", 200).NotNull(),
             ModelField.String("auth", 100).NotNull(),
             ModelField.String("content_encoding", 20).NotNull(),

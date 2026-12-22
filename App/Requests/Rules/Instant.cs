@@ -9,7 +9,9 @@ public static class Instant
     public static DateTime ToUniversalTime(string value) =>
         value.Contains('T', StringComparison.OrdinalIgnoreCase)
             ? DateTimeOffset.Parse(value, CultureInfo.InvariantCulture).UtcDateTime
-            : DateTimeConfiguration.Resolve().ToUniversalTime(DateTime.ParseExact(value, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+            : DateTimeConfiguration.Resolve()
+                .ToUniversalTime(DateTime.ParseExact(value, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+
 
     public static DateTime ToMinute(DateTime moment) =>
         new(moment.Year, moment.Month, moment.Day, moment.Hour, moment.Minute, 0, moment.Kind);

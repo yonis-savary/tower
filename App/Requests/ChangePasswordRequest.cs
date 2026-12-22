@@ -5,9 +5,11 @@ namespace App.Requests;
 
 public sealed class ChangePasswordRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["current_password"] = Param.String(trim: false),
-        ["new_password"] = RegisterRequest.NewPasswordRule(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["current_password"] = Param.String(trim: false),
+                ["new_password"] = RegisterRequest.NewPasswordRule(),
+            });
 }

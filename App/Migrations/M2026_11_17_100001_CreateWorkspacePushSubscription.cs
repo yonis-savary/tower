@@ -12,8 +12,12 @@ public sealed class M2026_11_17_100001_CreateWorkspacePushSubscription : Migrati
     {
         plan.Create("push_subscription", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             // Given by the push service of the browser: the same in every workspace it is enabled in
             ModelField.String("endpoint", 500).NotNull(),
             ModelField.String("p256dh", 200).NotNull(),

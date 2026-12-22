@@ -6,10 +6,12 @@ namespace App.Requests;
 
 public sealed class ResolvePullRequestThreadRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        [ForgeSource.Key] = ForgeSource.Param(),
-        // false reopens it
-        ["resolved"] = Param.Boolean(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                [ForgeSource.Key] = ForgeSource.Param(),
+                // false reopens it
+                ["resolved"] = Param.Boolean(),
+            });
 }

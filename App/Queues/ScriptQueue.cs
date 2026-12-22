@@ -24,7 +24,11 @@ public sealed record QueuedScript(
     bool Manual);
 
 // The async scripts of the flows: nothing waits for them, so what goes wrong is only logged
-public sealed class ScriptQueue(FlowSecretService secrets, SandboxClient sandbox, ApiTokenService tokens, EventService events) : JobQueue<QueuedScript>
+public sealed class ScriptQueue(
+    FlowSecretService secrets,
+    SandboxClient sandbox,
+    ApiTokenService tokens,
+    EventService events) : JobQueue<QueuedScript>
 {
     public override async Task Handle(QueuedScript item)
     {
@@ -34,12 +38,25 @@ public sealed class ScriptQueue(FlowSecretService secrets, SandboxClient sandbox
         var secret = item.SecretName is { } name ? await secrets.ValueFor(flow, name) : null;
         if (item.SecretName is not null && secret is null)
         {
-            Logger.Instance.LogWarning("The async script of node {Node} in flow {Flow} names the secret {Secret}, which no longer exists", item.Node, flow.Id, item.SecretName);
+            Logger.Instance.LogWarning(
+                "The async script of node {Node} in flow {Flow} names the secret {Secret}, which no longer exists",
+                item.Node,
+                flow.Id,
+                item.SecretName);
             return;
         }
 
         var line = item.History is { } id ? await History.FindAsync(id) : null;
-        var message = Script.MessageOf(item.History, item.Event, JsonNode.Parse(item.Payload), JsonNode.Parse(item.Input), secret, item.Workspace, flow, item.Node, item.Manual);
+        var message = Script.MessageOf(
+            item.History,
+            item.Event,
+            JsonNode.Parse(item.Payload),
+            JsonNode.Parse(item.Input),
+            secret,
+            item.Workspace,
+            flow,
+            item.Node,
+            item.Manual);
         SandboxRun result;
         try
         {
@@ -47,17 +64,29 @@ public sealed class ScriptQueue(FlowSecretService secrets, SandboxClient sandbox
         }
         catch (SandboxBusy busy)
         {
-            Logger.Instance.LogWarning("The async script of node {Node} in flow {Flow} did not run, the sandbox is busy: {Reason}", item.Node, flow.Id, busy.Message);
+            Logger.Instance.LogWarning(
+                "The async script of node {Node} in flow {Flow} did not run, the sandbox is busy: {Reason}",
+                item.Node,
+                flow.Id,
+                busy.Message);
             return;
         }
 
         if (!result.IsSuccess)
         {
-            Logger.Instance.LogWarning("The async script of node {Node} in flow {Flow} ended {Status}", item.Node, flow.Id, result.Status);
+            Logger.Instance.LogWarning(
+                "The async script of node {Node} in flow {Flow} ended {Status}",
+                item.Node,
+                flow.Id,
+                result.Status);
             return;
         }
 
         if (!item.Manual && await Script.Emit(events, flow, line, result.Next) is { } refusal)
-            Logger.Instance.LogWarning("An event of the async script of node {Node} in flow {Flow} was refused: {Reason}", item.Node, flow.Id, refusal);
+            Logger.Instance.LogWarning(
+                "An event of the async script of node {Node} in flow {Flow} was refused: {Reason}",
+                item.Node,
+                flow.Id,
+                refusal);
     }
 }

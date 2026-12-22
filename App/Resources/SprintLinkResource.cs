@@ -7,10 +7,11 @@ namespace App.Resources;
 [NullableKeys("label")]
 public sealed class SprintLinkResource : ModelResource<SprintLink>
 {
-    public override object ToOutput(SprintLink link) => new
-    {
-        id = link.Id,
-        url = link.Url,
-        label = link.Label,
-    };
+    public override object ToOutput(SprintLink link) =>
+        new
+        {
+            id = link.Id,
+            url = link.Url,
+            label = link.Label,
+        };
 }

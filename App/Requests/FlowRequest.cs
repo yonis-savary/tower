@@ -9,13 +9,16 @@ namespace App.Requests;
 // `graph` is the JSON document of the editor; FlowGraphCheck tells what it must hold
 public sealed class FlowRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["name"] = FlowName.Param(),
-        ["graph"] = Param.String().WithValueCondition(
-            graph => Encoding.UTF8.GetByteCount((string)graph!) <= FlowService.MaxGraphBytes,
-            $"{{key}} must be {FlowService.MaxGraphBytes} bytes at most"),
-        ["enabled"] = Param.Boolean().Optional(),
-        ["private"] = Param.Boolean().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["name"] = FlowName.Param(),
+                ["graph"] = Param.String()
+                    .WithValueCondition(
+                        graph => Encoding.UTF8.GetByteCount((string)graph!) <= FlowService.MaxGraphBytes,
+                        $"{{key}} must be {FlowService.MaxGraphBytes} bytes at most"),
+                ["enabled"] = Param.Boolean().Optional(),
+                ["private"] = Param.Boolean().Optional(),
+            });
 }

@@ -8,11 +8,12 @@ namespace App.Resources;
 [NullableKeys("last_synced_at", "last_error")]
 public sealed class GitHubIntegrationResource : ModelResource<Integration>
 {
-    public override object ToOutput(Integration integration) => new
-    {
-        owner = integration.Setting("owner") ?? "",
-        account = integration.Setting("account") ?? "",
-        last_synced_at = integration.LastSyncedAt,
-        last_error = integration.LastError,
-    };
+    public override object ToOutput(Integration integration) =>
+        new
+        {
+            owner = integration.Setting("owner") ?? "",
+            account = integration.Setting("account") ?? "",
+            last_synced_at = integration.LastSyncedAt,
+            last_error = integration.LastError,
+        };
 }

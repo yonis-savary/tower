@@ -14,6 +14,7 @@ public abstract class TowerTestCase : CubeTestCase
 {
     public const string Password = "correct horse battery";
 
+
     // The default relay lives as long as the process: a test must not receive the signals of another
     protected TowerTestCase()
     {
@@ -23,16 +24,28 @@ public abstract class TowerTestCase : CubeTestCase
         AppEnvironment.Instance.Set("APP_KEY", "tests-only-key-of-at-least-32-bytes");
     }
 
+
     protected async Task<User> CreateUser(string email = "ada@tower.test", string password = Password) =>
         (await Inject<UserRegistration>().Register(email, password))!;
 
+
     protected async Task<User> LoginAs(string email = "ada@tower.test")
     {
-        var user = await User.FindWhereAsync(new Dictionary<string, object?> { ["email"] = email }) ?? await CreateUser(email);
-        (await PostJson("/api/auth/login", new { email, password = Password })).AssertOk();
+        var user = await User.FindWhereAsync(new Dictionary<string, object?> { ["email"] = email })
+                   ?? await CreateUser(email);
+        (await PostJson(
+            "/api/auth/login",
+            new
+            {
+                email,
+                password = Password,
+            })).AssertOk();
         return user;
     }
 
+
     protected static Workspace WorkspaceOf(User user) =>
-        Workspace.Select().Where("author", user.Id).First()!;
+        Workspace.Select()
+            .Where("author", user.Id)
+            .First()!;
 }

@@ -26,6 +26,7 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
 
     public string? PublicKey => IsEnabled ? Configuration.PublicKey : null;
 
+
     // The browsers of this user enabled in this workspace, oldest first
     public Task<Bunch<PushSubscription>> SubscriptionsOf(long workspace, long user) =>
         PushSubscription.Select()
@@ -34,18 +35,35 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
             .Order("id", "ASC")
             .ToBunchAsync();
 
+
     public async Task<PushSubscription?> FindSubscription(long workspace, long user, long id) =>
-        await PushSubscription.FindAsync(id) is { } subscription && subscription.Workspace == workspace && subscription.User == user ? subscription : null;
+        await PushSubscription.FindAsync(id) is { } subscription && subscription.Workspace == workspace
+                                                                 && subscription.User == user
+            ? subscription
+            : null;
+
 
     // Enables a browser in one workspace: a known endpoint is updated there, never duplicated
-    public async Task<PushSubscription> SaveSubscription(long workspace, long user, string endpoint, string p256dh, string auth, string contentEncoding, string? userAgent)
+    public async Task<PushSubscription> SaveSubscription(
+        long workspace,
+        long user,
+        string endpoint,
+        string p256dh,
+        string auth,
+        string contentEncoding,
+        string? userAgent)
     {
         await ClaimBrowser(user, endpoint);
         var subscription = await PushSubscription.Select()
-            .Where("endpoint", endpoint)
-            .Where("workspace", workspace)
-            .FirstAsync()
-            ?? new PushSubscription { Endpoint = endpoint, Workspace = workspace, CreatedAt = DateTime.UtcNow };
+                               .Where("endpoint", endpoint)
+                               .Where("workspace", workspace)
+                               .FirstAsync()
+                           ?? new PushSubscription
+                           {
+                               Endpoint = endpoint,
+                               Workspace = workspace,
+                               CreatedAt = DateTime.UtcNow,
+                           };
 
         subscription.User = user;
         subscription.P256dh = p256dh;
@@ -56,6 +74,7 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
         return await subscription.SaveAsync();
     }
 
+
     // A browser belongs to the last user logged in on it: what someone else enabled there is dropped, rather than
     // sending them their notifications
     public Task ClaimBrowser(long user, string endpoint) =>
@@ -64,7 +83,9 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
             .Where("user", user, "<>")
             .ExecuteAsync();
 
+
     public Task DeleteSubscription(PushSubscription subscription) => PushSubscription.DeleteIdAsync(subscription.Id);
+
 
     // False when the browser did not accept it
     public async Task<bool> SendTest(PushSubscription subscription, string title, string body)
@@ -80,6 +101,7 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
 
         return await DeliverTo(subscription, message);
     }
+
 
     public async Task NotifyMember(Workspace workspace, long user, string title, string body, string tag, string url)
     {
@@ -99,16 +121,18 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
             await DeliverTo(subscription, message);
     }
 
+
     void AddIcon(Dictionary<string, object?> message, Workspace? workspace)
     {
         if (workspace is not null && icons.PublicPath(workspace) is { } path)
             message["icon"] = path;
     }
 
+
     async Task<bool> DeliverTo(PushSubscription subscription, object message)
     {
         var sender = PushSender.Instance;
-        for (var attempt = 1; ; attempt++)
+        for (var attempt = 1;; attempt++)
         {
             PushResult result;
             try
@@ -117,7 +141,10 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
             }
             catch (Exception exception)
             {
-                Logger.Instance.LogWarning(exception, "Cannot send a push notification to {Subscription}", subscription.Id);
+                Logger.Instance.LogWarning(
+                    exception,
+                    "Cannot send a push notification to {Subscription}",
+                    subscription.Id);
                 return false;
             }
 
@@ -127,14 +154,19 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
                 await subscription.SaveAsync();
                 return true;
             }
+
             if (result.IsGone)
             {
                 await DeleteSubscription(subscription);
                 return false;
             }
+
             if (!result.IsRetryable || attempt >= MaxAttempts)
             {
-                Logger.Instance.LogWarning("The push service refused a notification to {Subscription} with {Status}", subscription.Id, result.Status);
+                Logger.Instance.LogWarning(
+                    "The push service refused a notification to {Subscription} with {Status}",
+                    subscription.Id,
+                    result.Status);
                 return false;
             }
 
@@ -142,15 +174,20 @@ public sealed partial class PushService(WorkspaceService workspaces, WorkspaceIc
         }
     }
 
+
     // Only a member of the workspace at the time of sending, whose account is active
     async Task<bool> CanReceive(long user, long workspace) =>
         await User.FindAsync(user) is { DisabledAt: null } && await workspaces.IsMember(user, workspace);
 
+
     static string Truncate(string text, int length)
     {
-        text = Whitespace().Replace(text, " ").Trim();
+        text = Whitespace()
+            .Replace(text, " ")
+            .Trim();
         return text.Length <= length ? text : $"{text[..(length - 1)].TrimEnd()}…";
     }
+
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Whitespace();

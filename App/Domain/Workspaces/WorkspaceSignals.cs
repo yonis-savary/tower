@@ -18,6 +18,9 @@ public sealed class WorkspaceSignals(WorkspaceDevicesChannel channel)
 
     public static readonly IReadOnlyList<string> Signals = [HistoryCreated, DeliveryUpdated, McpCalled];
 
+
     public Task Send(long workspace, string signal, IReadOnlyDictionary<string, object?>? details = null) =>
-        channel.Emit(new Dictionary<string, object?>(details ?? new Dictionary<string, object?>()) { ["type"] = signal }, workspace);
+        channel.Emit(
+            new Dictionary<string, object?>(details ?? new Dictionary<string, object?>()) { ["type"] = signal },
+            workspace);
 }

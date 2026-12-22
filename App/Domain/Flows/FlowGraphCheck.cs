@@ -10,6 +10,7 @@ public static partial class FlowGraphCheck
     public const int MaxNodes = 200;
     public const int MaxEdges = 500;
 
+
     public static string? ProblemOf(string json)
     {
         FlowGraph graph;
@@ -30,10 +31,11 @@ public static partial class FlowGraphCheck
             return $"node ids must be unique, {repeated.Key} is used {repeated.Count()} times";
 
         return graph.Nodes.Select(NodeProblem).FirstOrDefault(problem => problem is not null)
-            ?? graph.Edges.Select(edge => EdgeProblem(graph, edge)).FirstOrDefault(problem => problem is not null)
-            ?? DuplicateInputProblem(graph)
-            ?? VariableProblem(graph);
+               ?? graph.Edges.Select(edge => EdgeProblem(graph, edge)).FirstOrDefault(problem => problem is not null)
+               ?? DuplicateInputProblem(graph)
+               ?? VariableProblem(graph);
     }
+
 
     // A variable a node names, as a setting or in a {var.name} template of an inline value, must be defined: a run
     // would otherwise fail, or render the template as written
@@ -51,7 +53,8 @@ public static partial class FlowGraphCheck
 
             foreach (var (name, value) in node.Inputs)
             {
-                if (type.InputOf(name) is not { Connectable: true } || graph.Edges.Any(edge => edge.Target == node.Id && edge.TargetPin == name))
+                if (type.InputOf(name) is not { Connectable: true }
+                    || graph.Edges.Any(edge => edge.Target == node.Id && edge.TargetPin == name))
                     continue;
 
                 if (TemplatedVariables(value).FirstOrDefault(used => graph.VariableOf(used) is null) is { } unknown)
@@ -62,23 +65,32 @@ public static partial class FlowGraphCheck
         return null;
     }
 
-    static IEnumerable<string> TemplatedVariables(JsonNode? value) => value switch
-    {
-        JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String =>
-            VariablePlaceholder().Matches(scalar.GetValue<string>()).Select(match => match.Groups["name"].Value),
-        JsonObject entries => entries.SelectMany(entry => TemplatedVariables(entry.Value)),
-        JsonArray list => list.SelectMany(TemplatedVariables),
-        _ => [],
-    };
+
+    static IEnumerable<string> TemplatedVariables(JsonNode? value) =>
+        value switch
+        {
+            JsonValue scalar when scalar.GetValueKind() == JsonValueKind.String =>
+                VariablePlaceholder()
+                    .Matches(scalar.GetValue<string>())
+                    .Select(match => match.Groups["name"].Value),
+            JsonObject entries => entries.SelectMany(entry => TemplatedVariables(entry.Value)),
+            JsonArray list => list.SelectMany(TemplatedVariables),
+            _ => [],
+        };
+
 
     // As EventPlaceholders reads a placeholder: the name stops at a brace or a colon
     [GeneratedRegex(@"\{var\.(?<name>[A-Za-z0-9_.]+)(?::[^{}]*)?\}")]
     private static partial Regex VariablePlaceholder();
 
+
     public static IReadOnlyList<string> PatternsOf(FlowGraph graph) =>
-        [.. graph.Nodes
+    [
+        .. graph.Nodes
             .SelectMany(node => FlowNodeType.Find(node.Type) is FlowTrigger trigger ? trigger.PatternsOf(node) : [])
-            .Distinct()];
+            .Distinct()
+    ];
+
 
     static string? NodeProblem(FlowNode node)
     {
@@ -92,11 +104,13 @@ public static partial class FlowGraphCheck
             if (!pin.Inline)
                 return $"{name} of node {node.Id} only takes its value from an edge, got an inline value";
             if (pin.Options is { } options && !options.Contains(FlowValues.Text(value)))
-                return $"{name} of node {node.Id} must be one of {string.Join(", ", options)}, got {FlowValues.Text(value)}";
+                return
+                    $"{name} of node {node.Id} must be one of {string.Join(", ", options)}, got {FlowValues.Text(value)}";
         }
 
         return type.ProblemOf(node);
     }
+
 
     static string? EdgeProblem(FlowGraph graph, FlowEdge edge)
     {
@@ -113,14 +127,18 @@ public static partial class FlowGraphCheck
         return null;
     }
 
+
     // An exec input gathers any number of edges, a data input reads one value
     static string? DuplicateInputProblem(FlowGraph graph)
     {
         var repeated = graph.Edges
-            .Where(edge => FlowNodeType.Find(graph.NodeOf(edge.Target)!.Type)!.InputOf(edge.TargetPin) is { IsExec: false })
+            .Where(edge => FlowNodeType.Find(graph.NodeOf(edge.Target)!.Type)!.InputOf(edge.TargetPin) is
+                { IsExec: false })
             .GroupBy(edge => (edge.Target, edge.TargetPin))
             .FirstOrDefault(same => same.Count() > 1);
 
-        return repeated is null ? null : $"input {repeated.Key.TargetPin} of node {repeated.Key.Target} is reached by {repeated.Count()} edges, one at most";
+        return repeated is null
+            ? null
+            : $"input {repeated.Key.TargetPin} of node {repeated.Key.Target} is reached by {repeated.Count()} edges, one at most";
     }
 }

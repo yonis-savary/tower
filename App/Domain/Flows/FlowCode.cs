@@ -13,6 +13,7 @@ public sealed record FlowCode(string Name, string Graph)
     public const int Version = 1;
     public const int MaxLength = (FlowService.MaxGraphBytes + 1024) / 3 * 4 + 4;
 
+
     public static string Of(Flow flow)
     {
         var graph = JsonNode.Parse(flow.Graph)!.AsObject();
@@ -22,21 +23,30 @@ public sealed record FlowCode(string Name, string Graph)
                 inputs.Remove("key");
         }
 
-        var document = new JsonObject { ["tower_flow"] = Version, ["name"] = flow.Name, ["graph"] = graph };
+        var document = new JsonObject
+        {
+            ["tower_flow"] = Version,
+            ["name"] = flow.Name,
+            ["graph"] = graph,
+        };
         return Convert.ToBase64String(Encoding.UTF8.GetBytes(document.ToJsonString()));
     }
+
 
     // The graph of a decoded code is still to be checked by FlowGraphCheck
     public static FlowCode? Decode(string code)
     {
         var compact = string.Concat(code.Where(character => !char.IsWhiteSpace(character)));
         var bytes = new byte[compact.Length * 3 / 4];
-        if (!Convert.TryFromBase64String(compact, bytes, out var length) || DocumentOf(bytes.AsSpan(0, length)) is not { } document)
+        if (!Convert.TryFromBase64String(compact, bytes, out var length)
+            || DocumentOf(bytes.AsSpan(0, length)) is not { } document)
             return null;
 
-        if (document["tower_flow"] is not JsonValue version || !version.TryGetValue<int>(out var number) || number != Version)
+        if (document["tower_flow"] is not JsonValue version || !version.TryGetValue<int>(out var number)
+                                                            || number != Version)
             return null;
-        if (document["name"] is not JsonValue name || !name.TryGetValue<string>(out var text) || text.Length is 0 or > FlowService.MaxNameLength)
+        if (document["name"] is not JsonValue name || !name.TryGetValue<string>(out var text)
+                                                   || text.Length is 0 or > FlowService.MaxNameLength)
             return null;
         if (document["graph"] is not JsonObject graph)
             return null;
@@ -44,6 +54,7 @@ public sealed record FlowCode(string Name, string Graph)
         var json = graph.ToJsonString();
         return Encoding.UTF8.GetByteCount(json) <= FlowService.MaxGraphBytes ? new FlowCode(text, json) : null;
     }
+
 
     static JsonObject? DocumentOf(ReadOnlySpan<byte> json)
     {

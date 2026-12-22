@@ -9,7 +9,11 @@ namespace App.Domain.Agenda;
 
 // Dates are stored in UTC; the days of a recurrence, of an occurrence and of a removed occurrence are those of the
 // application timezone
-public sealed class AgendaService(Database database, HistoryService history, EventAnnouncer announcer, DateTimeConfiguration dates)
+public sealed class AgendaService(
+    Database database,
+    HistoryService history,
+    EventAnnouncer announcer,
+    DateTimeConfiguration dates)
 {
     public const string UpcomingType = "agenda.item.upcoming";
 
@@ -21,9 +25,14 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
 
     static readonly string[] With = ["participants._user", "exceptions"];
 
+
     // The items overlapping [from, to), a recurring item giving one entry per occurrence: a copy of the item with the
     // dates of that occurrence
-    public async Task<IReadOnlyList<AgendaItem>> ListIn(IReadOnlyList<long> workspaces, DateTime from, DateTime to, IReadOnlyList<long>? participants = null)
+    public async Task<IReadOnlyList<AgendaItem>> ListIn(
+        IReadOnlyList<long> workspaces,
+        DateTime from,
+        DateTime to,
+        IReadOnlyList<long>? participants = null)
     {
         var query = AgendaItem.Select(With)
             .Where("workspace", workspaces.Cast<object?>().ToList())
@@ -31,13 +40,15 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
             // The occurrences of a recurring item are found once it is read
             .WhereGroup(group => group
                 .Where("ends_at", from, ">")
-                .Or().Where("recurrence", null, "<>"));
+                .Or()
+                .Where("recurrence", null, "<>"));
 
         // An item nobody takes part in concerns everyone, whoever is looked at
         if (participants is not null)
             query.WhereGroup(group => group
                 .Where("id", ItemsOf(participants), "IN")
-                .Or().Where("id", ItemsOf(), "NOT IN"));
+                .Or()
+                .Where("id", ItemsOf(), "NOT IN"));
 
         var entries = new List<AgendaItem>();
         foreach (var item in await query.FetchAsync())
@@ -51,11 +62,15 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         return [.. entries.OrderBy(entry => entry.StartsAt).ThenBy(entry => entry.Id)];
     }
 
+
     static Query ItemsOf(IReadOnlyList<long>? users = null)
     {
         var query = Query.Select("agenda_item_participant").SelectField("item", "agenda_item_participant");
-        return users is null ? query : query.Where("user", users.Cast<object?>().ToList(), table: "agenda_item_participant");
+        return users is null
+            ? query
+            : query.Where("user", users.Cast<object?>().ToList(), table: "agenda_item_participant");
     }
+
 
     IEnumerable<AgendaItem> OccurrencesOf(AgendaItem item, DateTime from, DateTime to)
     {
@@ -68,6 +83,7 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
                 yield return Occurrence(item, start);
     }
 
+
     // The occurrence of a recurring item starting on a day, unless it was removed
     public AgendaItem? OccurrenceOf(AgendaItem item, DateOnly day)
     {
@@ -77,6 +93,7 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         return Recurrence.Of(item)!.StartOn(Local(item.StartsAt), day) is { } start ? Occurrence(item, start) : null;
     }
 
+
     // `start` is local
     AgendaItem Occurrence(AgendaItem item, DateTime start)
     {
@@ -84,18 +101,23 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         return item.Occurrence(dates.ToUniversalTime(start), dates.ToUniversalTime(start + duration));
     }
 
+
     static HashSet<DateOnly> ExcludedDays(AgendaItem item)
     {
         var series = item.Series;
         var exceptions = series.Exceptions.IsLoaded
             ? series.Exceptions.Values
-            : AgendaItemException.Select().Where("item", series.Id).Fetch();
+            : AgendaItemException.Select()
+                .Where("item", series.Id)
+                .Fetch();
 
         return [.. exceptions.Select(exception => exception.OccursOn)];
     }
 
+
     public async Task<AgendaItem?> Find(IReadOnlyList<long> workspaces, long id) =>
         await AgendaItem.FindAsync(id, With) is { } item && workspaces.Contains(item.Workspace) ? item : null;
+
 
     // Null when a participant is not a member of the workspace
     public async Task<AgendaItem?> Create(long workspace, long user, AgendaItemData data)
@@ -109,11 +131,17 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         return item;
     }
 
+
     // Without an occurrence, `data` replaces the item and its dates are those of its first occurrence. With one, they
     // are the new dates of that occurrence, and `scope` tells which occurrences change. The answer is the item holding
     // the change: a new one when an occurrence or the following ones are split from their item. Null when a
     // participant is not a member of the workspace
-    public async Task<AgendaItem?> Update(AgendaItem item, long user, AgendaItemData data, AgendaItem? occurrence = null, string scope = ScopeSeries)
+    public async Task<AgendaItem?> Update(
+        AgendaItem item,
+        long user,
+        AgendaItemData data,
+        AgendaItem? occurrence = null,
+        string scope = ScopeSeries)
     {
         if (!await AreMembers(item.Workspace, data.Participants))
             return null;
@@ -137,23 +165,36 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
             _ => MoveSeries(item, data, day),
         });
 
-        await Announce(changed, "agenda.item.updated", HistoryService.OriginUser, user, scope == ScopeSeries ? null : new()
-        {
-            ["series"] = item.Id,
-            ["occurrence"] = Day(day),
-            ["scope"] = scope,
-        });
+        await Announce(
+            changed,
+            "agenda.item.updated",
+            HistoryService.OriginUser,
+            user,
+            scope == ScopeSeries
+                ? null
+                : new()
+                {
+                    ["series"] = item.Id,
+                    ["occurrence"] = Day(day),
+                    ["scope"] = scope,
+                });
 
         return changed;
     }
 
+
     // The occurrence becomes an item of its own, which happens once
     async Task<AgendaItem> Detach(AgendaItem item, long user, AgendaItemData data, DateOnly day)
     {
-        await new AgendaItemException { Item = item.Id, OccursOn = day }.SaveAsync();
+        await new AgendaItemException
+        {
+            Item = item.Id,
+            OccursOn = day,
+        }.SaveAsync();
 
         return await Insert(item.Workspace, user, data with { Recurrence = null }, item.CreatedBy);
     }
+
 
     // The item stops the day before the occurrence, a new item starts with it
     async Task<AgendaItem> Split(AgendaItem item, long user, AgendaItemData data, DateOnly day)
@@ -172,6 +213,7 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         return created;
     }
 
+
     // Every occurrence moves as the given one did: the first one by as many days, all of them to its time
     async Task<AgendaItem> MoveSeries(AgendaItem item, AgendaItemData data, DateOnly day)
     {
@@ -183,11 +225,16 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         var first = Local(item.StartsAt).Date.AddDays(days) + newStart.TimeOfDay;
         var end = first + (Local(data.EndsAt) - newStart);
 
-        var moved = KeepRule(item, data, day) with { StartsAt = dates.ToUniversalTime(first), EndsAt = dates.ToUniversalTime(end) };
+        var moved = KeepRule(item, data, day) with
+        {
+            StartsAt = dates.ToUniversalTime(first),
+            EndsAt = dates.ToUniversalTime(end),
+        };
         await MoveExceptions(item, item, null, days);
 
         return await Save(item, moved);
     }
+
 
     // A rule sent back as the item has it moves with the occurrence: a weekly item moved from Monday to Tuesday then
     // repeats on Tuesdays
@@ -197,15 +244,23 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
             return data;
 
         return sent.WithUntil(current.Until).SameAs(current)
-            ? data with { Recurrence = current.ShiftedBy(DaysBetween(day, LocalDay(data.StartsAt))).WithUntil(sent.Until) }
+            ? data with
+            {
+                Recurrence = current.ShiftedBy(DaysBetween(day, LocalDay(data.StartsAt))).WithUntil(sent.Until),
+            }
             : data;
     }
+
 
     // The removed occurrences from `since` move with the item, by as many days
     static async Task MoveExceptions(AgendaItem from, AgendaItem to, DateOnly? since, int days)
     {
-        var exceptions = await AgendaItemException.Select().Where("item", from.Id).FetchAsync();
-        await AgendaItemException.Delete().Where("item", from.Id).ExecuteAsync();
+        var exceptions = await AgendaItemException.Select()
+            .Where("item", from.Id)
+            .FetchAsync();
+        await AgendaItemException.Delete()
+            .Where("item", from.Id)
+            .ExecuteAsync();
 
         foreach (var exception in exceptions)
         {
@@ -218,6 +273,7 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         }
     }
 
+
     // Without an occurrence, the whole item is deleted. With one, `scope` tells which occurrences are
     public async Task Delete(AgendaItem item, long user, AgendaItem? occurrence = null, string scope = ScopeSeries)
     {
@@ -229,8 +285,12 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         {
             await database.TransactionAsync(async _ =>
             {
-                await AgendaItemParticipant.Delete().Where("item", item.Id).ExecuteAsync();
-                await AgendaItemException.Delete().Where("item", item.Id).ExecuteAsync();
+                await AgendaItemParticipant.Delete()
+                    .Where("item", item.Id)
+                    .ExecuteAsync();
+                await AgendaItemException.Delete()
+                    .Where("item", item.Id)
+                    .ExecuteAsync();
                 await AgendaItem.DeleteIdAsync(item.Id);
             });
 
@@ -239,7 +299,11 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         }
 
         if (scope == ScopeOccurrence)
-            await new AgendaItemException { Item = item.Id, OccursOn = day!.Value }.SaveAsync();
+            await new AgendaItemException
+            {
+                Item = item.Id,
+                OccursOn = day!.Value,
+            }.SaveAsync();
         else
         {
             item.RecurrenceUntil = day!.Value.AddDays(-1);
@@ -247,15 +311,28 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
             await item.SaveAsync();
         }
 
-        await Announce(occurrence, "agenda.item.deleted", HistoryService.OriginUser, user, new() { ["occurrence"] = Day(day!.Value), ["scope"] = scope });
+        await Announce(
+            occurrence,
+            "agenda.item.deleted",
+            HistoryService.OriginUser,
+            user,
+            new()
+            {
+                ["occurrence"] = Day(day!.Value),
+                ["scope"] = scope,
+            });
     }
 
+
     public Task AnnounceUpcoming() => AnnounceUpcomingAt(DateTime.UtcNow);
+
 
     public async Task AnnounceUpcomingAt(DateTime now)
     {
         var minute = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0, DateTimeKind.Utc);
-        var workspaces = await Workspace.Select().Where("agenda_reminder_minutes", null, "<>").FetchAsync();
+        var workspaces = await Workspace.Select()
+            .Where("agenda_reminder_minutes", null, "<>")
+            .FetchAsync();
 
         foreach (var workspace in workspaces)
         {
@@ -270,7 +347,8 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
                 .Where("starts_at", next, "<")
                 .WhereGroup(group => group
                     .Where("starts_at", start, ">=")
-                    .Or().Where("recurrence", null, "<>"))
+                    .Or()
+                    .Where("recurrence", null, "<>"))
                 .Order("id", "ASC")
                 .FetchAsync();
 
@@ -278,36 +356,68 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
             {
                 if (!item.IsRecurring)
                 {
-                    await Announce(item, UpcomingType, HistoryService.OriginAgenda, null, new() { ["minutes"] = minutes });
+                    await Announce(
+                        item,
+                        UpcomingType,
+                        HistoryService.OriginAgenda,
+                        null,
+                        new() { ["minutes"] = minutes });
                     continue;
                 }
 
                 var day = LocalDay(start);
-                if (OccurrenceOf(item, day) is { } occurrence && occurrence.StartsAt >= start && occurrence.StartsAt < next)
-                    await Announce(occurrence, UpcomingType, HistoryService.OriginAgenda, null, new() { ["minutes"] = minutes, ["occurrence"] = Day(day) });
+                if (OccurrenceOf(item, day) is { } occurrence && occurrence.StartsAt >= start
+                                                              && occurrence.StartsAt < next)
+                    await Announce(
+                        occurrence,
+                        UpcomingType,
+                        HistoryService.OriginAgenda,
+                        null,
+                        new()
+                        {
+                            ["minutes"] = minutes,
+                            ["occurrence"] = Day(day),
+                        });
             }
         }
     }
 
-    public Dictionary<string, object?> PayloadOf(AgendaItem item) => new()
-    {
-        ["item"] = item.Id,
-        ["title"] = item.Title,
-        ["starts_at"] = dates.Format(item.StartsAt),
-        ["ends_at"] = dates.Format(item.EndsAt),
-        ["all_day"] = item.AllDay,
-        ["link"] = item.Link,
-        ["color"] = item.Color,
-        ["recurrence"] = Recurrence.Of(item)?.ToOutput(),
-        ["participants"] = item.ParticipantUsers.Select(user => new { id = user.Id, email = user.Email }).ToList(),
-    };
+
+    public Dictionary<string, object?> PayloadOf(AgendaItem item) =>
+        new()
+        {
+            ["item"] = item.Id,
+            ["title"] = item.Title,
+            ["starts_at"] = dates.Format(item.StartsAt),
+            ["ends_at"] = dates.Format(item.EndsAt),
+            ["all_day"] = item.AllDay,
+            ["link"] = item.Link,
+            ["color"] = item.Color,
+            ["recurrence"] = Recurrence.Of(item)?.ToOutput(),
+            ["participants"] = item.ParticipantUsers.Select(user => new
+                {
+                    id = user.Id,
+                    email = user.Email,
+                })
+                .ToList(),
+        };
+
 
     // The local day an occurrence starts on, which names it
     public DateOnly LocalDay(DateTime moment) => DateOnly.FromDateTime(Local(moment));
 
+
     // The author of a series stays the author of the items split from it
     Task<AgendaItem> Insert(long workspace, long user, AgendaItemData data, long? author = null) =>
-        Save(new AgendaItem { Workspace = workspace, CreatedBy = author ?? user, CreatedAt = DateTime.UtcNow }, data);
+        Save(
+            new AgendaItem
+            {
+                Workspace = workspace,
+                CreatedBy = author ?? user,
+                CreatedAt = DateTime.UtcNow,
+            },
+            data);
+
 
     // Inside the transaction of the caller
     static async Task<AgendaItem> Save(AgendaItem item, AgendaItemData data)
@@ -321,21 +431,31 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         item.Color = data.Color;
         item.Recurrence = data.Recurrence?.Frequency;
         item.RecurrenceInterval = data.Recurrence?.Interval ?? 1;
-        item.RecurrenceWeekdays = data.Recurrence is { Days.Count: > 0 } recurrence ? string.Join(',', recurrence.Days) : null;
+        item.RecurrenceWeekdays =
+            data.Recurrence is { Days.Count: > 0 } recurrence ? string.Join(',', recurrence.Days) : null;
         item.RecurrenceUntil = data.Recurrence?.Until;
         item.UpdatedAt = DateTime.UtcNow;
         await item.SaveAsync();
 
-        await AgendaItemParticipant.Delete().Where("item", item.Id).ExecuteAsync();
+        await AgendaItemParticipant.Delete()
+            .Where("item", item.Id)
+            .ExecuteAsync();
         foreach (var user in data.Participants)
-            await new AgendaItemParticipant { Item = item.Id, User = user }.SaveAsync();
+            await new AgendaItemParticipant
+            {
+                Item = item.Id,
+                User = user,
+            }.SaveAsync();
 
         // The removed occurrences mean nothing to an item that happens once
         if (data.Recurrence is null)
-            await AgendaItemException.Delete().Where("item", item.Id).ExecuteAsync();
+            await AgendaItemException.Delete()
+                .Where("item", item.Id)
+                .ExecuteAsync();
 
         return (await AgendaItem.FindAsync(item.Id, With))!;
     }
+
 
     static async Task<bool> AreMembers(long workspace, IReadOnlyList<long> users)
     {
@@ -350,9 +470,19 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         return members == users.Count;
     }
 
-    async Task Announce(AgendaItem item, string type, string origin, long? user, Dictionary<string, object?>? details = null)
+
+    async Task Announce(
+        AgendaItem item,
+        string type,
+        string origin,
+        long? user,
+        Dictionary<string, object?>? details = null)
     {
-        var logged = new Dictionary<string, object?> { ["title"] = item.Title, ["item"] = item.Id };
+        var logged = new Dictionary<string, object?>
+        {
+            ["title"] = item.Title,
+            ["item"] = item.Id,
+        };
         var payload = PayloadOf(item);
         foreach (var (key, value) in details ?? [])
             logged[key] = payload[key] = value;
@@ -361,9 +491,12 @@ public sealed class AgendaService(Database database, HistoryService history, Eve
         await announcer.Announce(item.Workspace, line.Id, type, JsonPayload.Of(payload));
     }
 
+
     DateTime Local(DateTime moment) => dates.ToApplicationTime(moment).DateTime;
 
+
     static int DaysBetween(DateOnly from, DateOnly to) => to.DayNumber - from.DayNumber;
+
 
     static string Day(DateOnly day) => day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 }

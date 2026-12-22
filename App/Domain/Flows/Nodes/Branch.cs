@@ -10,5 +10,6 @@ public sealed class Branch : FlowAction
 
     protected override IReadOnlyList<string> ExecOutputs => ["true", "false"];
 
+
     public override async Task<string?> Execute(FlowStep step) => await step.Boolean("condition") ? "true" : "false";
 }

@@ -13,6 +13,7 @@ public sealed class FrontendServer(string directory) : StaticServer(directory)
     // index.html, icons, manifest: kept, but checked again on each use to follow deployments
     const string Revalidate = "no-cache";
 
+
     public override void Routes(Router router)
     {
         if (IndexFile is not { } index)
@@ -21,10 +22,14 @@ public sealed class FrontendServer(string directory) : StaticServer(directory)
         router.AddRoutes(Route.Get("/{any:any}", () => WithCachePolicy(Response.File(index), Revalidate)));
     }
 
+
     public override async Task<Response?> Handle(Request request) =>
         await base.Handle(request) is { } response
-            ? WithCachePolicy(response, request.Path.StartsWith("/assets/", StringComparison.Ordinal) ? Immutable : Revalidate)
+            ? WithCachePolicy(
+                response,
+                request.Path.StartsWith("/assets/", StringComparison.Ordinal) ? Immutable : Revalidate)
             : null;
+
 
     static Response WithCachePolicy(Response response, string policy) =>
         response.WithHeaders(new Dictionary<string, string> { ["Cache-Control"] = policy });

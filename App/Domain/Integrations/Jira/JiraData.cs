@@ -32,7 +32,13 @@ public sealed record JiraColumn(string Name, IReadOnlyList<string> StatusIds);
 
 public sealed record JiraTransition(string Id, string Name, string StatusId, string Status, string StatusCategory);
 
-public sealed record JiraAttachment(string Id, string Filename, string MimeType, long Size, string Created, string? Author);
+public sealed record JiraAttachment(
+    string Id,
+    string Filename,
+    string MimeType,
+    long Size,
+    string Created,
+    string? Author);
 
 public sealed record JiraComment(string Author, string Created, string Body);
 
@@ -65,7 +71,11 @@ public sealed record JiraWorkedIssue(
 // Truncated beyond one page, the most recently updated kept
 public sealed record JiraWorkedIssues(IReadOnlyList<JiraWorkedIssue> Issues, bool Truncated);
 
-public sealed record JiraProfileReading(string BoardName, IReadOnlyList<JiraColumn> Columns, IReadOnlyList<string> DoneStatuses, IReadOnlyList<JiraIssueData> Issues);
+public sealed record JiraProfileReading(
+    string BoardName,
+    IReadOnlyList<JiraColumn> Columns,
+    IReadOnlyList<string> DoneStatuses,
+    IReadOnlyList<JiraIssueData> Issues);
 
 public interface IJiraIssueChangeDetector
 {

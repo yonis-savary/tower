@@ -10,9 +10,14 @@ public sealed class BuildObject : FlowFunction
     public override string Type => "value.object";
 
     public override IReadOnlyList<FlowPin> Inputs =>
-        [FlowPin.Json("base", new JsonObject()), .. Enumerable.Range(1, Fields).SelectMany(index => new[] { FlowPin.Setting($"key_{index}"), FlowPin.Json($"value_{index}") })];
+    [
+        FlowPin.Json("base", new JsonObject()),
+        .. Enumerable.Range(1, Fields)
+            .SelectMany(index => new[] { FlowPin.Setting($"key_{index}"), FlowPin.Json($"value_{index}") })
+    ];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Json("object")];
+
 
     public override async Task Evaluate(FlowStep step)
     {

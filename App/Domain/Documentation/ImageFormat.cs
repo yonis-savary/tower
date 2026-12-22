@@ -14,6 +14,7 @@ public static class ImageFormat
         ["image/webp"] = "webp",
     };
 
+
     public static string? TypeOf(ReadOnlySpan<byte> content)
     {
         if (IsPng(content))
@@ -28,6 +29,7 @@ public static class ImageFormat
         return null;
     }
 
+
     // The IHDR chunk comes first and gives the size
     static bool IsPng(ReadOnlySpan<byte> content) =>
         content.Length >= 24
@@ -36,11 +38,13 @@ public static class ImageFormat
         && BinaryPrimitives.ReadUInt32BigEndian(content[16..20]) > 0
         && BinaryPrimitives.ReadUInt32BigEndian(content[20..24]) > 0;
 
+
     static bool IsGif(ReadOnlySpan<byte> content) =>
         content.Length >= 10
         && (content[..6].SequenceEqual("GIF87a"u8) || content[..6].SequenceEqual("GIF89a"u8))
         && BinaryPrimitives.ReadUInt16LittleEndian(content[6..8]) > 0
         && BinaryPrimitives.ReadUInt16LittleEndian(content[8..10]) > 0;
+
 
     static bool IsWebp(ReadOnlySpan<byte> content)
     {
@@ -50,11 +54,12 @@ public static class ImageFormat
         var chunk = content[12..16];
         if (chunk.SequenceEqual("VP8 "u8))
             return content[23] == 0x9D && content[24] == 0x01 && content[25] == 0x2A
-                && (BinaryPrimitives.ReadUInt16LittleEndian(content[26..28]) & 0x3FFF) > 0
-                && (BinaryPrimitives.ReadUInt16LittleEndian(content[28..30]) & 0x3FFF) > 0;
+                   && (BinaryPrimitives.ReadUInt16LittleEndian(content[26..28]) & 0x3FFF) > 0
+                   && (BinaryPrimitives.ReadUInt16LittleEndian(content[28..30]) & 0x3FFF) > 0;
 
         return chunk.SequenceEqual("VP8L"u8) ? content[20] == 0x2F : chunk.SequenceEqual("VP8X"u8);
     }
+
 
     // Walks the segments up to a start of frame, which gives the size
     static bool IsJpeg(ReadOnlySpan<byte> content)
@@ -82,8 +87,8 @@ public static class ImageFormat
             // SOF0 to SOF15, but DHT (C4), JPG (C8) and DAC (CC)
             if (marker is >= 0xC0 and <= 0xCF and not 0xC4 and not 0xC8 and not 0xCC)
                 return offset + 9 <= content.Length
-                    && BinaryPrimitives.ReadUInt16BigEndian(content[(offset + 5)..(offset + 7)]) > 0
-                    && BinaryPrimitives.ReadUInt16BigEndian(content[(offset + 7)..(offset + 9)]) > 0;
+                       && BinaryPrimitives.ReadUInt16BigEndian(content[(offset + 5)..(offset + 7)]) > 0
+                       && BinaryPrimitives.ReadUInt16BigEndian(content[(offset + 7)..(offset + 9)]) > 0;
 
             offset += 2 + length;
         }

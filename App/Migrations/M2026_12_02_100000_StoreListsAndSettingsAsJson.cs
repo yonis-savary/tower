@@ -36,6 +36,8 @@ public sealed class M2026_12_02_100000_StoreListsAndSettingsAsJson : Migration
         foreach (var (table, column, nullable, length) in Columns)
             plan.AlterColumn(table, column, ModelField.String(column, length).Nullable(nullable));
 
-        plan.AlterColumn("access_key", "listen", ModelField.String("listen", 1000).NotNull().Default("[\"*\"]"));
+        plan.AlterColumn("access_key", "listen", ModelField.String("listen", 1000)
+            .NotNull()
+            .Default("[\"*\"]"));
     }
 }

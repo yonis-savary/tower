@@ -12,8 +12,12 @@ public sealed class M2026_11_09_150002_CreateWorkspaceMemberTable : Migration
     {
         plan.Create("workspace_member", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
         ]);
 
         plan.AddUniqueIndex("workspace_member", "workspace", "user");

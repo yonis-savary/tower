@@ -13,6 +13,7 @@ public sealed partial class JiraClient(string site, string email, string token) 
 
     public override string UserAgent => "tower";
 
+
     // Null on a 404
     public async Task<JsonElement?> Read(string path, IReadOnlyDictionary<string, string>? query = null)
     {
@@ -25,11 +26,15 @@ public sealed partial class JiraClient(string site, string email, string token) 
         };
     }
 
+
     public async Task<byte[]> ReadBytes(string path)
     {
         var response = await Call("GET", path, accept: "*/*");
-        return response.Status == 200 ? response.Body : throw new InvalidOperationException(DescribeFailure(response.Status, path));
+        return response.Status == 200
+            ? response.Body
+            : throw new InvalidOperationException(DescribeFailure(response.Status, path));
     }
+
 
     // The status and the answer, whatever they are
     public async Task<(int Status, JsonElement? Body)> Post(string path, object body)
@@ -45,9 +50,17 @@ public sealed partial class JiraClient(string site, string email, string token) 
         }
     }
 
-    public static string DescribeFailure(int status, string path) => $"Jira answered {status} on {QueryString().Replace(path, "")}";
 
-    async Task<HttpFetchResponse> Call(string method, string path, IReadOnlyDictionary<string, string>? query = null, string accept = "application/json", object? body = null)
+    public static string DescribeFailure(int status, string path) =>
+        $"Jira answered {status} on {QueryString().Replace(path, "")}";
+
+
+    async Task<HttpFetchResponse> Call(
+        string method,
+        string path,
+        IReadOnlyDictionary<string, string>? query = null,
+        string accept = "application/json",
+        object? body = null)
     {
         var headers = new Dictionary<string, string>
         {
@@ -59,11 +72,21 @@ public sealed partial class JiraClient(string site, string email, string token) 
 
         var url = Site + path;
         if (query is { Count: > 0 })
-            url += "?" + string.Join("&", query.Select(parameter => $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
+            url += "?" + string.Join(
+                "&",
+                query.Select(parameter =>
+                    $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
 
-        var result = await Send(new HttpFetchRequest(method, new Uri(url), headers, body is null ? null : Encoding.UTF8.GetBytes(JsonPayload.Of(body))));
-        return result.Response ?? throw new InvalidOperationException($"Jira could not be reached on {path}: {result.Message}");
+        var result = await Send(
+            new HttpFetchRequest(
+                method,
+                new Uri(url),
+                headers,
+                body is null ? null : Encoding.UTF8.GetBytes(JsonPayload.Of(body))));
+        return result.Response
+               ?? throw new InvalidOperationException($"Jira could not be reached on {path}: {result.Message}");
     }
+
 
     [GeneratedRegex(@"\?.*")]
     private static partial Regex QueryString();

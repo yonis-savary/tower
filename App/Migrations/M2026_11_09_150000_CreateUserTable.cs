@@ -11,7 +11,9 @@ public sealed class M2026_11_09_150000_CreateUserTable : Migration
     public override void Up(Plan plan, Database database) =>
         plan.Create("user", [
             ModelField.Id(),
-            ModelField.String("email", 255).NotNull().Unique(),
+            ModelField.String("email", 255)
+                .NotNull()
+                .Unique(),
             ModelField.String("password_hash", 255).NotNull(),
             ModelField.Datetime("created_at").NotNull(),
             ModelField.Datetime("disabled_at"),

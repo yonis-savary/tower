@@ -6,9 +6,11 @@ namespace App.Requests;
 
 public sealed class UpdatePullRequestDescriptionRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        [ForgeSource.Key] = ForgeSource.Param(),
-        ["description"] = Param.String(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                [ForgeSource.Key] = ForgeSource.Param(),
+                ["description"] = Param.String(),
+            });
 }

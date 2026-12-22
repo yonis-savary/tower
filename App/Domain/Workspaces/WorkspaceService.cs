@@ -21,7 +21,8 @@ public sealed class WorkspaceService(
     DiagramService diagrams,
     WorkspaceIconService icons)
 {
-    public static readonly IReadOnlyList<string> Sections = ["tasks", "jira", "merge_requests", "documentation", "diagrams", "agenda"];
+    public static readonly IReadOnlyList<string> Sections =
+        ["tasks", "jira", "merge_requests", "documentation", "diagrams", "agenda"];
 
     public const int MaxAgendaReminderMinutes = 10080;
 
@@ -30,6 +31,7 @@ public sealed class WorkspaceService(
     public const string McpWrite = "write";
 
     public static readonly IReadOnlyList<string> McpAccesses = [McpBlocked, McpRead, McpWrite];
+
 
     // Being a member of someone else's workspace does not count
     public async Task CreateDefault(User user)
@@ -40,12 +42,23 @@ public sealed class WorkspaceService(
         await Create(user.Id, "Mon workspace");
     }
 
-    public Task<Workspace> Create(long userId, string name) => database.TransactionAsync(async transaction =>
-    {
-        var workspace = await new Workspace { Name = name, Author = userId }.SaveAsync(transaction);
-        await new WorkspaceMember { Workspace = workspace.Id, User = userId }.SaveAsync(transaction);
-        return workspace;
-    });
+
+    public Task<Workspace> Create(long userId, string name) =>
+        database.TransactionAsync(async transaction =>
+        {
+            var workspace = await new Workspace
+            {
+                Name = name,
+                Author = userId,
+            }.SaveAsync(transaction);
+            await new WorkspaceMember
+            {
+                Workspace = workspace.Id,
+                User = userId,
+            }.SaveAsync(transaction);
+            return workspace;
+        });
+
 
     // `sections` null keeps the current ones; `agendaReminderMinutes` is only changed when `changesAgendaReminder`
     public Task<Workspace> Update(
@@ -68,9 +81,11 @@ public sealed class WorkspaceService(
         return workspace.SaveAsync();
     }
 
+
     // null when the user is not a member of this workspace
     public async Task<Workspace?> FindFor(long userId, long workspaceId) =>
         await IsMember(userId, workspaceId) ? await Workspace.FindAsync(workspaceId) : null;
+
 
     // Oldest membership first
     public async Task<Bunch<User>> Members(Workspace workspace)
@@ -83,25 +98,38 @@ public sealed class WorkspaceService(
         return memberships.Map(membership => membership.UserRelation.Value!);
     }
 
+
     // null when no active account has this e-mail; adding someone already member changes nothing
     public async Task<User?> AddMember(Workspace workspace, string email)
     {
-        if (await User.FindWhereAsync(new Dictionary<string, object?> { ["email"] = email }) is not { DisabledAt: null } user)
+        if (await User.FindWhereAsync(new Dictionary<string, object?> { ["email"] = email }) is not
+            { DisabledAt: null } user)
             return null;
 
         if (!await IsMember(user.Id, workspace.Id))
-            await new WorkspaceMember { Workspace = workspace.Id, User = user.Id }.SaveAsync();
+            await new WorkspaceMember
+            {
+                Workspace = workspace.Id,
+                User = user.Id,
+            }.SaveAsync();
 
         return user;
     }
 
+
     // false when the user is its last member: a workspace is deleted, never left empty
     public async Task<bool> RemoveMember(Workspace workspace, long userId)
     {
-        if (await WorkspaceMember.Select().Where("workspace", workspace.Id).CountAsync() <= 1)
+        if (await WorkspaceMember.Select()
+                .Where("workspace", workspace.Id)
+                .CountAsync() <= 1)
             return false;
 
-        var ofTheMember = new Dictionary<string, object?> { ["workspace"] = workspace.Id, ["user"] = userId };
+        var ofTheMember = new Dictionary<string, object?>
+        {
+            ["workspace"] = workspace.Id,
+            ["user"] = userId,
+        };
         await WorkspaceMember.DeleteWhereAsync(ofTheMember);
         // The devices they set up would keep receiving every event of the workspace
         foreach (var key in await keys.CreatedBy(workspace.Id, userId))
@@ -117,6 +145,7 @@ public sealed class WorkspaceService(
         return true;
     }
 
+
     // Everything the workspace holds, in one transaction. No foreign key cascades: children go before the rows they
     // reference
     public async Task Delete(Workspace workspace)
@@ -126,33 +155,74 @@ public sealed class WorkspaceService(
 
         await database.TransactionAsync(async _ =>
         {
-            await EventDelivery.Delete().Where("history", IdsOf(History.Table, id), "IN").ExecuteAsync();
+            await EventDelivery.Delete()
+                .Where("history", IdsOf(History.Table, id), "IN")
+                .ExecuteAsync();
             // The lines reference each other: MySQL checks the key row by row, in no given order
-            await History.Update().Set("parent", null).Where("workspace", id).ExecuteAsync();
-            await History.Delete().Where("workspace", id).ExecuteAsync();
-            await SprintLink.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
-            await SprintDocPage.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
-            await SprintDiagram.Delete().Where("sprint", IdsOf(Sprint.Table, id), "IN").ExecuteAsync();
-            await TaskModel.Delete().Where("workspace", id).ExecuteAsync();
-            await Sprint.Delete().Where("workspace", id).ExecuteAsync();
-            foreach (var integration in await Integration.Select().Where("workspace", id).FetchAsync())
+            await History.Update()
+                .Set("parent", null)
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await History.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await SprintLink.Delete()
+                .Where("sprint", IdsOf(Sprint.Table, id), "IN")
+                .ExecuteAsync();
+            await SprintDocPage.Delete()
+                .Where("sprint", IdsOf(Sprint.Table, id), "IN")
+                .ExecuteAsync();
+            await SprintDiagram.Delete()
+                .Where("sprint", IdsOf(Sprint.Table, id), "IN")
+                .ExecuteAsync();
+            await TaskModel.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await Sprint.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            foreach (var integration in await Integration.Select()
+                         .Where("workspace", id)
+                         .FetchAsync())
                 await integrations.Delete(integration);
-            await ConfigDownload.Delete().Where("access_key", IdsOf(AccessKey.Table, id), "IN").ExecuteAsync();
+            await ConfigDownload.Delete()
+                .Where("access_key", IdsOf(AccessKey.Table, id), "IN")
+                .ExecuteAsync();
             await documentation.DeleteWorkspacePages(id);
             await diagrams.DeleteWorkspaceDiagrams(id);
-            await AgendaItemParticipant.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
-            await AgendaItemException.Delete().Where("item", IdsOf(AgendaItem.Table, id), "IN").ExecuteAsync();
-            await AgendaItem.Delete().Where("workspace", id).ExecuteAsync();
+            await AgendaItemParticipant.Delete()
+                .Where("item", IdsOf(AgendaItem.Table, id), "IN")
+                .ExecuteAsync();
+            await AgendaItemException.Delete()
+                .Where("item", IdsOf(AgendaItem.Table, id), "IN")
+                .ExecuteAsync();
+            await AgendaItem.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
             await flows.DeleteAllOf(id);
 
-            await AccessKey.Delete().Where("workspace", id).ExecuteAsync();
-            await ApiToken.Delete().Where("workspace", id).ExecuteAsync();
-            await QuickAction.Delete().Where("workspace", id).ExecuteAsync();
-            await PushSubscription.Delete().Where("workspace", id).ExecuteAsync();
-            await DocImage.Delete().Where("workspace", id).ExecuteAsync();
-            await WorkspaceMember.Delete().Where("workspace", id).ExecuteAsync();
+            await AccessKey.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await ApiToken.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await QuickAction.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await PushSubscription.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await DocImage.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
+            await WorkspaceMember.Delete()
+                .Where("workspace", id)
+                .ExecuteAsync();
 
-            await Workspace.Delete().Where("id", id).ExecuteAsync();
+            await Workspace.Delete()
+                .Where("id", id)
+                .ExecuteAsync();
         });
 
         // Once the rows are gone: a failed deletion keeps its files
@@ -160,7 +230,9 @@ public sealed class WorkspaceService(
         docImages.DeleteFiles(imageFiles);
     }
 
+
     public async Task<bool> IsLastWorkspaceOf(long userId) => await Memberships(userId).CountAsync() <= 1;
+
 
     // In the order of Sections; a workspace never configured has them all
     public static IReadOnlyList<string> SectionsOf(Workspace workspace)
@@ -169,6 +241,7 @@ public sealed class WorkspaceService(
         var saved = workspace.Sections is IEnumerable<object?> sections ? sections.OfType<string>() : Sections;
         return [.. Sections.Intersect(saved)];
     }
+
 
     public async Task<IReadOnlyList<long>> ReachableIds(long userId)
     {
@@ -179,8 +252,15 @@ public sealed class WorkspaceService(
         return [.. (await ListFor(userId)).Map(workspace => workspace.Id)];
     }
 
+
     public Task<bool> IsMember(long userId, long workspaceId) =>
-        WorkspaceMember.ExistsWhereAsync(new Dictionary<string, object?> { ["user"] = userId, ["workspace"] = workspaceId });
+        WorkspaceMember.ExistsWhereAsync(
+            new Dictionary<string, object?>
+            {
+                ["user"] = userId,
+                ["workspace"] = workspaceId,
+            });
+
 
     // Oldest membership first
     public async Task<Bunch<Workspace>> ListFor(long userId)
@@ -188,6 +268,7 @@ public sealed class WorkspaceService(
         var memberships = await Memberships(userId).ToBunchAsync();
         return memberships.Map(membership => membership.WorkspaceRelation.Value!);
     }
+
 
     public async Task<Workspace?> SelectFirst(long userId)
     {
@@ -202,6 +283,7 @@ public sealed class WorkspaceService(
         return workspace;
     }
 
+
     // null when the user is not a member of this workspace
     public async Task<Workspace?> Select(long userId, long workspaceId)
     {
@@ -212,16 +294,19 @@ public sealed class WorkspaceService(
         return await Workspace.FindAsync(workspaceId);
     }
 
+
     // The selected workspace, or the first one found when the user no longer belongs to it
     public async Task<Workspace?> Current(long userId) =>
         SelectedWorkspace.Get() is { } selected && await IsMember(userId, selected)
             ? await Workspace.FindAsync(selected)
             : await SelectFirst(userId);
 
+
     static Query<Row> IdsOf(string table, long workspace) =>
         Query.Select(table)
             .SelectField("id", table)
             .Where("workspace", workspace, table: table);
+
 
     static Query<WorkspaceMember> Memberships(long userId) =>
         WorkspaceMember.Select("_workspace")

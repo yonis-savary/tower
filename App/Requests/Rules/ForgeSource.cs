@@ -8,5 +8,9 @@ public static class ForgeSource
 {
     public const string Key = "source";
 
-    public static Param Param() => Cube.Web.Http.Rules.Param.String().InArray(IntegrationService.ForgeTypes).Optional();
+
+    public static Param Param() =>
+        Cube.Web.Http.Rules.Param.String()
+            .InArray(IntegrationService.ForgeTypes)
+            .Optional();
 }

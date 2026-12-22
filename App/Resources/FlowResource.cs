@@ -10,9 +10,13 @@ public sealed class FlowResource : ModelResource<Flow>
 {
     public override object ToOutput(Flow flow) => Fields(flow);
 
+
     public static Dictionary<string, object?> Fields(Flow flow)
     {
-        var lastRun = FlowRun.Select().Where("flow", flow.Id).Order("id", "DESC").First();
+        var lastRun = FlowRun.Select()
+            .Where("flow", flow.Id)
+            .Order("id", "DESC")
+            .First();
 
         return new Dictionary<string, object?>
         {
@@ -23,7 +27,14 @@ public sealed class FlowResource : ModelResource<Flow>
             ["private"] = flow.Private,
             ["user"] = flow.User,
             ["updated_at"] = flow.UpdatedAt,
-            ["last_run"] = lastRun is null ? null : new { id = lastRun.Id, status = lastRun.Status, created_at = lastRun.CreatedAt },
+            ["last_run"] = lastRun is null
+                ? null
+                : new
+                {
+                    id = lastRun.Id,
+                    status = lastRun.Status,
+                    created_at = lastRun.CreatedAt,
+                },
         };
     }
 }

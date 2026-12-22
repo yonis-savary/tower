@@ -16,13 +16,19 @@ public static partial class PayloadTemplate
         return [.. defaults.Select(parameter => new PayloadParameter(parameter.Key, parameter.Value))];
     }
 
+
     // The parameters given two different defaults
     public static IReadOnlyList<string> ConflictingDefaults(string template) =>
-        [.. Placeholders(template)
+    [
+        .. Placeholders(template)
             .Where(placeholder => placeholder.Default is not null)
             .GroupBy(placeholder => placeholder.Name)
-            .Where(placeholder => placeholder.Select(given => given.Default).Distinct().Count() > 1)
-            .Select(placeholder => placeholder.Key)];
+            .Where(placeholder => placeholder.Select(given => given.Default)
+                .Distinct()
+                .Count() > 1)
+            .Select(placeholder => placeholder.Key)
+    ];
+
 
     // Every parameter replaced by null: only the structure around them is checked
     public static bool IsObjectTemplate(string template)
@@ -31,21 +37,28 @@ public static partial class PayloadTemplate
         return Render(template, nulls, int.MaxValue).Refusal is null;
     }
 
+
     // A string value is put as is, anything else as JSON. The payload is a JSON object of `maxBytes` at most
-    public static (string? Payload, PayloadRefusal? Refusal) Render(string template, IReadOnlyDictionary<string, object?> values, int maxBytes)
+    public static (string? Payload, PayloadRefusal? Refusal) Render(
+        string template,
+        IReadOnlyDictionary<string, object?> values,
+        int maxBytes)
     {
         var parameters = Parameters(template);
         var names = parameters.Select(parameter => parameter.Name).ToList();
 
         var unknown = values.Keys.Except(names).ToList();
         if (unknown.Count > 0)
-            return Refused($"Unknown parameters {string.Join(", ", unknown)}, expected {(names.Count == 0 ? "none" : string.Join(", ", names))}");
+            return Refused(
+                $"Unknown parameters {string.Join(", ", unknown)}, expected {(names.Count == 0 ? "none" : string.Join(", ", names))}");
 
         var text = parameters.ToDictionary(
             parameter => parameter.Name,
             parameter => values.TryGetValue(parameter.Name, out var value) ? Text(value) : parameter.Default);
 
-        var missing = text.Where(parameter => parameter.Value is null).Select(parameter => parameter.Key).ToList();
+        var missing = text.Where(parameter => parameter.Value is null)
+            .Select(parameter => parameter.Key)
+            .ToList();
         if (missing.Count > 0)
             return Refused($"Missing values for {string.Join(", ", missing)}");
 
@@ -61,12 +74,18 @@ public static partial class PayloadTemplate
         return (payload, null);
     }
 
+
     static (string?, PayloadRefusal?) Refused(string message) => (null, new PayloadRefusal(message));
 
+
     static IEnumerable<(string Name, string? Default)> Placeholders(string template) =>
-        Placeholder().Matches(template).Select(match => (match.Groups[1].Value, match.Groups[2].Success ? match.Groups[2].Value : null));
+        Placeholder()
+            .Matches(template)
+            .Select(match => (match.Groups[1].Value, match.Groups[2].Success ? match.Groups[2].Value : null));
+
 
     static string Text(object? value) => value as string ?? JsonPayload.Of(value);
+
 
     // The default ends at the first }}, on the same line
     [GeneratedRegex(@"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:=\s*(.*?)\s*)?\}\}")]

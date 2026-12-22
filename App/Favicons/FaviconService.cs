@@ -20,6 +20,7 @@ public sealed partial class FaviconService : Component<FaviconService>
 
     sealed record CachedFavicon(string? Type, string? File);
 
+
     // The favicon of the site a link points to, read once a month; null when the site has none or cannot be reached
     public async Task<Favicon?> Of(string url)
     {
@@ -39,23 +40,31 @@ public sealed partial class FaviconService : Component<FaviconService>
         // A site without icon is asked again the next day, not on every page shown
         await cache.SetAsync(
             key,
-            discovered is { } found ? new CachedFavicon(found.Type, storage.GetPath(key)) : new CachedFavicon(null, null),
+            discovered is { } found
+                ? new CachedFavicon(found.Type, storage.GetPath(key))
+                : new CachedFavicon(null, null),
             discovered is null ? TimeSpan.FromDays(1) : TimeSpan.FromDays(31));
 
         return discovered is { } icon ? new Favicon(icon.Type, File: storage.GetPath(key)) : null;
     }
 
+
     public static string? OriginOf(string url)
     {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https") || address.Host == "")
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https")
+                                                                   || address.Host == "")
             return null;
 
-        return $"{address.Scheme}://{address.Host.ToLowerInvariant()}{(address.IsDefaultPort ? "" : $":{address.Port}")}";
+        return
+            $"{address.Scheme}://{address.Host.ToLowerInvariant()}{(address.IsDefaultPort ? "" : $":{address.Port}")}";
     }
+
 
     async Task<(string Type, byte[] Body)?> Discover(string origin)
     {
-        var candidates = (await DeclaredIcons(origin)).Append($"{origin}/favicon.ico").Distinct().Take(MaxCandidates);
+        var candidates = (await DeclaredIcons(origin)).Append($"{origin}/favicon.ico")
+            .Distinct()
+            .Take(MaxCandidates);
 
         foreach (var candidate in candidates)
         {
@@ -65,6 +74,7 @@ public sealed partial class FaviconService : Component<FaviconService>
 
         return null;
     }
+
 
     // The icons the home page declares, `icon` before `apple-touch-icon`
     async Task<IReadOnlyList<string>> DeclaredIcons(string origin)
@@ -80,18 +90,22 @@ public sealed partial class FaviconService : Component<FaviconService>
         {
             var attributes = AttributesOf(link.Value);
             var href = attributes.GetValueOrDefault("href")?.Trim() ?? "";
-            var rels = (attributes.GetValueOrDefault("rel") ?? "").ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var rels = (attributes.GetValueOrDefault("rel") ?? "").ToLowerInvariant()
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             var list = rels.Contains("icon") ? icons : rels.Contains("apple-touch-icon") ? touchIcons : null;
             if (href == "" || list is null)
                 continue;
 
-            var resolved = href.StartsWith("data:", StringComparison.Ordinal) ? href : HttpFetcher.ResolveUrl(home, href)?.ToString();
+            var resolved = href.StartsWith("data:", StringComparison.Ordinal)
+                ? href
+                : HttpFetcher.ResolveUrl(home, href)?.ToString();
             if (resolved is not null)
                 list.Add(resolved);
         }
 
         return [.. icons, .. touchIcons];
     }
+
 
     async Task<(string Type, byte[] Body)?> Download(string url)
     {
@@ -102,11 +116,13 @@ public sealed partial class FaviconService : Component<FaviconService>
         return ImageTypes.Of(body) is { } type ? (type, body) : null;
     }
 
+
     async Task<byte[]?> Downloaded(string url)
     {
         var result = await images.Get(url);
         return result.IsSuccess && result.Response.Status == 200 ? result.Response.Body : null;
     }
+
 
     static byte[]? DataOf(Match data)
     {
@@ -117,24 +133,29 @@ public sealed partial class FaviconService : Component<FaviconService>
         return Convert.TryFromBase64String(data.Groups[3].Value, decoded, out var length) ? decoded[..length] : null;
     }
 
+
     static Dictionary<string, string> AttributesOf(string tag)
     {
         var attributes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (Match attribute in Attribute().Matches(tag))
         {
-            var value = attribute.Groups[2].Success ? attribute.Groups[2].Value : attribute.Groups[3].Success ? attribute.Groups[3].Value : attribute.Groups[4].Value;
+            var value = attribute.Groups[2].Success ? attribute.Groups[2].Value :
+                attribute.Groups[3].Success ? attribute.Groups[3].Value : attribute.Groups[4].Value;
             attributes.TryAdd(attribute.Groups[1].Value, WebUtility.HtmlDecode(value));
         }
 
         return attributes;
     }
 
+
     [GeneratedRegex(@"<link\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex LinkTag();
+
 
     // name="value", name='value' or name=value
     [GeneratedRegex(@"([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:""([^""]*)""|'([^']*)'|([^\s""'>]+))")]
     private static partial Regex Attribute();
+
 
     [GeneratedRegex(@"^data:([^;,]+)(;base64)?,(.*)$", RegexOptions.Singleline)]
     private static partial Regex DataUri();

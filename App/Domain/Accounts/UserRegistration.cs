@@ -20,11 +20,17 @@ public sealed class UserRegistration(WorkspaceService workspaces)
         return user;
     }
 
+
     static async Task<User?> Save(string email, string password)
     {
         try
         {
-            return await new User { Email = email, PasswordHash = PasswordAuthentication.HashPassword(password), CreatedAt = DateTime.UtcNow }.SaveAsync();
+            return await new User
+            {
+                Email = email,
+                PasswordHash = PasswordAuthentication.HashPassword(password),
+                CreatedAt = DateTime.UtcNow,
+            }.SaveAsync();
         }
         catch (DbException)
         {
@@ -36,5 +42,7 @@ public sealed class UserRegistration(WorkspaceService workspaces)
         }
     }
 
-    static Task<bool> EmailIsTaken(string email) => User.ExistsWhereAsync(new Dictionary<string, object?> { ["email"] = email });
+
+    static Task<bool> EmailIsTaken(string email) =>
+        User.ExistsWhereAsync(new Dictionary<string, object?> { ["email"] = email });
 }

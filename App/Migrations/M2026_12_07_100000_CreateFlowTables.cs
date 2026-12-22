@@ -12,8 +12,12 @@ public sealed class M2026_12_07_100000_CreateFlowTables : Migration
     {
         plan.Create("flow", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.String("graph").NotNull(),
             ModelField.Json("listen").NotNull(),
@@ -25,14 +29,20 @@ public sealed class M2026_12_07_100000_CreateFlowTables : Migration
         // The webhook triggers of the flows, by the key of their URL: derived from the graph on every save
         plan.Create("flow_hook", [
             ModelField.Id(),
-            ModelField.Integer("flow").NotNull().References("flow", "id"),
+            ModelField.Integer("flow")
+                .NotNull()
+                .References("flow", "id"),
             ModelField.String("node", 100).NotNull(),
-            ModelField.String("key", 64).NotNull().Unique(),
+            ModelField.String("key", 64)
+                .NotNull()
+                .Unique(),
         ]);
 
         plan.Create("flow_run", [
             ModelField.Id(),
-            ModelField.Integer("flow").NotNull().References("flow", "id"),
+            ModelField.Integer("flow")
+                .NotNull()
+                .References("flow", "id"),
             // No foreign key: the history purge and the run purge run in no given order
             ModelField.Integer("history"),
             ModelField.String("event", 100).NotNull(),

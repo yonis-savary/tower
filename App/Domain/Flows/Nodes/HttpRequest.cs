@@ -13,7 +13,8 @@ public sealed class HttpRequest : FlowAction
 
     public override string Type => "action.http";
 
-    protected override IReadOnlyList<FlowPin> DataInputs => [
+    protected override IReadOnlyList<FlowPin> DataInputs =>
+    [
         FlowPin.Choice("method", ["POST", "GET", "PUT", "PATCH", "DELETE"]),
         FlowPin.Secret(),
         FlowPin.Text("url", "https://"),
@@ -21,9 +22,11 @@ public sealed class HttpRequest : FlowAction
         FlowPin.Json("body", new JsonObject { ["event"] = "{event}" }),
     ];
 
-    protected override IReadOnlyList<FlowPin> DataOutputs => [FlowPin.Number("status"), FlowPin.Text("response"), FlowPin.Json("json")];
+    protected override IReadOnlyList<FlowPin> DataOutputs =>
+        [FlowPin.Number("status"), FlowPin.Text("response"), FlowPin.Json("json")];
 
     protected override IReadOnlyList<string> ExecOutputs => [Then, Failed];
+
 
     public override async Task<string?> Execute(FlowStep step)
     {
@@ -32,7 +35,9 @@ public sealed class HttpRequest : FlowAction
         if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https"))
             throw new FlowNodeFailure($"url must be an http or https address, got \"{url}\"");
 
-        var headers = (await step.Value("headers") as JsonObject ?? []).ToDictionary(header => header.Key, header => FlowValues.Text(header.Value));
+        var headers = (await step.Value("headers") as JsonObject ?? []).ToDictionary(
+            header => header.Key,
+            header => FlowValues.Text(header.Value));
         var body = method == "GET" ? null : await step.Value("body");
         if (body is not null)
             headers.TryAdd("Content-Type", "application/json");
@@ -44,7 +49,12 @@ public sealed class HttpRequest : FlowAction
         }
 
         using var fetcher = new FlowHttpFetcher();
-        var result = await fetcher.Send(new HttpFetchRequest(method, address, headers, body is null ? null : Encoding.UTF8.GetBytes(JsonPayload.Of(body))));
+        var result = await fetcher.Send(
+            new HttpFetchRequest(
+                method,
+                address,
+                headers,
+                body is null ? null : Encoding.UTF8.GetBytes(JsonPayload.Of(body))));
         if (result.Response is not { } response)
         {
             step.Note(result.Message ?? "the call failed");
@@ -58,6 +68,7 @@ public sealed class HttpRequest : FlowAction
 
         return response.Status is >= 200 and < 300 ? Then : Failed;
     }
+
 
     static JsonNode? JsonOf(string text)
     {

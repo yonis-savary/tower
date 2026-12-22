@@ -30,6 +30,7 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
 
     Bunch<IJiraIssueChangeDetector>? detectors;
 
+
     public async Task SyncAll()
     {
         var jiraIntegrations = await Integration.Select()
@@ -39,6 +40,7 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         foreach (var integration in jiraIntegrations)
             await Sync(integration);
     }
+
 
     public async Task Sync(Integration integration)
     {
@@ -60,6 +62,7 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         }
     }
 
+
     async Task SyncUnlocked(Integration integration)
     {
         try
@@ -73,12 +76,18 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         }
         catch (Exception exception)
         {
-            Logger.Instance.LogError(exception, "The sync of the Jira integration {Integration} failed", integration.Id);
-            integration.LastError = exception.Message.Length > MaxErrorLength ? exception.Message[..MaxErrorLength] : exception.Message;
+            Logger.Instance.LogError(
+                exception,
+                "The sync of the Jira integration {Integration} failed",
+                integration.Id);
+            integration.LastError = exception.Message.Length > MaxErrorLength
+                ? exception.Message[..MaxErrorLength]
+                : exception.Message;
         }
 
         await integration.SaveAsync();
     }
+
 
     async Task<JiraReading> Read(Integration integration, JiraProvider provider)
     {
@@ -110,8 +119,11 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
                 }
             }
         }
+
         // A board without a filter on them also lists the subtasks on their own: they are stored under their parent only
-        var subtasks = board.SelectMany(issue => issue.Subtasks).Select(subtask => subtask.ExternalId).ToHashSet();
+        var subtasks = board.SelectMany(issue => issue.Subtasks)
+            .Select(subtask => subtask.ExternalId)
+            .ToHashSet();
         board.RemoveAll(issue => subtasks.Contains(issue.ExternalId));
 
         var linked = await JiraProfileService.ProfilesByIssue(integration.Id);
@@ -125,13 +137,23 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
                 .SelectMany(profile => readings.GetValueOrDefault(profile)?.DoneStatuses ?? [])
                 .ToList();
             // Only the issues of the account are announced: the others need no last reading
-            var final = row.Parent is null && row.AssigneeId == account.AccountId ? await provider.Issue(row.IssueKey) : null;
+            var final = row.Parent is null && row.AssigneeId == account.AccountId
+                ? await provider.Issue(row.IssueKey)
+                : null;
             left.Add(new LeftIssue(row, final, doneStatuses));
         }
 
         // A parent can only be deleted once its subtasks are
-        return new JiraReading(account, profiles, readings, stored, board, profilesOf, [.. left.OrderBy(issue => issue.Row.Parent is null)]);
+        return new JiraReading(
+            account,
+            profiles,
+            readings,
+            stored,
+            board,
+            profilesOf,
+            [.. left.OrderBy(issue => issue.Row.Parent is null)]);
     }
+
 
     static async Task<JiraProfileReading> ReadProfile(JiraProvider provider, JiraProfile profile)
     {
@@ -146,14 +168,18 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
             await provider.BoardIssues(profile.Board, profile.Jql, doneStatuses));
     }
 
+
     // The lines to announce
     async Task<List<History>> Apply(Integration integration, JiraReading reading)
     {
         // The first run is the reference, and so is the first one knowing the account: it would otherwise log every
         // existing issue
-        var logChanges = integration.LastSyncedAt is not null && IntegrationService.JiraAccountOf(integration) is not null;
+        var logChanges = integration.LastSyncedAt is not null
+                         && IntegrationService.JiraAccountOf(integration) is not null;
         // Likewise, the issues a new profile brings were not assigned in the meantime
-        var referenceProfiles = reading.Profiles.Where(profile => profile.SyncedAt is not null).Select(profile => profile.Id).ToHashSet();
+        var referenceProfiles = reading.Profiles.Where(profile => profile.SyncedAt is not null)
+            .Select(profile => profile.Id)
+            .ToHashSet();
         var account = reading.Account.AccountId;
         integration.Settings = new Dictionary<string, object?>(integration.SettingValues) { ["account"] = account };
         foreach (var profile in reading.Profiles)
@@ -184,10 +210,15 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
 
             foreach (var subtask in issue.Subtasks)
             {
-                var saved = await StoreSubtask(integration, reading.Stored.GetValueOrDefault(subtask.ExternalId), subtask, row);
+                var saved = await StoreSubtask(
+                    integration,
+                    reading.Stored.GetValueOrDefault(subtask.ExternalId),
+                    subtask,
+                    row);
                 links[saved.Id] = reading.ProfilesOf[subtask.ExternalId];
             }
         }
+
         await Relink(reading.Profiles, links);
 
         foreach (var (row, final, doneStatuses) in reading.Left)
@@ -214,6 +245,7 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         return lines;
     }
 
+
     // `links` are the ids of the profiles showing each issue, by issue id
     static async Task Relink(IReadOnlyList<JiraProfile> profiles, Dictionary<long, List<long>> links)
     {
@@ -223,12 +255,21 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
                 .ExecuteAsync();
 
         foreach (var (issue, profileIds) in links)
-            foreach (var profile in profileIds.Distinct())
-                await new JiraIssueProfile { JiraIssue = issue, JiraProfile = profile }.SaveAsync();
+        foreach (var profile in profileIds.Distinct())
+            await new JiraIssueProfile
+            {
+                JiraIssue = issue,
+                JiraProfile = profile,
+            }.SaveAsync();
     }
 
+
     // A subtask is shown on the board, never announced
-    static Task<JiraIssue> StoreSubtask(Integration integration, JiraIssue? row, JiraIssueData subtask, JiraIssue parent)
+    static Task<JiraIssue> StoreSubtask(
+        Integration integration,
+        JiraIssue? row,
+        JiraIssueData subtask,
+        JiraIssue parent)
     {
         row ??= New(integration);
         row.CopyFrom(subtask);
@@ -237,6 +278,7 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
 
         return row.SaveAsync();
     }
+
 
     IReadOnlyList<IntegrationChange> ChangesOf(JiraIssueData? before, JiraIssueData after, string account)
     {
@@ -247,7 +289,16 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         if (isMine && !wasMine)
             return [new IntegrationChange("jira.issue.assigned")];
         if (wasMine && !isMine)
-            return [new IntegrationChange("jira.issue.unassigned", new Dictionary<string, object?> { ["status"] = after.Status, ["assignee"] = after.Assignee?.Name })];
+            return
+            [
+                new IntegrationChange(
+                    "jira.issue.unassigned",
+                    new Dictionary<string, object?>
+                    {
+                        ["status"] = after.Status,
+                        ["assignee"] = after.Assignee?.Name,
+                    })
+            ];
         if (!isMine)
             return [];
 
@@ -255,10 +306,15 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         return [.. detectors.SelectMany(detector => detector.Detect(before!, after))];
     }
 
+
     static IntegrationChange Leaving(JiraIssueData? final, IReadOnlyList<string> doneStatuses) =>
-        final is not null && (final.StatusCategory == JiraIssueData.CategoryDone || doneStatuses.Contains(final.StatusId))
+        final is not null
+        && (final.StatusCategory == JiraIssueData.CategoryDone || doneStatuses.Contains(final.StatusId))
             ? new IntegrationChange("jira.issue.done", new Dictionary<string, object?> { ["status"] = final.Status })
-            : new IntegrationChange("jira.issue.unassigned", new Dictionary<string, object?> { ["status"] = final?.Status });
+            : new IntegrationChange(
+                "jira.issue.unassigned",
+                new Dictionary<string, object?> { ["status"] = final?.Status });
+
 
     static async Task StoreProfile(JiraProfile profile, JiraProfileReading reading)
     {
@@ -269,5 +325,11 @@ public sealed class JiraIssueSync(Database database, IntegrationService integrat
         await profile.SaveAsync();
     }
 
-    static JiraIssue New(Integration integration) => new() { Workspace = integration.Workspace, Integration = integration.Id };
+
+    static JiraIssue New(Integration integration) =>
+        new()
+        {
+            Workspace = integration.Workspace,
+            Integration = integration.Id,
+        };
 }

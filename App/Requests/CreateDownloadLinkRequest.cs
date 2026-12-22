@@ -6,9 +6,11 @@ namespace App.Requests;
 
 public sealed class CreateDownloadLinkRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["secret"] = Param.String(trim: false),
-        ["format"] = Param.String().InArray(ConfigDownloadService.Formats),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["secret"] = Param.String(trim: false),
+                ["format"] = Param.String().InArray(ConfigDownloadService.Formats),
+            });
 }

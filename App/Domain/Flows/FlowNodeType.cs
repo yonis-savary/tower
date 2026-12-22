@@ -28,14 +28,21 @@ public abstract class FlowNodeType
             .Select(type => (FlowNodeType)Activator.CreateInstance(type)!)
             .ToDictionary(kind => kind.Type));
 
-    static readonly Lazy<IReadOnlyList<IFlowNodeFamily>> families = new(() => [.. Bunch.FromImplements<IFlowNodeFamily>()]);
+    static readonly Lazy<IReadOnlyList<IFlowNodeFamily>> families = new(() =>
+        [.. Bunch.FromImplements<IFlowNodeFamily>()]);
 
     // A family is read again each time: its data may not be ready when the catalog is first asked for
     public static IReadOnlyList<FlowNodeType> Catalog =>
-        [.. discovered.Value.Values.Concat(families.Value.SelectMany(family => family.Types)).OrderBy(kind => kind.Type, StringComparer.Ordinal)];
+    [
+        .. discovered.Value.Values.Concat(families.Value.SelectMany(family => family.Types))
+            .OrderBy(kind => kind.Type, StringComparer.Ordinal)
+    ];
+
 
     public static FlowNodeType? Find(string type) =>
-        discovered.Value.GetValueOrDefault(type) ?? families.Value.SelectMany(family => family.Types).FirstOrDefault(kind => kind.Type == type);
+        discovered.Value.GetValueOrDefault(type) ?? families.Value.SelectMany(family => family.Types)
+            .FirstOrDefault(kind => kind.Type == type);
+
 
     public abstract string Type { get; }
 
@@ -50,28 +57,41 @@ public abstract class FlowNodeType
 
     public virtual IReadOnlyList<FlowPin> Outputs => [];
 
+
     public FlowPin? InputOf(string name) => Inputs.FirstOrDefault(pin => pin.Name == name);
+
 
     public FlowPin? OutputOf(string name) => Outputs.FirstOrDefault(pin => pin.Name == name);
 
+
     public FlowPin? SecretPin => Inputs.FirstOrDefault(pin => pin.Type == FlowPinType.Secret);
 
+
     public string? SecretNameOf(FlowNode node) =>
-        SecretPin is { } pin && FlowValues.Text(node.Inputs.GetValueOrDefault(pin.Name)) is { Length: > 0 } name ? name : null;
+        SecretPin is { } pin && FlowValues.Text(node.Inputs.GetValueOrDefault(pin.Name)) is { Length: > 0 } name
+            ? name
+            : null;
+
 
     public virtual string? ProblemOf(FlowNode node) => null;
 
+
     public virtual string Describe(FlowStep step)
     {
-        var read = Inputs.Where(pin => step.Read.ContainsKey(pin.Name)).Select(pin => $"{pin.Name}={step.ShownInput(pin.Name)}");
-        var written = Outputs.Where(pin => step.Written.ContainsKey(pin.Name)).Select(pin => $"{pin.Name}={step.ShownOutput(pin.Name)}");
-        return written.Any() ? $"{string.Join(", ", read)} → {string.Join(", ", written)}".TrimStart() : string.Join(", ", read);
+        var read = Inputs.Where(pin => step.Read.ContainsKey(pin.Name))
+            .Select(pin => $"{pin.Name}={step.ShownInput(pin.Name)}");
+        var written = Outputs.Where(pin => step.Written.ContainsKey(pin.Name))
+            .Select(pin => $"{pin.Name}={step.ShownOutput(pin.Name)}");
+        return written.Any()
+            ? $"{string.Join(", ", read)} → {string.Join(", ", written)}".TrimStart()
+            : string.Join(", ", read);
     }
 }
 
 public abstract class FlowFunction : FlowNodeType
 {
     public override FlowNodeCategory Category => FlowNodeCategory.Value;
+
 
     public abstract Task Evaluate(FlowStep step);
 }
@@ -94,6 +114,7 @@ public abstract class FlowAction : FlowNodeType
 
     protected virtual IReadOnlyList<string> ExecOutputs => [Then];
 
+
     public abstract Task<string?> Execute(FlowStep step);
 }
 
@@ -103,10 +124,14 @@ public abstract class FlowTrigger : FlowNodeType
 
     public abstract FlowSignalKind SignalKind { get; }
 
-    public virtual bool Answers(FlowNode node, FlowSignal signal) => signal.Kind == SignalKind && signal.Node == node.Id;
+
+    public virtual bool Answers(FlowNode node, FlowSignal signal) =>
+        signal.Kind == SignalKind && signal.Node == node.Id;
+
 
     // The event types the node answers: they decide which flows an event of the workspace runs
     public virtual IReadOnlyList<string> PatternsOf(FlowNode node) => [];
+
 
     public abstract string Start(FlowStep step);
 }

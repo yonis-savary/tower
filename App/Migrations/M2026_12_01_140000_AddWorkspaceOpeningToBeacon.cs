@@ -12,7 +12,9 @@ public sealed class M2026_12_01_140000_AddWorkspaceOpeningToBeacon : Migration
     {
         // Patterns of the workspace events the beacon configuration also receives; null keeps it closed
         plan.AddColumn("beacon", ModelField.String("receive_workspace", 2500));
-        plan.AddColumn("beacon", ModelField.Boolean("emit_to_workspace").NotNull().Default(false));
+        plan.AddColumn("beacon", ModelField.Boolean("emit_to_workspace")
+            .NotNull()
+            .Default(false));
     }
 
     public override void Down(Plan plan, Database database)

@@ -11,8 +11,12 @@ public sealed class M2026_11_17_220001_CreateConfigDownloadTable : Migration
     public override void Up(Plan plan, Database database) =>
         plan.Create("config_download", [
             ModelField.Id(),
-            ModelField.Integer("access_key").NotNull().References("access_key", "id"),
-            ModelField.String("token_hash", 64).NotNull().Unique(),
+            ModelField.Integer("access_key")
+                .NotNull()
+                .References("access_key", "id"),
+            ModelField.String("token_hash", 64)
+                .NotNull()
+                .Unique(),
             ModelField.String("format", 10).NotNull(),
             // The configuration with its secret, encrypted with APP_KEY
             ModelField.String("payload").NotNull(),

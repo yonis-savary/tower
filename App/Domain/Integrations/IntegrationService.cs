@@ -22,9 +22,12 @@ public sealed class IntegrationService
 
     public static IReadOnlyList<string> ForgeTypes => [.. RepositoryOwnerSettings.Keys];
 
+
     public Task<Integration?> FindBitbucket(long workspace) => Find(workspace, TypeBitbucket);
 
+
     public Task<Integration?> FindGitHub(long workspace) => Find(workspace, TypeGitHub);
+
 
     public async Task<IReadOnlyList<Integration>> Forges(long workspace) =>
         await Integration.Select()
@@ -33,9 +36,13 @@ public sealed class IntegrationService
             .Order("type", "ASC")
             .FetchAsync();
 
-    public static string RepositoryOf(Integration forge, string slug) => $"{forge.Setting(RepositoryOwnerSettings[forge.Type])}/{slug}";
+
+    public static string RepositoryOf(Integration forge, string slug) =>
+        $"{forge.Setting(RepositoryOwnerSettings[forge.Type])}/{slug}";
+
 
     public Task<Integration?> FindJira(long workspace) => Find(workspace, TypeJira);
+
 
     // `token` null keeps the current one
     public async Task<Integration> SaveBitbucket(long workspace, string bitbucketWorkspace, string email, string? token)
@@ -44,21 +51,28 @@ public sealed class IntegrationService
         var integration = existing ?? New(workspace, TypeBitbucket);
 
         // Another account or workspace: what is stored describes someone else, and the next run is a new reference
-        if (existing is not null && (existing.Setting("workspace") != bitbucketWorkspace || existing.Setting("email") != email))
+        if (existing is not null
+            && (existing.Setting("workspace") != bitbucketWorkspace || existing.Setting("email") != email))
         {
             await ForgetPullRequests(existing);
             existing.LastSyncedAt = null;
         }
 
-        integration.Settings = new Dictionary<string, object?> { ["workspace"] = bitbucketWorkspace, ["email"] = email };
+        integration.Settings = new Dictionary<string, object?>
+        {
+            ["workspace"] = bitbucketWorkspace,
+            ["email"] = email,
+        };
         if (token is not null)
             integration.Credentials = Encryption.Encrypt(token);
 
         return await integration.SaveAsync();
     }
 
+
     // The login of the account of a GitHub token, null when GitHub refuses it
     public Task<string?> GitHubAccountOf(string token) => new GitHubClient(token).Account();
+
 
     // `token` and `account` null keep the current ones
     public async Task<Integration> SaveGitHub(long workspace, string owner, string? token, string? account)
@@ -74,12 +88,17 @@ public sealed class IntegrationService
             existing.LastSyncedAt = null;
         }
 
-        integration.Settings = new Dictionary<string, object?> { ["owner"] = owner, ["account"] = account };
+        integration.Settings = new Dictionary<string, object?>
+        {
+            ["owner"] = owner,
+            ["account"] = account,
+        };
         if (token is not null)
             integration.Credentials = Encryption.Encrypt(token);
 
         return await integration.SaveAsync();
     }
+
 
     // `site` is https://<name>.atlassian.net; `token` null keeps the current one
     public async Task<Integration> SaveJira(long workspace, string site, string email, string? token)
@@ -109,6 +128,7 @@ public sealed class IntegrationService
         return await integration.SaveAsync();
     }
 
+
     public async Task Delete(Integration integration)
     {
         if (integration.Type == TypeJira)
@@ -119,20 +139,31 @@ public sealed class IntegrationService
         await Integration.DeleteIdAsync(integration.Id);
     }
 
-    public IPullRequestProvider ProviderFor(Integration integration) => integration.Type switch
-    {
-        TypeBitbucket => new BitbucketProvider(
-            new BitbucketClient(integration.Setting("email")!, Encryption.Decrypt(integration.Credentials)),
-            integration.Setting("workspace")!),
-        TypeGitHub => new GitHubProvider(new GitHubClient(Encryption.Decrypt(integration.Credentials))),
-        _ => throw new ArgumentException($"The integration {integration.Id} of type {integration.Type} is not a forge", nameof(integration)),
-    };
+
+    public IPullRequestProvider ProviderFor(Integration integration) =>
+        integration.Type switch
+        {
+            TypeBitbucket => new BitbucketProvider(
+                new BitbucketClient(integration.Setting("email")!, Encryption.Decrypt(integration.Credentials)),
+                integration.Setting("workspace")!),
+            TypeGitHub => new GitHubProvider(new GitHubClient(Encryption.Decrypt(integration.Credentials))),
+            _ => throw new ArgumentException(
+                $"The integration {integration.Id} of type {integration.Type} is not a forge",
+                nameof(integration)),
+        };
+
 
     // The account id of the token, known after the first sync
     public static string? JiraAccountOf(Integration integration) => integration.Setting("account");
 
+
     public JiraProvider JiraProviderFor(Integration integration) =>
-        new(new JiraClient(integration.Setting("site")!, integration.Setting("email")!, Encryption.Decrypt(integration.Credentials)));
+        new(
+            new JiraClient(
+                integration.Setting("site")!,
+                integration.Setting("email")!,
+                Encryption.Decrypt(integration.Credentials)));
+
 
     // Forgets the pull requests closed for longer than the retention
     public void PurgeClosedPullRequests(IntegrationConfiguration configuration)
@@ -151,11 +182,15 @@ public sealed class IntegrationService
             .Execute();
     }
 
+
     async Task ForgetProfiles(Integration integration)
     {
         await ForgetIssues(integration);
-        await JiraProfile.Delete().Where("integration", integration.Id).ExecuteAsync();
+        await JiraProfile.Delete()
+            .Where("integration", integration.Id)
+            .ExecuteAsync();
     }
+
 
     static async Task ForgetIssues(Integration integration)
     {
@@ -177,8 +212,11 @@ public sealed class IntegrationService
             .Set("parent", null)
             .Where("integration", integration.Id)
             .ExecuteAsync();
-        await JiraIssue.Delete().Where("integration", integration.Id).ExecuteAsync();
+        await JiraIssue.Delete()
+            .Where("integration", integration.Id)
+            .ExecuteAsync();
     }
+
 
     static async Task ForgetPullRequests(Integration integration)
     {
@@ -188,16 +226,26 @@ public sealed class IntegrationService
         await PullRequestApprovals.Delete()
             .Where("pull_request", pullRequests, "IN")
             .ExecuteAsync();
-        await PullRequest.Delete().Where("integration", integration.Id).ExecuteAsync();
+        await PullRequest.Delete()
+            .Where("integration", integration.Id)
+            .ExecuteAsync();
     }
 
-    static Task<Integration?> Find(long workspace, string type) =>
-        Integration.FindWhereAsync(new Dictionary<string, object?> { ["workspace"] = workspace, ["type"] = type });
 
-    static Integration New(long workspace, string type) => new()
-    {
-        Workspace = workspace,
-        Type = type,
-        CreatedAt = DateTime.UtcNow,
-    };
+    static Task<Integration?> Find(long workspace, string type) =>
+        Integration.FindWhereAsync(
+            new Dictionary<string, object?>
+            {
+                ["workspace"] = workspace,
+                ["type"] = type,
+            });
+
+
+    static Integration New(long workspace, string type) =>
+        new()
+        {
+            Workspace = workspace,
+            Type = type,
+            CreatedAt = DateTime.UtcNow,
+        };
 }

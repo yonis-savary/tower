@@ -11,7 +11,9 @@ public sealed class M2026_11_18_140000_CreateSprintLinkTable : Migration
     public override void Up(Plan plan, Database database) =>
         plan.Create("sprint_link", [
             ModelField.Id(),
-            ModelField.Integer("sprint").NotNull().References("sprint", "id"),
+            ModelField.Integer("sprint")
+                .NotNull()
+                .References("sprint", "id"),
             ModelField.String("label", 100),
             ModelField.String("url", 2000).NotNull(),
             ModelField.Datetime("created_at").NotNull(),

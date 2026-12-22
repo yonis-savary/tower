@@ -14,6 +14,7 @@ public class PushSender : Component<PushSender>
     // A notification older than this is of no use: the push service drops it
     public const int TtlSeconds = 3600;
 
+
     // `message` is read by the service worker of the browser
     public virtual async Task<PushResult> Send(PushSubscription subscription, object message)
     {
@@ -23,7 +24,11 @@ public class PushSender : Component<PushSender>
 
         var configuration = PushConfiguration.Resolve();
         var endpoint = new Uri(subscription.Endpoint);
-        var encrypted = WebPushMessage.Encrypt(Encoding.UTF8.GetBytes(JsonPayload.Of(message)), subscription.P256dh, subscription.Auth, subscription.ContentEncoding);
+        var encrypted = WebPushMessage.Encrypt(
+            Encoding.UTF8.GetBytes(JsonPayload.Of(message)),
+            subscription.P256dh,
+            subscription.Auth,
+            subscription.ContentEncoding);
         var token = Vapid.TokenFor(endpoint, configuration, DateTime.UtcNow);
 
         var headers = new Dictionary<string, string>(encrypted.Headers)
@@ -45,9 +50,13 @@ public class PushSender : Component<PushSender>
         if (result.Response is not { } response)
             return new PushResult(0);
 
-        var retryAfter = response.Headers.TryGetValue("Retry-After", out var value) && int.TryParse(value, out var seconds) ? seconds : (int?)null;
+        var retryAfter =
+            response.Headers.TryGetValue("Retry-After", out var value) && int.TryParse(value, out var seconds)
+                ? seconds
+                : (int?)null;
         return new PushResult(response.Status, retryAfter);
     }
+
 
     public virtual Task Wait(int seconds) => Task.Delay(TimeSpan.FromSeconds(seconds));
 }

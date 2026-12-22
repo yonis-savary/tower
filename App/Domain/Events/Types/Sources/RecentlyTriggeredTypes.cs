@@ -8,6 +8,7 @@ public sealed class RecentlyTriggeredTypes : IEventTypeSource
 
     public string Name => "history";
 
+
     public async Task<IReadOnlyList<string>> TypesOf(long workspace)
     {
         var lines = await History.Select()

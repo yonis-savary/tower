@@ -11,11 +11,22 @@ public sealed class HistoryServiceTest : CubeTestCase
     readonly HistoryService history = new(new WorkspaceSignals(new WorkspaceDevicesChannel()));
     readonly Workspace workspace;
 
+
     public HistoryServiceTest()
     {
-        var user = new User { Email = "ada@tower.test", PasswordHash = "x", CreatedAt = DateTime.UtcNow }.Save();
-        workspace = new Workspace { Name = "Tower", Author = user.Id }.Save();
+        var user = new User
+        {
+            Email = "ada@tower.test",
+            PasswordHash = "x",
+            CreatedAt = DateTime.UtcNow,
+        }.Save();
+        workspace = new Workspace
+        {
+            Name = "Tower",
+            Author = user.Id,
+        }.Save();
     }
+
 
     [Fact]
     public async Task APageListsTheLinesOfTheWorkspaceNewestFirstWithoutTheirChildren()
@@ -30,15 +41,20 @@ public sealed class HistoryServiceTest : CubeTestCase
         Assert.Equal(1, history.CountChildren(second.Id));
     }
 
+
     [Fact]
     public async Task DetailsStayAnObjectAndKeepTheirAccents()
     {
         var empty = await history.Log(workspace.Id, "task.created");
-        var accented = await history.Log(workspace.Id, "task.created", new Dictionary<string, object?> { ["title"] = "Réunion d'équipe" });
+        var accented = await history.Log(
+            workspace.Id,
+            "task.created",
+            new Dictionary<string, object?> { ["title"] = "Réunion d'équipe" });
 
         Assert.Equal("{}", empty.Details);
         Assert.Equal("""{"title":"Réunion d'équipe"}""", accented.Details);
     }
+
 
     [Fact]
     public async Task RecentEventsAreTheEventsAndTheIntegrationLines()
@@ -54,6 +70,7 @@ public sealed class HistoryServiceTest : CubeTestCase
         Assert.Single(recent.Last().EventDeliveries.Values);
     }
 
+
     [Fact]
     public async Task ThePurgeRemovesExpiredLinesWithTheirChildrenAndDeliveries()
     {
@@ -66,7 +83,11 @@ public sealed class HistoryServiceTest : CubeTestCase
 
         history.PurgeExpired(new HistoryConfiguration());
 
-        Assert.Equal([kept.Id], History.Select().Fetch().Select(line => line.Id));
+        Assert.Equal(
+            [kept.Id],
+            History.Select()
+                .Fetch()
+                .Select(line => line.Id));
         Assert.Empty(EventDelivery.Select().Fetch());
     }
 }

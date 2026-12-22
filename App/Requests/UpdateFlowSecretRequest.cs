@@ -6,9 +6,11 @@ namespace App.Requests;
 // Without `value`, the secret keeps its value: it is never read back to be sent again
 public sealed class UpdateFlowSecretRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["name"] = FlowSecretRequest.NameRule(),
-        ["value"] = FlowSecretRequest.ValueRule().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["name"] = FlowSecretRequest.NameRule(),
+                ["value"] = FlowSecretRequest.ValueRule().Optional(),
+            });
 }

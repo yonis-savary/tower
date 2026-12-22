@@ -19,6 +19,7 @@ public sealed class ConfigDownloadService
     public static readonly IReadOnlyList<string> Formats = [FormatJson, FormatPyz];
     public const int LifetimeMinutes = 15;
 
+
     // The token is only given back here: it cannot be read afterwards
     public async Task<ConfigDownloadLink> Create(AccessKey key, string format, JsonObject config)
     {
@@ -38,11 +39,14 @@ public sealed class ConfigDownloadService
         return new ConfigDownloadLink(token, expiresAt);
     }
 
+
     // Marks the link used before giving its content: two calls at once cannot both get it. Null for an unknown,
     // used or expired link
     public async Task<ConsumedConfigDownload?> Consume(string token)
     {
-        if (await ConfigDownload.FindWhereAsync(new Dictionary<string, object?> { ["token_hash"] = AccessKeyService.HashSecret(token) }) is not { } link)
+        if (await ConfigDownload.FindWhereAsync(
+                new Dictionary<string, object?> { ["token_hash"] = AccessKeyService.HashSecret(token) }) is not
+            { } link)
             return null;
 
         var now = DateTime.UtcNow;
@@ -63,6 +67,7 @@ public sealed class ConfigDownloadService
 
         return new ConsumedConfigDownload(link.Format, (JsonObject)JsonNode.Parse(Encryption.Decrypt(link.Payload))!);
     }
+
 
     public void PurgeExpired() =>
         ConfigDownload.Delete()

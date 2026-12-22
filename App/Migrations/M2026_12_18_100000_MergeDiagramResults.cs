@@ -69,7 +69,10 @@ public sealed partial class M2026_12_18_100000_MergeDiagramResults : Migration
                 edge["to"] = to;
         }
 
-        document["nodes"] = new JsonArray([.. nodes.OfType<JsonObject>().Select(node => (string)node["id"]!).Where(byId.ContainsKey).Select(id => (JsonNode)byId[id].DeepClone())]);
+        document["nodes"] = new JsonArray([.. nodes.OfType<JsonObject>()
+            .Select(node => (string)node["id"]!)
+            .Where(byId.ContainsKey)
+            .Select(id => (JsonNode)byId[id].DeepClone())]);
         return document.ToJsonString();
     }
 
@@ -107,7 +110,9 @@ public sealed partial class M2026_12_18_100000_MergeDiagramResults : Migration
         var document = JsonNode.Parse(content)!.AsObject();
         var nodes = document["nodes"]!.AsArray();
         var edges = document["edges"]!.AsArray();
-        var ids = nodes.OfType<JsonObject>().Select(node => (string)node["id"]!).ToHashSet();
+        var ids = nodes.OfType<JsonObject>()
+            .Select(node => (string)node["id"]!)
+            .ToHashSet();
         var split = new JsonArray();
 
         foreach (var node in nodes.OfType<JsonObject>())

@@ -11,6 +11,7 @@ public static class FlowHookProof
 
     public static readonly IReadOnlyList<string> HeadersSignature = ["X-Hub-Signature-256", "X-Hub-Signature"];
 
+
     public static bool Proves(Request request, string secret)
     {
         if (request.GetHeader(HeaderSecret) is { } given)
@@ -21,12 +22,15 @@ public static class FlowHookProof
             if (request.GetHeader(header) is not { } signature)
                 continue;
 
-            var expected = "sha256=" + Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), request.RawBody));
+            var expected = "sha256="
+                           + Convert.ToHexStringLower(
+                               HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), request.RawBody));
             return FixedTimeEquals(expected, signature.Trim().ToLowerInvariant());
         }
 
         return false;
     }
+
 
     static bool FixedTimeEquals(string expected, string given) =>
         CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(given));

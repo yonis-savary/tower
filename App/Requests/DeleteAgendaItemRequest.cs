@@ -11,7 +11,9 @@ public sealed class DeleteAgendaItemRequest : Request
         var rules = new Dictionary<string, Rule>
         {
             ["occurrence"] = Param.Date(nullable: true).Optional(),
-            ["scope"] = Param.String(nullable: true).InArray(AgendaService.Scopes).Optional(),
+            ["scope"] = Param.String(nullable: true)
+                .InArray(AgendaService.Scopes)
+                .Optional(),
         };
         return Param.Object(rules);
     }

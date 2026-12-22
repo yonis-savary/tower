@@ -9,6 +9,7 @@ public sealed class DocumentationImages
 {
     public const long MaxSize = 5 * Upload.MB;
 
+
     public async Task<DocumentationOutcome<DocImage>> Store(long workspace, long user, string name, Upload image)
     {
         if (image.Size > MaxSize)
@@ -18,7 +19,8 @@ public sealed class DocumentationImages
         if (ImageFormat.TypeOf(content) is not { } type)
             return DocumentationRefusal.NotAnImage();
 
-        var file = $"{workspace}-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12))}.{ImageFormat.Extensions[type]}";
+        var file =
+            $"{workspace}-{Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(12))}.{ImageFormat.Extensions[type]}";
         Files().Write(file, content);
 
         return await new DocImage
@@ -33,13 +35,21 @@ public sealed class DocumentationImages
         }.SaveAsync();
     }
 
+
     public async Task<DocImage?> Find(long workspace, long id) =>
         await DocImage.FindAsync(id) is { } image && image.Workspace == workspace ? image : null;
 
+
     public byte[] ContentOf(DocImage image) => Files().ReadBytes(image.File);
 
+
     public async Task<IReadOnlyList<string>> FilesOf(long workspace) =>
-        [.. (await DocImage.Select().Where("workspace", workspace).FetchAsync()).Select(image => image.File)];
+    [
+        .. (await DocImage.Select()
+            .Where("workspace", workspace)
+            .FetchAsync()).Select(image => image.File)
+    ];
+
 
     public void DeleteFiles(IEnumerable<string> files)
     {
@@ -49,7 +59,9 @@ public sealed class DocumentationImages
                 storage.Delete(file);
     }
 
+
     public static string UrlOf(DocImage image) => $"/api/docs/images/{image.Id}";
+
 
     static Storage Files() => Storage.Instance.Child("DocImages");
 }

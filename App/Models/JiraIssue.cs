@@ -6,6 +6,7 @@ public partial class JiraIssue
 {
     const int MaxSummaryLength = 500;
 
+
     public JiraIssue CopyFrom(JiraIssueData issue)
     {
         ExternalId = issue.ExternalId;
@@ -26,6 +27,7 @@ public partial class JiraIssue
         return this;
     }
 
+
     public JiraIssue CopyStatusFrom(JiraIssueData issue)
     {
         StatusId = issue.StatusId;
@@ -36,18 +38,20 @@ public partial class JiraIssue
         return this;
     }
 
-    public JiraIssueData ToData() => new(
-        ExternalId,
-        IssueKey,
-        Summary,
-        Url,
-        Project,
-        IssueType,
-        Priority,
-        StatusId,
-        Status,
-        StatusCategory,
-        SprintId is null ? null : new JiraSprint(SprintId, SprintName ?? "", SprintState ?? ""),
-        AssigneeId is null ? null : new JiraUser(AssigneeId, AssigneeName ?? "", AssigneeAvatar),
-        []);
+
+    public JiraIssueData ToData() =>
+        new(
+            ExternalId,
+            IssueKey,
+            Summary,
+            Url,
+            Project,
+            IssueType,
+            Priority,
+            StatusId,
+            Status,
+            StatusCategory,
+            SprintId is null ? null : new JiraSprint(SprintId, SprintName ?? "", SprintState ?? ""),
+            AssigneeId is null ? null : new JiraUser(AssigneeId, AssigneeName ?? "", AssigneeAvatar),
+            []);
 }

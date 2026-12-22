@@ -13,15 +13,19 @@ public sealed class TaskSource : SearchSource<TaskModel>
 
     public override string? Section => "tasks";
 
+
     protected override Query<TaskModel> Matching(long workspace, string pattern) =>
         TaskModel.Select()
             .Where("workspace", workspace)
             .WhereGroup(query => query
                 .Where("title", pattern, "LIKE")
-                .Or().Where("description", pattern, "LIKE"));
+                .Or()
+                .Where("description", pattern, "LIKE"));
+
 
     protected override Query<TaskModel>? RestrictToDone(Query<TaskModel> query, bool done) =>
         query.Where("status", Finished, done ? "=" : "<>");
+
 
     protected override SearchResult ToResult(TaskModel model) =>
         new(Type, model.Id, model.Title, model.Status, null, Finished.Contains(model.Status));

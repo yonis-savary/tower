@@ -12,7 +12,10 @@ public sealed class WebhookReceived : FlowTrigger
     // Well above the events of Tower: a forge sends a whole pull request or push, often over 16 KiB
     public const int MaxPayloadBytes = 1024 * 1024;
 
-    public static bool IsPayload(string payload) => Encoding.UTF8.GetByteCount(payload) <= MaxPayloadBytes && JsonPayload.IsObject(payload);
+
+    public static bool IsPayload(string payload) =>
+        Encoding.UTF8.GetByteCount(payload) <= MaxPayloadBytes && JsonPayload.IsObject(payload);
+
 
     public override string Type => TypeName;
 
@@ -21,6 +24,7 @@ public sealed class WebhookReceived : FlowTrigger
     public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Setting("key"), FlowPin.Secret()];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Exec(FlowAction.Then), FlowPin.Json("payload")];
+
 
     public override string Start(FlowStep step)
     {

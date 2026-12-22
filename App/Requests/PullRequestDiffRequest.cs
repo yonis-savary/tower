@@ -6,10 +6,12 @@ namespace App.Requests;
 
 public sealed class PullRequestDiffRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        [ForgeSource.Key] = ForgeSource.Param(),
-        // A file, or a directory for every file under it
-        ["path"] = Param.String().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                [ForgeSource.Key] = ForgeSource.Param(),
+                // A file, or a directory for every file under it
+                ["path"] = Param.String().Optional(),
+            });
 }

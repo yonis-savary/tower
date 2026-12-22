@@ -10,6 +10,7 @@ public sealed class DeviceSignals
     readonly List<JsonElement> sent = [];
     readonly Lock sentLock = new();
 
+
     public static async Task<DeviceSignals> Listen()
     {
         var signals = new DeviceSignals();
@@ -25,6 +26,7 @@ public sealed class DeviceSignals
 
         return signals;
     }
+
 
     public IReadOnlyList<JsonElement> OfType(string type)
     {

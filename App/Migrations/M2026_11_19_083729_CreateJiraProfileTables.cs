@@ -15,8 +15,12 @@ public sealed class M2026_11_19_083729_CreateJiraProfileTables : Migration
     {
         plan.Create("jira_profile", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
-            ModelField.Integer("integration").NotNull().References("integration", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
+            ModelField.Integer("integration")
+                .NotNull()
+                .References("integration", "id"),
             ModelField.String("name", 100),
             ModelField.Integer("board").NotNull(),
             ModelField.String("board_name", 255),
@@ -29,8 +33,12 @@ public sealed class M2026_11_19_083729_CreateJiraProfileTables : Migration
 
         plan.Create("jira_issue_profile", [
             ModelField.Id(),
-            ModelField.Integer("jira_issue").NotNull().References("jira_issue", "id"),
-            ModelField.Integer("jira_profile").NotNull().References("jira_profile", "id"),
+            ModelField.Integer("jira_issue")
+                .NotNull()
+                .References("jira_issue", "id"),
+            ModelField.Integer("jira_profile")
+                .NotNull()
+                .References("jira_profile", "id"),
         ]);
         plan.AddUniqueIndex("jira_issue_profile", "jira_issue", "jira_profile");
 

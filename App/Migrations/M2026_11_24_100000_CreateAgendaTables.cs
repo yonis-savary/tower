@@ -12,7 +12,9 @@ public sealed class M2026_11_24_100000_CreateAgendaTables : Migration
     {
         plan.Create("agenda_item", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("title", 255).NotNull(),
             ModelField.String("description").NotNull(),
             ModelField.Datetime("starts_at").NotNull(),
@@ -20,15 +22,21 @@ public sealed class M2026_11_24_100000_CreateAgendaTables : Migration
             ModelField.Datetime("ends_at").NotNull(),
             ModelField.Boolean("all_day").NotNull(),
             ModelField.String("link", 2000),
-            ModelField.Integer("created_by").NotNull().References("user", "id"),
+            ModelField.Integer("created_by")
+                .NotNull()
+                .References("user", "id"),
             ModelField.Datetime("created_at").NotNull(),
             ModelField.Datetime("updated_at").NotNull(),
         ]);
 
         plan.Create("agenda_item_participant", [
             ModelField.Id(),
-            ModelField.Integer("item").NotNull().References("agenda_item", "id"),
-            ModelField.Integer("user").NotNull().References("user", "id"),
+            ModelField.Integer("item")
+                .NotNull()
+                .References("agenda_item", "id"),
+            ModelField.Integer("user")
+                .NotNull()
+                .References("user", "id"),
         ]);
         plan.AddUniqueIndex("agenda_item_participant", "item", "user");
 

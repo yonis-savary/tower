@@ -9,8 +9,10 @@ public abstract class ScheduledTrigger : FlowTrigger
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Exec(FlowAction.Then), FlowPin.Text("at")];
 
+
     // `localMinute` is a minute of the application timezone
     public abstract bool IsDue(FlowNode node, DateTime localMinute);
+
 
     public sealed override string Start(FlowStep step)
     {
@@ -18,5 +20,7 @@ public abstract class ScheduledTrigger : FlowTrigger
         return FlowAction.Then;
     }
 
-    protected JsonNode? SettingOf(FlowNode node, string pin) => node.Inputs.GetValueOrDefault(pin) ?? InputOf(pin)!.Default;
+
+    protected JsonNode? SettingOf(FlowNode node, string pin) =>
+        node.Inputs.GetValueOrDefault(pin) ?? InputOf(pin)!.Default;
 }

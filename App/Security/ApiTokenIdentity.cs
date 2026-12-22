@@ -13,14 +13,16 @@ namespace App.Security;
 // request
 public static class ApiTokenIdentity
 {
-    public static Task<T> ActAs<T>(ApiToken token, Func<Task<T>> callback) => Scope.RunAsync(async () =>
-    {
-        var session = Scope.Current.Provide(new Session(new SessionConfiguration(store: new MemorySessionStore())));
-        var authentication = Scope.Current.Provide(new Authentication(AuthenticationConfiguration.Resolve(), session));
-        authentication.Login((await User.FindAsync(token.User))!);
-        SelectedWorkspace.Set(token.Workspace, session);
-        Scope.Current.Provide(new HistoryActor(HistoryService.OriginMcp, token.Name));
+    public static Task<T> ActAs<T>(ApiToken token, Func<Task<T>> callback) =>
+        Scope.RunAsync(async () =>
+        {
+            var session = Scope.Current.Provide(new Session(new SessionConfiguration(store: new MemorySessionStore())));
+            var authentication =
+                Scope.Current.Provide(new Authentication(AuthenticationConfiguration.Resolve(), session));
+            authentication.Login((await User.FindAsync(token.User))!);
+            SelectedWorkspace.Set(token.Workspace, session);
+            Scope.Current.Provide(new HistoryActor(HistoryService.OriginMcp, token.Name));
 
-        return await callback();
-    });
+            return await callback();
+        });
 }

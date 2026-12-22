@@ -9,6 +9,7 @@ public sealed class Debug : FlowFunction
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Json("value")];
 
+
     public override async Task Evaluate(FlowStep step)
     {
         var value = await step.Value("value");

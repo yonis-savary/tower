@@ -19,6 +19,7 @@ public sealed class GitHubClient(string token) : HttpFetcher
     // GitHub refuses a call without User-Agent
     public override string UserAgent => "tower";
 
+
     // The login of the account of the token, null when GitHub refuses the token
     public async Task<string?> Account()
     {
@@ -30,6 +31,7 @@ public sealed class GitHubClient(string token) : HttpFetcher
             _ => throw new InvalidOperationException(DescribeFailure(response, "/user")),
         };
     }
+
 
     // Null on a 404
     public async Task<JsonElement?> Read(string path, IReadOnlyDictionary<string, string>? query = null)
@@ -44,6 +46,7 @@ public sealed class GitHubClient(string token) : HttpFetcher
         };
     }
 
+
     // The body of a text answer (a diff), null on a 404
     public async Task<string?> ReadText(string path, string accept)
     {
@@ -57,13 +60,20 @@ public sealed class GitHubClient(string token) : HttpFetcher
         };
     }
 
+
     public async Task<IReadOnlyList<JsonElement>> ReadAll(string path)
     {
         var items = new List<JsonElement>();
-        for (var page = 1; ; page++)
+        for (var page = 1;; page++)
         {
-            var answer = await Read(path, new Dictionary<string, string> { ["per_page"] = PageLength.ToString(), ["page"] = page.ToString() })
-                ?? throw new InvalidOperationException($"GitHub does not know {path}");
+            var answer = await Read(
+                             path,
+                             new Dictionary<string, string>
+                             {
+                                 ["per_page"] = PageLength.ToString(),
+                                 ["page"] = page.ToString(),
+                             })
+                         ?? throw new InvalidOperationException($"GitHub does not know {path}");
             var pageItems = answer.EnumerateArray().ToList();
             items.AddRange(pageItems);
             if (pageItems.Count < PageLength)
@@ -71,9 +81,14 @@ public sealed class GitHubClient(string token) : HttpFetcher
         }
     }
 
-    public Task<(JsonElement Body, PullRequestRefusal? Refusal)> PostChange(string path, object body) => Change("POST", path, body);
 
-    public Task<(JsonElement Body, PullRequestRefusal? Refusal)> PatchChange(string path, object body) => Change("PATCH", path, body);
+    public Task<(JsonElement Body, PullRequestRefusal? Refusal)> PostChange(string path, object body) =>
+        Change("POST", path, body);
+
+
+    public Task<(JsonElement Body, PullRequestRefusal? Refusal)> PatchChange(string path, object body) =>
+        Change("PATCH", path, body);
+
 
     async Task<(JsonElement Body, PullRequestRefusal? Refusal)> Change(string method, string path, object body)
     {
@@ -90,15 +105,18 @@ public sealed class GitHubClient(string token) : HttpFetcher
         };
     }
 
+
     // The data of a GraphQL query, a missing object being null in it. Any other error is thrown
     public async Task<JsonElement> Query(string query, object variables)
     {
         var (data, errors) = await Graph(query, variables);
-        if (errors.FirstOrDefault(error => error.Text("type") != "NOT_FOUND") is { ValueKind: JsonValueKind.Object } error)
+        if (errors.FirstOrDefault(error => error.Text("type") != "NOT_FOUND") is
+            { ValueKind: JsonValueKind.Object } error)
             throw new InvalidOperationException($"GitHub refused the query: {error.Text("message")}");
 
         return data;
     }
+
 
     public async Task<(JsonElement Data, PullRequestRefusal? Refusal)> Mutate(string mutation, object variables)
     {
@@ -107,12 +125,23 @@ public sealed class GitHubClient(string token) : HttpFetcher
             return (data, null);
 
         var message = string.Join(" ", errors.Select(error => error.Text("message")));
-        return (data, errors.All(error => error.Text("type") == "NOT_FOUND") ? PullRequestRefusal.Missing(message) : new PullRequestRefusal(message));
+        return (data,
+            errors.All(error => error.Text("type") == "NOT_FOUND")
+                ? PullRequestRefusal.Missing(message)
+                : new PullRequestRefusal(message));
     }
+
 
     async Task<(JsonElement Data, IReadOnlyList<JsonElement> Errors)> Graph(string query, object variables)
     {
-        var response = await Call("POST", "/graphql", body: new { query, variables });
+        var response = await Call(
+            "POST",
+            "/graphql",
+            body: new
+            {
+                query,
+                variables,
+            });
         if (!response.IsOk)
             throw new InvalidOperationException(DescribeFailure(response, "/graphql"));
 
@@ -120,7 +149,13 @@ public sealed class GitHubClient(string token) : HttpFetcher
         return (answer.At("data") ?? JsonPayload.Parse("{}"), [.. answer.Items("errors")]);
     }
 
-    async Task<HttpFetchResponse> Call(string method, string path, IReadOnlyDictionary<string, string>? query = null, string accept = "application/vnd.github+json", object? body = null)
+
+    async Task<HttpFetchResponse> Call(
+        string method,
+        string path,
+        IReadOnlyDictionary<string, string>? query = null,
+        string accept = "application/vnd.github+json",
+        object? body = null)
     {
         var headers = new Dictionary<string, string>
         {
@@ -131,20 +166,30 @@ public sealed class GitHubClient(string token) : HttpFetcher
         if (body is not null)
             headers["Content-Type"] = "application/json";
 
-        var request = new HttpFetchRequest(method, UrlOf(path, query), headers, body is null ? null : Encoding.UTF8.GetBytes(JsonPayload.Of(body)));
+        var request = new HttpFetchRequest(
+            method,
+            UrlOf(path, query),
+            headers,
+            body is null ? null : Encoding.UTF8.GetBytes(JsonPayload.Of(body)));
         var result = await Send(request);
 
-        return result.Response ?? throw new InvalidOperationException($"GitHub could not be reached on {path}: {result.Message}");
+        return result.Response
+               ?? throw new InvalidOperationException($"GitHub could not be reached on {path}: {result.Message}");
     }
+
 
     static Uri UrlOf(string path, IReadOnlyDictionary<string, string>? query)
     {
         if (query is null || query.Count == 0)
             return new Uri(BaseUrl + path);
 
-        var parameters = string.Join("&", query.Select(parameter => $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
+        var parameters = string.Join(
+            "&",
+            query.Select(parameter =>
+                $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
         return new Uri($"{BaseUrl}{path}?{parameters}");
     }
+
 
     // GitHub gives a general message, and the field errors of a 422 apart
     static string? RefusalMessage(HttpFetchResponse response)
@@ -167,6 +212,7 @@ public sealed class GitHubClient(string token) : HttpFetcher
 
         return details.Count == 0 ? message : $"{message}: {string.Join(", ", details)}";
     }
+
 
     static string DescribeFailure(HttpFetchResponse response, string path) =>
         RefusalMessage(response) is { } message

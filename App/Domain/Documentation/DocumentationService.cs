@@ -15,8 +15,13 @@ public sealed class DocumentationService(Database database, HistoryService histo
 
     static readonly string[] WithAuthor = ["_updated_by"];
 
+
     // Sorted by title, with their last author
-    public async Task<IReadOnlyList<DocPage>> ListPages(long workspace, string? search = null, string? tag = null, bool includeArchived = false)
+    public async Task<IReadOnlyList<DocPage>> ListPages(
+        long workspace,
+        string? search = null,
+        string? tag = null,
+        bool includeArchived = false)
     {
         var query = DocPage.Select(WithAuthor).Where("workspace", workspace);
         if (!includeArchived)
@@ -26,7 +31,8 @@ public sealed class DocumentationService(Database database, HistoryService histo
             var pattern = $"%{Query.EscapeLike(search)}%";
             query.WhereGroup(group => group
                 .Where("title", pattern, "LIKE")
-                .Or().Where("content", pattern, "LIKE"));
+                .Or()
+                .Where("content", pattern, "LIKE"));
         }
 
         var pages = await query
@@ -37,13 +43,21 @@ public sealed class DocumentationService(Database database, HistoryService histo
         return [.. pages.Where(page => tag is null || page.TagList.Contains(tag))];
     }
 
+
     public Task<DocPage?> FindPage(long workspace, long id) =>
         DocPage.Select(WithAuthor)
             .Where("id", id)
             .Where("workspace", workspace)
             .FirstAsync();
 
-    public async Task<DocumentationOutcome<DocPage>> CreatePage(long workspace, long user, string title, string content, long? parent, IEnumerable<string> tags)
+
+    public async Task<DocumentationOutcome<DocPage>> CreatePage(
+        long workspace,
+        long user,
+        string title,
+        string content,
+        long? parent,
+        IEnumerable<string> tags)
     {
         if (parent is not null && await FindPage(workspace, parent.Value) is null)
             return DocumentationRefusal.InvalidParent(parent.Value);
@@ -69,10 +83,19 @@ public sealed class DocumentationService(Database database, HistoryService histo
         return (await FindPage(workspace, page.Id))!;
     }
 
+
     // A change of title, content or tags makes a new version, a move or an archiving does not. Archiving or restoring a
     // page does the same to all its sub-pages. `expectedVersion` is the version the change was made from: null
     // overwrites whatever is there
-    public async Task<DocumentationOutcome<DocPage>> UpdatePage(DocPage page, long user, long? expectedVersion, string title, string content, IEnumerable<string> tags, long? parent, bool archived)
+    public async Task<DocumentationOutcome<DocPage>> UpdatePage(
+        DocPage page,
+        long user,
+        long? expectedVersion,
+        string title,
+        string content,
+        IEnumerable<string> tags,
+        long? parent,
+        bool archived)
     {
         if (expectedVersion is not null && expectedVersion != page.Version)
             return DocumentationRefusal.Conflict(expectedVersion.Value, page.Version);
@@ -103,20 +126,36 @@ public sealed class DocumentationService(Database database, HistoryService histo
         if (rewritten)
         {
             await SaveVersion(page, user);
-            await Log(page, "doc.page.updated", user, previousTitle != title ? new() { ["previous_title"] = previousTitle } : null);
+            await Log(
+                page,
+                "doc.page.updated",
+                user,
+                previousTitle != title ? new() { ["previous_title"] = previousTitle } : null);
         }
+
         if (moved)
-            await Log(page, "doc.page.moved", user, new() { ["parent"] = parent is null ? null : (await DocPage.FindAsync(parent.Value))?.Title });
+            await Log(
+                page,
+                "doc.page.moved",
+                user,
+                new() { ["parent"] = parent is null ? null : (await DocPage.FindAsync(parent.Value))?.Title });
         if (archiving)
-            await Log(page, archived ? "doc.page.archived" : "doc.page.restored", user, new() { ["sub_pages"] = await ArchiveBelow(page, user, archived) });
+            await Log(
+                page,
+                archived ? "doc.page.archived" : "doc.page.restored",
+                user,
+                new() { ["sub_pages"] = await ArchiveBelow(page, user, archived) });
 
         return (await FindPage(page.Workspace, page.Id))!;
     }
 
+
     // The number of sub-pages that changed state
     async Task<int> ArchiveBelow(DocPage page, long user, bool archived)
     {
-        var below = (await BranchOf(page)).Skip(1).Cast<object?>().ToList();
+        var below = (await BranchOf(page)).Skip(1)
+            .Cast<object?>()
+            .ToList();
         if (below.Count == 0)
             return 0;
 
@@ -138,8 +177,13 @@ public sealed class DocumentationService(Database database, HistoryService histo
         return changing.Count;
     }
 
+
     // Replaces passages of the content, each one found exactly once, all or none
-    public Task<DocumentationOutcome<DocPage>> EditPage(DocPage page, long user, long? expectedVersion, IReadOnlyList<(string Old, string New)> edits)
+    public Task<DocumentationOutcome<DocPage>> EditPage(
+        DocPage page,
+        long user,
+        long? expectedVersion,
+        IReadOnlyList<(string Old, string New)> edits)
     {
         var content = page.Content;
         for (var index = 0; index < edits.Count; index++)
@@ -147,7 +191,8 @@ public sealed class DocumentationService(Database database, HistoryService histo
             var (old, replacement) = edits[index];
             var matches = Occurrences(content, old);
             if (matches != 1)
-                return Task.FromResult<DocumentationOutcome<DocPage>>(DocumentationRefusal.EditNotFound(index, matches));
+                return Task.FromResult<DocumentationOutcome<DocPage>>(
+                    DocumentationRefusal.EditNotFound(index, matches));
 
             content = content.Replace(old, replacement, StringComparison.Ordinal);
         }
@@ -158,6 +203,7 @@ public sealed class DocumentationService(Database database, HistoryService histo
 
         return UpdatePage(page, user, expectedVersion, page.Title, content, page.TagList, page.Parent, page.IsArchived);
     }
+
 
     // Deletes the page with its sub-pages and their versions, when the user may delete each of them
     public async Task<DocumentationRefusal?> DeletePage(DocPage page, long user)
@@ -171,19 +217,25 @@ public sealed class DocumentationService(Database database, HistoryService histo
             return DocumentationRefusal.CannotDeleteSubPages(page.Id, protectedPages);
 
         await database.TransactionAsync(_ => DeletePages(branch));
-        await history.Log(page.Workspace, "doc.page.deleted", new Dictionary<string, object?>
-        {
-            ["title"] = page.Title,
-            ["page"] = page.Id,
-            ["sub_pages"] = branch.Count - 1,
-        }, user: user);
+        await history.Log(
+            page.Workspace,
+            "doc.page.deleted",
+            new Dictionary<string, object?>
+            {
+                ["title"] = page.Title,
+                ["page"] = page.Id,
+                ["sub_pages"] = branch.Count - 1,
+            },
+            user: user);
 
         return null;
     }
 
+
     // The member who created the page, or the author of its workspace
     public static async Task<bool> CanDelete(DocPage page, long user) =>
         page.CreatedBy == user || (await Workspace.FindAsync(page.Workspace))?.Author == user;
+
 
     // The pages the user may not delete
     static async Task<IReadOnlyList<long>> ProtectedFrom(IReadOnlyList<long> pages, long workspace, long user)
@@ -199,12 +251,16 @@ public sealed class DocumentationService(Database database, HistoryService histo
         return [.. others.Select(other => other.Id)];
     }
 
+
     // Inside the transaction of the caller
     public async Task DeleteWorkspacePages(long workspace)
     {
-        var pages = await DocPage.Select().Where("workspace", workspace).FetchAsync();
+        var pages = await DocPage.Select()
+            .Where("workspace", workspace)
+            .FetchAsync();
         await DeletePages([.. pages.Select(page => page.Id)]);
     }
+
 
     // Newest first, with their author
     public Task<Bunch<DocPageVersion>> VersionsOf(DocPage page) =>
@@ -213,10 +269,14 @@ public sealed class DocumentationService(Database database, HistoryService histo
             .Order("version", "DESC")
             .ToBunchAsync();
 
+
     public async Task<DocPageVersion?> FindVersion(long workspace, long id) =>
-        await DocPageVersion.Select(["_user"]).Where("id", id).FirstAsync() is { } version && await FindPage(workspace, version.Page) is not null
+        await DocPageVersion.Select(["_user"])
+            .Where("id", id)
+            .FirstAsync() is { } version && await FindPage(workspace, version.Page) is not null
             ? version
             : null;
+
 
     // The version a page is at is kept whatever its age: the history pane always shows who wrote it
     public void PurgeExpiredVersions(HistoryConfiguration configuration) =>
@@ -227,6 +287,7 @@ public sealed class DocumentationService(Database database, HistoryService histo
             """,
             DateTime.UtcNow.AddDays(-configuration.RetentionDays));
 
+
     // The page and every page below it
     static async Task<IReadOnlyList<long>> BranchOf(DocPage page)
     {
@@ -234,13 +295,16 @@ public sealed class DocumentationService(Database database, HistoryService histo
         List<long> level = [page.Id];
         while (level.Count > 0)
         {
-            var children = await DocPage.Select().Where("parent", level.Cast<object?>().ToList()).FetchAsync();
+            var children = await DocPage.Select()
+                .Where("parent", level.Cast<object?>().ToList())
+                .FetchAsync();
             level = [.. children.Select(child => child.Id)];
             branch.AddRange(level);
         }
 
         return branch;
     }
+
 
     static async Task DeletePages(IReadOnlyList<long> pages)
     {
@@ -249,11 +313,21 @@ public sealed class DocumentationService(Database database, HistoryService histo
 
         var ids = pages.Cast<object?>().ToList();
         // The pages reference each other: MySQL checks the key row by row, in no given order
-        await DocPage.Update().Set("parent", null).Where("id", ids).ExecuteAsync();
-        await DocPageVersion.Delete().Where("page", ids).ExecuteAsync();
-        await SprintDocPage.Delete().Where("page", ids).ExecuteAsync();
-        await DocPage.Delete().Where("id", ids).ExecuteAsync();
+        await DocPage.Update()
+            .Set("parent", null)
+            .Where("id", ids)
+            .ExecuteAsync();
+        await DocPageVersion.Delete()
+            .Where("page", ids)
+            .ExecuteAsync();
+        await SprintDocPage.Delete()
+            .Where("page", ids)
+            .ExecuteAsync();
+        await DocPage.Delete()
+            .Where("id", ids)
+            .ExecuteAsync();
     }
+
 
     async Task<bool> CanBeParent(DocPage page, long parent)
     {
@@ -271,6 +345,7 @@ public sealed class DocumentationService(Database database, HistoryService histo
         return false;
     }
 
+
     static Task<DocPageVersion> SaveVersion(DocPage page, long user) =>
         new DocPageVersion
         {
@@ -284,21 +359,36 @@ public sealed class DocumentationService(Database database, HistoryService histo
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
 
+
     static List<string> NormalizeTags(IEnumerable<string> tags) =>
-        [.. tags.Select(tag => tag.Trim()).Where(tag => tag != "").Distinct().Order(StringComparer.Ordinal)];
+    [
+        .. tags.Select(tag => tag.Trim())
+            .Where(tag => tag != "")
+            .Distinct()
+            .Order(StringComparer.Ordinal)
+    ];
+
 
     static int Occurrences(string content, string passage)
     {
         var count = 0;
-        for (var index = content.IndexOf(passage, StringComparison.Ordinal); index >= 0; index = content.IndexOf(passage, index + passage.Length, StringComparison.Ordinal))
+        for (var index = content.IndexOf(passage, StringComparison.Ordinal);
+             index >= 0;
+             index = content.IndexOf(passage, index + passage.Length, StringComparison.Ordinal))
             count++;
 
         return count;
     }
 
+
     Task<History> Log(DocPage page, string type, long user, Dictionary<string, object?>? details = null)
     {
-        var written = new Dictionary<string, object?> { ["title"] = page.Title, ["page"] = page.Id, ["version"] = page.Version };
+        var written = new Dictionary<string, object?>
+        {
+            ["title"] = page.Title,
+            ["page"] = page.Id,
+            ["version"] = page.Version,
+        };
         foreach (var (key, value) in details ?? [])
             written[key] = value;
 

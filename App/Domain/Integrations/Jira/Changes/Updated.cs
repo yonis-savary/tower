@@ -12,6 +12,15 @@ public sealed class Updated : IJiraIssueChangeDetector
 
         return fields.Count == 0
             ? []
-            : [new IntegrationChange("jira.issue.updated", new Dictionary<string, object?> { ["fields"] = fields, ["previous_summary"] = before.Summary })];
+            :
+            [
+                new IntegrationChange(
+                    "jira.issue.updated",
+                    new Dictionary<string, object?>
+                    {
+                        ["fields"] = fields,
+                        ["previous_summary"] = before.Summary,
+                    })
+            ];
     }
 }

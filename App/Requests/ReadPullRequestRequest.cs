@@ -6,12 +6,15 @@ namespace App.Requests;
 
 public sealed class ReadPullRequestRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        [ForgeSource.Key] = ForgeSource.Param(),
-        // Only the comments of the threads still open
-        ["unresolved"] = Param.Boolean().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                [ForgeSource.Key] = ForgeSource.Param(),
+                // Only the comments of the threads still open
+                ["unresolved"] = Param.Boolean().Optional(),
+            });
+
 
     public bool Unresolved() => Validated<bool?>("unresolved") ?? false;
 }

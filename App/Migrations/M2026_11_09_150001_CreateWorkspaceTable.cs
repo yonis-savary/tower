@@ -13,7 +13,9 @@ public sealed class M2026_11_09_150001_CreateWorkspaceTable : Migration
             ModelField.Id(),
             ModelField.String("name", 100).NotNull(),
             ModelField.String("accent_color", 7),
-            ModelField.Integer("author").NotNull().References("user", "id"),
+            ModelField.Integer("author")
+                .NotNull()
+                .References("user", "id"),
         ]);
 
     public override void Down(Plan plan, Database database) => plan.DropTable("workspace");

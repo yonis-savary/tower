@@ -13,8 +13,15 @@ public sealed class JiraProfileService(Database database)
             .Order("id", "ASC")
             .ToBunchAsync();
 
+
     public Task<JiraProfile?> Find(long workspace, long id) =>
-        JiraProfile.FindWhereAsync(new Dictionary<string, object?> { ["id"] = id, ["workspace"] = workspace });
+        JiraProfile.FindWhereAsync(
+            new Dictionary<string, object?>
+            {
+                ["id"] = id,
+                ["workspace"] = workspace,
+            });
+
 
     public Task<JiraProfile> Create(Integration integration, string? name, long board, string? jql) =>
         new JiraProfile
@@ -28,6 +35,7 @@ public sealed class JiraProfileService(Database database)
             DoneStatuses = new List<object?>(),
             CreatedAt = DateTime.UtcNow,
         }.SaveAsync();
+
 
     public Task<JiraProfile> Update(JiraProfile profile, string? name, long board, string? jql) =>
         database.TransactionAsync(async _ =>
@@ -48,12 +56,14 @@ public sealed class JiraProfileService(Database database)
             return await profile.SaveAsync();
         });
 
+
     public Task Delete(JiraProfile profile) =>
         database.TransactionAsync(async _ =>
         {
             await ForgetIssuesOf(profile);
             await JiraProfile.DeleteIdAsync(profile.Id);
         });
+
 
     // The ids of the profiles showing each issue, by issue id
     public static async Task<Dictionary<long, List<long>>> ProfilesByIssue(long integration)
@@ -75,10 +85,13 @@ public sealed class JiraProfileService(Database database)
         return profiles;
     }
 
+
     // The issues no other profile shows leave silently: the user changed what is followed, nothing happened in Jira
     static async Task ForgetIssuesOf(JiraProfile profile)
     {
-        await JiraIssueProfile.Delete().Where("jira_profile", profile.Id).ExecuteAsync();
+        await JiraIssueProfile.Delete()
+            .Where("jira_profile", profile.Id)
+            .ExecuteAsync();
 
         var linked = Query.Select("jira_issue_profile").SelectField("jira_issue", "jira_issue_profile");
         var orphans = await JiraIssue.Select()
@@ -106,7 +119,12 @@ public sealed class JiraProfileService(Database database)
             return;
 
         // A parent can only be deleted once no subtask points to it
-        await JiraIssue.Update().Set("parent", null).WhereIn("id", leaving).ExecuteAsync();
-        await JiraIssue.Delete().WhereIn("id", leaving).ExecuteAsync();
+        await JiraIssue.Update()
+            .Set("parent", null)
+            .WhereIn("id", leaving)
+            .ExecuteAsync();
+        await JiraIssue.Delete()
+            .WhereIn("id", leaving)
+            .ExecuteAsync();
     }
 }

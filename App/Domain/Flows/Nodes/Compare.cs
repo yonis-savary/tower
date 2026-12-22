@@ -22,9 +22,11 @@ public sealed class Compare : FlowFunction
 
     public override string Type => "value.compare";
 
-    public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Json("a"), FlowPin.Choice("operator", Operators), FlowPin.Json("b")];
+    public override IReadOnlyList<FlowPin> Inputs =>
+        [FlowPin.Json("a"), FlowPin.Choice("operator", Operators), FlowPin.Json("b")];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Boolean("result")];
+
 
     public override async Task Evaluate(FlowStep step)
     {
@@ -46,9 +48,13 @@ public sealed class Compare : FlowFunction
         step.Output("result", JsonValue.Create(result));
     }
 
+
     public override string Describe(FlowStep step) =>
         $"{step.ShownInput("a")} {Symbols.GetValueOrDefault(step.ReadText("operator"), "==")} {step.ShownInput("b")} → {step.ShownOutput("result")}";
 
+
     static int Order(JsonNode? a, JsonNode? b, string left, string right) =>
-        FlowValues.Number(a) is { } x && FlowValues.Number(b) is { } y ? x.CompareTo(y) : string.CompareOrdinal(left, right);
+        FlowValues.Number(a) is { } x && FlowValues.Number(b) is { } y
+            ? x.CompareTo(y)
+            : string.CompareOrdinal(left, right);
 }

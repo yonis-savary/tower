@@ -24,11 +24,14 @@ public sealed record McpToolRoute(
 [Shared]
 public sealed class McpToolCatalog(Router router) : Component<McpToolCatalog>
 {
-    readonly Lazy<IReadOnlyList<McpToolRoute>> tools = new(() => [.. router.Routes.Select(Describe).OfType<McpToolRoute>()]);
+    readonly Lazy<IReadOnlyList<McpToolRoute>> tools = new(() =>
+        [.. router.Routes.Select(Describe).OfType<McpToolRoute>()]);
 
     public IReadOnlyList<McpToolRoute> Tools => tools.Value;
 
+
     public McpToolRoute? Find(string name) => Tools.FirstOrDefault(tool => tool.Name == name);
+
 
     static McpToolRoute? Describe(Route route)
     {
@@ -36,7 +39,8 @@ public sealed class McpToolCatalog(Router router) : Component<McpToolCatalog>
         if (method.GetCustomAttribute<McpToolAttribute>() is not { } tool)
             return null;
         if (route.Methods.Count != 1)
-            throw new InvalidOperationException($"The MCP tool [{tool.Name}] needs a route of one method, {route.Path} has {route.Methods.Count}");
+            throw new InvalidOperationException(
+                $"The MCP tool [{tool.Name}] needs a route of one method, {route.Path} has {route.Methods.Count}");
 
         var endpoint = method.GetCustomAttribute<EndpointAttribute>();
         var document = new OpenApiGenerator(new OpenApiConfiguration(outputFile: "openapi.json")).Generate([route]);
@@ -52,6 +56,7 @@ public sealed class McpToolCatalog(Router router) : Component<McpToolCatalog>
             SlugsOf(route.Path),
             route);
     }
+
 
     // The path and query parameters, and the fields of the JSON body, as the properties of one object
     static JsonObject InputSchemaOf(JsonObject operation, JsonObject? components)
@@ -76,12 +81,17 @@ public sealed class McpToolCatalog(Router router) : Component<McpToolCatalog>
                 required.Add(name!.GetValue<string>());
         }
 
-        var input = new JsonObject { ["type"] = "object", ["properties"] = properties };
+        var input = new JsonObject
+        {
+            ["type"] = "object",
+            ["properties"] = properties,
+        };
         if (required.Count > 0)
             input["required"] = new JsonArray([.. required.Distinct().Select(name => (JsonNode)name)]);
 
         return input;
     }
+
 
     // An agent reads one schema per tool: the references to the components of the document are replaced by them
     static JsonNode? Inlined(JsonNode? node, JsonObject? components, int depth)
@@ -106,10 +116,13 @@ public sealed class McpToolCatalog(Router router) : Component<McpToolCatalog>
         }
     }
 
+
     // {int:task} and {key} give `task` and `key`, in their order in the path
     static List<string> SlugsOf(string path) =>
-        [.. path.Split('/')
+    [
+        .. path.Split('/')
             .Where(part => part.Length > 2 && part[0] == '{' && part[^1] == '}')
             .Select(part => part[1..^1])
-            .Select(slug => slug[(slug.LastIndexOf(':') + 1)..])];
+            .Select(slug => slug[(slug.LastIndexOf(':') + 1)..])
+    ];
 }

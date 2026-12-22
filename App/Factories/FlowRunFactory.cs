@@ -7,9 +7,11 @@ namespace App.Factories;
 
 public sealed class FlowRunFactory : ModelFactory<FlowRun>
 {
-    protected override IReadOnlyDictionary<string, object?> Definition(Faker faker) => new Dictionary<string, object?>
-    {
-        ["status"] = FlowRunner.StatusSucceeded,
-        ["steps"] = """[{"node": "start", "type": "event.received", "next": "then", "message": null, "error": null}]""",
-    };
+    protected override IReadOnlyDictionary<string, object?> Definition(Faker faker) =>
+        new Dictionary<string, object?>
+        {
+            ["status"] = FlowRunner.StatusSucceeded,
+            ["steps"] =
+                """[{"node": "start", "type": "event.received", "next": "then", "message": null, "error": null}]""",
+        };
 }

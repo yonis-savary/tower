@@ -6,13 +6,16 @@ namespace App.Requests;
 
 public sealed class CreateAccessKeyRequest : Request
 {
-    public override Rule GetRules() => Param.Object(new()
-    {
-        ["name"] = Param.String().WithValueCondition(
-            name => ((string)name!).Length is > 0 and <= 100,
-            "{key} must contain between 1 and 100 characters"),
-        // Every event when left out
-        ["listen"] = ListenRequest.ListenRule().Optional(),
-        ["handlers"] = HandlerRules.Rule().Optional(),
-    });
+    public override Rule GetRules() =>
+        Param.Object(
+            new()
+            {
+                ["name"] = Param.String()
+                    .WithValueCondition(
+                        name => ((string)name!).Length is > 0 and <= 100,
+                        "{key} must contain between 1 and 100 characters"),
+                // Every event when left out
+                ["listen"] = ListenRequest.ListenRule().Optional(),
+                ["handlers"] = HandlerRules.Rule().Optional(),
+            });
 }

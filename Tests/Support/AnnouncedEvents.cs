@@ -9,6 +9,7 @@ public sealed class AnnouncedEvents
     readonly List<JsonElement> sent = [];
     readonly Lock sentLock = new();
 
+
     public static async Task<AnnouncedEvents> Listen()
     {
         var announced = new AnnouncedEvents();
@@ -27,6 +28,7 @@ public sealed class AnnouncedEvents
         return announced;
     }
 
+
     public IReadOnlyList<string> Types
     {
         get
@@ -36,11 +38,13 @@ public sealed class AnnouncedEvents
         }
     }
 
+
     public JsonElement PayloadOf(int index)
     {
         lock (sentLock)
             return JsonDocument.Parse(sent[index].GetProperty("payload").GetString()!).RootElement;
     }
+
 
     public JsonElement LastPayload => PayloadOf(Types.Count - 1);
 }

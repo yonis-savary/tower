@@ -9,15 +9,19 @@ public sealed class PayloadField : FlowFunction
 {
     public override string Type => "value.field";
 
-    public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Json("source"), FlowPin.Setting("path"), FlowPin.Wired("fallback")];
+    public override IReadOnlyList<FlowPin> Inputs =>
+        [FlowPin.Json("source"), FlowPin.Setting("path"), FlowPin.Wired("fallback")];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Json("value")];
+
 
     public override async Task Evaluate(FlowStep step)
     {
         var source = step.IsConnected("source") ? await step.Value("source") : step.Run.Payload;
         var path = await step.Text("path");
-        var found = path == "" ? FlowValues.Element(source) : EventPlaceholders.ElementAt(FlowValues.Element(source), path);
+        var found = path == ""
+            ? FlowValues.Element(source)
+            : EventPlaceholders.ElementAt(FlowValues.Element(source), path);
 
         if (found is { } element)
         {

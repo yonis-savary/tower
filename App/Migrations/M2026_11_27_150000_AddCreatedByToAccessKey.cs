@@ -10,7 +10,9 @@ public sealed class M2026_11_27_150000_AddCreatedByToAccessKey : Migration
 
     // Null for the keys created before: nobody can be told apart as their creator
     public override void Up(Plan plan, Database database) =>
-        plan.AddColumn("access_key", ModelField.Integer("created_by").Nullable().References("user", "id"));
+        plan.AddColumn("access_key", ModelField.Integer("created_by")
+            .Nullable()
+            .References("user", "id"));
 
     public override void Down(Plan plan, Database database)
     {

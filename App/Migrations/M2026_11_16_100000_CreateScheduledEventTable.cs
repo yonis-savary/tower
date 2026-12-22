@@ -11,7 +11,9 @@ public sealed class M2026_11_16_100000_CreateScheduledEventTable : Migration
     public override void Up(Plan plan, Database database) =>
         plan.Create("scheduled_event", [
             ModelField.Id(),
-            ModelField.Integer("workspace").NotNull().References("workspace", "id"),
+            ModelField.Integer("workspace")
+                .NotNull()
+                .References("workspace", "id"),
             ModelField.String("name", 100).NotNull(),
             ModelField.String("type", 100).NotNull(),
             ModelField.String("payload").NotNull(),

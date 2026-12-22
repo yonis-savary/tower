@@ -10,13 +10,19 @@ public sealed class TextOperation : FlowFunction
     // A pattern written by the user must not hold a run: one that backtracks too long fails the node
     static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(100);
 
-    static readonly IReadOnlyList<string> Operators = ["lower", "upper", "trim", "length", "replace", "extract", "split"];
+    static readonly IReadOnlyList<string> Operators =
+        ["lower", "upper", "trim", "length", "replace", "extract", "split"];
 
     public override string Type => "value.string";
 
-    public override IReadOnlyList<FlowPin> Inputs => [FlowPin.Text("text"), FlowPin.Choice("operator", Operators), FlowPin.Text("argument"), FlowPin.Text("replacement")];
+    public override IReadOnlyList<FlowPin> Inputs =>
+    [
+        FlowPin.Text("text"), FlowPin.Choice("operator", Operators), FlowPin.Text("argument"),
+        FlowPin.Text("replacement")
+    ];
 
     public override IReadOnlyList<FlowPin> Outputs => [FlowPin.Json("result")];
+
 
     public override async Task Evaluate(FlowStep step)
     {
@@ -27,14 +33,19 @@ public sealed class TextOperation : FlowFunction
             "upper" => JsonValue.Create(text.ToUpperInvariant()),
             "trim" => JsonValue.Create(text.Trim()),
             "length" => JsonValue.Create(text.Length),
-            "replace" => JsonValue.Create(argument == "" ? text : text.Replace(argument, await step.Text("replacement"), StringComparison.Ordinal)),
+            "replace" => JsonValue.Create(
+                argument == ""
+                    ? text
+                    : text.Replace(argument, await step.Text("replacement"), StringComparison.Ordinal)),
             "extract" => Extract(text, argument),
-            "split" => new JsonArray([.. text.Split(argument == "" ? "," : argument).Select(part => (JsonNode?)JsonValue.Create(part))]),
+            "split" => new JsonArray(
+                [.. text.Split(argument == "" ? "," : argument).Select(part => (JsonNode?)JsonValue.Create(part))]),
             _ => JsonValue.Create(text.ToLowerInvariant()),
         };
 
         step.Output("result", result);
     }
+
 
     public override string Describe(FlowStep step)
     {
@@ -47,6 +58,7 @@ public sealed class TextOperation : FlowFunction
         };
         return $"{@operator}({string.Join(", ", pins.Select(step.ShownInput))}) → {step.ShownOutput("result")}";
     }
+
 
     static JsonNode? Extract(string text, string pattern)
     {

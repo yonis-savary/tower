@@ -14,17 +14,17 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
     const string OpenPullRequestsSearch = "is:pr is:open author:@me archived:false";
 
     const string PullRequestFields = """
-        fragment PullRequestFields on PullRequest {
-          number title url state isDraft headRefName baseRefName headRefOid
-          repository { nameWithOwner }
-          author { login }
-          comments { totalCount }
-          reviews(first: 100) { nodes { body state } }
-          reviewThreads(first: 100) { nodes { comments { totalCount } } }
-          reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { slug } } } }
-          latestOpinionatedReviews(first: 100) { nodes { state author { login } } }
-        }
-        """;
+                                     fragment PullRequestFields on PullRequest {
+                                       number title url state isDraft headRefName baseRefName headRefOid
+                                       repository { nameWithOwner }
+                                       author { login }
+                                       comments { totalCount }
+                                       reviews(first: 100) { nodes { body state } }
+                                       reviewThreads(first: 100) { nodes { comments { totalCount } } }
+                                       reviewRequests(first: 100) { nodes { requestedReviewer { ... on User { login } ... on Team { slug } } } }
+                                       latestOpinionatedReviews(first: 100) { nodes { state author { login } } }
+                                     }
+                                     """;
 
     static readonly IReadOnlyDictionary<string, string> States = new Dictionary<string, string>
     {
@@ -57,6 +57,7 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
 
     sealed record ReviewThread(string Id, string RootComment, bool Resolved);
 
+
     public async Task<IReadOnlyList<PullRequestData>> OpenPullRequests()
     {
         var pullRequests = new List<PullRequestData>();
@@ -72,18 +73,28 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
                   }
                 }
                 """ + PullRequestFields,
-                new { search = OpenPullRequestsSearch, first = SearchPageLength, after });
+                new
+                {
+                    search = OpenPullRequestsSearch,
+                    first = SearchPageLength,
+                    after,
+                });
 
             pullRequests.AddRange(data.Items("search", "nodes").Select(ToData));
-            after = data.Flag("search", "pageInfo", "hasNextPage") ? data.Text("search", "pageInfo", "endCursor") : null;
-        }
-        while (after is not null);
+            after = data.Flag("search", "pageInfo", "hasNextPage")
+                ? data.Text("search", "pageInfo", "endCursor")
+                : null;
+        } while (after is not null);
 
         return pullRequests;
     }
 
+
     public async Task<PullRequestData?> PullRequest(string repository, string externalId) =>
-        await PullRequestNode(repository, externalId, "...PullRequestFields") is { } pullRequest ? ToData(pullRequest) : null;
+        await PullRequestNode(repository, externalId, "...PullRequestFields") is { } pullRequest
+            ? ToData(pullRequest)
+            : null;
+
 
     public async Task<PullRequestContent?> PullRequestContent(string repository, string externalId)
     {
@@ -91,19 +102,33 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
             return null;
 
         var threads = await Threads(repository, externalId) ?? [];
-        var resolved = threads.Where(thread => thread.Resolved).Select(thread => thread.RootComment).ToHashSet();
+        var resolved = threads.Where(thread => thread.Resolved)
+            .Select(thread => thread.RootComment)
+            .ToHashSet();
         var path = $"/repos/{repository}";
 
         var comments = (await client.ReadAll($"{path}/issues/{externalId}/comments")).Select(ToGeneralComment)
-            .Concat((await client.ReadAll($"{path}/pulls/{externalId}/reviews")).Where(IsWritten).Select(ToReviewSummary))
-            .Concat((await client.ReadAll($"{path}/pulls/{externalId}/comments")).Select(comment => ToReviewComment(comment, resolved)))
+            .Concat(
+                (await client.ReadAll($"{path}/pulls/{externalId}/reviews")).Where(IsWritten).Select(ToReviewSummary))
+            .Concat(
+                (await client.ReadAll($"{path}/pulls/{externalId}/comments")).Select(comment =>
+                    ToReviewComment(comment, resolved)))
             .OrderBy(comment => comment.Created, StringComparer.Ordinal)
             .ThenBy(comment => long.TryParse(comment.Id, out var id) ? id : 0);
 
-        return new PullRequestContent(ToData(pullRequest), pullRequest.Text("body") ?? "", [.. comments], await Files(repository, externalId));
+        return new PullRequestContent(
+            ToData(pullRequest),
+            pullRequest.Text("body") ?? "",
+            [.. comments],
+            await Files(repository, externalId));
     }
 
-    public async Task<IReadOnlyList<PullRequestData>?> SearchPullRequests(string repository, string? branch, string state, int limit)
+
+    public async Task<IReadOnlyList<PullRequestData>?> SearchPullRequests(
+        string repository,
+        string? branch,
+        string state,
+        int limit)
     {
         if (!PullRequestData.States.Contains(state))
             throw new ArgumentException($"Unknown pull request state {state}", nameof(state));
@@ -121,7 +146,15 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
               }
             }
             """ + PullRequestFields,
-            new { owner, name, first = limit, states = githubState is null ? null : new[] { githubState }, branch, any = githubState is not null });
+            new
+            {
+                owner,
+                name,
+                first = limit,
+                states = githubState is null ? null : new[] { githubState },
+                branch,
+                any = githubState is not null,
+            });
 
         if (data.At("repository") is not { } found)
             return null;
@@ -129,11 +162,19 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         return [.. found.Items("pullRequests", "nodes").Select(ToData)];
     }
 
+
     // GitHub gives the three-dot diff, from the merge base
     public Task<string?> PullRequestDiff(string repository, string externalId) =>
         client.ReadText($"/repos/{repository}/pulls/{externalId}", "application/vnd.github.diff");
 
-    public async Task<PullRequestOutcome<PullRequestContent>> CreatePullRequest(string repository, string title, string sourceBranch, string? targetBranch, string description, bool draft)
+
+    public async Task<PullRequestOutcome<PullRequestContent>> CreatePullRequest(
+        string repository,
+        string title,
+        string sourceBranch,
+        string? targetBranch,
+        string description,
+        bool draft)
     {
         if (targetBranch is null)
         {
@@ -142,21 +183,25 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
             targetBranch = found.Text("default_branch")!;
         }
 
-        var (created, refusal) = await client.PostChange($"/repos/{repository}/pulls", new
-        {
-            title,
-            head = sourceBranch,
-            @base = targetBranch,
-            body = description,
-            draft,
-        });
+        var (created, refusal) = await client.PostChange(
+            $"/repos/{repository}/pulls",
+            new
+            {
+                title,
+                head = sourceBranch,
+                @base = targetBranch,
+                body = description,
+                draft,
+            });
         if (refusal is not null)
             return refusal;
 
         var number = created.Text("number")!;
-        var data = await PullRequest(repository, number) ?? throw new InvalidOperationException($"GitHub does not know {repository}#{number} it just opened");
+        var data = await PullRequest(repository, number)
+                   ?? throw new InvalidOperationException($"GitHub does not know {repository}#{number} it just opened");
         return new PullRequestContent(data, description, [], await Files(repository, number));
     }
+
 
     public async Task<PullRequestOutcome<PullRequestData>> MarkPullRequestReady(string repository, string externalId)
     {
@@ -174,7 +219,11 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         return refusal is null ? ToData(data.At("markPullRequestReadyForReview", "pullRequest")!.Value) : refusal;
     }
 
-    public async Task<PullRequestOutcome<PullRequestContent>> UpdatePullRequestDescription(string repository, string externalId, string description)
+
+    public async Task<PullRequestOutcome<PullRequestContent>> UpdatePullRequestDescription(
+        string repository,
+        string externalId,
+        string description)
     {
         var path = $"/repos/{repository}/pulls/{externalId}";
         if (await client.Read(path) is not { } current)
@@ -186,8 +235,15 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         return refusal ?? (PullRequestOutcome<PullRequestContent>)(await PullRequestContent(repository, externalId))!;
     }
 
+
     // A reply joins a review thread; a comment on a file opens one on the head commit; any other is a general comment
-    public async Task<PullRequestOutcome<PullRequestComment>> CommentPullRequest(string repository, string externalId, string body, string? parent, string? path, long? line)
+    public async Task<PullRequestOutcome<PullRequestComment>> CommentPullRequest(
+        string repository,
+        string externalId,
+        string body,
+        string? parent,
+        string? path,
+        long? line)
     {
         var pulls = $"/repos/{repository}/pulls/{externalId}";
         if (await client.Read(pulls) is not { } pullRequest)
@@ -203,17 +259,37 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         {
             var commit = pullRequest.Text("head", "sha");
             object comment = line is null
-                ? new { body, commit_id = commit, path, subject_type = "file" }
-                : new { body, commit_id = commit, path, line, side = "RIGHT" };
+                ? new
+                {
+                    body,
+                    commit_id = commit,
+                    path,
+                    subject_type = "file",
+                }
+                : new
+                {
+                    body,
+                    commit_id = commit,
+                    path,
+                    line,
+                    side = "RIGHT",
+                };
             var (posted, refusal) = await client.PostChange($"{pulls}/comments", comment);
             return refusal is null ? ToReviewComment(posted, new HashSet<string>()) : refusal;
         }
 
-        var (general, generalRefusal) = await client.PostChange($"/repos/{repository}/issues/{externalId}/comments", new { body });
+        var (general, generalRefusal) = await client.PostChange(
+            $"/repos/{repository}/issues/{externalId}/comments",
+            new { body });
         return generalRefusal is null ? ToGeneralComment(general) : generalRefusal;
     }
 
-    public async Task<PullRequestRefusal?> ResolveThread(string repository, string externalId, string comment, bool resolved)
+
+    public async Task<PullRequestRefusal?> ResolveThread(
+        string repository,
+        string externalId,
+        string comment,
+        bool resolved)
     {
         if (await Threads(repository, externalId) is not { } threads)
             return PullRequestRefusal.Missing();
@@ -223,22 +299,31 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         var mutation = resolved ? "resolveReviewThread" : "unresolveReviewThread";
         var (_, refusal) = await client.Mutate(
             $$"""
-            mutation ResolveThread($id: ID!) {
-              {{mutation}}(input: { threadId: $id }) { thread { isResolved } }
-            }
-            """,
+              mutation ResolveThread($id: ID!) {
+                {{mutation}}(input: { threadId: $id }) { thread { isResolved } }
+              }
+              """,
             new { id = found.Id });
 
         return refusal;
     }
 
+
     public async Task<string> PipelineStatus(string repository, string externalId)
     {
-        var pullRequest = await PullRequestNode(repository, externalId, "commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }");
-        var state = pullRequest?.Items("commits", "nodes").FirstOrDefault().Text("commit", "statusCheckRollup", "state");
+        var pullRequest = await PullRequestNode(
+            repository,
+            externalId,
+            "commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }");
+        var state = pullRequest?.Items("commits", "nodes")
+            .FirstOrDefault()
+            .Text("commit", "statusCheckRollup", "state");
 
-        return state is null ? PullRequestData.PipelineNone : Pipelines.GetValueOrDefault(state, PullRequestData.PipelineNone);
+        return state is null
+            ? PullRequestData.PipelineNone
+            : Pipelines.GetValueOrDefault(state, PullRequestData.PipelineNone);
     }
+
 
     // Null when the repository or the pull request does not exist
     async Task<JsonElement?> PullRequestNode(string repository, string externalId, string fields)
@@ -246,14 +331,20 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         var (owner, name) = Split(repository);
         var data = await client.Query(
             $$"""
-            query PullRequest($owner: String!, $name: String!, $number: Int!) {
-              repository(owner: $owner, name: $name) { pullRequest(number: $number) { {{fields}} } }
-            }
-            """ + (fields.Contains("...PullRequestFields") ? PullRequestFields : ""),
-            new { owner, name, number = long.Parse(externalId) });
+              query PullRequest($owner: String!, $name: String!, $number: Int!) {
+                repository(owner: $owner, name: $name) { pullRequest(number: $number) { {{fields}} } }
+              }
+              """ + (fields.Contains("...PullRequestFields") ? PullRequestFields : ""),
+            new
+            {
+                owner,
+                name,
+                number = long.Parse(externalId),
+            });
 
         return data.At("repository", "pullRequest");
     }
+
 
     // Null when the repository or the pull request does not exist
     async Task<IReadOnlyList<ReviewThread>?> Threads(string repository, string externalId)
@@ -276,20 +367,30 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
                   }
                 }
                 """,
-                new { owner, name, number = long.Parse(externalId), after });
+                new
+                {
+                    owner,
+                    name,
+                    number = long.Parse(externalId),
+                    after,
+                });
             if (data.At("repository", "pullRequest", "reviewThreads") is not { } page)
                 return null;
 
-            threads.AddRange(page.Items("nodes").Select(thread => new ReviewThread(
-                thread.Text("id") ?? "",
-                thread.Items("comments", "nodes").FirstOrDefault().Text("databaseId") ?? "",
-                thread.Flag("isResolved"))));
+            threads.AddRange(
+                page.Items("nodes")
+                    .Select(thread => new ReviewThread(
+                        thread.Text("id") ?? "",
+                        thread.Items("comments", "nodes")
+                            .FirstOrDefault()
+                            .Text("databaseId") ?? "",
+                        thread.Flag("isResolved"))));
             after = page.Flag("pageInfo", "hasNextPage") ? page.Text("pageInfo", "endCursor") : null;
-        }
-        while (after is not null);
+        } while (after is not null);
 
         return threads;
     }
+
 
     // Null when the token lacks the permission to read the repository
     async Task<IReadOnlyList<PullRequestFile>?> Files(string repository, string externalId)
@@ -300,10 +401,15 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
         }
         catch (GitHubForbiddenException exception)
         {
-            Logger.Instance.LogWarning("Cannot list the files of {Repository}#{PullRequest}: {Reason}", repository, externalId, exception.Message);
+            Logger.Instance.LogWarning(
+                "Cannot list the files of {Repository}#{PullRequest}: {Reason}",
+                repository,
+                externalId,
+                exception.Message);
             return null;
         }
     }
+
 
     static PullRequestFile ToFile(JsonElement file)
     {
@@ -317,28 +423,35 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
             file.Number("deletions") ?? 0);
     }
 
+
     // The body of a review shows as a comment on GitHub; a review left without one only carries inline comments
-    static bool IsWritten(JsonElement review) => review.Text("body") is { Length: > 0 } && review.Text("state") != "PENDING";
+    static bool IsWritten(JsonElement review) =>
+        review.Text("body") is { Length: > 0 } && review.Text("state") != "PENDING";
 
-    static PullRequestComment ToGeneralComment(JsonElement comment) => new(
-        comment.Text("id") ?? "",
-        null,
-        comment.Text("user", "login") ?? "",
-        comment.Text("created_at") ?? "",
-        comment.Text("body") ?? "",
-        null,
-        null,
-        false);
 
-    static PullRequestComment ToReviewSummary(JsonElement review) => new(
-        review.Text("id") ?? "",
-        null,
-        review.Text("user", "login") ?? "",
-        review.Text("submitted_at") ?? "",
-        review.Text("body") ?? "",
-        null,
-        null,
-        false);
+    static PullRequestComment ToGeneralComment(JsonElement comment) =>
+        new(
+            comment.Text("id") ?? "",
+            null,
+            comment.Text("user", "login") ?? "",
+            comment.Text("created_at") ?? "",
+            comment.Text("body") ?? "",
+            null,
+            null,
+            false);
+
+
+    static PullRequestComment ToReviewSummary(JsonElement review) =>
+        new(
+            review.Text("id") ?? "",
+            null,
+            review.Text("user", "login") ?? "",
+            review.Text("submitted_at") ?? "",
+            review.Text("body") ?? "",
+            null,
+            null,
+            false);
+
 
     // `in_reply_to_id` is always the first comment of the thread, which carries its resolution
     static PullRequestComment ToReviewComment(JsonElement comment, IReadOnlySet<string> resolvedThreads)
@@ -357,10 +470,12 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
             resolvedThreads.Contains(parent ?? id));
     }
 
+
     static PullRequestData ToData(JsonElement pullRequest)
     {
         var state = pullRequest.Text("state") ?? "";
-        var reviewComments = pullRequest.Items("reviewThreads", "nodes").Sum(thread => thread.Number("comments", "totalCount") ?? 0);
+        var reviewComments = pullRequest.Items("reviewThreads", "nodes")
+            .Sum(thread => thread.Number("comments", "totalCount") ?? 0);
         var reviewBodies = pullRequest.Items("reviews", "nodes").Count(IsWritten);
 
         return new PullRequestData(
@@ -378,13 +493,15 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
             Reviewers(pullRequest));
     }
 
+
     // A pending request wins over an earlier review: the author asked for a new one. Teams are keyed apart from users
     static IReadOnlyDictionary<string, PullRequestReviewer> Reviewers(JsonElement pullRequest)
     {
         var reviewers = new Dictionary<string, PullRequestReviewer>();
         foreach (var review in pullRequest.Items("latestOpinionatedReviews", "nodes"))
         {
-            if (review.Text("author", "login") is not { } login || !Reviews.TryGetValue(review.Text("state") ?? "", out var status))
+            if (review.Text("author", "login") is not { } login
+                || !Reviews.TryGetValue(review.Text("state") ?? "", out var status))
                 continue;
             reviewers[login] = new PullRequestReviewer(login, status);
         }
@@ -399,6 +516,7 @@ public sealed class GitHubProvider(GitHubClient client) : IPullRequestProvider
 
         return reviewers;
     }
+
 
     static (string Owner, string Name) Split(string repository)
     {

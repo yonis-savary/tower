@@ -6,9 +6,10 @@ namespace App.Factories;
 
 public sealed class AccessKeyFactory : ModelFactory<AccessKey>
 {
-    protected override IReadOnlyDictionary<string, object?> Definition(Faker faker) => new Dictionary<string, object?>
-    {
-        ["listen"] = new List<string> { "*" },
-        ["handlers"] = "[]",
-    };
+    protected override IReadOnlyDictionary<string, object?> Definition(Faker faker) =>
+        new Dictionary<string, object?>
+        {
+            ["listen"] = new List<string> { "*" },
+            ["handlers"] = "[]",
+        };
 }
