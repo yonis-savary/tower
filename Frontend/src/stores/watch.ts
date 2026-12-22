@@ -11,6 +11,7 @@ export type WatchTicket = {
   key: string | null
   title: string
   url: string | null
+  jira_status: string | null
   agent_status: string | null
   agent_state: WatchState | null
   agent_status_at: string | null

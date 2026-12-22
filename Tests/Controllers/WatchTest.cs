@@ -88,6 +88,7 @@ public sealed class WatchTest : TowerTestCase
         Assert.Equal($"/workspaces/{workspace}/devices", watched.GetProperty("socket").GetString());
         Assert.Equal(["Shown", "Without issue"], Texts(watched.GetProperty("tickets"), "title"));
         Assert.Equal(["PLAT-1", null], Texts(watched.GetProperty("tickets"), "key"));
+        Assert.Equal(["WIP", null], Texts(watched.GetProperty("tickets"), "jira_status"));
     }
 
     [Fact]

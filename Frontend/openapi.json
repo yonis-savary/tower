@@ -15686,7 +15686,7 @@
             }
           },
           "200": {
-            "description": "The tickets. \u0060key\u0060, \u0060url\u0060, \u0060agent_status\u0060, \u0060agent_state\u0060 and \u0060agent_status_at\u0060 may be null",
+            "description": "The tickets. \u0060key\u0060, \u0060url\u0060, \u0060jira_status\u0060, \u0060agent_status\u0060, \u0060agent_state\u0060 and \u0060agent_status_at\u0060 may be null",
             "content": {
               "application/json": {
                 "schema": {
@@ -15713,6 +15713,9 @@
                             "type": "string"
                           },
                           "url": {
+                            "type": "string"
+                          },
+                          "jira_status": {
                             "type": "string"
                           },
                           "agent_status": {

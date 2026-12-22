@@ -6347,7 +6347,7 @@ export type WatchWorkspaceError = WatchWorkspaceErrors[keyof WatchWorkspaceError
 
 export type WatchWorkspaceResponses = {
     /**
-     * The tickets. `key`, `url`, `agent_status`, `agent_state` and `agent_status_at` may be null
+     * The tickets. `key`, `url`, `jira_status`, `agent_status`, `agent_state` and `agent_status_at` may be null
      */
     200: {
         name?: string;
@@ -6357,6 +6357,7 @@ export type WatchWorkspaceResponses = {
             key?: string;
             title?: string;
             url?: string;
+            jira_status?: string;
             agent_status?: string;
             agent_state?: string;
             agent_status_at?: string;

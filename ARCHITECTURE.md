@@ -1271,8 +1271,8 @@ Les navigateurs reçoivent les signaux du workspace sur leur WebSocket : `histor
 ### Fenêtre Watch
 
 Une petite fenêtre sans navigation, toujours au premier plan, ouverte depuis le menu du workspace
-(« Fenêtre Watch ») : les tâches non terminées des sprints actifs, une par bloc, avec leur clé Jira (ou leur
-titre), l'état du pipeline et une icône par approbation de chaque merge request ouverte qui porte la clé, puis
+(« Fenêtre Watch ») : les tâches non terminées des sprints actifs, une par bloc, avec leur clé Jira et le statut
+du ticket (ou leur titre), l'état du pipeline et une icône par approbation de chaque merge request ouverte qui porte la clé, puis
 le statut donné par l'agent, son état en couleur et son ancienneté.
 
 - C'est un Document Picture-in-Picture : `WatchWindow.vue` y est téléporté, avec une copie des styles de la

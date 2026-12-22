@@ -29,8 +29,11 @@ onBeforeUnmount(watch.close)
       <ul class="tickets">
         <li v-for="ticket in watch.tickets" :key="ticket.task" :class="['ticket', ticket.agent_state]">
           <div class="line">
-            <a v-if="ticket.key && ticket.url" class="name" :href="ticket.url" target="_blank" rel="noopener noreferrer" :title="ticket.title">{{ ticket.key }}</a>
-            <span v-else class="name" :title="ticket.title">{{ ticket.title }}</span>
+            <span v-if="ticket.key && ticket.url" class="issue">
+              <a class="key" :href="ticket.url" target="_blank" rel="noopener noreferrer" :title="ticket.title">{{ ticket.key }}</a>
+              <span class="jira-status" :title="t('tasks.issueStatus', { key: ticket.key })">({{ ticket.jira_status }})</span>
+            </span>
+            <span v-else class="title" :title="ticket.title">{{ ticket.title }}</span>
 
             <a
               v-for="pullRequest in ticket.pull_requests"
@@ -111,22 +114,46 @@ onBeforeUnmount(watch.close)
   gap: 0.5rem;
 }
 
-.name,
+.issue {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.title,
 .text {
   flex: 1;
+}
+
+.title,
+.text,
+.jira-status {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.name {
-  color: var(--p-text-color);
+.title {
   font-weight: 600;
+}
+
+.key {
+  flex: none;
+  color: var(--p-text-color);
+  font-weight: 700;
   text-decoration: none;
 }
 
-a.name:hover {
+.jira-status {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+  font-weight: 300;
+}
+
+.key:hover {
   text-decoration: underline;
 }
 

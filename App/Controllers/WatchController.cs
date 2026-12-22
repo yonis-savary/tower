@@ -28,7 +28,7 @@ public sealed class WatchController(
     }
 
     [Endpoint("Watch workspace", Description = "What the Watch window of a workspace shows, whatever the workspace of the session : the unfinished tasks of its active sprints, with the status their agent gave, and the open merge requests naming their Jira key in their branch or title. `socket` is the path of the websocket telling when to read it again", OperationId = "watchWorkspace")]
-    [RawResponse(Json = """{"name": "Work", "socket": "/workspaces/1/devices", "tickets": [{"task": 12, "key": "PLAT-12", "title": "Pay again", "url": "https://example.atlassian.net/browse/PLAT-12", "agent_status": "Review in progress", "agent_state": "working", "agent_status_at": "2026-12-22T10:00:00+01:00", "pull_requests": [{"id": 4, "number": "87", "repository": "acme/api", "url": "https://github.com/acme/api/pull/87", "pipeline_status": "success", "approvals": 2}]}]}""", Description = "The tickets. `key`, `url`, `agent_status`, `agent_state` and `agent_status_at` may be null")]
+    [RawResponse(Json = """{"name": "Work", "socket": "/workspaces/1/devices", "tickets": [{"task": 12, "key": "PLAT-12", "title": "Pay again", "url": "https://example.atlassian.net/browse/PLAT-12", "jira_status": "In Review", "agent_status": "Review in progress", "agent_state": "working", "agent_status_at": "2026-12-22T10:00:00+01:00", "pull_requests": [{"id": 4, "number": "87", "repository": "acme/api", "url": "https://github.com/acme/api/pull/87", "pipeline_status": "success", "approvals": 2}]}]}""", Description = "The tickets. `key`, `url`, `jira_status`, `agent_status`, `agent_state` and `agent_status_at` may be null")]
     [RawResponse(Status = StatusCode.NotFound, Json = """{"error": "Workspace not found"}""", Description = "The workspace does not exist or the user is not a member of it")]
     public async Task<object> Tickets(Request request, long workspace)
     {
@@ -69,6 +69,7 @@ public sealed class WatchController(
         key = ticket.Task.JiraIssueRelation.Value?.IssueKey,
         title = ticket.Task.Title,
         url = ticket.Task.JiraIssueRelation.Value?.Url,
+        jira_status = ticket.Task.JiraIssueRelation.Value?.Status,
         agent_status = ticket.Task.AgentStatus,
         agent_state = ticket.Task.AgentState,
         agent_status_at = ticket.Task.AgentStatusAt,
