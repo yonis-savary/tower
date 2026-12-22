@@ -20,6 +20,20 @@ The same layout as `Legacy/App`: business code in `App/Domain/<Feature>/`, the H
 `Workspace` model inside it. Hand-written members of a model go in `App/Models/<Model>.cs`, never in
 its `.g.cs`.
 
+## C# style
+
+`make format` applies it to `App/` and `Tests/` (`.g.cs` files excluded), run it before handing over C# changes:
+
+- two blank lines between methods, single-line ones included;
+- one property per line, with a trailing comma, as soon as an object has two;
+- one call per line from three chained calls on, the first one staying with its receiver;
+- one argument per line, its value on the same line, as soon as an attribute has two and sets a property
+  (`Description = …`);
+- the body of a `=>` method on its line when it all fits there, otherwise starting on the next line;
+- 120 characters per line, beyond which arguments and parameters go one per line; long texts are not cut.
+
+The rules live in `.editorconfig`, except for chains, attributes and trailing commas, in `Tools/FormatCSharp.cs`.
+
 ## Tests
 
 `Tests/` is an xUnit v3 project on `Cube.Testing` (`dotnet test --project Tests/Tests.csproj`): each

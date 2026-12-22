@@ -1,13 +1,15 @@
-.PHONY: dev dev-down build up down deploy exec test sdk
+.PHONY: dev dev-down build up down deploy exec test format sdk
 
 # Production reads docker-compose.yml only, never the development override
 PROD = docker compose -f docker-compose.yml
 APP = $(PROD) run --rm app App
 EXEC = docker compose exec app
 
-# Tests run in the SDK image : no .NET needed on your machine
+# Tests run in the SDK image : no .NET needed on your machine. ArtifactsPath keeps their build out of the bin/ and obj/
+# of the projects, which the running development stack rewrites with the paths of its own container
 DOTNET_HOME = $(CURDIR)/Storage/.dotnet
 DOTNET = docker run --rm --user $$(id -u):$$(id -g) -e HOME=/home/dev -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+	-e ArtifactsPath=/src/Storage/.dotnet/artifacts \
 	-v $(DOTNET_HOME):/home/dev -v $(CURDIR):/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet
 
 # make exec <command> : the words after exec are the command, not targets. A command with options
@@ -72,6 +74,24 @@ exec:
 test: lib/cube/Cube/Cube.csproj
 	mkdir -p $(DOTNET_HOME)
 	$(DOTNET) test --project Tests/Tests.csproj
+
+# The rules ReSharper has no setting for
+BREAK_CSHARP = $(DOTNET) run Tools/FormatCSharp.cs -- App Tests
+
+# The rules of .editorconfig
+LAYOUT_CSHARP = $(DOTNET) jb cleanupcode Tower.slnx --no-build --no-updates --verbosity=WARN \
+	--profile="Built-in: Reformat Code" --include="App/**.cs;Tests/**.cs" --exclude="**/*.g.cs"
+
+# ReSharper runs twice : it misplaces some of the lines it breaks, and corrects them on the next pass. The other rules
+# are applied again last, to the lines it has just broken
+format: lib/cube/Cube/Cube.csproj
+	mkdir -p $(DOTNET_HOME)
+	$(DOTNET) tool restore
+	$(DOTNET) restore Tower.slnx
+	$(BREAK_CSHARP)
+	$(LAYOUT_CSHARP)
+	$(LAYOUT_CSHARP)
+	$(BREAK_CSHARP)
 
 # The OpenAPI document of the routes, then the client of the frontend generated from it. In the SDK image, like the
 # tests : the command reads no database, the stack does not have to run

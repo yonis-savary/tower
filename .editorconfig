@@ -1,0 +1,36 @@
+root = true
+
+[*.cs]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+max_line_length = 120
+
+resharper_blank_lines_around_invocable = 2
+resharper_blank_lines_around_single_line_invocable = 2
+resharper_keep_blank_lines_in_declarations = 2
+resharper_keep_blank_lines_in_code = 1
+
+resharper_keep_existing_linebreaks = true
+resharper_keep_existing_initializer_arrangement = false
+resharper_place_simple_initializer_on_single_line = true
+resharper_wrap_object_and_collection_initializer_style = wrap_if_long
+resharper_max_initializer_elements_on_line = 1
+
+resharper_wrap_chained_method_calls = chop_if_long
+resharper_wrap_before_first_method_call = false
+resharper_wrap_before_binary_opsign = true
+resharper_wrap_before_ternary_opsigns = true
+
+resharper_keep_existing_expr_member_arrangement = false
+resharper_place_expr_method_on_single_line = if_owner_is_single_line
+resharper_place_expr_property_on_single_line = if_owner_is_single_line
+
+resharper_wrap_parameters_style = chop_if_long
+resharper_wrap_arguments_style = chop_if_long
+resharper_wrap_after_invocation_lpar = true
+resharper_wrap_after_declaration_lpar = true
+resharper_wrap_before_invocation_rpar = false
+resharper_wrap_before_declaration_rpar = false

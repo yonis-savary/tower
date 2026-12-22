@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/lib/" />
+  <Folder Name="/lib/cube/">
+    <Project Path="lib/cube/Cube.Testing/Cube.Testing.csproj" />
+    <Project Path="lib/cube/Cube/Cube.csproj" />
+  </Folder>
+  <Project Path="App/App.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>
