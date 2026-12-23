@@ -36,6 +36,7 @@ public sealed class NotificationController(
         OperationId = "getPushConfiguration")]
     [RawResponse(
         Json = """{"enabled": true, "public_key": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U"}""",
+        NullableKeys = ["public_key"],
         Description = "public_key is null when push notifications are not set up")]
     public object Configuration(Request request) =>
         new

@@ -20,7 +20,7 @@ export type ListAccessKeysErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -76,7 +76,7 @@ export type CreateAccessKeyErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -100,9 +100,9 @@ export type CreateAccessKeyResponses = {
             handlers: Array<unknown>;
         };
         config: {
-            tower_url?: string;
-            client_id?: string;
-            secret?: string;
+            tower_url: string;
+            client_id: string;
+            secret: string;
         };
     };
 };
@@ -123,13 +123,13 @@ export type RevokeAccessKeyErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such usable key in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -160,13 +160,13 @@ export type UpdateAccessKeyListenErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such usable key in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -226,13 +226,13 @@ export type UpdateAccessKeyHandlersErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such usable key in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -256,9 +256,9 @@ export type UpdateAccessKeyHandlersResponses = {
             handlers: Array<unknown>;
         };
         config: {
-            tower_url?: string;
-            client_id?: string;
-            secret?: string;
+            tower_url: string;
+            client_id: string;
+            secret: string;
         };
     };
 };
@@ -279,13 +279,13 @@ export type RotateAccessKeySecretErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such usable key in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -305,9 +305,9 @@ export type RotateAccessKeySecretResponses = {
             handlers: Array<unknown>;
         };
         config: {
-            tower_url?: string;
-            client_id?: string;
-            secret?: string;
+            tower_url: string;
+            client_id: string;
+            secret: string;
         };
     };
 };
@@ -330,13 +330,13 @@ export type DownloadPreconfiguredConnectorErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such usable key in the current workspace, or wrong secret
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -346,7 +346,7 @@ export type DownloadPreconfiguredConnectorErrors = {
      * The connector was not built into this image
      */
     503: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -378,13 +378,13 @@ export type CreateConfigDownloadLinkErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such usable key in the current workspace, or wrong secret
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -394,7 +394,7 @@ export type CreateConfigDownloadLinkErrors = {
      * A connector is asked, and it was not built into this image
      */
     503: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -405,8 +405,8 @@ export type CreateConfigDownloadLinkResponses = {
      * The path of the link, to append to the address of Tower
      */
     201: {
-        path?: string;
-        expires_at?: string;
+        path: string;
+        expires_at: string;
     };
 };
 
@@ -424,13 +424,13 @@ export type DownloadConnectorErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The connector was not built into this image
      */
     503: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -459,13 +459,13 @@ export type DownloadFromConfigLinkErrors = {
      * Unknown, already used or expired link
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The connector was not built into this image
      */
     503: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -497,13 +497,13 @@ export type ListAgendaItemsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current user is not a member of a listed workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -572,19 +572,19 @@ export type CreateAgendaItemErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current user is not a member of this workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * A participant is not a member of the workspace, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -638,13 +638,13 @@ export type DeleteAgendaItemErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such item in a workspace of the current user, or no such occurrence of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -694,19 +694,19 @@ export type UpdateAgendaItemErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such item in a workspace of the current user, or no such occurrence of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * A participant is not a member of the workspace, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -755,7 +755,7 @@ export type ListApiTokensErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -793,13 +793,13 @@ export type CreateApiTokenErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace refuses MCP connections
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -840,7 +840,7 @@ export type ListWorkspaceApiTokensErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -876,13 +876,13 @@ export type RevokeApiTokenErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such token for this user in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -909,7 +909,7 @@ export type ReadRegistrationResponses = {
      * Whether registration is open
      */
     200: {
-        open?: boolean;
+        open: boolean;
     };
 };
 
@@ -930,13 +930,13 @@ export type RegisterErrors = {
      * Registration is closed on this instance
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * An account already uses this email
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -973,7 +973,7 @@ export type LoginErrors = {
      * Wrong email or password, or disabled account
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -983,7 +983,7 @@ export type LoginErrors = {
      * Too many failures for this account from this address, or from this address
      */
     429: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1013,7 +1013,7 @@ export type LogoutErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1040,7 +1040,7 @@ export type GetCurrentUserErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1073,13 +1073,13 @@ export type ChangePasswordErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current password is wrong, or the new one is invalid
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1108,7 +1108,7 @@ export type DisconnectDeviceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1137,7 +1137,7 @@ export type ListDiagramsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -1178,13 +1178,13 @@ export type CreateDiagramErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field or content
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1219,7 +1219,7 @@ export type GetDiagramFormatErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1230,35 +1230,35 @@ export type GetDiagramFormatResponses = {
      * The format
      */
     200: {
-        node?: Array<{
-            name?: string;
-            kind?: string;
-            required?: boolean;
-            max_length?: number;
+        node: Array<{
+            name: string;
+            kind: string;
+            required: boolean;
+            max_length: number;
         }>;
-        node_types?: Array<{
-            type?: string;
-            section?: string;
-            label_required?: boolean;
-            fields?: Array<{
-                name?: string;
-                kind?: string;
-                required?: boolean;
+        node_types: Array<{
+            type: string;
+            section: string;
+            label_required: boolean;
+            fields: Array<{
+                name: string;
+                kind: string;
+                required: boolean;
             }>;
         }>;
-        edge?: Array<{
-            name?: string;
-            kind?: string;
-            required?: boolean;
-            max_length?: number;
+        edge: Array<{
+            name: string;
+            kind: string;
+            required: boolean;
+            max_length: number;
         }>;
-        edge_types?: Array<{
-            type?: string;
-            fields?: Array<{
-                name?: string;
-                kind?: string;
-                required?: boolean;
-                max_length?: number;
+        edge_types: Array<{
+            type: string;
+            fields: Array<{
+                name: string;
+                kind: string;
+                required: boolean;
+                max_length: number;
             }>;
         }>;
     };
@@ -1280,19 +1280,19 @@ export type DeleteDiagramErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current user neither created the diagram nor the workspace
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * No such diagram in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1321,13 +1321,13 @@ export type GetDiagramErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such diagram in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1368,25 +1368,25 @@ export type UpdateDiagramErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such diagram in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The diagram is no longer at the given version
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field or content
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1423,13 +1423,13 @@ export type ListDiagramVersionsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such diagram in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1466,13 +1466,13 @@ export type GetDiagramVersionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such version in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1512,7 +1512,7 @@ export type ListDocPagesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -1558,13 +1558,13 @@ export type CreateDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * Unknown parent, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1604,19 +1604,19 @@ export type DeleteDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current user neither created the page nor the workspace
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * No such page in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1645,13 +1645,13 @@ export type ReadDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such page in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1698,25 +1698,25 @@ export type UpdateDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such page in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The page is no longer at the given version
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * Unknown parent, the page itself or one of its sub-pages, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1762,25 +1762,25 @@ export type EditDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such page in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The page is no longer at the given version
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * A passage is missing or ambiguous, or the content would be too long
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1820,13 +1820,13 @@ export type ListDocPageVersionsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such page in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1864,13 +1864,13 @@ export type ReadDocPageVersionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such version in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1910,19 +1910,19 @@ export type UploadDocImageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * Over 5 MiB
      */
     413: {
-        error?: string;
+        error: string;
     };
     /**
      * Not base64, or not an accepted image
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1958,13 +1958,13 @@ export type GetDocImageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such image in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -1994,7 +1994,7 @@ export type TriggerEventErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -2025,7 +2025,7 @@ export type SuggestEventTypesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2036,8 +2036,8 @@ export type SuggestEventTypesResponses = {
      * One entry per source that has types, each type once per source, sorted
      */
     200: Array<{
-        source?: string;
-        types?: Array<string>;
+        source: string;
+        types: Array<string>;
     }>;
 };
 
@@ -2055,7 +2055,7 @@ export type ListQuickActionsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2097,7 +2097,7 @@ export type CreateQuickActionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -2140,13 +2140,13 @@ export type DeleteQuickActionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such quick action in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2179,19 +2179,19 @@ export type TriggerQuickActionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such quick action in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * A missing or unknown value, or values that do not give a JSON object
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2218,7 +2218,7 @@ export type ListFlowsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2259,13 +2259,13 @@ export type CreateFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field or graph, or too many flows
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2302,7 +2302,7 @@ export type GetFlowCatalogErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2313,21 +2313,21 @@ export type GetFlowCatalogResponses = {
      * The node kinds, by type
      */
     200: Array<{
-        type?: string;
-        category?: string;
-        inputs?: Array<{
-            name?: string;
-            type?: string;
-            default?: unknown;
-            connectable?: boolean;
-            options?: unknown;
+        type: string;
+        category: string;
+        inputs: Array<{
+            name: string;
+            type: string;
+            default: unknown;
+            connectable: boolean;
+            options: unknown;
         }>;
-        outputs?: Array<{
-            name?: string;
-            type?: string;
-            default?: unknown;
-            connectable?: boolean;
-            options?: unknown;
+        outputs: Array<{
+            name: string;
+            type: string;
+            default: unknown;
+            connectable: boolean;
+            options: unknown;
         }>;
     }>;
 };
@@ -2349,13 +2349,13 @@ export type ImportFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid code or graph, or too many flows
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2394,13 +2394,13 @@ export type DeleteFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2429,13 +2429,13 @@ export type GetFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2479,25 +2479,25 @@ export type UpdateFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * `private` changes on a flow of another member
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field or graph
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2538,19 +2538,19 @@ export type DuplicateFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid name, or too many flows
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2589,13 +2589,13 @@ export type ExportFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2606,7 +2606,7 @@ export type ExportFlowResponses = {
      * The code of the flow
      */
     200: {
-        code?: string;
+        code: string;
     };
 };
 
@@ -2626,13 +2626,13 @@ export type ClearFlowRunsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2661,13 +2661,13 @@ export type ListFlowRunsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2715,13 +2715,13 @@ export type RunFlowErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -2770,13 +2770,13 @@ export type DeleteFlowRunErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace, or no such run in the flow
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2805,13 +2805,13 @@ export type CallFlowHookGetErrors = {
      * The trigger names a secret the call does not prove
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No webhook trigger has this key, or its flow is paused
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2822,7 +2822,7 @@ export type CallFlowHookGetResponses = {
      * The flow is queued
      */
     202: {
-        accepted?: boolean;
+        accepted: boolean;
     };
 };
 
@@ -2842,13 +2842,13 @@ export type CallFlowHookPostErrors = {
      * The trigger names a secret the call does not prove
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No webhook trigger has this key, or its flow is paused
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2859,7 +2859,7 @@ export type CallFlowHookPostResponses = {
      * The flow is queued
      */
     202: {
-        accepted?: boolean;
+        accepted: boolean;
     };
 };
 
@@ -2879,13 +2879,13 @@ export type ListWorkspaceFlowSecretsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * A workspace the user is not a member of
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2924,19 +2924,19 @@ export type CreateWorkspaceFlowSecretErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * A workspace the user is not a member of
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field, a name already taken, or too many secrets
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -2972,13 +2972,13 @@ export type ListFlowSecretsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3017,19 +3017,19 @@ export type CreateFlowSecretErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such flow in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field, a name already taken, or too many secrets
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3065,19 +3065,19 @@ export type DeleteFlowSecretErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * A secret of another member
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * No such secret in a workspace of the user
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3109,25 +3109,25 @@ export type UpdateFlowSecretErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * A secret of another member
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * No such secret in a workspace of the user
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * An invalid field or a name already taken
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3158,7 +3158,7 @@ export type HealthData = {
 
 export type HealthResponses = {
     200: {
-        status?: string;
+        status: string;
     };
 };
 
@@ -3176,7 +3176,7 @@ export type GetReleaseErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3184,9 +3184,9 @@ export type GetReleaseError = GetReleaseErrors[keyof GetReleaseErrors];
 
 export type GetReleaseResponses = {
     200: {
-        degraded?: boolean;
-        since?: string;
-        failing?: string;
+        degraded: boolean;
+        since: string;
+        failing: string;
     };
 };
 
@@ -3207,7 +3207,7 @@ export type ListHistoryErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -3246,7 +3246,7 @@ export type ListRecentEventsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3286,13 +3286,13 @@ export type ListEventDeliveriesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such line in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3328,13 +3328,13 @@ export type DeleteBitbucketIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Bitbucket integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3361,13 +3361,13 @@ export type GetBitbucketIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Bitbucket integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3403,13 +3403,13 @@ export type SaveBitbucketIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No token was given for a new integration, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3441,13 +3441,13 @@ export type SyncBitbucketIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Bitbucket integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3479,13 +3479,13 @@ export type DeleteGitHubIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no GitHub integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3512,13 +3512,13 @@ export type GetGitHubIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no GitHub integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3553,13 +3553,13 @@ export type SaveGitHubIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No token was given for a new integration, GitHub refused it, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3591,13 +3591,13 @@ export type SyncGitHubIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no GitHub integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3629,13 +3629,13 @@ export type DeleteJiraIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Jira integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3662,13 +3662,13 @@ export type GetJiraIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Jira integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3704,13 +3704,13 @@ export type SaveJiraIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No token was given for a new integration, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3742,13 +3742,13 @@ export type SyncJiraIntegrationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Jira integration
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3784,13 +3784,13 @@ export type CreateJiraProfileErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current workspace has no Jira integration
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -3833,13 +3833,13 @@ export type DeleteJiraProfileErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such profile in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3872,13 +3872,13 @@ export type UpdateJiraProfileErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such profile in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -3919,7 +3919,7 @@ export type ListJiraProfilesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -3930,16 +3930,16 @@ export type ListJiraProfilesResponses = {
      * The account, null before the first sync, and the profiles, without columns before their first sync
      */
     200: {
-        account_id?: string;
-        profiles?: Array<{
-            id?: number;
-            name?: string;
-            board?: number;
-            board_name?: string;
-            jql?: string;
-            columns?: Array<{
-                name?: string;
-                statuses?: Array<string>;
+        account_id: string | null;
+        profiles: Array<{
+            id: number;
+            name: string | null;
+            board: number;
+            board_name: string | null;
+            jql: string | null;
+            columns: Array<{
+                name: string;
+                statuses: Array<string>;
             }>;
         }>;
     };
@@ -3963,7 +3963,7 @@ export type ListJiraIssuesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -4017,13 +4017,13 @@ export type ListWorkedJiraIssuesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace has no Jira integration
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -4033,7 +4033,7 @@ export type ListWorkedJiraIssuesErrors = {
      * Jira could not be read
      */
     502: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4044,27 +4044,27 @@ export type ListWorkedJiraIssuesResponses = {
      * The issues of the period
      */
     200: {
-        issues?: Array<{
-            key?: string;
-            summary?: string;
-            url?: string;
-            project?: string;
-            issue_type?: string;
-            status?: string;
-            status_category?: string;
-            created_at?: string;
-            started_at?: string;
-            ended_at?: string;
-            initial_category?: string;
-            changes?: Array<{
-                at?: string;
-                from?: string;
-                to?: string;
-                from_category?: string;
-                to_category?: string;
+        issues: Array<{
+            key: string;
+            summary: string;
+            url: string;
+            project: string;
+            issue_type: string;
+            status: string;
+            status_category: string;
+            created_at: string;
+            started_at: string;
+            ended_at: string;
+            initial_category: string;
+            changes: Array<{
+                at: string;
+                from: string;
+                to: string;
+                from_category: string;
+                to_category: string;
             }>;
         }>;
-        truncated?: boolean;
+        truncated: boolean;
     };
 };
 
@@ -4084,13 +4084,13 @@ export type ReadJiraIssueErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No Jira integration, or Jira does not know this issue
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4101,30 +4101,30 @@ export type ReadJiraIssueResponses = {
      * The issue
      */
     200: {
-        key?: string;
-        url?: string;
-        summary?: string;
-        project?: string;
-        issue_type?: string;
-        priority?: string;
-        status?: string;
-        sprint?: string;
-        assignee?: string;
-        reporter?: string;
-        labels?: Array<string>;
-        description?: string;
-        comments?: Array<{
-            author?: string;
-            created?: string;
-            body?: string;
+        key: string;
+        url: string;
+        summary: string;
+        project: string;
+        issue_type: string;
+        priority: string;
+        status: string;
+        sprint: string;
+        assignee: string;
+        reporter: string;
+        labels: Array<string>;
+        description: string;
+        comments: Array<{
+            author: string;
+            created: string;
+            body: string;
         }>;
-        attachments?: Array<{
-            id?: string;
-            filename?: string;
-            mime_type?: string;
-            size?: number;
-            created?: string;
-            author?: string;
+        attachments: Array<{
+            id: string;
+            filename: string;
+            mime_type: string;
+            size: number;
+            created: string;
+            author: string;
         }>;
     };
 };
@@ -4145,13 +4145,13 @@ export type ListJiraIssueTransitionsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such issue in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4162,11 +4162,11 @@ export type ListJiraIssueTransitionsResponses = {
      * The transitions
      */
     200: Array<{
-        id?: string;
-        name?: string;
-        status_id?: string;
-        status?: string;
-        status_category?: string;
+        id: string;
+        name: string;
+        status_id: string;
+        status: string;
+        status_category: string;
     }>;
 };
 
@@ -4188,19 +4188,19 @@ export type TransitionJiraIssueErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such issue in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Jira refused the transition, for example because it needs more fields
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4249,19 +4249,19 @@ export type DownloadJiraAttachmentErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No Jira integration, or Jira does not know this attachment
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Over 5 MiB
      */
     413: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4290,19 +4290,19 @@ export type CreateTaskFromJiraIssueErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such issue in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * An issue has one task at most
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4341,13 +4341,13 @@ export type DiscussJiraIssueErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such issue in the current workspace, or Jira does not know it anymore
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4374,7 +4374,7 @@ export type GetPushConfigurationErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4385,8 +4385,8 @@ export type GetPushConfigurationResponses = {
      * public_key is null when push notifications are not set up
      */
     200: {
-        enabled?: boolean;
-        public_key?: string;
+        enabled: boolean;
+        public_key: string | null;
     };
 };
 
@@ -4404,7 +4404,7 @@ export type ListPushSubscriptionsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4444,13 +4444,13 @@ export type SavePushSubscriptionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No VAPID keys on this server
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -4489,7 +4489,7 @@ export type ClaimPushBrowserErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -4522,13 +4522,13 @@ export type DeletePushSubscriptionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such subscription of the user in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4560,13 +4560,13 @@ export type TestPushSubscriptionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such subscription of the user in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -4576,7 +4576,7 @@ export type TestPushSubscriptionErrors = {
      * The push service of the browser refused it
      */
     502: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4603,7 +4603,7 @@ export type ListPullRequestsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4644,7 +4644,7 @@ export type ListPullRequestApprovalsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4680,13 +4680,13 @@ export type ReadPullRequestErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * Not stored in the current workspace, or the forge does not know it anymore
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -4701,33 +4701,33 @@ export type ReadPullRequestResponses = {
      * The pull request
      */
     200: {
-        id?: number;
-        number?: string;
-        repository?: string;
-        url?: string;
-        title?: string;
-        author?: string;
-        state?: string;
-        draft?: boolean;
-        source_branch?: string;
-        target_branch?: string;
-        description?: string;
-        files?: Array<{
-            path?: string;
-            previous_path?: unknown;
-            status?: string;
-            lines_added?: number;
-            lines_removed?: number;
+        id: number;
+        number: string;
+        repository: string;
+        url: string;
+        title: string;
+        author: string;
+        state: string;
+        draft: boolean;
+        source_branch: string;
+        target_branch: string;
+        description: string;
+        files: Array<{
+            path: string;
+            previous_path: unknown;
+            status: string;
+            lines_added: number;
+            lines_removed: number;
         }>;
-        comments?: Array<{
-            id?: string;
-            parent?: unknown;
-            author?: string;
-            created?: string;
-            body?: string;
-            path?: string;
-            line?: number;
-            resolved?: boolean;
+        comments: Array<{
+            id: string;
+            parent: unknown;
+            author: string;
+            created: string;
+            body: string;
+            path: string;
+            line: number;
+            resolved: boolean;
         }>;
     };
 };
@@ -4753,19 +4753,19 @@ export type SearchRepositoryPullRequestsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such repository the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Several forges and no `source`, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4776,20 +4776,20 @@ export type SearchRepositoryPullRequestsResponses = {
      * The pull requests
      */
     200: Array<{
-        id?: number;
-        number?: string;
-        repository?: string;
-        url?: string;
-        title?: string;
-        author?: string;
-        state?: string;
-        draft?: boolean;
-        source_branch?: string;
-        target_branch?: string;
-        comment_count?: number;
-        reviewers?: Array<{
-            name?: string;
-            status?: string;
+        id: number;
+        number: string;
+        repository: string;
+        url: string;
+        title: string;
+        author: string;
+        state: string;
+        draft: boolean;
+        source_branch: string;
+        target_branch: string;
+        comment_count: number;
+        reviewers: Array<{
+            name: string;
+            status: string;
         }>;
     }>;
 };
@@ -4817,19 +4817,19 @@ export type CreatePullRequestErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such repository the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The forge refused it, for example an unknown or unpushed branch, a branch without change, or a token without the write permission; or several forges and no `source`
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4840,33 +4840,33 @@ export type CreatePullRequestResponses = {
      * The opened pull request
      */
     201: {
-        id?: number;
-        number?: string;
-        repository?: string;
-        url?: string;
-        title?: string;
-        author?: string;
-        state?: string;
-        draft?: boolean;
-        source_branch?: string;
-        target_branch?: string;
-        description?: string;
-        files?: Array<{
-            path?: string;
-            previous_path?: unknown;
-            status?: string;
-            lines_added?: number;
-            lines_removed?: number;
+        id: number;
+        number: string;
+        repository: string;
+        url: string;
+        title: string;
+        author: string;
+        state: string;
+        draft: boolean;
+        source_branch: string;
+        target_branch: string;
+        description: string;
+        files: Array<{
+            path: string;
+            previous_path: unknown;
+            status: string;
+            lines_added: number;
+            lines_removed: number;
         }>;
-        comments?: Array<{
-            id?: string;
-            parent?: unknown;
-            author?: string;
-            created?: string;
-            body?: string;
-            path?: string;
-            line?: number;
-            resolved?: boolean;
+        comments: Array<{
+            id: string;
+            parent: unknown;
+            author: string;
+            created: string;
+            body: string;
+            path: string;
+            line: number;
+            resolved: boolean;
         }>;
     };
 };
@@ -4891,19 +4891,19 @@ export type ReadRepositoryPullRequestErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such pull request the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Several forges and no `source`, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4914,33 +4914,33 @@ export type ReadRepositoryPullRequestResponses = {
      * The pull request
      */
     200: {
-        id?: number;
-        number?: string;
-        repository?: string;
-        url?: string;
-        title?: string;
-        author?: string;
-        state?: string;
-        draft?: boolean;
-        source_branch?: string;
-        target_branch?: string;
-        description?: string;
-        files?: Array<{
-            path?: string;
-            previous_path?: unknown;
-            status?: string;
-            lines_added?: number;
-            lines_removed?: number;
+        id: number;
+        number: string;
+        repository: string;
+        url: string;
+        title: string;
+        author: string;
+        state: string;
+        draft: boolean;
+        source_branch: string;
+        target_branch: string;
+        description: string;
+        files: Array<{
+            path: string;
+            previous_path: unknown;
+            status: string;
+            lines_added: number;
+            lines_removed: number;
         }>;
-        comments?: Array<{
-            id?: string;
-            parent?: unknown;
-            author?: string;
-            created?: string;
-            body?: string;
-            path?: string;
-            line?: number;
-            resolved?: boolean;
+        comments: Array<{
+            id: string;
+            parent: unknown;
+            author: string;
+            created: string;
+            body: string;
+            path: string;
+            line: number;
+            resolved: boolean;
         }>;
     };
 };
@@ -4964,19 +4964,19 @@ export type MarkPullRequestReadyErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such pull request the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The forge refused it, for example a token without the write permission or a closed pull request; or several forges and no `source`
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -4987,18 +4987,18 @@ export type MarkPullRequestReadyResponses = {
      * The pull request out of draft
      */
     200: {
-        id?: number;
-        number?: string;
-        repository?: string;
-        url?: string;
-        title?: string;
-        author?: string;
-        state?: string;
-        draft?: boolean;
-        source_branch?: string;
-        target_branch?: string;
-        comment_count?: number;
-        reviewers?: Array<unknown>;
+        id: number;
+        number: string;
+        repository: string;
+        url: string;
+        title: string;
+        author: string;
+        state: string;
+        draft: boolean;
+        source_branch: string;
+        target_branch: string;
+        comment_count: number;
+        reviewers: Array<unknown>;
     };
 };
 
@@ -5022,19 +5022,19 @@ export type UpdatePullRequestDescriptionErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such pull request the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * A pull request of someone else, or the forge refused it, for example a token without the write permission; or several forges and no `source`
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5045,33 +5045,33 @@ export type UpdatePullRequestDescriptionResponses = {
      * The pull request with its new description
      */
     200: {
-        id?: number;
-        number?: string;
-        repository?: string;
-        url?: string;
-        title?: string;
-        author?: string;
-        state?: string;
-        draft?: boolean;
-        source_branch?: string;
-        target_branch?: string;
-        description?: string;
-        files?: Array<{
-            path?: string;
-            previous_path?: unknown;
-            status?: string;
-            lines_added?: number;
-            lines_removed?: number;
+        id: number;
+        number: string;
+        repository: string;
+        url: string;
+        title: string;
+        author: string;
+        state: string;
+        draft: boolean;
+        source_branch: string;
+        target_branch: string;
+        description: string;
+        files: Array<{
+            path: string;
+            previous_path: unknown;
+            status: string;
+            lines_added: number;
+            lines_removed: number;
         }>;
-        comments?: Array<{
-            id?: string;
-            parent?: unknown;
-            author?: string;
-            created?: string;
-            body?: string;
-            path?: string;
-            line?: number;
-            resolved?: boolean;
+        comments: Array<{
+            id: string;
+            parent: unknown;
+            author: string;
+            created: string;
+            body: string;
+            path: string;
+            line: number;
+            resolved: boolean;
         }>;
     };
 };
@@ -5096,25 +5096,25 @@ export type ReadPullRequestDiffErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, no such pull request the account can read, or no change at `path`
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Over 256 KiB: narrow with `path`
      */
     413: {
-        error?: string;
+        error: string;
     };
     /**
      * Several forges and no `source`, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5150,19 +5150,19 @@ export type CommentPullRequestErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such pull request or parent comment the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The forge refused the comment, for example a token without the write permission or a line out of the diff; or several forges and no `source`
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5173,14 +5173,14 @@ export type CommentPullRequestResponses = {
      * The posted comment
      */
     201: {
-        id?: string;
-        parent?: unknown;
-        author?: string;
-        created?: string;
-        body?: string;
-        path?: string;
-        line?: number;
-        resolved?: boolean;
+        id: string;
+        parent: unknown;
+        author: string;
+        created: string;
+        body: string;
+        path: string;
+        line: number;
+        resolved: boolean;
     };
 };
 
@@ -5205,19 +5205,19 @@ export type ResolvePullRequestThreadErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such forge integration, or no such pull request or thread the account can read
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The forge refused, for example a thread already in that state or a reply instead of the first comment; or several forges and no `source`
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5228,8 +5228,8 @@ export type ResolvePullRequestThreadResponses = {
      * The thread in its new state
      */
     200: {
-        comment?: string;
-        resolved?: boolean;
+        comment: string;
+        resolved: boolean;
     };
 };
 
@@ -5249,7 +5249,7 @@ export type SearchWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -5264,12 +5264,12 @@ export type SearchWorkspaceResponses = {
      * The results
      */
     200: Array<{
-        type?: string;
-        id?: number;
-        title?: string;
-        detail?: string;
-        url?: string;
-        done?: boolean;
+        type: string;
+        id: number;
+        title: string;
+        detail: string;
+        url: string;
+        done: boolean;
     }>;
 };
 
@@ -5287,7 +5287,7 @@ export type ListTasksErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5329,13 +5329,13 @@ export type CreateTaskErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * Unknown or closed sprint, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5375,7 +5375,7 @@ export type GetTaskTimelineErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -5390,24 +5390,24 @@ export type GetTaskTimelineResponses = {
      * The tasks of the period
      */
     200: Array<{
-        id?: number;
-        title?: string;
-        status?: string;
-        status_category?: string;
-        sprint?: number;
-        sprint_name?: string;
-        jira_issue?: unknown;
-        link?: unknown;
-        created_at?: string;
-        started_at?: string;
-        ended_at?: string;
-        initial_category?: string;
-        changes?: Array<{
-            at?: string;
-            from?: string;
-            to?: string;
-            from_category?: string;
-            to_category?: string;
+        id: number;
+        title: string;
+        status: string;
+        status_category: string;
+        sprint: number;
+        sprint_name: string;
+        jira_issue: unknown;
+        link: unknown;
+        created_at: string;
+        started_at: string;
+        ended_at: string;
+        initial_category: string;
+        changes: Array<{
+            at: string;
+            from: string;
+            to: string;
+            from_category: string;
+            to_category: string;
         }>;
     }>;
 };
@@ -5428,7 +5428,7 @@ export type PreviewTaskNotesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -5443,14 +5443,14 @@ export type PreviewTaskNotesResponses = {
      * The tasks found, and the errors (title_too_long, description_too_long, description_without_task, too_many_tasks)
      */
     200: {
-        tasks?: Array<{
-            line?: number;
-            title?: string;
-            description?: string;
+        tasks: Array<{
+            line: number;
+            title: string;
+            description: string;
         }>;
-        errors?: Array<{
-            line?: number;
-            error?: string;
+        errors: Array<{
+            line: number;
+            error: string;
         }>;
     };
 };
@@ -5472,17 +5472,17 @@ export type CreateTaskNotesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * Notes with an error or without any task, an unknown or closed sprint
      */
     422: {
-        error?: string;
-        tasks?: Array<unknown>;
-        errors?: Array<{
-            line?: number;
-            error?: string;
+        error: string;
+        tasks: Array<unknown>;
+        errors: Array<{
+            line: number;
+            error: string;
         }>;
     };
 };
@@ -5526,13 +5526,13 @@ export type UpdateTaskErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such task in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -5579,19 +5579,19 @@ export type MoveTaskErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such task in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Unknown or closed sprint, or an invalid order
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5630,13 +5630,13 @@ export type ListTaskHistoryErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such task in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5669,7 +5669,7 @@ export type ListSprintsErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5719,7 +5719,7 @@ export type CreateSprintErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -5773,13 +5773,13 @@ export type OpenSprintErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such sprint in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5829,19 +5829,19 @@ export type CloseSprintErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such sprint in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Only an active sprint can be closed
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5894,19 +5894,19 @@ export type AddSprintLinkErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such sprint in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -5943,19 +5943,19 @@ export type RemoveSprintLinkErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such link in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -5987,19 +5987,19 @@ export type UpdateSprintLinkErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such link in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -6036,13 +6036,13 @@ export type GetSprintLinkIconErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such link, or no icon for its site
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6064,25 +6064,25 @@ export type AddSprintDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such sprint in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * No such page in the documentation of the current workspace
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6115,19 +6115,19 @@ export type RemoveSprintDocPageErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such link in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6158,25 +6158,25 @@ export type AddSprintDiagramErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such sprint in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
     /**
      * No such diagram in the current workspace
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6209,19 +6209,19 @@ export type RemoveSprintDiagramErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such link in the current workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The links of a closed sprint no longer change
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6250,13 +6250,13 @@ export type WatchWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6267,24 +6267,24 @@ export type WatchWorkspaceResponses = {
      * The tickets. `key`, `url`, `jira_status`, `agent_status`, `agent_state` and `agent_status_at` may be null
      */
     200: {
-        name?: string;
-        socket?: string;
-        tickets?: Array<{
-            task?: number;
-            key?: string;
-            title?: string;
-            url?: string;
-            jira_status?: string;
-            agent_status?: string;
-            agent_state?: string;
-            agent_status_at?: string;
-            pull_requests?: Array<{
-                id?: number;
-                number?: string;
-                repository?: string;
-                url?: string;
-                pipeline_status?: string;
-                approvals?: number;
+        name: string;
+        socket: string;
+        tickets: Array<{
+            task: number;
+            key: string;
+            title: string;
+            url: string;
+            jira_status: string;
+            agent_status: string;
+            agent_state: string;
+            agent_status_at: string;
+            pull_requests: Array<{
+                id: number;
+                number: string;
+                repository: string;
+                url: string;
+                pipeline_status: string;
+                approvals: number;
             }>;
         }>;
     };
@@ -6309,13 +6309,13 @@ export type SetTicketStatusErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * No such task in the current workspace, or a Jira issue without a task
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -6330,11 +6330,11 @@ export type SetTicketStatusResponses = {
      * The status
      */
     200: {
-        task?: number;
-        key?: string;
-        agent_status?: string;
-        agent_state?: string;
-        agent_status_at?: string;
+        task: number;
+        key: string;
+        agent_status: string;
+        agent_state: string;
+        agent_status_at: string;
     };
 };
 
@@ -6352,7 +6352,7 @@ export type ListWorkspacesErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6391,7 +6391,7 @@ export type CreateWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -6432,13 +6432,13 @@ export type GetCurrentWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The user belongs to no workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6477,13 +6477,13 @@ export type SelectWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -6524,13 +6524,13 @@ export type GetWorkspaceSocketErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The user belongs to no workspace
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6541,7 +6541,7 @@ export type GetWorkspaceSocketResponses = {
      * The path to open
      */
     200: {
-        path?: string;
+        path: string;
     };
 };
 
@@ -6561,25 +6561,25 @@ export type DeleteWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The current user is a member but not the author
      */
     403: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * This is the last workspace the current user is a member of
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6614,13 +6614,13 @@ export type UpdateWorkspaceErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * The request does not follow its rules, errors are keyed by field
@@ -6663,13 +6663,13 @@ export type RemoveWorkspaceIconErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6708,13 +6708,13 @@ export type GetWorkspaceIconErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6734,19 +6734,19 @@ export type SetWorkspaceIconErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * Not a PNG or JPEG image, or larger than 1 MiB
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6785,13 +6785,13 @@ export type ListWorkspaceMembersErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6825,19 +6825,19 @@ export type AddWorkspaceMemberErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist or the user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * No active account has this e-mail, or an invalid field
      */
     422: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6870,19 +6870,19 @@ export type RemoveWorkspaceMemberErrors = {
      * No active session
      */
     401: {
-        error?: string;
+        error: string;
     };
     /**
      * The workspace does not exist, or the current user or this user is not a member of it
      */
     404: {
-        error?: string;
+        error: string;
     };
     /**
      * This is the last member: a workspace is deleted, never left empty
      */
     409: {
-        error?: string;
+        error: string;
     };
 };
 
@@ -6911,7 +6911,7 @@ export type GetPublicWorkspaceIconErrors = {
      * No workspace has this image, or it was replaced
      */
     404: {
-        error?: string;
+        error: string;
     };
 };
 

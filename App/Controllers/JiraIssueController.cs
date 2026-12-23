@@ -103,6 +103,7 @@ public sealed class JiraIssueController(
         OperationId = "listJiraProfiles")]
     [RawResponse(
         Json = """{"account_id": "5b10a2844c20165700ede21g", "profiles": [{"id": 1, "name": "Billing team", "board": 12, "board_name": "PLAT board", "jql": "component = Billing", "columns": [{"name": "In Review", "statuses": ["10002", "10007"]}]}]}""",
+        NullableKeys = ["account_id", "profiles.*.name", "profiles.*.board_name", "profiles.*.jql"],
         Description = "The account, null before the first sync, and the profiles, without columns before their first sync")]
     [McpTool("list_jira_profiles")]
     public async Task<object> Profiles(Request request)

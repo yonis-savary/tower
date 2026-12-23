@@ -21,7 +21,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -219,7 +222,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -291,7 +297,12 @@
                         "secret": {
                           "type": "string"
                         }
-                      }
+                      },
+                      "required": [
+                        "tower_url",
+                        "client_id",
+                        "secret"
+                      ]
                     }
                   },
                   "required": [
@@ -348,7 +359,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -366,7 +380,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -421,7 +438,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -501,7 +521,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -642,7 +665,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -714,7 +740,12 @@
                         "secret": {
                           "type": "string"
                         }
-                      }
+                      },
+                      "required": [
+                        "tower_url",
+                        "client_id",
+                        "secret"
+                      ]
                     }
                   },
                   "required": [
@@ -752,7 +783,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -786,7 +820,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -848,7 +885,12 @@
                         "secret": {
                           "type": "string"
                         }
-                      }
+                      },
+                      "required": [
+                        "tower_url",
+                        "client_id",
+                        "secret"
+                      ]
                     }
                   },
                   "required": [
@@ -886,7 +928,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -938,7 +983,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -974,7 +1022,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -989,7 +1040,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1049,7 +1103,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1078,7 +1135,11 @@
                       "type": "string",
                       "format": "date-time"
                     }
-                  }
+                  },
+                  "required": [
+                    "path",
+                    "expires_at"
+                  ]
                 }
               }
             }
@@ -1093,7 +1154,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1108,7 +1172,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1132,7 +1199,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1158,7 +1228,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1203,7 +1276,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1218,7 +1294,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1292,7 +1371,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1471,7 +1553,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1611,7 +1696,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1626,7 +1714,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1790,7 +1881,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1958,7 +2052,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -1973,7 +2070,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2137,7 +2237,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2198,7 +2301,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2226,7 +2332,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2250,7 +2359,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2364,7 +2476,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2459,7 +2574,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2483,7 +2601,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2577,7 +2698,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2595,7 +2719,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2619,7 +2746,10 @@
                     "open": {
                       "type": "boolean"
                     }
-                  }
+                  },
+                  "required": [
+                    "open"
+                  ]
                 }
               }
             }
@@ -2702,7 +2832,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2717,7 +2850,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2800,7 +2936,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2815,7 +2954,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2839,7 +2981,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2866,7 +3011,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2938,7 +3086,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2953,7 +3104,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -2990,7 +3144,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3027,7 +3184,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3135,7 +3295,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3150,7 +3313,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3229,7 +3395,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3258,7 +3427,13 @@
                           "max_length": {
                             "type": "integer"
                           }
-                        }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "required",
+                          "max_length"
+                        ]
                       }
                     },
                     "node_types": {
@@ -3289,10 +3464,21 @@
                                 "required": {
                                   "type": "boolean"
                                 }
-                              }
+                              },
+                              "required": [
+                                "name",
+                                "kind",
+                                "required"
+                              ]
                             }
                           }
-                        }
+                        },
+                        "required": [
+                          "type",
+                          "section",
+                          "label_required",
+                          "fields"
+                        ]
                       }
                     },
                     "edge": {
@@ -3312,7 +3498,13 @@
                           "max_length": {
                             "type": "integer"
                           }
-                        }
+                        },
+                        "required": [
+                          "name",
+                          "kind",
+                          "required",
+                          "max_length"
+                        ]
                       }
                     },
                     "edge_types": {
@@ -3340,13 +3532,29 @@
                                 "max_length": {
                                   "type": "integer"
                                 }
-                              }
+                              },
+                              "required": [
+                                "name",
+                                "kind",
+                                "required",
+                                "max_length"
+                              ]
                             }
                           }
-                        }
+                        },
+                        "required": [
+                          "type",
+                          "fields"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "node",
+                    "node_types",
+                    "edge",
+                    "edge_types"
+                  ]
                 }
               }
             }
@@ -3380,7 +3588,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3450,7 +3661,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3503,7 +3717,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3518,7 +3735,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3588,7 +3808,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3603,7 +3826,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3635,7 +3861,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3653,7 +3882,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3668,7 +3900,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3702,7 +3937,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3780,7 +4018,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3814,7 +4055,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3892,7 +4136,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -3942,7 +4189,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4090,7 +4340,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4105,7 +4358,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4222,7 +4478,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4320,7 +4579,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4388,7 +4650,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4403,7 +4668,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4501,7 +4769,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4516,7 +4787,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4548,7 +4822,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4566,7 +4843,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4581,7 +4861,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4651,7 +4934,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4666,7 +4952,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4764,7 +5053,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4779,7 +5071,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4813,7 +5108,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4902,7 +5200,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -4936,7 +5237,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5025,7 +5329,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5072,7 +5379,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5087,7 +5397,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5148,7 +5461,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5182,7 +5498,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5208,7 +5527,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5254,7 +5576,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5291,7 +5616,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5314,7 +5642,11 @@
                           "type": "string"
                         }
                       }
-                    }
+                    },
+                    "required": [
+                      "source",
+                      "types"
+                    ]
                   }
                 }
               }
@@ -5339,7 +5671,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5474,7 +5809,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5594,7 +5932,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5612,7 +5953,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5662,7 +6006,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5677,7 +6024,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5695,7 +6045,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5719,7 +6072,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5834,7 +6190,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5849,7 +6208,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5938,7 +6300,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -5974,7 +6339,14 @@
                               "type": "boolean"
                             },
                             "options": {}
-                          }
+                          },
+                          "required": [
+                            "name",
+                            "type",
+                            "default",
+                            "connectable",
+                            "options"
+                          ]
                         }
                       },
                       "outputs": {
@@ -5993,10 +6365,23 @@
                               "type": "boolean"
                             },
                             "options": {}
-                          }
+                          },
+                          "required": [
+                            "name",
+                            "type",
+                            "default",
+                            "connectable",
+                            "options"
+                          ]
                         }
                       }
-                    }
+                    },
+                    "required": [
+                      "type",
+                      "category",
+                      "inputs",
+                      "outputs"
+                    ]
                   }
                 }
               }
@@ -6042,7 +6427,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6057,7 +6445,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6156,7 +6547,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6236,7 +6630,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6296,7 +6693,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6311,7 +6711,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6391,7 +6794,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6406,7 +6812,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6438,7 +6847,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6456,7 +6868,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6505,7 +6920,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6520,7 +6938,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6600,7 +7021,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6634,7 +7058,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6649,7 +7076,10 @@
                     "code": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "code"
+                  ]
                 }
               }
             }
@@ -6664,7 +7094,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6698,7 +7131,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6809,7 +7245,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6866,7 +7305,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -6982,7 +7424,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7014,7 +7459,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7032,7 +7480,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7074,7 +7525,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7092,7 +7546,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7126,7 +7583,10 @@
                     "accepted": {
                       "type": "boolean"
                     }
-                  }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
                 }
               }
             }
@@ -7141,7 +7601,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7156,7 +7619,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7188,7 +7654,10 @@
                     "accepted": {
                       "type": "boolean"
                     }
-                  }
+                  },
+                  "required": [
+                    "accepted"
+                  ]
                 }
               }
             }
@@ -7203,7 +7672,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7218,7 +7690,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7252,7 +7727,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7320,7 +7798,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7374,7 +7855,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7389,7 +7873,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7452,7 +7939,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7486,7 +7976,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7554,7 +8047,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7608,7 +8104,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7623,7 +8122,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7686,7 +8188,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7741,7 +8246,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7756,7 +8264,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7819,7 +8330,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7834,7 +8348,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7866,7 +8383,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7884,7 +8404,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7899,7 +8422,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7923,7 +8449,10 @@
                     "status": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -7947,7 +8476,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -7969,7 +8501,12 @@
                     "failing": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "degraded",
+                    "since",
+                    "failing"
+                  ]
                 }
               }
             }
@@ -8011,7 +8548,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8105,7 +8645,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8211,7 +8754,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8300,7 +8846,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8324,7 +8873,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8382,7 +8934,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8433,7 +8988,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8448,7 +9006,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8513,7 +9074,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8531,7 +9095,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8555,7 +9122,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8613,7 +9183,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8637,7 +9210,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8695,7 +9271,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8741,7 +9320,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8756,7 +9338,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8821,7 +9406,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8839,7 +9427,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8863,7 +9454,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8921,7 +9515,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -8945,7 +9542,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9003,7 +9603,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9054,7 +9657,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9069,7 +9675,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9134,7 +9743,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9152,7 +9764,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9176,7 +9791,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9234,7 +9852,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9288,7 +9909,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9394,7 +10018,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9458,7 +10085,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9564,7 +10194,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9596,7 +10229,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9614,7 +10250,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9638,7 +10277,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9651,7 +10293,10 @@
                   "type": "object",
                   "properties": {
                     "account_id": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "profiles": {
                       "type": "array",
@@ -9662,16 +10307,25 @@
                             "type": "integer"
                           },
                           "name": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "board": {
                             "type": "integer"
                           },
                           "board_name": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "jql": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "columns": {
                             "type": "array",
@@ -9687,13 +10341,29 @@
                                     "type": "string"
                                   }
                                 }
-                              }
+                              },
+                              "required": [
+                                "name",
+                                "statuses"
+                              ]
                             }
                           }
-                        }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "board",
+                          "board_name",
+                          "jql",
+                          "columns"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "account_id",
+                    "profiles"
+                  ]
                 }
               }
             }
@@ -9748,7 +10418,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -9942,7 +10615,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10026,16 +10702,41 @@
                                 "to_category": {
                                   "type": "string"
                                 }
-                              }
+                              },
+                              "required": [
+                                "at",
+                                "from",
+                                "to",
+                                "from_category",
+                                "to_category"
+                              ]
                             }
                           }
-                        }
+                        },
+                        "required": [
+                          "key",
+                          "summary",
+                          "url",
+                          "project",
+                          "issue_type",
+                          "status",
+                          "status_category",
+                          "created_at",
+                          "started_at",
+                          "ended_at",
+                          "initial_category",
+                          "changes"
+                        ]
                       }
                     },
                     "truncated": {
                       "type": "boolean"
                     }
-                  }
+                  },
+                  "required": [
+                    "issues",
+                    "truncated"
+                  ]
                 }
               }
             }
@@ -10050,7 +10751,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10065,7 +10769,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10100,7 +10807,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10165,7 +10875,12 @@
                           "body": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "required": [
+                          "author",
+                          "created",
+                          "body"
+                        ]
                       }
                     },
                     "attachments": {
@@ -10191,10 +10906,34 @@
                           "author": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "required": [
+                          "id",
+                          "filename",
+                          "mime_type",
+                          "size",
+                          "created",
+                          "author"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "key",
+                    "url",
+                    "summary",
+                    "project",
+                    "issue_type",
+                    "priority",
+                    "status",
+                    "sprint",
+                    "assignee",
+                    "reporter",
+                    "labels",
+                    "description",
+                    "comments",
+                    "attachments"
+                  ]
                 }
               }
             }
@@ -10209,7 +10948,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10243,7 +10985,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10272,7 +11017,14 @@
                       "status_category": {
                         "type": "string"
                       }
-                    }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status_id",
+                      "status",
+                      "status_category"
+                    ]
                   }
                 }
               }
@@ -10288,7 +11040,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10338,7 +11093,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10353,7 +11111,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10503,7 +11264,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10537,7 +11301,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10563,7 +11330,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10578,7 +11348,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10612,7 +11385,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10700,7 +11476,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10715,7 +11494,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10749,7 +11531,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10767,7 +11552,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10791,7 +11579,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10807,9 +11598,16 @@
                       "type": "boolean"
                     },
                     "public_key": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
-                  }
+                  },
+                  "required": [
+                    "enabled",
+                    "public_key"
+                  ]
                 }
               }
             }
@@ -10833,7 +11631,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -10951,7 +11752,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11025,7 +11829,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11067,7 +11874,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11114,7 +11924,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11132,7 +11945,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11188,7 +12004,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11216,7 +12035,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11231,7 +12053,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11255,7 +12080,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11366,7 +12194,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11456,7 +12287,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11529,7 +12363,14 @@
                           "lines_removed": {
                             "type": "integer"
                           }
-                        }
+                        },
+                        "required": [
+                          "path",
+                          "previous_path",
+                          "status",
+                          "lines_added",
+                          "lines_removed"
+                        ]
                       }
                     },
                     "comments": {
@@ -11560,10 +12401,35 @@
                           "resolved": {
                             "type": "boolean"
                           }
-                        }
+                        },
+                        "required": [
+                          "id",
+                          "parent",
+                          "author",
+                          "created",
+                          "body",
+                          "path",
+                          "line",
+                          "resolved"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "repository",
+                    "url",
+                    "title",
+                    "author",
+                    "state",
+                    "draft",
+                    "source_branch",
+                    "target_branch",
+                    "description",
+                    "files",
+                    "comments"
+                  ]
                 }
               }
             }
@@ -11578,7 +12444,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11655,7 +12524,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11670,7 +12542,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11728,10 +12603,28 @@
                             "status": {
                               "type": "string"
                             }
-                          }
+                          },
+                          "required": [
+                            "name",
+                            "status"
+                          ]
                         }
                       }
-                    }
+                    },
+                    "required": [
+                      "id",
+                      "number",
+                      "repository",
+                      "url",
+                      "title",
+                      "author",
+                      "state",
+                      "draft",
+                      "source_branch",
+                      "target_branch",
+                      "comment_count",
+                      "reviewers"
+                    ]
                   }
                 }
               }
@@ -11747,7 +12640,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11818,7 +12714,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11833,7 +12732,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -11896,7 +12798,14 @@
                           "lines_removed": {
                             "type": "integer"
                           }
-                        }
+                        },
+                        "required": [
+                          "path",
+                          "previous_path",
+                          "status",
+                          "lines_added",
+                          "lines_removed"
+                        ]
                       }
                     },
                     "comments": {
@@ -11927,10 +12836,35 @@
                           "resolved": {
                             "type": "boolean"
                           }
-                        }
+                        },
+                        "required": [
+                          "id",
+                          "parent",
+                          "author",
+                          "created",
+                          "body",
+                          "path",
+                          "line",
+                          "resolved"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "repository",
+                    "url",
+                    "title",
+                    "author",
+                    "state",
+                    "draft",
+                    "source_branch",
+                    "target_branch",
+                    "description",
+                    "files",
+                    "comments"
+                  ]
                 }
               }
             }
@@ -11945,7 +12879,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12008,7 +12945,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12023,7 +12963,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12086,7 +13029,14 @@
                           "lines_removed": {
                             "type": "integer"
                           }
-                        }
+                        },
+                        "required": [
+                          "path",
+                          "previous_path",
+                          "status",
+                          "lines_added",
+                          "lines_removed"
+                        ]
                       }
                     },
                     "comments": {
@@ -12117,10 +13067,35 @@
                           "resolved": {
                             "type": "boolean"
                           }
-                        }
+                        },
+                        "required": [
+                          "id",
+                          "parent",
+                          "author",
+                          "created",
+                          "body",
+                          "path",
+                          "line",
+                          "resolved"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "repository",
+                    "url",
+                    "title",
+                    "author",
+                    "state",
+                    "draft",
+                    "source_branch",
+                    "target_branch",
+                    "description",
+                    "files",
+                    "comments"
+                  ]
                 }
               }
             }
@@ -12135,7 +13110,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12197,7 +13175,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12212,7 +13193,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12260,7 +13244,21 @@
                     "reviewers": {
                       "type": "array"
                     }
-                  }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "repository",
+                    "url",
+                    "title",
+                    "author",
+                    "state",
+                    "draft",
+                    "source_branch",
+                    "target_branch",
+                    "comment_count",
+                    "reviewers"
+                  ]
                 }
               }
             }
@@ -12275,7 +13273,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12343,7 +13344,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12358,7 +13362,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12421,7 +13428,14 @@
                           "lines_removed": {
                             "type": "integer"
                           }
-                        }
+                        },
+                        "required": [
+                          "path",
+                          "previous_path",
+                          "status",
+                          "lines_added",
+                          "lines_removed"
+                        ]
                       }
                     },
                     "comments": {
@@ -12452,10 +13466,35 @@
                           "resolved": {
                             "type": "boolean"
                           }
-                        }
+                        },
+                        "required": [
+                          "id",
+                          "parent",
+                          "author",
+                          "created",
+                          "body",
+                          "path",
+                          "line",
+                          "resolved"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "id",
+                    "number",
+                    "repository",
+                    "url",
+                    "title",
+                    "author",
+                    "state",
+                    "draft",
+                    "source_branch",
+                    "target_branch",
+                    "description",
+                    "files",
+                    "comments"
+                  ]
                 }
               }
             }
@@ -12470,7 +13509,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12533,7 +13575,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12548,7 +13593,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12574,7 +13622,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12589,7 +13640,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12666,7 +13720,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12681,7 +13738,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12716,7 +13776,17 @@
                     "resolved": {
                       "type": "boolean"
                     }
-                  }
+                  },
+                  "required": [
+                    "id",
+                    "parent",
+                    "author",
+                    "created",
+                    "body",
+                    "path",
+                    "line",
+                    "resolved"
+                  ]
                 }
               }
             }
@@ -12731,7 +13801,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12807,7 +13880,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12822,7 +13898,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12840,7 +13919,11 @@
                     "resolved": {
                       "type": "boolean"
                     }
-                  }
+                  },
+                  "required": [
+                    "comment",
+                    "resolved"
+                  ]
                 }
               }
             }
@@ -12855,7 +13938,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12889,7 +13975,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -12931,7 +14020,15 @@
                       "done": {
                         "type": "boolean"
                       }
-                    }
+                    },
+                    "required": [
+                      "type",
+                      "id",
+                      "title",
+                      "detail",
+                      "url",
+                      "done"
+                    ]
                   }
                 }
               }
@@ -12956,7 +14053,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13089,7 +14189,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13104,7 +14207,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13221,7 +14327,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13301,10 +14410,32 @@
                             "to_category": {
                               "type": "string"
                             }
-                          }
+                          },
+                          "required": [
+                            "at",
+                            "from",
+                            "to",
+                            "from_category",
+                            "to_category"
+                          ]
                         }
                       }
-                    }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "status",
+                      "status_category",
+                      "sprint",
+                      "sprint_name",
+                      "jira_issue",
+                      "link",
+                      "created_at",
+                      "started_at",
+                      "ended_at",
+                      "initial_category",
+                      "changes"
+                    ]
                   }
                 }
               }
@@ -13347,7 +14478,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13383,7 +14517,12 @@
                           "description": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "required": [
+                          "line",
+                          "title",
+                          "description"
+                        ]
                       }
                     },
                     "errors": {
@@ -13397,10 +14536,18 @@
                           "error": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "required": [
+                          "line",
+                          "error"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "tasks",
+                    "errors"
+                  ]
                 }
               }
             }
@@ -13448,7 +14595,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13477,10 +14627,19 @@
                           "error": {
                             "type": "string"
                           }
-                        }
+                        },
+                        "required": [
+                          "line",
+                          "error"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "error",
+                    "tasks",
+                    "errors"
+                  ]
                 }
               }
             }
@@ -13619,7 +14778,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13717,7 +14879,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13790,7 +14955,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13805,7 +14973,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13893,7 +15064,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13927,7 +15101,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -13987,7 +15164,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14011,7 +15191,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14198,7 +15381,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14384,7 +15570,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14541,7 +15730,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14575,7 +15767,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14732,7 +15927,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14747,7 +15945,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14805,7 +16006,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14864,7 +16068,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14879,7 +16086,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14937,7 +16147,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -14996,7 +16209,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15011,7 +16227,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15043,7 +16262,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15061,7 +16283,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15076,7 +16301,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15110,7 +16338,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15125,7 +16356,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15177,7 +16411,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15192,7 +16429,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15238,7 +16478,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15253,7 +16496,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15287,7 +16533,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15305,7 +16554,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15320,7 +16572,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15372,7 +16627,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15387,7 +16645,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15433,7 +16694,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15448,7 +16712,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15482,7 +16749,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15500,7 +16770,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15515,7 +16788,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15549,7 +16825,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15620,13 +16899,37 @@
                                 "approvals": {
                                   "type": "integer"
                                 }
-                              }
+                              },
+                              "required": [
+                                "id",
+                                "number",
+                                "repository",
+                                "url",
+                                "pipeline_status",
+                                "approvals"
+                              ]
                             }
                           }
-                        }
+                        },
+                        "required": [
+                          "task",
+                          "key",
+                          "title",
+                          "url",
+                          "jira_status",
+                          "agent_status",
+                          "agent_state",
+                          "agent_status_at",
+                          "pull_requests"
+                        ]
                       }
                     }
-                  }
+                  },
+                  "required": [
+                    "name",
+                    "socket",
+                    "tickets"
+                  ]
                 }
               }
             }
@@ -15641,7 +16944,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15709,7 +17015,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15747,7 +17056,14 @@
                       "type": "string",
                       "format": "date-time"
                     }
-                  }
+                  },
+                  "required": [
+                    "task",
+                    "key",
+                    "agent_status",
+                    "agent_state",
+                    "agent_status_at"
+                  ]
                 }
               }
             }
@@ -15762,7 +17078,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15786,7 +17105,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -15911,7 +17233,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16025,7 +17350,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16120,7 +17448,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16160,7 +17491,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16265,7 +17599,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16289,7 +17626,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16304,7 +17644,10 @@
                     "path": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "path"
+                  ]
                 }
               }
             }
@@ -16319,7 +17662,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16406,7 +17752,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16511,7 +17860,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16543,7 +17895,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16561,7 +17916,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16576,7 +17934,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16591,7 +17952,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16625,7 +17989,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16640,7 +18007,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16683,7 +18053,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16778,7 +18151,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16793,7 +18169,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16825,7 +18204,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16920,7 +18302,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -16954,7 +18339,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17000,7 +18388,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17051,7 +18442,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17066,7 +18460,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17107,7 +18504,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17149,7 +18549,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17167,7 +18570,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17182,7 +18588,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
@@ -17216,7 +18625,10 @@
                     "error": {
                       "type": "string"
                     }
-                  }
+                  },
+                  "required": [
+                    "error"
+                  ]
                 }
               }
             }
